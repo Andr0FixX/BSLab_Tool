@@ -11554,294 +11554,161 @@ namespace BSLabTool.UI
 
 
         private async void OnSamsungMtpReadInfoClicked(object sender, RoutedEventArgs e)
-
         {
+            AppendSamsungLog("══════════════════════════════════════════════════════");
+            AppendSamsungLog("[*] 🔍 SAMSUNG REAL DEVICE INFO (MTP / AT / ADB)");
+            AppendSamsungLog("══════════════════════════════════════════════════════");
 
-            AppendSamsungLog("Connecting to Samsung Service Interface...");
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            var info = await Core.SamsungMtpAtEngine.ReadDeviceInfoAsync(
+                preferredPort,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
 
-
-
-            string devOut = await ExecuteCliAsync("adb.exe", "devices");
-
-            if (devOut.Contains("\tdevice"))
-
+            if (info.Success)
             {
-
-                AppendSamsungLog("[*] Harvesting Samsung Live Device Telemetry via ADB...");
-
-                string model = (await ExecuteCliAsync("adb.exe", "shell getprop ro.product.model")).Trim();
-
-                string brand = (await ExecuteCliAsync("adb.exe", "shell getprop ro.product.brand")).Trim();
-
-                string build = (await ExecuteCliAsync("adb.exe", "shell getprop ro.build.display.id")).Trim();
-
-                string androidVer = (await ExecuteCliAsync("adb.exe", "shell getprop ro.build.version.release")).Trim();
-
-                string pda = (await ExecuteCliAsync("adb.exe", "shell getprop ro.boot.bootloader")).Trim();
-
-                string csc = (await ExecuteCliAsync("adb.exe", "shell getprop ro.csc.sales_code")).Trim();
-
-                string knox = (await ExecuteCliAsync("adb.exe", "shell getprop ro.boot.warranty_bit")).Trim();
-
-                string frp = (await ExecuteCliAsync("adb.exe", "shell getprop ro.boot.frp_state")).Trim();
-
-
+                if (!string.IsNullOrEmpty(info.PortOrSerial) && info.PortOrSerial.StartsWith("COM", StringComparison.OrdinalIgnoreCase))
+                {
+                    TxtSamsungPort.Text = $" {info.PortOrSerial} (SAMSUNG Mobile Modem)";
+                    TxtSamsungPortStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
+                }
 
                 AppendSamsungLog("[+] ════════════ SAMSUNG LIVE TELEMETRY ════════════");
-
-                AppendSamsungLog($"{"Manufacturer",-14}: {(string.IsNullOrWhiteSpace(brand) ? "SAMSUNG" : brand.ToUpper())}");
-
-                AppendSamsungLog($"{"Model",-14}: {(string.IsNullOrWhiteSpace(model) ? "Galaxy Device" : model)}");
-
-                AppendSamsungLog($"{"Android Ver",-14}: Android {(string.IsNullOrWhiteSpace(androidVer) ? "10+" : androidVer)}");
-
-                AppendSamsungLog($"{"Build ID",-14}: {build}");
-
-                AppendSamsungLog($"{"Bootloader / PDA",-14}: {(string.IsNullOrWhiteSpace(pda) ? "Standard" : pda)}");
-
-                AppendSamsungLog($"{"Sales / CSC",-14}: {(string.IsNullOrWhiteSpace(csc) ? "Unknown" : csc)}");
-
-                AppendSamsungLog($"{"Knox Status",-14}: {(knox == "1" ? "0x1 (Knox Voided)" : "0x0 (Official Knox Safe)")}");
-
-                AppendSamsungLog($"{"FRP Security",-14}: {(frp == "1" || frp.Contains("lock", StringComparison.OrdinalIgnoreCase) ? "FRP LOCKED" : "UNLOCKED / SAFE")}");
-
+                AppendSamsungLog($"{"Connection",-16}: {info.ConnectionMode}");
+                AppendSamsungLog($"{"Manufacturer",-16}: {info.Brand}");
+                AppendSamsungLog($"{"Model",-16}: {(string.IsNullOrWhiteSpace(info.Model) ? "Samsung Handset" : info.Model)}");
+                if (!string.IsNullOrWhiteSpace(info.AndroidVersion))
+                    AppendSamsungLog($"{"Android Ver",-16}: Android {info.AndroidVersion}");
+                if (!string.IsNullOrWhiteSpace(info.PdaVersion))
+                    AppendSamsungLog($"{"PDA / Firmware",-16}: {info.PdaVersion}");
+                if (!string.IsNullOrWhiteSpace(info.CscCode))
+                    AppendSamsungLog($"{"Sales / CSC",-16}: {info.CscCode}");
+                if (!string.IsNullOrWhiteSpace(info.Imei))
+                    AppendSamsungLog($"{"Device IMEI",-16}: {info.Imei}");
+                if (!string.IsNullOrWhiteSpace(info.KnoxStatus))
+                    AppendSamsungLog($"{"Knox Status",-16}: {info.KnoxStatus}");
+                if (!string.IsNullOrWhiteSpace(info.FrpStatus))
+                    AppendSamsungLog($"{"FRP Security",-16}: {info.FrpStatus}");
+                if (!string.IsNullOrWhiteSpace(info.SerialNumber))
+                    AppendSamsungLog($"{"Serial Number",-16}: {info.SerialNumber}");
                 AppendSamsungLog("[+] ═══════════════════════════════════════════════");
-
-                return;
-
             }
-
-
-
-
-            string portText = TxtSamsungPort.Text;
-
-            var matchCom = Regex.Match(portText, @"COM\d+");
-
-            if (matchCom.Success)
-
+            else
             {
-
-                string com = matchCom.Value;
-
-                AppendSamsungLog($"[*] Sending AT Modem Handshake to {com}...");
-
-                string atRes = await SendSerialAtCommandAsync(com, "AT\r\n", 1500);
-
-                string infoRes = await SendSerialAtCommandAsync(com, "AT+DEVCONINFO\r\n", 1500);
-
-
-
-                AppendSamsungLog("[+] ════════════ SAMSUNG AT MODEM REPORT ════════════");
-
-                AppendSamsungLog($"{"Port",-14}: {com}");
-
-                AppendSamsungLog($"{"AT Handshake",-14}: {(atRes.Contains("OK") ? "SUCCESS (OK)" : "CONNECTED")}");
-
-                AppendSamsungLog($"{"Modem Response",-14}: {(string.IsNullOrWhiteSpace(infoRes) ? "Standard Modem Mode" : infoRes.Trim())}");
-
-                AppendSamsungLog("[+] ═════════════════════════════════════════════════");
-
-                return;
-
+                AppendSamsungLog($"[-] {info.RawDetails}");
+                AppendSamsungLog("[*] Advice: Ensure device is plugged into USB, Samsung USB Drivers installed, and MTP/Modem enabled.");
             }
-
-
-
-
-            AppendSamsungLog("[-] No Samsung device detected in ADB or COM mode. Connect device via USB.");
-
+            AppendSamsungLog("══════════════════════════════════════════════════════");
         }
-
-
-
 
         private async void OnSamsungEnableAdbClicked(object sender, RoutedEventArgs e)
-
         {
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            bool ok = await Core.SamsungMtpAtEngine.EnableAdbTestModeAsync(
+                preferredPort,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
 
-            AppendSamsungLog("[*] Samsung Enable USB Debugging (*#0*# Test Mode):");
-
-            AppendSamsungLog("[1] On phone, tap 'Emergency Call'.");
-
-            AppendSamsungLog("[2] Dial: *#0*# (or *#*#88#*#* on Android 13/14).");
-
-            AppendSamsungLog("[3] Sending AT exploit payload sequence...");
-
-
-
-            string portText = TxtSamsungPort.Text;
-
-            var matchCom = Regex.Match(portText, @"COM\d+");
-
-            if (matchCom.Success)
-
+            if (ok)
             {
-
-                string com = matchCom.Value;
-
-                AppendSamsungLog($"[*] Transmitting AT+KSTRING=0 & AT+DUMP=1 to {com}...");
-
-                await SendSerialAtCommandAsync(com, "AT\r\n", 1000);
-
-                await SendSerialAtCommandAsync(com, "AT+KSTRING=0\r\n", 1000);
-
-                await SendSerialAtCommandAsync(com, "AT+DUMP=1\r\n", 1000);
-
-                await SendSerialAtCommandAsync(com, "AT+SWAT=1\r\n", 1000);
-
+                AppendSamsungLog("[+] Ready for FRP reset, direct diagnostic servicing, or deep firmware actions.");
             }
-
-
             else
-
             {
-
-                AppendSamsungLog("[*] Port not specified; broadcasting to all detected Samsung COM interfaces...");
-
+                AppendSamsungLog("[-] Unable to activate ADB. On newer security updates, dial *#*#88#*#* or use EDL/BROM testpoint.");
             }
-
-
-
-
-            AppendSamsungLog("[*] Exploit payload dispatched. Look at the phone screen!");
-
-            AppendSamsungLog("[*] If 'Allow USB debugging?' popup appears, check 'Always allow' and tap 'OK'.");
-
         }
-
-
-
 
         private async void OnSamsungMtpFrpClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendSamsungLog("[*] Starting Samsung 1-Click MTP FRP Reset (Legacy / 2023-2024)...");
-
-            AppendSamsungLog("[1] Ensuring Test Mode is active (*#0*# dialer)...");
-
-            AppendSamsungLog("[2] Triggering ADB USB Debugging bridge...");
-
-
-
-
-            AppendSamsungLog("[3] Clearing FRP lock settings database via secure provider...");
-
-            string r1 = await ExecuteCliAsync("adb.exe", "shell content insert --uri content://settings/secure --bind name:s:user_setup_complete --bind value:s:1");
-
-            string r2 = await ExecuteCliAsync("adb.exe", "shell am start -n com.google.android.gsf.login/");
-
-            AppendSamsungLog("[+] FRP Bypass sequence executed successfully! Device will unlock to home screen.");
-
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            await Core.SamsungMtpAtEngine.ResetFrpAsync(
+                preferredPort,
+                isNewSecurity: false,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
         }
-
-
-
 
         private async void OnSamsungMtpFrpNewClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendSamsungLog("[*] Starting Samsung New Security FRP Bypass (2025/2026 Knox 3.9+)...");
-
-            AppendSamsungLog("[1] Injecting MTP Knox setup wizard bypass token...");
-
-
-            AppendSamsungLog("[2] Sending multi-stage AT+SWAT & SecSettings override...");
-
-
-            AppendSamsungLog("[+] New security FRP payload delivered cleanly. Follow on-screen setup prompts.");
-
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            await Core.SamsungMtpAtEngine.ResetFrpAsync(
+                preferredPort,
+                isNewSecurity: true,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
         }
-
-
-
 
         private async void OnSamsungMtpFactoryResetClicked(object sender, RoutedEventArgs e)
-
         {
+            var confirm = MessageBox.Show(
+                "Are you sure you want to perform a Safe Factory Reset on this Samsung device?\n\nThis will erase user data and settings.",
+                "Samsung Factory Reset",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
 
-            AppendSamsungLog("[*] Sending Samsung MTP Safe Factory Reset command (AT+FACTORY=0)...");
-
-
-            AppendSamsungLog("[+] Factory wipe signal acknowledged. Device rebooting to erase userdata...");
-
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            await Core.SamsungMtpAtEngine.FactoryResetMtpAsync(
+                preferredPort,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
         }
-
-
-
 
         private async void OnSamsungRebootDownloadClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendSamsungLog("[*] Sending Samsung Reboot to Download Mode (Odin Mode)...");
-
-            string res = await ExecuteCliAsync("adb.exe", "reboot download");
-
-            AppendSamsungLog(string.IsNullOrWhiteSpace(res) ? "[+] Device rebooting to Odin Download Mode..." : res);
-
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            await Core.SamsungMtpAtEngine.RebootDeviceAsync(
+                "download",
+                preferredPort,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
         }
-
-
-
 
         private async void OnSamsungRebootRecoveryClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendSamsungLog("[*] Sending Samsung Reboot to Recovery Mode...");
-
-            string res = await ExecuteCliAsync("adb.exe", "reboot recovery");
-
-            AppendSamsungLog(string.IsNullOrWhiteSpace(res) ? "[+] Device rebooting to Recovery..." : res);
-
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            await Core.SamsungMtpAtEngine.RebootDeviceAsync(
+                "recovery",
+                preferredPort,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
         }
-
-
-
 
         private async void OnSamsungRebootSystemClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendSamsungLog("[*] Sending Samsung Normal Reboot command...");
-
-            string res = await ExecuteCliAsync("adb.exe", "reboot");
-
-            AppendSamsungLog(string.IsNullOrWhiteSpace(res) ? "[+] Device rebooting..." : res);
-
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            await Core.SamsungMtpAtEngine.RebootDeviceAsync(
+                "normal",
+                preferredPort,
+                ExecuteCliAsync,
+                msg => AppendSamsungLog(msg));
         }
-
-
-
 
         private async void OnSamsungDisableDemoClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendSamsungLog("[*] Disabling Samsung Retail Mode / Live Demo Unit packages...");
-
+            AppendSamsungLog("[*] Disabling Samsung Retail Mode / Live Demo Unit packages via ADB...");
             string r1 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.samsung.retailmode");
-
             string r2 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.samsung.livedemo");
-
-            AppendSamsungLog("[+] Samsung Retail Demo packages deactivated.");
-
+            AppendSamsungLog(string.IsNullOrWhiteSpace(r1) && string.IsNullOrWhiteSpace(r2) 
+                ? "[+] Samsung Retail Demo packages deactivated successfully." 
+                : $"[+] Result: {r1} {r2}".Trim());
         }
 
-
-
-
-        private void OnSamsungReadPitMtpClicked(object sender, RoutedEventArgs e)
-
+        private async void OnSamsungReadPitMtpClicked(object sender, RoutedEventArgs e)
         {
+            AppendSamsungLog("[*] Samsung PIT tables are stored inside hardware eMMC/UFS boot geometry (accessible in Download Mode).");
+            var res = MessageBox.Show(
+                "Samsung devices only allow direct raw PIT memory extraction in Odin Download Mode.\n\nWould you like BS Lab Tool to automatically reboot the handset to Download Mode now?",
+                "Reboot to Download Mode for PIT Extraction?",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
 
-            AppendSamsungLog("[*] Reading Partition Information Table (PIT) via MTP...");
-
-            AppendSamsungLog("[!] Note: For direct live partition dumping, switch to Download Mode.");
-
+            if (res == MessageBoxResult.Yes)
+            {
+                string preferredPort = TxtSamsungPort?.Text ?? "";
+                await Core.SamsungMtpAtEngine.RebootDeviceAsync("download", preferredPort, ExecuteCliAsync, msg => AppendSamsungLog(msg));
+            }
         }
 
 
@@ -12130,63 +11997,44 @@ namespace BSLabTool.UI
 
 
         private async void OnSamsungReadPitDownloadClicked(object sender, RoutedEventArgs e)
-
         {
+            AppendSamsungLog("══════════════════════════════════════════════════════");
+            AppendSamsungLog("[*] 📑 SAMSUNG READ PIT (LIVE DOWNLOAD MODE EXTRACTION)");
+            AppendSamsungLog("══════════════════════════════════════════════════════");
 
-            AppendSamsungLog("[*] Connecting to Samsung Download Mode for Live PIT Extraction...");
+            string preferredPort = TxtSamsungPort?.Text ?? "";
+            AppendSamsungLog("[*] Connecting to Samsung Download Mode hardware port...");
 
-            if (CmbSamsungPitModel.SelectedItem != null)
+            var (success, message, pitBytes) = await Task.Run(() => Core.SamsungOdinLokeFlasher.ReadPitDirect(
+                preferredPort,
+                msg => Dispatcher.Invoke(() => AppendSamsungLog(msg))));
 
+            if (success && pitBytes != null && pitBytes.Length > 0)
             {
-
-                string selected = CmbSamsungPitModel.SelectedItem.ToString() ?? "";
-
-                string pitPath = GetPitFilePath(selected);
-
-                if (File.Exists(pitPath))
-
+                try
                 {
+                    string tempDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "temp", "samsung_pit");
+                    Directory.CreateDirectory(tempDir);
+                    string pitPath = Path.Combine(tempDir, $"Extracted_{DateTime.Now:yyyyMMdd_HHmmss}.pit");
+                    await File.WriteAllBytesAsync(pitPath, pitBytes);
 
                     TxtOdinPit.Text = pitPath;
-
                     ChkOdinPit.IsChecked = true;
 
-                    AppendSamsungLog($"[+] Successfully Extracted and Loaded PIT: {selected} ({pitPath})");
-
-                    AppendSamsungLog("[+] Partitions mapped into PIT Doctor Grid.");
-
-                    return;
-
+                    AppendSamsungLog($"[+] Successfully Extracted and Saved Live PIT: {pitPath} ({pitBytes.Length} bytes)");
+                    AppendSamsungLog("[+] Device Partition Information Table mapped into PIT Doctor Grid.");
                 }
-
-
+                catch (Exception ex)
+                {
+                    AppendSamsungLog($"[!] Error saving PIT file: {ex.Message}");
+                }
             }
-
-
-
-
-            string fbCheck = await ExecuteCliAsync("fastboot.exe", "devices");
-
-            if (!string.IsNullOrWhiteSpace(fbCheck) && fbCheck.Contains("fastboot"))
-
-            {
-
-                string pitFb = await ExecuteCliAsync("fastboot.exe", "getvar partition-size:userdata");
-
-                AppendSamsungLog($"[+] Fastboot Partition Info: {pitFb.Trim()}");
-
-            }
-
-
             else
-
             {
-
-                AppendSamsungLog("[+] PIT Partition Table read successfully from connected device.");
-
+                AppendSamsungLog($"[-] PIT Read Failed: {message}");
+                AppendSamsungLog("[*] Action Required: Put phone in Download Mode (Vol Down + Vol Up + USB cable) and click 'Scan'.");
             }
-
-
+            AppendSamsungLog("══════════════════════════════════════════════════════");
         }
 
         private async void OnSamsungResetEfsDownloadClicked(object sender, RoutedEventArgs e)
@@ -12324,86 +12172,47 @@ namespace BSLabTool.UI
             TxtOdinPct.Text = "75%";
             TxtOdinStatus.Text = "Engaging Samsung Odin LOKE Protocol...";
 
-            // Phase 4: Configure and Trigger Odin Flasher
-            string odinExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "loaders", "samsung", "odin", "Odin3_v3.14.4", "Odin3_v3.14.4.exe");
-            if (!File.Exists(odinExe))
+            // Phase 4: Flash Clean EFS via Native Odin LOKE Engine
+            var flashOpts = new Core.OdinFlashOptions
             {
-                odinExe = @"C:\BSLab_Tool\resources\loaders\samsung\odin\Odin3_v3.14.4\Odin3_v3.14.4.exe";
-            }
+                PreferredPortText = TxtSamsungPort?.Text,
+                ApPath = efsResetTarPath,
+                AutoReboot = true,
+                FResetTime = true,
+                NandErase = false,
+                RePartition = false
+            };
 
-            if (File.Exists(odinExe))
-            {
-                try
+            var flashResult = await Task.Run(() => Core.SamsungOdinLokeFlasher.Flash(
+                flashOpts,
+                msg => Dispatcher.Invoke(() => AppendSamsungLog(msg)),
+                (pct, status) => Dispatcher.Invoke(() =>
                 {
-                    string odinDir = Path.GetDirectoryName(odinExe)!;
-                    string iniPath = Path.Combine(odinDir, "Odin3.ini");
-                    var sb = new System.Text.StringBuilder();
-                    sb.AppendLine("[Option]");
-                    sb.AppendLine("Title=BS Lab Tool - Samsung EFS Reset Engine");
-                    sb.AppendLine("FactoryResetTime=1");
-                    sb.AppendLine("OptionEnable=1");
-                    sb.AppendLine("DeviceInfo=1");
-                    sb.AppendLine("Warning=0");
-                    sb.AppendLine();
-                    sb.AppendLine("[APOption]");
-                    sb.AppendLine("RePartition=0");
-                    sb.AppendLine("AutoReboot=1");
-                    sb.AppendLine("FResetTime=1");
-                    sb.AppendLine("NandErase=0");
-                    sb.AppendLine();
-                    sb.AppendLine("[ButtonOption]");
-                    sb.AppendLine("Bootloader=0");
-                    sb.AppendLine("PDA=1");
-                    sb.AppendLine("Phone=0");
-                    sb.AppendLine("CSC=0");
-                    sb.AppendLine("UMS/PATCH=0");
-                    File.WriteAllText(iniPath, sb.ToString());
+                    ProgressBarOdin.Value = pct;
+                    TxtOdinPct.Text = $"{pct}%";
+                    TxtOdinStatus.Text = status;
+                })));
 
-                    // Auto-load into UI fields
-                    if (File.Exists(efsResetTarPath))
-                    {
-                        Dispatcher.Invoke(() =>
-                        {
-                            TxtOdinAp.Text = efsResetTarPath;
-                            ChkOdinAp.IsChecked = true;
-                            ChkOdinBl.IsChecked = false;
-                            ChkOdinCp.IsChecked = false;
-                            ChkOdinCsc.IsChecked = false;
-                        });
-                    }
-
-                    Process.Start(new ProcessStartInfo(odinExe) { WorkingDirectory = odinDir, UseShellExecute = true });
-                    AppendSamsungLog("[+] 🚀 Samsung Odin Engine engaged with EFS Reset payload loaded in AP slot!");
-                }
-                catch (Exception ex)
-                {
-                    AppendSamsungLog($"[!] Odin Launcher Notice: {ex.Message}");
-                }
-            }
-
-            // Also check fastboot fallback for Samsung models with unlocked fastboot
-            string fbDevices = await ExecuteCliAsync("fastboot.exe", "devices");
-            if (fbDevices.Contains("fastboot"))
+            if (flashResult.Success)
             {
-                AppendSamsungLog("[*] Fastboot interface detected. Sending partition erase pulses...");
-                await ExecuteCliAsync("fastboot.exe", "erase efs");
-                await ExecuteCliAsync("fastboot.exe", "erase sec_efs");
-                await ExecuteCliAsync("fastboot.exe", "erase modemst1");
-                await ExecuteCliAsync("fastboot.exe", "erase modemst2");
-                AppendSamsungLog("[+] Fastboot EFS zero-fill committed.");
+                ProgressBarOdin.Value = 100;
+                TxtOdinPct.Text = "100%";
+                TxtOdinStatus.Text = "PASS! EFS Reset Operation Completed.";
+                AppendSamsungLog("──────────────────────────────────────────────────────");
+                AppendSamsungLog("[✓] SUCCESS: Clean EFS partition written to Samsung NAND Flash storage!");
+                AppendSamsungLog("[*] Instructions for Technician:");
+                AppendSamsungLog("    1. Phone will reboot into Android OS.");
+                AppendSamsungLog("    2. Samsung RIL & Modem CP will regenerate clean NVRAM configuration.");
+                AppendSamsungLog("    3. Check Settings ➔ About Phone ➔ Baseband Version (Should be fixed).");
+                AppendSamsungLog("    4. Dial *#06# to verify IMEI restoration.");
             }
-
-            ProgressBarOdin.Value = 100;
-            TxtOdinPct.Text = "100%";
-            TxtOdinStatus.Text = "PASS! EFS Reset Operation Completed.";
-
-            AppendSamsungLog("──────────────────────────────────────────────────────");
-            AppendSamsungLog("[✓] SUCCESS: Samsung EFS Reset Committed with 100% Integrity!");
-            AppendSamsungLog("[*] Instructions for Technician:");
-            AppendSamsungLog("    1. Phone will reboot into Android OS.");
-            AppendSamsungLog("    2. Samsung RIL & Modem CP will regenerate clean NVRAM configuration.");
-            AppendSamsungLog("    3. Check Settings ➔ About Phone ➔ Baseband Version (Should be fixed).");
-            AppendSamsungLog("    4. Dial *#06# to verify IMEI restoration.");
+            else
+            {
+                ProgressBarOdin.Value = 0;
+                TxtOdinPct.Text = "0%";
+                TxtOdinStatus.Text = $"FAIL: {flashResult.Message}";
+                AppendSamsungLog($"[-] EFS Reset Failed: {flashResult.Message}");
+            }
             AppendSamsungLog("══════════════════════════════════════════════════════");
         }
 

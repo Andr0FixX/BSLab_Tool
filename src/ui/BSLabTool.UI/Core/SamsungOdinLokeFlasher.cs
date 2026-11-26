@@ -105,6 +105,51 @@ namespace BSLabTool.UI.Core
             return null;
         }
 
+        public static (bool Success, string Message, byte[]? PitData) ReadPitDirect(
+            string? preferredPortText,
+            Action<string>? log = null)
+        {
+            string? comPort = DetectSamsungDownloadComPort(preferredPortText);
+            if (string.IsNullOrEmpty(comPort))
+            {
+                return (false, "No Samsung Download Mode COM port detected. Put device into Download Mode.", null);
+            }
+
+            log?.Invoke($"[*] Opening Samsung Download Mode port {comPort}...");
+            using var port = Win32SerialPort.Open(comPort);
+            if (port == null)
+            {
+                return (false, $"Failed to open {comPort}.", null);
+            }
+
+            try
+            {
+                log?.Invoke("[*] Handshake ODIN -> LOKE...");
+                port.WriteExact(Encoding.ASCII.GetBytes("ODIN"));
+                byte[] lokeResp = port.ReadExact(4, 5000);
+                string lokeStr = Encoding.ASCII.GetString(lokeResp);
+                if (!string.Equals(lokeStr, "LOKE", StringComparison.Ordinal))
+                {
+                    return (false, $"Handshake failed: expected 'LOKE', got '{lokeStr}'.", null);
+                }
+
+                // Begin Session
+                SendCommand(port, CmdSession, 0x00, 0);
+
+                log?.Invoke("[*] Reading binary PIT Partition Information Table from hardware...");
+                byte[] pitBytes = ReadPit(port);
+
+                // End session
+                SendCommand(port, CmdEndSession, 0x00, 0);
+
+                return (true, $"PIT table read successfully ({pitBytes.Length} bytes) from {comPort}.", pitBytes);
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Error reading PIT on {comPort}: {ex.Message}", null);
+            }
+        }
+
         public static OdinFlashResult Flash(
             OdinFlashOptions options,
             Action<string> log,
