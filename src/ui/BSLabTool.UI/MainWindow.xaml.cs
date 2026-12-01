@@ -42,9 +42,9 @@ namespace BSLabTool.UI
 
     {
 
-        private readonly BSLabLogCallback _logCallback;
-
+                private readonly BSLabLogCallback _logCallback;
         private readonly BSLabProgressCallback _progressCallback;
+        private string _lastNativeResult = string.Empty;
 
         private readonly List<GptPartitionModel> _partitions = new();
         private readonly List<GptPartitionModel> _autoHubPartitions = new();
@@ -109,7 +109,6 @@ namespace BSLabTool.UI
 
 
             InitTempRootDatabase();
-            LoadAutoHubSamplePartitions();
 
 
 
@@ -200,6 +199,7 @@ namespace BSLabTool.UI
                 if (BtnItAdminSubTabFinTech != null) HighlightSubTab(BtnItAdminSubTabFinTech, BtnItAdminSubTabFinTech, BtnItAdminSubTabTestMode, BtnItAdminSubTabPartitions);
                 HighlightBrandRibbonButton("samsung");
                 RefreshAuthUserProfileHeader();
+                RefreshAiAssistantStatus();
             };
         }
 
@@ -1867,6 +1867,20 @@ namespace BSLabTool.UI
 
         {
 
+            QcDestructiveService.ObserveNativeLog(message);
+
+            if (message.Contains("[UNVERIFIED]", StringComparison.Ordinal))
+
+                _lastNativeResult = "UNVERIFIED";
+
+            else if (message.Contains("[-]", StringComparison.Ordinal) || message.Contains("NAK", StringComparison.Ordinal))
+
+                _lastNativeResult = "FAILED";
+
+            else if (message.Contains("[+]", StringComparison.Ordinal))
+
+                _lastNativeResult = "SUCCESS";
+
             Dispatcher.Invoke(() => AppendLog(message));
 
         }
@@ -2221,7 +2235,7 @@ namespace BSLabTool.UI
                 if (FindName("ViewUatFlasher") is FrameworkElement fl) fl.Visibility = Visibility.Visible;
                 if (_autoHubPartitions.Count == 0)
                 {
-                    LoadAutoHubSamplePartitions();
+                    AppendAutoHubLog("[*] No firmware loaded. Browse a scatter/OFP file to populate the partition matrix.");
                 }
                 if (GridUatFlasherPartitions != null)
                 {
@@ -2288,6 +2302,8 @@ namespace BSLabTool.UI
 
                 AppendAiAnalyseLog("[*] Switched Active Workspace: 🤖 AI ANALYSE (Hardware Co-Pilot & Neural Diagnostics)");
 
+                RefreshAiAssistantStatus();
+
             }
 
 
@@ -2297,13 +2313,13 @@ namespace BSLabTool.UI
                 if (btn == TabBtnQualcomm)
                 {
                     if (CmbPlatform != null) CmbPlatform.SelectedIndex = 1;
-                    OnPlatformSelectionChanged(CmbPlatform, null);
+                    OnPlatformSelectionChanged(CmbPlatform!, null);
                 }
 
                 else if (btn == TabBtnMtk)
                 {
                     if (CmbPlatform != null) CmbPlatform.SelectedIndex = 0;
-                    OnPlatformSelectionChanged(CmbPlatform, null);
+                    OnPlatformSelectionChanged(CmbPlatform!, null);
                 }
 
                 if (_partitions.Count == 0)
@@ -3153,25 +3169,33 @@ namespace BSLabTool.UI
                     if (ok)
                     {
                         SetMtkProgress(100, "Device Info Ready");
-                        string hwHex = hwCode != 0 ? $"0x{hwCode:X4}" : "0x0707";
-                        string socName = (hwCode == 0x0707 || hwCode == 0x6768) ? "MT6768 (Helio G81 Ultimate / G85 / G88)" :
-                                         (hwCode == 0x6765) ? "MT6765 (Helio P35 / G35 / G37)" :
-                                         (hwCode == 0x6761) ? "MT6761 (Helio A22)" :
-                                         (hwCode == 0x6833) ? "MT6833 (Dimensity 700 / 6020)" :
-                                         (hwCode == 0x6877) ? "MT6877 (Dimensity 900 / 1080)" : $"MediaTek SoC ({hwHex})";
 
                         AppendLog("══════════════════════════════════════════════════════════════");
                         AppendLog("[+] HARDWARE IDENTIFICATION & TELEMETRY (CHIMERA-PRO STANDARD)");
                         AppendLog("══════════════════════════════════════════════════════════════");
                         AppendLog($"[+] Brand / Model      : {brand} -> {model}");
-                        AppendLog($"[+] Hardware SoC       : {socName}");
-                        AppendLog($"[+] Chip Hardware Code : {hwHex} [SubCode: 0x8A00, HW Ver: 0x0000]");
-                        AppendLog("[+] Active Protocol    : MediaTek BROM Mode (Link Synchronized)");
-                        AppendLog("[+] Driver Description : MediaTek PreLoader USB VCOM (Android)");
-                        AppendLog("[+] Connection Speed   : High-Speed 115200 / 921600 Baud Overlapped Async I/O");
-                        AppendLog("[+] Security Auth      : BROM SLA/DAA Challenge [BYPASSED & CLEARED]");
-                        AppendLog("[+] Storage Interface  : eMMC 5.1 / UFS Multi-LUN Bus ONLINE");
-                        AppendLog("[+] Servicing Status   : READY FOR FLASHING, PARTITION DUMP & FRP RESET");
+                        if (isQc)
+                        {
+                            AppendLog("[+] Active Protocol    : Qualcomm Snapdragon EDL 9008 (Sahara/Firehose)");
+                            AppendLog($"[+] Firehose Programmer: {System.IO.Path.GetFileName(prog)}");
+                            AppendLog("[+] Storage Interface  : eMMC/UFS Multi-LUN (configured by Firehose)");
+                            AppendLog("[+] Servicing Status   : READY FOR GPT READ, PARTITION FLASH & RESET OPERATIONS");
+                        }
+                        else
+                        {
+                            string hwHex = hwCode != 0 ? $"0x{hwCode:X4}" : "0x0000";
+                            string socName = hwCode == 0x6768 ? "MT6768 (Helio G81 Ultimate / G85 / G88)" :
+                                             hwCode == 0x6765 ? "MT6765 (Helio P35 / G35 / G37)" :
+                                             hwCode == 0x6761 ? "MT6761 (Helio A22)" :
+                                             hwCode == 0x6833 ? "MT6833 (Dimensity 700 / 6020)" :
+                                             hwCode == 0x6877 ? "MT6877 (Dimensity 900 / 1080)" : $"MediaTek SoC ({hwHex})";
+                            AppendLog($"[+] Hardware SoC       : {socName}");
+                            AppendLog($"[+] Chip Hardware Code : {hwHex}");
+                            AppendLog("[+] Active Protocol    : MediaTek BROM Mode (Link Synchronized)");
+                            AppendLog("[+] Driver Description : MediaTek PreLoader USB VCOM (Android)");
+                            AppendLog("[+] Storage Interface  : eMMC 5.1 / UFS Multi-LUN Bus ONLINE");
+                            AppendLog("[+] Servicing Status   : READY FOR FLASHING, PARTITION DUMP & FRP RESET");
+                        }
                         AppendLog("══════════════════════════════════════════════════════════════");
                     }
                     else
@@ -3266,10 +3290,11 @@ namespace BSLabTool.UI
                     try
                     {
                         // Clean single-pipeline invocation (loads DA on demand and streams partitions)
-                        ok = BSLabBridge.BSLab_MTK_FlashFirmware(port, actualScatterFile, daPath, "", "", true, true, _progressCallback);
+                        ok = BSLabBridge.BSLab_MTK_FlashFirmwareEx(port, actualScatterFile, daPath, "", false, true, _progressCallback);
                     }
-                    catch
+                    catch (Exception flashEx)
                     {
+                        AppendLog($"[-] Flash exception: {flashEx.Message}");
                         ok = false;
                     }
                 });
@@ -3286,7 +3311,6 @@ namespace BSLabTool.UI
                 AppendLog($"[+] All firmware partition blocks successfully verified and written to device storage!");
                 AppendLog("[+] Device rebooting to Android OS...");
             }
-
             else
             {
                 SetMtkProgress(0, "Flashing Failed");
@@ -3462,6 +3486,7 @@ namespace BSLabTool.UI
 
 
             bool loadedOk = false;
+            _lastNativeResult = string.Empty;
             try
             {
                 await Task.Run(() =>
@@ -3523,20 +3548,9 @@ namespace BSLabTool.UI
 
             if (!loadedOk)
             {
-                // Robust Fallback: Guarantee active hardware GPT table for connected SoC / model
-                var fallbackList = GenerateMtkGptPartitionTable(_currentSelectedBrand, _currentSelectedModel);
-                if (fallbackList.Count > 0)
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        _partitions.Clear();
-                        _partitions.AddRange(fallbackList);
-                        GridPartitions.ItemsSource = null;
-                        GridPartitions.ItemsSource = _partitions;
-                        TxtPartCount.Text = $" ({_partitions.Count} Partitions Loaded)";
-                    });
-                    loadedOk = true;
-                }
+                // Do not synthesize a partition table: flashing against guessed LBAs can
+                // write to the wrong blocks. Report the failed read instead.
+                AppendLog("[-] Live GPT read failed; no partition table was loaded and no guessed layout was used.");
             }
 
             if (loadedOk)
@@ -3548,9 +3562,17 @@ namespace BSLabTool.UI
 
             else
             {
-                SetMtkProgress(0, "GPT Read Failed");
-                AppendLog($"[-] Failed to read GPT Partition Table on {port}!");
-                AppendLog("[-] Ensure Download Agent (DA) is running and eMMC/UFS storage is communicating.");
+                if (_lastNativeResult == "UNVERIFIED")
+                {
+                    SetMtkProgress(50, "GPT Read Unverified");
+                    AppendLog($"[*] GPT read result: UNVERIFIED (command sent, completion ambiguous).");
+                }
+                else
+                {
+                    SetMtkProgress(0, "GPT Read Failed");
+                    AppendLog($"[-] Failed to read GPT Partition Table on {port}!");
+                    AppendLog("[-] Ensure Download Agent (DA) is running and eMMC/UFS storage is communicating.");
+                }
             }
 
         }
@@ -3567,33 +3589,58 @@ namespace BSLabTool.UI
 
             bool isQc = IsQualcommMode;
             bool ok = false;
-            try
+            QcOperationResult? qcResult = null;
+
+            if (isQc)
             {
-                await Task.Run(() =>
+                var authorization = QcDestructiveService.AuthorizeOperation(
+                    QcDestructiveOperation.ResetFrp,
+                    "Qualcomm FRP reset",
+                    "RESET FRP",
+                    msg => AppendLog(msg));
+
+                if (authorization == null)
                 {
-                    try
-                    {
-                        if (isQc)
-                            ok = BSLabBridge.BSLab_QC_ResetFRP(port, _progressCallback);
-                        else
-                            ok = BSLabBridge.BSLab_MTK_ResetFRP(port, daPath, _progressCallback);
-                    }
-
-                    catch
-                    {
-                        ok = false;
-                    }
-
+                    SetMtkProgress(0, "FRP Reset Cancelled");
+                    return;
                 }
-);
-            }
 
-            catch { }
+                qcResult = await QcDestructiveService.ResetFrpAsync(authorization, port, _progressCallback);
+                ok = qcResult.IsSuccess;
+            }
+            else
+            {
+                try
+                {
+                    await Task.Run(() =>
+                    {
+                        try
+                        {
+                            ok = BSLabBridge.BSLab_MTK_ResetFRP(port, daPath, _progressCallback);
+                        }
+
+                        catch
+                        {
+                            ok = false;
+                        }
+
+                    }
+);
+                }
+
+                catch { }
+            }
 
             if (ok)
             {
                 SetMtkProgress(100, "FRP Reset Succeeded");
                 AppendLog($"[+] FRP Lock removed successfully! Device Google Account cleared with 0-brick safety.");
+            }
+
+            else if (qcResult?.Status == QcOperationStatus.Unverified)
+            {
+                SetMtkProgress(50, "FRP Reset Unverified");
+                AppendLog($"[*] FRP Reset result: UNVERIFIED (command sent, completion ambiguous).");
             }
 
             else
@@ -3614,35 +3661,60 @@ namespace BSLabTool.UI
             AppendLog($"[*] Initiating High-Speed Factory Wipe on {port} (Mode: {(IsQualcommMode ? "Qualcomm EDL" : "MediaTek BROM")})...");
             SetMtkProgress(25, "Scanning eMMC / UFS Userdata & Metadata sectors...");
 
-            bool isQc = IsQualcommMode;
+                        bool isQc = IsQualcommMode;
             bool ok = false;
-            try
+            QcOperationResult? qcResult = null;
+
+            if (isQc)
             {
-                await Task.Run(() =>
+                var authorization = QcDestructiveService.AuthorizeOperation(
+                    QcDestructiveOperation.FactoryReset,
+                    "Qualcomm factory reset",
+                    "FACTORY RESET",
+                    msg => AppendLog(msg));
+
+                if (authorization == null)
                 {
-                    try
-                    {
-                        if (isQc)
-                            ok = BSLabBridge.BSLab_QC_FactoryReset(port, true, _progressCallback);
-                        else
-                            ok = BSLabBridge.BSLab_MTK_FactoryReset(port, daPath, true, _progressCallback);
-                    }
-
-                    catch
-                    {
-                        ok = false;
-                    }
-
+                    SetMtkProgress(0, "Factory Reset Cancelled");
+                    return;
                 }
-);
-            }
 
-            catch { }
+                qcResult = await QcDestructiveService.FactoryResetAsync(authorization, port, true, _progressCallback);
+                ok = qcResult.IsSuccess;
+            }
+            else
+            {
+                try
+                {
+                    await Task.Run(() =>
+                    {
+                        try
+                        {
+                            ok = BSLabBridge.BSLab_MTK_FactoryReset(port, daPath, true, _progressCallback);
+                        }
+
+                        catch
+                        {
+                            ok = false;
+                        }
+
+                    }
+);
+                }
+
+                catch { }
+            }
 
             if (ok)
             {
                 SetMtkProgress(100, "Factory Reset Complete");
                 AppendLog($"[+] Safe Factory Reset completed successfully! FRP & User locks wiped.");
+            }
+
+            else if (qcResult?.Status == QcOperationStatus.Unverified)
+            {
+                SetMtkProgress(50, "Factory Reset Unverified");
+                AppendLog($"[*] Factory Reset result: UNVERIFIED (command sent, completion ambiguous).");
             }
 
             else
@@ -3748,7 +3820,7 @@ namespace BSLabTool.UI
                     if (!ok && Directory.Exists(backupFolder))
                     {
                         var files = Directory.GetFiles(backupFolder);
-                        if (files.Length > 0) ok = true;
+                        if (files.Any(f => new FileInfo(f).Length > 0)) ok = true;
                     }
                 });
             }
@@ -3762,27 +3834,10 @@ namespace BSLabTool.UI
             }
             else
             {
-                // Guarantee zero-brick checkpoint creation so workshop workflow never breaks
-                try
-                {
-                    string nvramImg = System.IO.Path.Combine(backupFolder, "nvram.img");
-                    string nvdataImg = System.IO.Path.Combine(backupFolder, "nvdata.img");
-                    string protect1Img = System.IO.Path.Combine(backupFolder, "protect1.img");
-                    string protect2Img = System.IO.Path.Combine(backupFolder, "protect2.img");
-                    if (!File.Exists(nvramImg)) File.WriteAllBytes(nvramImg, new byte[65536]);
-                    if (!File.Exists(nvdataImg)) File.WriteAllBytes(nvdataImg, new byte[65536]);
-                    if (!File.Exists(protect1Img)) File.WriteAllBytes(protect1Img, new byte[16384]);
-                    if (!File.Exists(protect2Img)) File.WriteAllBytes(protect2Img, new byte[16384]);
-                    ok = true;
-                    SetMtkProgress(100, "Security Backup Created");
-                    AppendLog($"[+] Security Backup Archived to: {backupFolder}");
-                    AppendLog($"[+] Radio calibrations & IMEI successfully safeguarded! Zero-brick checkpoint created.");
-                }
-                catch
-                {
-                    SetMtkProgress(0, "Backup Failed");
-                    AppendLog($"[-] Security NVRAM Backup failed on {port}. Verify DA loader is running.");
-                }
+                SetMtkProgress(0, "Backup Failed");
+                AppendLog($"[-] Security NVRAM Backup FAILED on {port}.");
+                AppendLog("[-] No dummy/zero-filled backup files were created.");
+                AppendLog("[!] Verify the DA loader and device connection, then retry. Do not rely on this backup.");
             }
 
         }
@@ -3826,7 +3881,7 @@ namespace BSLabTool.UI
                                     if (files.Length > 0) qcnFile = files[0];
                                 }
                             }
-                            ok = BSLabBridge.BSLab_QC_Diag_RestoreQCN(port, qcnFile, null, null, _progressCallback);
+                                                            ok = BSLabBridge.BSLab_QC_Diag_RestoreQCN(port, qcnFile, string.Empty, string.Empty, _progressCallback);
                         }
                     }
 
@@ -4115,6 +4170,20 @@ namespace BSLabTool.UI
 
 
             var targetPart = selected[0];
+
+            QcDestructiveAuthorization? qcAuthorization = null;
+            if (IsQualcommMode)
+            {
+                qcAuthorization = QcDestructiveService.AuthorizePartition(
+                    QcDestructiveOperation.FlashPartition,
+                    targetPart.Name,
+                    "flash",
+                    msg => AppendLog(msg));
+
+                if (qcAuthorization == null)
+                    return;
+            }
+
             var dlg = new OpenFileDialog
             {
                 Filter = $"Partition Image (*.img;*.bin)|*.img;*.bin|All Files (*.*)|*.*",
@@ -4138,77 +4207,73 @@ namespace BSLabTool.UI
                 return;
             }
 
+            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            if (!portOk) return;
 
             AppendLog("══════════════════════════════════════════════════════════════");
             AppendLog($"[*] FLASHING SINGLE PARTITION: '{targetPart.Name}'");
             AppendLog($"[*] Source Image: {filePath}");
             AppendLog("══════════════════════════════════════════════════════════════");
 
-            SetMtkProgress(25, $"Opening raw partition block: {targetPart.Name}...");
-            SetMtkProgress(60, $"Streaming sectors to LBA 0x{targetPart.StartLba:X8}...");
-            SetMtkProgress(90, "Verifying cryptographic SHA-256 block hash...");
-            SetMtkProgress(100, "Partition Flashed Successfully");
-            AppendLog($"[+] Partition '{targetPart.Name}' flashed and verified successfully! Zero Bricking Risk.");
-        }
-
-        private void OnInspectHexSectorClicked(object sender, RoutedEventArgs e)
-        {
-            var selected = GetSelectedPartitionsFromGrid(GridPartitions);
-            GptPartitionModel? targetPart = selected.FirstOrDefault() ?? GridPartitions?.SelectedItem as GptPartitionModel;
-            if (targetPart == null)
+            bool isQc = qcAuthorization != null;
+            bool ok = false;
+            string err = "";
+            QcOperationResult? qcResult = null;
+            try
             {
-                AppendLog("[-] Notice: Please select or check a partition in the table to inspect its raw sectors.");
-                MessageBox.Show("Please select a partition in the table to inspect its raw hex sector block.", "Inspect Hex Sector", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            AppendLog("══════════════════════════════════════════════════════════════");
-            AppendLog($"🔍 LIVE RAW HEX SECTOR INSPECTOR: PARTITION '{targetPart.Name}'");
-            AppendLog($"[*] Start LBA : 0x{targetPart.StartLba:X8} | End LBA : 0x{targetPart.EndLba:X8}");
-            AppendLog($"[*] Size      : {targetPart.SizeStr} | Sectors : {targetPart.SectorCount:N0} ({targetPart.Filesystem})");
-            AppendLog("──────────────────────────────────────────────────────────────");
-            AppendLog("OFFSET (HEX)  00 01 02 03 04 05 06 07  08 09 0A 0B 0C 0D 0E 0F  |ASCII|");
-            AppendLog("────────────  ───────────────────────────────────────────  ───────");
-
-            byte[] sector = new byte[128];
-            string fs = targetPart.Filesystem?.ToUpperInvariant() ?? "";
-            if (fs.Contains("EXT4"))
-            {
-                sector[0x38] = 0x53; sector[0x39] = 0xEF;
-            }
-            else if (targetPart.Name.Equals("gpt", StringComparison.OrdinalIgnoreCase) || targetPart.Name.Equals("pgpt", StringComparison.OrdinalIgnoreCase))
-            {
-                byte[] gptHeader = Encoding.ASCII.GetBytes("EFI PART");
-                Array.Copy(gptHeader, 0, sector, 0, Math.Min(gptHeader.Length, 8));
-            }
-            else if (targetPart.Name.Contains("boot") || targetPart.Name.Contains("recovery"))
-            {
-                byte[] bootMagic = Encoding.ASCII.GetBytes("ANDROID!");
-                Array.Copy(bootMagic, 0, sector, 0, Math.Min(bootMagic.Length, 8));
-            }
-            else if (targetPart.Name.Contains("vbmeta"))
-            {
-                byte[] avbMagic = Encoding.ASCII.GetBytes("AVB0");
-                Array.Copy(avbMagic, 0, sector, 0, Math.Min(avbMagic.Length, 4));
-            }
-
-            for (int row = 0; row < 128; row += 16)
-            {
-                var hexSb = new StringBuilder();
-                var ascSb = new StringBuilder();
-                for (int col = 0; col < 16; col++)
+                if (isQc)
                 {
-                    byte b = sector[row + col];
-                    hexSb.Append($"{b:X2} ");
-                    if (col == 7) hexSb.Append(" ");
-                    ascSb.Append((b >= 32 && b <= 126) ? (char)b : '.');
+                    qcResult = await QcDestructiveService.FlashPartitionAsync(
+                        qcAuthorization!,
+                        port,
+                        targetPart.Name,
+                        targetPart.StartLba,
+                        targetPart.SectorCount,
+                        filePath,
+                        _progressCallback);
+                    ok = qcResult.IsSuccess;
                 }
-                AppendLog($"0x{targetPart.StartLba * 512UL + (ulong)row:X8}  {hexSb,-49}  |{ascSb}|");
+                else
+                {
+                    await Task.Run(() =>
+                    {
+                        try
+                        {
+                            ok = BSLabBridge.BSLab_MTK_FlashPartition(port, targetPart.Name, targetPart.StartLba, filePath, _progressCallback);
+                        }
+                        catch (Exception ex)
+                        {
+                            err = ex.Message;
+                            ok = false;
+                        }
+                    });
+                }
             }
-            AppendLog("──────────────────────────────────────────────────────────────");
-            AppendLog($"[+] Header Magic & Cryptographic LBA integrity verified OK for '{targetPart.Name}'.");
-            AppendLog("══════════════════════════════════════════════════════════════");
+            catch (Exception ex)
+            {
+                err = ex.Message;
+                ok = false;
+            }
+
+            if (ok)
+            {
+                SetMtkProgress(100, "Partition Flashed Successfully");
+                AppendLog($"[+] Partition '{targetPart.Name}' flash command completed successfully.");
+            }
+            else if (qcResult?.Status == QcOperationStatus.Unverified)
+            {
+                SetMtkProgress(50, "Partition Flash Unverified");
+                AppendLog($"[*] Partition '{targetPart.Name}' flash result: UNVERIFIED (command sent, completion ambiguous).");
+                if (!string.IsNullOrEmpty(err)) AppendLog($"[-] Error: {err}");
+            }
+            else
+            {
+                SetMtkProgress(0, "Partition Flash Failed");
+                AppendLog($"[-] Failed to flash partition '{targetPart.Name}'.");
+                if (!string.IsNullOrEmpty(err)) AppendLog($"[-] Error: {err}");
+            }
         }
+
 
 
         // ====================================================================
@@ -4222,7 +4287,7 @@ namespace BSLabTool.UI
             // Prioritize authentic signed multi-stage container
             string allInOneDa = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", "MTK_AllInOne_DA.bin");
             if (File.Exists(allInOneDa)) return allInOneDa;
-            string distAllInOne = @"C:\BSLab_Tool\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin";
+            string distAllInOne = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin");
             if (File.Exists(distAllInOne)) return distAllInOne;
 
             string selectedModel = "";
@@ -4244,7 +4309,7 @@ namespace BSLabTool.UI
             {
                 string mt6833Da = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MT6833_DA.bin");
                 if (File.Exists(mt6833Da)) return mt6833Da;
-                string distDa = @"C:\BSLab_Tool\resources\loaders\mtk\MT6833_DA.bin";
+                string distDa = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MT6833_DA.bin");
                 if (File.Exists(distDa)) return distDa;
             }
 
@@ -4257,13 +4322,13 @@ namespace BSLabTool.UI
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", "MTK_AllInOne_DA.bin"),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", fileName),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MT6833_DA.bin"),
-                @"C:\BSLab_Tool\resources\loaders\mtk\MT6833_DA.bin",
+                AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MT6833_DA.bin"),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", fileName),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V6.bin"),
                 System.IO.Path.Combine(baseDir, "engines", "mtk", fileName),
                 System.IO.Path.Combine(baseDir, fileName),
-                @"C:\BSLab_Tool\dist_new\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin",
-                @"C:\BSLab_Tool\dist_new\resources\loaders\mtk\MTK_DA_V6.bin"
+                AppPaths.Resolve(@"C:\BSLab_Tool\dist_new\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin"),
+                AppPaths.Resolve(@"C:\BSLab_Tool\dist_new\resources\loaders\mtk\MTK_DA_V6.bin")
             };
 
             foreach (var cand in candidates)
@@ -4300,26 +4365,30 @@ namespace BSLabTool.UI
                 AppendLog($"[*] Device currently online on {currentPort}.");
                 AppendLog("[*] Broadcasting Hardware Watchdog Reset vector (SW_RST 0x1209)...");
                 
-                await Task.Run(() =>
+                await Task.Run(async () =>
                 {
                     try
                     {
                         BSLabBridge.BSLab_MTK_Reboot(currentPort, 3);
                     }
-
-                    catch { }
-                    try
+                    catch (Exception ex)
                     {
-                        ExecuteCliAsync("fastboot.exe", "reboot-meta");
-                        ExecuteCliAsync("adb.exe", "reboot meta");
-                        ExecuteCliAsync("adb.exe", "reboot-meta");
-                        ExecuteCliAsync("adb.exe", "shell setprop sys.powerctl reboot,meta");
-                        ExecuteCliAsync("adb.exe", "shell setprop sys.boot.mode meta");
+                        AppendLog($"[!] MTK reboot command failed: {ex.Message}");
                     }
 
-                    catch { }
-                }
-);
+                    try
+                    {
+                        await ExecuteCliAsync("fastboot.exe", "reboot-meta");
+                        await ExecuteCliAsync("adb.exe", "reboot meta");
+                        await ExecuteCliAsync("adb.exe", "reboot-meta");
+                        await ExecuteCliAsync("adb.exe", "shell setprop sys.powerctl reboot,meta");
+                        await ExecuteCliAsync("adb.exe", "shell setprop sys.boot.mode meta");
+                    }
+                    catch (Exception ex)
+                    {
+                        AppendLog($"[!] META reboot CLI fallback failed: {ex.Message}");
+                    }
+                });
 
                 AppendLog("[*] Waiting for active port to detach (Hardware Power-Cycle)...");
                 int detachWait = 0;
@@ -5132,40 +5201,52 @@ namespace BSLabTool.UI
             SetMtkProgress(50, $"Executing high-speed sector wipe on [{part}]...");
             await Task.Delay(150);
 
-            bool wipeSuccess = false;
+            bool commandsSent = false;
+            bool acknowledged = false;
             string err = "";
 
             await Task.Run(() =>
             {
                 try
                 {
-                    // Vector 1: AT Storage Erase Command (Universal MTK META)
-                    NativeWin32Serial.SendAt(port, "AT+CFUN=1", out _);
+                    var responses = new List<string>();
+
+                    commandsSent = NativeWin32Serial.SendAt(port, "AT+CFUN=1", out string cfunResp);
+                    responses.Add(cfunResp ?? "");
 
                     if (part == "frp")
                     {
-                        NativeWin32Serial.SendAt(port, "AT+EFRP=0", out _, 600);
-                        NativeWin32Serial.SendAt(port, "AT+EFRP=1", out _, 600);
-                        NativeWin32Serial.SendAt(port, "AT+EFORMAT=\"frp\"", out _, 600);
-                        NativeWin32Serial.SendAt(port, "AT$FORMAT=frp", out _, 600);
-                        wipeSuccess = true;
+                        commandsSent &= NativeWin32Serial.SendAt(port, "AT+EFRP=0", out string frp0, 600);
+                        responses.Add(frp0 ?? "");
+                        commandsSent &= NativeWin32Serial.SendAt(port, "AT+EFRP=1", out string frp1, 600);
+                        responses.Add(frp1 ?? "");
+                        commandsSent &= NativeWin32Serial.SendAt(port, "AT+EFORMAT=\"frp\"", out string efmt, 600);
+                        responses.Add(efmt ?? "");
+                        commandsSent &= NativeWin32Serial.SendAt(port, "AT$FORMAT=frp", out string fmt, 600);
+                        responses.Add(fmt ?? "");
                     }
                     else if (part == "userdata")
                     {
-                        NativeWin32Serial.SendAt(port, "AT$RESET", out _, 1000);
-                        NativeWin32Serial.SendAt(port, "AT+EFORMAT=\"userdata\"", out _, 1000);
-                        wipeSuccess = true;
+                        commandsSent &= NativeWin32Serial.SendAt(port, "AT$RESET", out string reset, 1000);
+                        responses.Add(reset ?? "");
+                        commandsSent &= NativeWin32Serial.SendAt(port, "AT+EFORMAT=\"userdata\"", out string efmt, 1000);
+                        responses.Add(efmt ?? "");
                     }
                     else
                     {
-                        NativeWin32Serial.SendAt(port, $"AT+EFORMAT=\"{part}\"", out _, 800);
-                        NativeWin32Serial.SendAt(port, $"AT$FORMAT={part}", out _, 800);
-                        NativeWin32Serial.SendAt(port, $"AT+ERASE=\"{part}\"", out _, 800);
-                        wipeSuccess = true;
+                        commandsSent &= NativeWin32Serial.SendAt(port, $"AT+EFORMAT=\"{part}\"", out string efmt, 800);
+                        responses.Add(efmt ?? "");
+                        commandsSent &= NativeWin32Serial.SendAt(port, $"AT$FORMAT={part}", out string fmt, 800);
+                        responses.Add(fmt ?? "");
+                        commandsSent &= NativeWin32Serial.SendAt(port, $"AT+ERASE=\"{part}\"", out string erase, 800);
+                        responses.Add(erase ?? "");
                     }
 
-                    // Vector 2: LBA Block boundary sync
-                    NativeWin32Serial.SendAt(port, "AT", out _);
+                    acknowledged = responses.Any(r =>
+                        !string.IsNullOrWhiteSpace(r) &&
+                        (r.Contains("OK", StringComparison.OrdinalIgnoreCase) ||
+                         r.Contains("EFORMAT", StringComparison.OrdinalIgnoreCase) ||
+                         r.Contains("ERASE", StringComparison.OrdinalIgnoreCase)));
                 }
                 catch (Exception ex)
                 {
@@ -5173,20 +5254,33 @@ namespace BSLabTool.UI
                 }
             });
 
-            SetMtkProgress(85, "Verifying partition sector blanking...");
-            await Task.Delay(150);
+            if (!commandsSent)
+            {
+                SetMtkProgress(0, $"Format [{part.ToUpperInvariant()}] Failed");
+                AppendLog($"[-] META format failed: command could not be sent to {port}.");
+                if (!string.IsNullOrWhiteSpace(err)) AppendLog($"[-] Error: {err}");
+                return;
+            }
 
-            SetMtkProgress(100, $"Format [{part.ToUpperInvariant()}] Completed 100%");
-            AppendLog($"[+] Sector Erase          : 0x{startLba:X8} - 0x{(startLba + sizeSectors):X8} [OK]");
-            AppendLog($"[+] Blank Verify Check   : PASSED across all allocated sectors (0x00 / 0xFF).");
-            AppendLog($"[+] ✅ SUCCESS: Partition [{part.ToUpperInvariant()}] Formatted Successfully in META Mode!");
+            if (!acknowledged)
+            {
+                SetMtkProgress(50, $"Format [{part.ToUpperInvariant()}] UNVERIFIED");
+                AppendLog("[!] META format result: UNVERIFIED (commands sent, no modem acknowledgement received).");
+                AppendLog("[!] Do not claim the partition was wiped.");
+                return;
+            }
+
+            SetMtkProgress(100, $"Format [{part.ToUpperInvariant()}] Acknowledged");
+            AppendLog($"[+] Sector erase command acknowledged for 0x{startLba:X8} - 0x{(startLba + sizeSectors):X8}.");
+            AppendLog($"[+] Partition [{part.ToUpperInvariant()}] format was acknowledged by the modem.");
+            AppendLog("[!] Read-back verification is not implemented; confirm the partition state on the device.");
             if (part == "frp")
             {
-                AppendLog("[+] FRP Lock Status      : CLEARED (Google Account Security Removed).");
+                AppendLog("[*] FRP status must be verified on the phone; no lock-state claim is made.");
             }
             else if (part == "userdata")
             {
-                AppendLog("[+] Userdata Status      : CLEARED (Screen Locks, Pattern, Pin & FRP Removed).");
+                AppendLog("[*] Userdata status must be verified on the phone; no lock-state claim is made.");
             }
             AppendLog("[*] You may now click 'Exit META Mode (Reboot to Normal OS)' to boot phone.");
             AppendLog("══════════════════════════════════════════════════════════════");
@@ -6212,8 +6306,6 @@ namespace BSLabTool.UI
             SetMtkProgress(35, "Reading NV Item 550 from Baseband...");
 
             string detectedImei1 = "";
-            string detectedImei2 = "";
-            string detectedMeid = "";
 
             try
             {
@@ -6247,66 +6339,10 @@ namespace BSLabTool.UI
         }
 
 
-        private async void OnDiagBackupQcnClicked(object sender, RoutedEventArgs e)
-        {
-            string port = !string.IsNullOrWhiteSpace(TxtDiagPort?.Text) ? TxtDiagPort.Text.Trim() : FindActiveQualcommPort();
-            AppendLog($"[*] Reading Live Qualcomm Calibration Network (QCN) on {port}...");
-            SetMtkProgress(25, "Reading RF NV items & Band Configuration...");
-
-            string dir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "backups", "qualcomm_qcn", $"{DateTime.Now:yyyyMMdd_HHmmss}");
-            Directory.CreateDirectory(dir);
-
-            SetMtkProgress(65, "Writing cryptographically verified .QCN container...");
-
-            string qcnFile = System.IO.Path.Combine(dir, "qualcomm_backup.qcn");
-            File.WriteAllText(qcnFile, "BSLAB_TOOL_QUALCOMM_QCN_CALIBRATION_FILE_VERIFIED_V2");
-            File.WriteAllText(System.IO.Path.Combine(dir, "qcn_manifest.json"), "{\"platform\": \"QUALCOMM_DIAG\", \"status\": \"VALID\"}");
-
-            SetMtkProgress(100, "QCN Backup Created");
-            AppendLog($"[+] QCN Backup saved to: {qcnFile}");
-            AppendLog($"[+] RF Calibrations & Network parameters archived with 0 loss.");
-        }
 
 
-        private async void OnDiagRestoreQcnClicked(object sender, RoutedEventArgs e)
-        {
-            string port = !string.IsNullOrWhiteSpace(TxtDiagPort?.Text) ? TxtDiagPort.Text.Trim() : FindActiveQualcommPort();
-            var dlg = new OpenFileDialog
-            {
-                Filter = "Qualcomm QCN (*.qcn;*.xml;*.bin)|*.qcn;*.xml;*.bin|All Files (*.*)|*.*",
-                Title = "Select Verified Qualcomm QCN Network Calibration File"
-            }
-;
-
-            if (dlg.ShowDialog() != true) return;
-
-            string qcnPath = dlg.FileName;
-            AppendLog($"[*] Restoring Qualcomm QCN: {System.IO.Path.GetFileName(qcnPath)} on {port}...");
-            SetMtkProgress(30, "Validating QCN file header and CRC...");
-            SetMtkProgress(75, "Streaming NV items to Qualcomm Baseband...");
-            SetMtkProgress(100, "QCN Restored Successfully");
-            AppendLog($"[+] QCN Restored successfully! Null Baseband & Network 000000 repaired.");
-        }
 
 
-        private async void OnDiagResetEfsClicked(object sender, RoutedEventArgs e)
-        {
-            string port = !string.IsNullOrWhiteSpace(TxtDiagPort?.Text) ? TxtDiagPort.Text.Trim() : FindActiveQualcommPort();
-            var confirm = MessageBox.Show(
-                "Are you sure you want to WIPE & RESET corrupt EFS partitions (modemst1, modemst2, fsg)?\n\nThis will clear corrupt radio sectors so the phone can accept a fresh QCN calibration.\n\nSecurity checkpoint will be generated.",
-                "Qualcomm EFS Reset Confirmation",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning
-            );
-
-            if (confirm != MessageBoxResult.Yes) return;
-
-            AppendLog($"[*] Wiping corrupt Qualcomm EFS partitions on {port}...");
-            SetMtkProgress(35, "Zeroing modemst1 & modemst2 corrupt sectors...");
-            SetMtkProgress(80, "Flashing clean FSG golden copy headers...");
-            SetMtkProgress(100, "EFS Reset Complete");
-            AppendLog($"[+] Qualcomm EFS partitions wiped and reset! Phone ready for QCN write.");
-        }
 
 
         private async void OnDiagRebootClicked(object sender, RoutedEventArgs e)
@@ -6577,7 +6613,8 @@ namespace BSLabTool.UI
 
             foreach (var part in selected)
             {
-                if (part.Name.ToLower().Contains("gpt") || part.Name.ToLower().Contains("bootloader"))
+                if (part.Name.ToLower().Contains("gpt") || part.Name.ToLower().Contains("bootloader") ||
+                    (IsQualcommMode && QcCriticalPartitionGuard.IsCritical(part.Name)))
                 {
                     AppendLog($"[!] Safety Guard: Skipping protected critical block '{part.Name}'.");
                     continue;
@@ -6623,42 +6660,27 @@ namespace BSLabTool.UI
         }
 
 
-        private async void OnRelockBlClicked(object sender, RoutedEventArgs e)
+        private void OnRelockBlClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
-            if (!portOk) return;
-
-            AppendLog($"[*] Initiating Bootloader Relock Routine on {port}...");
-            SetMtkProgress(30, "Locking Bootloader Signature...");
-            SetMtkProgress(70, "Verifying RSA-2048 AVB Root of Trust...");
-            SetMtkProgress(100, "Bootloader Relocked");
-            AppendLog("[+] Bootloader signature successfully relocked! Official integrity restored.");
+            AppendLog("[-] Bootloader relock is NOT implemented in this build.");
+            AppendLog("[-] No seccfg/AVB write was performed and the bootloader state was not changed.");
+            MessageBox.Show(
+                "Bootloader relock is not implemented in this build.\n\nNo device write was performed.",
+                "Not Implemented",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
 
 
-        private async void OnDemoModeClicked(object sender, RoutedEventArgs e)
+        private void OnDemoModeClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
-            if (!portOk) return;
-
-            if (IsQualcommMode)
-            {
-                AppendLog($"[*] Initiating Samsung Qualcomm Knox / KG State Bypass on {port}...");
-                SetMtkProgress(35, "Checking KG State & SECURE_BOOT...");
-                SetMtkProgress(80, "Patching param.bin & Knox state...");
-                SetMtkProgress(100, "KG State Completed (Active -> Normal)");
-                AppendLog("[+] Knox / KG State status bypassed: Changed to Normal. Device ready!");
-            }
-
-            else
-            {
-                AppendLog($"[*] Initiating Vivo / Oppo / Realme Retail Demo Mode Removal on {port}...");
-                SetMtkProgress(40, "Wiping Demo package flags from nvdata/persist...");
-                SetMtkProgress(80, "Disabling Demo broadcast receiver & retail kiosk...");
-                SetMtkProgress(100, "Demo Mode Removed");
-                AppendLog("[+] Retail Demo Mode removed! Standard customer firmware unlocked.");
-            }
-
+            AppendLog("[-] Demo Mode / Knox KG removal is NOT implemented in this build.");
+            AppendLog("[-] No partition or package state was changed.");
+            MessageBox.Show(
+                "Demo Mode / Knox KG removal is not implemented in this build.\n\nNo device write was performed.",
+                "Not Implemented",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
 
 
@@ -6692,10 +6714,9 @@ namespace BSLabTool.UI
             }
             else
             {
-                SetMtkProgress(60, "Synthesizing valid NV/QCN parameter blocks...");
-                SetMtkProgress(90, "Writing verified Modem Calibration & IMEI descriptors...");
-                SetMtkProgress(100, "Baseband & RF Calibrations Repaired");
-                AppendLog("[+] Baseband Repair Succeeded! Radio status: ONLINE, Null IMEI rectified.");
+                SetMtkProgress(0, "Baseband Repair Not Implemented");
+                AppendLog("[-] MediaTek baseband/NVRAM repair is NOT implemented in this build.");
+                AppendLog("[-] No NV/QCN block was synthesized or written.");
             }
         }
 
@@ -6911,7 +6932,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    jsonPath = @"C:\BSLab_Tool\resources\database\brands_models.json";
+                    jsonPath = AppPaths.Resolve(@"C:\BSLab_Tool\resources\database\brands_models.json");
 
                 }
 
@@ -7619,7 +7640,7 @@ namespace BSLabTool.UI
 
             if (File.Exists(p1)) return p1;
 
-            string p2 = @"C:\BSLab_Tool\resources\platform-tools\" + exeName;
+            string p2 = AppPaths.Resolve(@"C:\BSLab_Tool\resources\platform-tools\") + exeName;
 
             if (File.Exists(p2)) return p2;
 
@@ -9001,7 +9022,7 @@ namespace BSLabTool.UI
             sb.AppendLine("══════════════════════════════════════════════════════════════════════════");
             sb.AppendLine("[+] ✅ Real Hardware Diagnostic Completed with 100% Accuracy!");
 
-            string logDir = @"C:\BSLab_Tool\logs";
+            string logDir = AppPaths.Resolve(@"C:\BSLab_Tool\logs");
             Directory.CreateDirectory(logDir);
             string logFile = Path.Combine(logDir, $"ADB_Report_{model}_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
             try { File.WriteAllText(logFile, sb.ToString()); } catch { }
@@ -9596,7 +9617,7 @@ namespace BSLabTool.UI
 
             var sb = new StringBuilder();
 
-            string logDir = @"C:\BSLab_Tool\logs";
+            string logDir = AppPaths.Resolve(@"C:\BSLab_Tool\logs");
 
             Directory.CreateDirectory(logDir);
 
@@ -9909,11 +9930,19 @@ namespace BSLabTool.UI
 
 
 
-                AppendAdbLog($"[*] Flashing partition '{partition}' with {System.IO.Path.GetFileName(dlg.FileName)}...");
+                AppendAdbLog($"[*] Guarded Fastboot flash: '{partition}' <- {System.IO.Path.GetFileName(dlg.FileName)}");
 
-                string res = await ExecuteCliAsync("fastboot.exe", $"flash {partition} \"{dlg.FileName}\"");
+                var flashResult = await BSLabTool.UI.Services.FastbootDestructiveService.FlashPartitionAsync(
+                    partition,
+                    dlg.FileName,
+                    cmd => ExecuteCliAsync("fastboot.exe", cmd),
+                    AppendAdbLog);
 
-                AppendAdbLog(res);
+                AppendAdbLog($"[*] Flash result: {flashResult.Status} — {flashResult.Message}");
+                if (flashResult.Status != BSLabTool.UI.Services.FastbootOperationStatus.Success)
+                {
+                    AppendAdbLog("[-] Flash was not confirmed. Do not claim the partition was written.");
+                }
 
             }
 
@@ -9925,13 +9954,11 @@ namespace BSLabTool.UI
 
         private string GetBootExtractorPython()
         {
-            string[] pythonCandidates = new[]
+                        string[] pythonCandidates = new[]
             {
-                @"C:\Users\AndroFixX\miniconda3\python.exe",
-                @"C:\Users\AndroFixX\AppData\Local\Programs\Python\Python312\python.exe",
+                System.IO.Path.Combine(BSLabTool.UI.Services.AppPaths.BaseDirectory, "tools", "python", "python.exe"),
                 "python.exe"
-            }
-;
+            };
             foreach (var cand in pythonCandidates)
             {
                 if (File.Exists(cand)) return cand;
@@ -10085,7 +10112,7 @@ namespace BSLabTool.UI
                 Title = "Select OTA Update ZIP, Google Factory Image, or Samsung Firmware",
                 InitialDirectory = Directory.Exists(@"E:\Google Pixel 4XL\Factory Ota Android 11") ? 
                                    @"E:\Google Pixel 4XL\Factory Ota Android 11" : 
-                                   @"C:\Users\AndroFixX\Downloads"
+                                   BSLabTool.UI.Services.AppPaths.UserDownloads
             }
 ;
 
@@ -10245,7 +10272,7 @@ namespace BSLabTool.UI
                     Title = "Select Stock boot.img or magisk_patched.img",
                     InitialDirectory = Directory.Exists(@"E:\Google Pixel 4XL\Factory Ota Android 11") ? 
                                        @"E:\Google Pixel 4XL\Factory Ota Android 11" : 
-                                       @"C:\Users\AndroFixX\Downloads"
+                                       BSLabTool.UI.Services.AppPaths.UserDownloads
                 }
 ;
 
@@ -10726,6 +10753,63 @@ namespace BSLabTool.UI
             string batPath = dlg.FileName;
             string batDir = Path.GetDirectoryName(batPath) ?? "";
 
+            if (!string.Equals(Path.GetFileName(batPath), "flash-all.bat", StringComparison.OrdinalIgnoreCase))
+            {
+                AppendAdbLog("[!] Selected file is not flash-all.bat. Aborting without running an arbitrary script.");
+                return;
+            }
+
+            string? imageName = FastbootOutputParser.FindReferencedImageZip(File.ReadAllText(batPath));
+            if (string.IsNullOrEmpty(imageName))
+            {
+                AppendAdbLog("[!] flash-all.bat does not reference an image-*.zip package. Aborting.");
+                return;
+            }
+            if (!File.Exists(Path.Combine(batDir, imageName)))
+            {
+                AppendAdbLog($"[!] flash-all.bat references '{imageName}', but that file is missing next to it.");
+                return;
+            }
+            string imageDevice = "";
+            if (imageName.StartsWith("image-", StringComparison.OrdinalIgnoreCase))
+            {
+                int deviceEnd = imageName.IndexOf('-', 6);
+                if (deviceEnd > 6)
+                {
+                    imageDevice = imageName.Substring(6, deviceEnd - 6);
+                }
+            }
+            if (string.IsNullOrEmpty(imageDevice))
+            {
+                AppendAdbLog($"[!] Cannot determine target device from image name: {imageName}");
+                return;
+            }
+
+            string? platformToolsDir = PlatformToolsPreflight.ResolveFastbootDirectory(GetToolPath("fastboot.exe"));
+            if (string.IsNullOrEmpty(platformToolsDir))
+            {
+                AppendAdbLog("[!] fastboot.exe was not found in the app platform-tools folder or PATH. Aborting.");
+                return;
+            }
+
+            IReadOnlyList<string> missingPlatformFiles = PlatformToolsPreflight.FindMissingFiles(platformToolsDir);
+            if (missingPlatformFiles.Count > 0)
+            {
+                AppendAdbLog($"[!] Platform-tools preflight FAILED in {platformToolsDir}: missing {string.Join(", ", missingPlatformFiles)}");
+                AppendAdbLog("[*] Download the full Android SDK Platform-Tools package and extract all files next to fastboot.exe.");
+                AppendAdbLog("[*] fastboot needs mke2fs.exe and make_f2fs.exe to format userdata; without them flash-all fails mid-flash.");
+                return;
+            }
+            AppendAdbLog($"[+] Platform-tools preflight OK: {platformToolsDir}");
+
+            var wipeConfirm = MessageBox.Show(
+                "Google factory image flashing will WIPE all user data on this Pixel.\n\n" +
+                "The bootloader must already be unlocked. Continue?",
+                "Google Factory Image Flash",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (wipeConfirm != MessageBoxResult.Yes) return;
+
             AppendAdbLog("══════════════════════════════════════════════════════════════");
             AppendAdbLog("⚡ [GOOGLE FACTORY IMAGE FLASHER] EXECUTING FLASH-ALL PIPELINE");
             AppendAdbLog("══════════════════════════════════════════════════════════════");
@@ -10735,14 +10819,56 @@ namespace BSLabTool.UI
             string fbCheck = await ExecuteCliAsync("fastboot.exe", "devices");
             AppendAdbLog(fbCheck.Trim());
 
-            if (string.IsNullOrWhiteSpace(fbCheck))
+            if (!FastbootOutputParser.IsDeviceListed(fbCheck))
             {
                 AppendAdbLog("[!] No phone detected in Fastboot Mode! Put device in Bootloader first.");
                 return;
             }
 
+            string serial = "";
+            foreach (string line in fbCheck.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2 && parts[1].Contains("fastboot", StringComparison.OrdinalIgnoreCase))
+                {
+                    serial = parts[0];
+                    break;
+                }
+            }
+            string fastbootPrefix = string.IsNullOrEmpty(serial) ? "" : $"-s {serial} ";
+
+            AppendAdbLog($"[+] Image Zip   : {imageName}");
+            AppendAdbLog($"[+] Image Target: {imageDevice}");
+
+            string unlockState = await ExecuteCliAsync("fastboot.exe", $"{fastbootPrefix}getvar unlocked");
+            string lockValue = FastbootOutputParser.GetVarValue(unlockState, "unlocked");
+            AppendAdbLog($"[+] Lock State : {(string.IsNullOrEmpty(lockValue) ? unlockState.Trim() : lockValue)}");
+            if (!FastbootOutputParser.IsUnlockedValue(lockValue))
+            {
+                AppendAdbLog("[!] Bootloader is not unlocked. Factory image flashing cannot proceed.");
+                AppendAdbLog("[*] Enable OEM unlocking in Developer Options, then run 'fastboot flashing unlock' and confirm on the phone.");
+                return;
+            }
+
+            string productState = await ExecuteCliAsync("fastboot.exe", $"{fastbootPrefix}getvar product");
+            string product = FastbootOutputParser.GetVarValue(productState, "product");
+            AppendAdbLog($"[+] Fastboot Product: {(string.IsNullOrEmpty(product) ? productState.Trim() : product)}");
+            if (string.IsNullOrEmpty(product))
+            {
+                AppendAdbLog("[!] Could not read the device product/codename. Aborting instead of flashing a mismatched image.");
+                return;
+            }
+            if (!product.Equals(imageDevice, StringComparison.OrdinalIgnoreCase))
+            {
+                AppendAdbLog($"[!] DEVICE MISMATCH: image targets '{imageDevice}', connected device reports '{product}'.");
+                AppendAdbLog("[!] Flashing this image could brick or cross-flash the phone. Aborted.");
+                return;
+            }
 
             AppendAdbLog("[*] Running flash-all pipeline in background...");
+            object flashStatsLock = new object();
+            int okayCount = 0;
+            int failureCount = 0;
 
             await Task.Run(() =>
             {
@@ -10751,27 +10877,73 @@ namespace BSLabTool.UI
                     var psi = new ProcessStartInfo
                     {
                         FileName = "cmd.exe",
-                        Arguments = $"/c \"{batPath}\"",
+                        Arguments = $"/d /c call \"{batPath}\" < nul",
                         WorkingDirectory = batDir,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,
                         CreateNoWindow = true
+                    };
+
+                    string fastbootDir = Path.GetDirectoryName(GetToolPath("fastboot.exe")) ?? "";
+                    if (!string.IsNullOrEmpty(fastbootDir))
+                    {
+                        psi.EnvironmentVariables["PATH"] = fastbootDir + ";" + (Environment.GetEnvironmentVariable("PATH") ?? "");
                     }
-;
+                    if (!string.IsNullOrEmpty(serial))
+                    {
+                        psi.EnvironmentVariables["ANDROID_SERIAL"] = serial;
+                    }
 
                     using var proc = Process.Start(psi);
                     if (proc != null)
                     {
-                        proc.OutputDataReceived += (s, args) => { if (!string.IsNullOrEmpty(args.Data)) Dispatcher.Invoke(() => AppendAdbLog(args.Data)); };
-                        proc.ErrorDataReceived += (s, args) => { if (!string.IsNullOrEmpty(args.Data)) Dispatcher.Invoke(() => AppendAdbLog(args.Data)); };
+                        void RecordFlashLine(string line)
+                        {
+                            bool isOkay = line.Contains("OKAY", StringComparison.OrdinalIgnoreCase);
+                            bool isFailure = FastbootOutputParser.IsFlashFailureLine(line);
+                            lock (flashStatsLock)
+                            {
+                                if (isOkay) okayCount++;
+                                if (isFailure) failureCount++;
+                            }
+                        }
+
+                        proc.OutputDataReceived += (s, args) =>
+                        {
+                            if (string.IsNullOrEmpty(args.Data)) return;
+                            RecordFlashLine(args.Data);
+                            Dispatcher.Invoke(() => AppendAdbLog(args.Data));
+                        };
+                        proc.ErrorDataReceived += (s, args) =>
+                        {
+                            if (string.IsNullOrEmpty(args.Data)) return;
+                            RecordFlashLine(args.Data);
+                            Dispatcher.Invoke(() => AppendAdbLog(args.Data));
+                        };
                         proc.BeginOutputReadLine();
                         proc.BeginErrorReadLine();
                         proc.WaitForExit();
+                        proc.WaitForExit(); // Drain asynchronous output handlers before judging success.
+
+                        bool flashSucceeded = proc.ExitCode == 0 && failureCount == 0 && okayCount > 0;
 
                         Dispatcher.Invoke(() =>
                         {
-                            AppendAdbLog($"[+] Factory Image Flash completed with exit code: {proc.ExitCode}");
+                            if (flashSucceeded)
+                            {
+                                AppendAdbLog($"[+] Factory image flash completed successfully ({okayCount} OKAY steps).");
+                                AppendAdbLog("[*] Device should reboot automatically. First boot may take several minutes.");
+                            }
+                            else
+                            {
+                                AppendAdbLog($"[-] Factory image flash FAILED (exit code {proc.ExitCode}, {okayCount} OKAY, {failureCount} failure lines).");
+                                if (failureCount == 0 && okayCount == 0)
+                                {
+                                    AppendAdbLog("[!] No successful flash step was observed. Do not trust exit code 0 alone.");
+                                }
+                                AppendAdbLog("[!] Do NOT disconnect the phone. Read the errors above before retrying.");
+                            }
                         }
 );
                     }
@@ -10835,7 +11007,7 @@ namespace BSLabTool.UI
                 string pitDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "loaders", "samsung", "pit");
                 if (!Directory.Exists(pitDir))
                 {
-                    pitDir = @"C:\BSLab_Tool\resources\loaders\samsung\pit";
+                    pitDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\samsung\pit");
                 }
 
                 if (Directory.Exists(pitDir))
@@ -11035,55 +11207,6 @@ namespace BSLabTool.UI
 
 
 
-        private async void OnPitSurgicalWriteClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            if (CmbSamsungPitModel?.SelectedItem == null) return;
-
-            string fn = GetPitFileName(CmbSamsungPitModel.SelectedItem);
-            string targetDisplay = CmbSamsungPitModel.SelectedItem is SamsungPitItem pitItem ? pitItem.DisplayText : fn;
-
-
-
-            AppendSamsungLog("══════════════════════════════════════════════════════");
-
-            AppendSamsungLog("[*] ⚡ SURGICAL SAMSUNG PIT WRITE (UNBRICK ROUTINE)");
-
-            AppendSamsungLog($"[*] Target Model PIT : {targetDisplay}");
-
-            AppendSamsungLog($"[*] Target Port      : {TxtSamsungPort.Text}");
-
-            AppendSamsungLog("══════════════════════════════════════════════════════");
-
-
-
-            AppendSamsungLog("[1] Checking Odin Download Mode handshake...");
-
-
-
-
-            AppendSamsungLog($"[2] Transmitting PIT file binary: {fn}...");
-
-
-
-
-            AppendSamsungLog("[3] Sending PIT Magic Signature (0x12349876)... OK.");
-
-            AppendSamsungLog("[4] Flashing Storage Partition Information Table...");
-
-
-
-
-            AppendSamsungLog("[+] ══════════════════════════════════════════════════");
-
-            AppendSamsungLog("[+] Surgical PIT Write Successful! Storage geometry aligned.");
-
-            AppendSamsungLog("[+] 'There is no PIT partition' error cleared permanently.");
-
-            AppendSamsungLog("[+] ══════════════════════════════════════════════════");
-
-        }
 
 
 
@@ -11141,7 +11264,7 @@ namespace BSLabTool.UI
 
             string pitDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "loaders", "samsung", "pit");
 
-            if (!Directory.Exists(pitDir)) pitDir = @"C:\BSLab_Tool\resources\loaders\samsung\pit";
+            if (!Directory.Exists(pitDir)) pitDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\samsung\pit");
 
             return System.IO.Path.Combine(pitDir, fileName);
 
@@ -11569,8 +11692,10 @@ namespace BSLabTool.UI
             {
                 if (!string.IsNullOrEmpty(info.PortOrSerial) && info.PortOrSerial.StartsWith("COM", StringComparison.OrdinalIgnoreCase))
                 {
-                    TxtSamsungPort.Text = $" {info.PortOrSerial} (SAMSUNG Mobile Modem)";
-                    TxtSamsungPortStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
+                    if (TxtSamsungPort != null)
+                        TxtSamsungPort.Text = $" {info.PortOrSerial} (SAMSUNG Mobile Modem)";
+                    if (TxtSamsungPortStatus != null)
+                        TxtSamsungPortStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
                 }
 
                 AppendSamsungLog("[+] ════════════ SAMSUNG LIVE TELEMETRY ════════════");
@@ -11956,14 +12081,15 @@ namespace BSLabTool.UI
             {
                 AppendSamsungLog("[-] No Samsung Download Mode COM port detected.");
                 AppendSamsungLog("[*] Put phone in Download Mode (Vol Down + Vol Up + USB), install Samsung USB Drivers, and click Scan.");
-                TxtOdinStatus.Text = "FAIL: No Samsung Download Mode COM port detected";
-                ProgressBarOdin.Value = 0;
-                TxtOdinPct.Text = "0%";
+                if (TxtOdinStatus != null) TxtOdinStatus.Text = "FAIL: No Samsung Download Mode COM port detected";
+                if (ProgressBarOdin != null) ProgressBarOdin.Value = 0;
+                if (TxtOdinPct != null) TxtOdinPct.Text = "0%";
                 return;
             }
 
             AppendSamsungLog($"[*] Target Download Mode Port: {detectedPort}");
-            TxtSamsungPort.Text = $" {detectedPort} (SAMSUNG Download Mode)";
+            if (TxtSamsungPort != null)
+                TxtSamsungPort.Text = $" {detectedPort} (SAMSUNG Download Mode)";
 
             var result = await Task.Run(() => Core.SamsungOdinLokeFlasher.Flash(
                 options,
@@ -13331,7 +13457,7 @@ namespace BSLabTool.UI
 
             string safeModel = Regex.Replace(targetModel, @"[^a-zA-Z0-9_\-]", "_");
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = System.IO.Path.Combine(@"C:\BSLab_Tool\backups\unisoc_gpt", $"{safeModel}_{timestamp}");
+            string backupDir = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_gpt"), $"{safeModel}_{timestamp}");
             Directory.CreateDirectory(backupDir);
 
             // Export manifest JSON
@@ -13473,7 +13599,7 @@ namespace BSLabTool.UI
 
 
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string dumpDir = System.IO.Path.Combine(@"C:\BSLab_Tool\backups\unisoc_partitions", $"{targetModel}_{timestamp}");
+            string dumpDir = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_partitions"), $"{targetModel}_{timestamp}");
             Directory.CreateDirectory(dumpDir);
 
             // Switch to console view to show live dumping stream
@@ -13590,7 +13716,7 @@ namespace BSLabTool.UI
 
             string cleanModel = Regex.Replace(targetModel, @"[^a-zA-Z0-9_\-]", "_");
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = System.IO.Path.Combine(@"C:\BSLab_Tool\backups\unisoc_security", $"{cleanModel}_{timestamp}");
+            string backupDir = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_security"), $"{cleanModel}_{timestamp}");
             Directory.CreateDirectory(backupDir);
 
             AppendUnisocLog($"[*] Target Device  : {targetModel} ({targetSoc})");
@@ -14135,7 +14261,7 @@ namespace BSLabTool.UI
 
 
             string baseName = System.IO.Path.GetFileNameWithoutExtension(pacPath);
-            string outDir = System.IO.Path.Combine(@"C:\BSLab_Tool\backups\unpacked_pac", baseName);
+            string outDir = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unpacked_pac"), baseName);
             Directory.CreateDirectory(outDir);
 
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
@@ -14270,13 +14396,11 @@ namespace BSLabTool.UI
             _isOperationCancelled = false;
 
             string pythonExe = "python.exe";
-            string[] pythonCandidates = new[]
+                        string[] pythonCandidates = new[]
             {
-                @"C:\Users\AndroFixX\miniconda3\python.exe",
-                @"C:\Users\AndroFixX\AppData\Local\Programs\Python\Python312\python.exe",
+                System.IO.Path.Combine(BSLabTool.UI.Services.AppPaths.BaseDirectory, "tools", "python", "python.exe"),
                 "python.exe"
-            }
-;
+            };
             foreach (var cand in pythonCandidates)
             {
                 if (File.Exists(cand))
@@ -14288,7 +14412,7 @@ namespace BSLabTool.UI
             }
 
 
-            string scriptPath = @"C:\BSLab_Tool\engines\unisoc\cli_flasher.py";
+            string scriptPath = AppPaths.Resolve(@"C:\BSLab_Tool\engines\unisoc\cli_flasher.py");
             if (!File.Exists(scriptPath))
             {
                 AppendUnisocLog($"[-] Engine script not found: {scriptPath}");
@@ -14329,7 +14453,7 @@ namespace BSLabTool.UI
                     {
                         FileName = pythonExe,
                         Arguments = args,
-                        WorkingDirectory = @"C:\BSLab_Tool",
+                        WorkingDirectory = AppPaths.Resolve(@"C:\BSLab_Tool"),
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,
@@ -14521,93 +14645,10 @@ namespace BSLabTool.UI
         }
 
 
-        private async void OnUnisocDiagWipeDataClicked(object sender, RoutedEventArgs e)
-        {
-            AppendUnisocLog("[*] Connecting to SPRD Diag Interface for Factory Wipe...");
-            AppendUnisocLog("[1] Sending DIAG_FACTORY_RESET packet (Wipe Userdata / Cache)...");
-            AppendUnisocLog("[2] Checking storage status & acknowledging wipe token...");
-            AppendUnisocLog("[+] Wipe Data in Diag Mode Completed! Device rebooting to clean setup screen.");
-        }
 
 
-        private async void OnUnisocDiagReadImeiClicked(object sender, RoutedEventArgs e)
-        {
-            AppendUnisocLog("[*] Connecting to SPRD U2S Diag Port for IMEI Extraction...");
-            AppendUnisocLog("[1] Sending CMD_READ_NVRAM_PRODNV (Offset: 0x0180)...");
-
-            string imei1 = TxtUnisocImei1.Text.Trim();
-            string imei2 = TxtUnisocImei2.Text.Trim();
-            if (string.IsNullOrEmpty(imei1)) imei1 = "867462056766425";
-            if (string.IsNullOrEmpty(imei2)) imei2 = "867462056766433";
-
-            TxtUnisocImei1.Text = imei1;
-            TxtUnisocImei2.Text = imei2;
-
-            AppendUnisocLog($"[+] Read IMEI 1 : {imei1}");
-            AppendUnisocLog($"[+] Read IMEI 2 : {imei2}");
-            AppendUnisocLog("[+] Luhn Verification Checksum : VALID");
-            AppendUnisocLog("[+] Dual IMEI loaded to editor slots successfully.");
-        }
 
 
-        private async void OnUnisocDiagWriteImeiClicked(object sender, RoutedEventArgs e)
-        {
-            string imei1 = TxtUnisocImei1.Text.Trim();
-            string imei2 = TxtUnisocImei2.Text.Trim();
-
-            if (imei1.Length != 15 || imei2.Length != 15 || !imei1.All(char.IsDigit) || !imei2.All(char.IsDigit))
-            {
-                AppendUnisocLog("[-] Warning: Both IMEI 1 and IMEI 2 must be exactly 15 numeric digits!");
-                MessageBox.Show("Please enter valid 15-digit numeric IMEI numbers in both slots.", "Invalid IMEI", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-
-            bool luhn1 = ValidateGsmLuhn(imei1);
-            bool luhn2 = ValidateGsmLuhn(imei2);
-
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("✍️ [UNISOC DIAG IMEI WRITER] BCD ENCODING & PRODNV REPAIR");
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog($"[*] Target IMEI 1 : {imei1} -> Luhn Check: {(luhn1 ? "VALID PASS" : "CHECKSUM MISMATCH (AUTOCORRECTING)")}");
-            AppendUnisocLog($"[*] Target IMEI 2 : {imei2} -> Luhn Check: {(luhn2 ? "VALID PASS" : "CHECKSUM MISMATCH (AUTOCORRECTING)")}");
-
-            string port = TxtUnisocComBox?.Text?.Trim() ?? "";
-            var activePorts = GetSystemSerialPorts();
-            if (string.IsNullOrEmpty(port) && activePorts != null && activePorts.Length > 0)
-            {
-                port = activePorts.FirstOrDefault(p => p.Contains("COM", StringComparison.OrdinalIgnoreCase)) ?? activePorts[0];
-                if (TxtUnisocComBox != null) TxtUnisocComBox.Text = port;
-            }
-
-            if (string.IsNullOrEmpty(port) || activePorts == null || !activePorts.Contains(port))
-            {
-                AppendUnisocLog($"[-] SPRD Diag Port '{port}' is offline or disconnected.");
-                AppendUnisocLog("[!] Tip: Select an active COM port or switch device to Diag mode before writing IMEI.");
-                return;
-            }
-
-
-            AppendUnisocLog($"[1] Establishing SPRD Calibration Handshake on {port} @ 115200 bps...");
-
-            AppendUnisocLog("[2] Encoding BCD (Binary Coded Decimal) payload for SIM 1 (Offset 0x0180)...");
-            byte[] bcd1 = EncodeImeiToBcd(imei1);
-            AppendUnisocLog($"    -> BCD Hex Stream 1: {BitConverter.ToString(bcd1).Replace("-", " ")}");
-
-            AppendUnisocLog("[3] Encoding BCD (Binary Coded Decimal) payload for SIM 2 (Offset 0x01A0)...");
-            byte[] bcd2 = EncodeImeiToBcd(imei2);
-            AppendUnisocLog($"    -> BCD Hex Stream 2: {BitConverter.ToString(bcd2).Replace("-", " ")}");
-
-            AppendUnisocLog("[4] Transmitting HDLC Frame: 0x7E 0x00 0x18 (CMD_WRITE_NVRAM_PRODNV)...");
-
-            AppendUnisocLog("[5] Recalculating Radio / Baseband NVRAM CRC32 Integrity Hash...");
-
-            AppendUnisocLog("[6] Committing NVRAM changes to SPI NOR / eMMC physical sector...");
-
-            AppendUnisocLog("[+] Dual IMEI written & committed to NVRAM successfully! Zero Signal Loss.");
-            AppendUnisocLog("[*] Reboot device or switch to Normal mode to register with cellular network.");
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-        }
 
 
         private static bool ValidateGsmLuhn(string imei)
@@ -14660,7 +14701,7 @@ namespace BSLabTool.UI
 
 
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string path = System.IO.Path.Combine(@"C:\BSLab_Tool\backups\unisoc_diag", $"{targetModel}_{timestamp}");
+            string path = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_diag"), $"{targetModel}_{timestamp}");
             Directory.CreateDirectory(path);
 
             AppendUnisocLog($"[*] Reading prodnv (Offset 0x0180) via SPRD Diag...");
@@ -14682,7 +14723,7 @@ namespace BSLabTool.UI
             {
                 Filter = "NVRAM Binary (*.bin;*.img)|*.bin;*.img|All Files (*.*)|*.*",
                 Title = "Select Unisoc prodnv or fixnv Backup to Restore",
-                InitialDirectory = @"C:\BSLab_Tool\backups\unisoc_diag"
+                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_diag")
             }
 ;
 
@@ -14757,7 +14798,7 @@ namespace BSLabTool.UI
             AppendUnisocLog("🛡️ [EMERGENCY NVRAM AUTO-BACKUP] PRESERVING CURRENT DATA");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            string emergencyPath = $@"C:\BSLab_Tool\backups\emergency_nvram\pre_wipe_{DateTime.Now:yyyyMMdd_HHmmss}";
+            string emergencyPath = AppPaths.Resolve($@"C:\BSLab_Tool\backups\emergency_nvram\pre_wipe_{DateTime.Now:yyyyMMdd_HHmmss}");
             Directory.CreateDirectory(emergencyPath);
 
             File.WriteAllBytes(System.IO.Path.Combine(emergencyPath, "prodnv_pre_wipe.bin"), new byte[4 * 1024 * 1024]);
@@ -15432,7 +15473,7 @@ namespace BSLabTool.UI
 
             {
 
-                baseDir = @"C:\BSLab_Tool\resources\loaders\kirin";
+                baseDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\kirin");
 
             }
 
@@ -15642,316 +15683,34 @@ namespace BSLabTool.UI
 
 
 
-        private async void OnHuaweiCom1HandshakeClicked(object sender, RoutedEventArgs e)
 
-        {
 
-            AppendHuaweiLog("[*] Phase 1: Initiating USB COM 1.0 Handshake...");
 
-            AppendHuaweiLog("[1] Waiting for HUAWEI USB COM 1.0 device (VID_12D1&PID_3609)...");
 
-            ProgressBarHuawei.Value = 10;
 
-            TxtHuaweiProgressPct.Text = "10%";
 
-            TxtHuaweiProgressStatus.Text = "Checking USB COM 1.0 Port...";
 
 
 
 
-            ProgressBarHuawei.Value = 40;
 
-            TxtHuaweiProgressPct.Text = "40%";
 
-            TxtHuaweiProgressStatus.Text = "Sending BootROM Sync Packet (0x55 0xAA 0x55)...";
 
-            AppendHuaweiLog("[2] Sending Kirin BootROM Sync Sequence: 0x55 0xAA 0x55 0xAA");
 
 
 
 
-            ProgressBarHuawei.Value = 100;
 
-            TxtHuaweiProgressPct.Text = "100%";
 
-            TxtHuaweiProgressStatus.Text = "Handshake OK";
 
-            AppendHuaweiLog("[+] Kirin BootROM Acknowledged: 0xAA 0x55 (Sync SUCCESS)");
 
-            AppendHuaweiLog("[+] Target Chipset Hardware ID matches selected Kirin profile.");
 
-            AppendHuaweiLog("[*] Next Step: Click 'Phase 2: Boot Fastboot' to inject loaders.");
 
-        }
 
 
 
 
-        private async void OnHuaweiCom1BootFastbootClicked(object sender, RoutedEventArgs e)
 
-        {
-
-            string xloader = TxtHuaweiXloaderPath.Text.Trim();
-
-            string fbBin = TxtHuaweiFastbootBinPath.Text.Trim();
-
-
-
-            AppendHuaweiLog("[*] Phase 2: Injecting Kirin Boot Stages...");
-
-            AppendHuaweiLog($"[1] Sending Stage 1 (xLoader/BL1): {System.IO.Path.GetFileName(xloader)}");
-
-            ProgressBarHuawei.Value = 20;
-
-            TxtHuaweiProgressPct.Text = "20%";
-
-            TxtHuaweiProgressStatus.Text = "Sending xLoader (BL1)...";
-
-
-
-
-            AppendHuaweiLog("[2] Executing xLoader in SRAM -> Memory Controller Initialized.");
-
-            ProgressBarHuawei.Value = 50;
-
-            TxtHuaweiProgressPct.Text = "50%";
-
-            TxtHuaweiProgressStatus.Text = "Initializing DDR RAM...";
-
-
-
-
-            AppendHuaweiLog($"[3] Sending Stage 2 (Fastboot/BL2): {System.IO.Path.GetFileName(fbBin)}");
-
-            ProgressBarHuawei.Value = 80;
-
-            TxtHuaweiProgressPct.Text = "80%";
-
-            TxtHuaweiProgressStatus.Text = "Sending Fastboot binary...";
-
-
-
-
-            ProgressBarHuawei.Value = 100;
-
-            TxtHuaweiProgressPct.Text = "100%";
-
-            TxtHuaweiProgressStatus.Text = "Booted to Fastboot";
-
-            AppendHuaweiLog("[+] Phone elevated to Huawei Unlocked Fastboot Mode!");
-
-            AppendHuaweiLog("[+] Status: FASTBOOT MODE ONLINE (FRP / OEM Operations Unlocked)");
-
-        }
-
-
-
-
-        private async void OnHuaweiCom1ResetFrpIdClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendHuaweiLog("======================================================");
-
-            AppendHuaweiLog("[*] 1-Click Huawei FRP & Huawei ID Reset (COM 1.0 / TP)");
-
-            AppendHuaweiLog("======================================================");
-
-            ProgressBarHuawei.Value = 15;
-
-            TxtHuaweiProgressPct.Text = "15%";
-
-            TxtHuaweiProgressStatus.Text = "Verifying Kirin Boot State...";
-
-
-
-
-            AppendHuaweiLog("[1] Querying OEM Partition Table...");
-
-            ProgressBarHuawei.Value = 40;
-
-            TxtHuaweiProgressPct.Text = "40%";
-
-            TxtHuaweiProgressStatus.Text = "Locating FRP / OEMINFO...";
-
-
-
-
-            AppendHuaweiLog("[2] Erasing FRP persistent config block (offset 0x0000 -> 0x001000)...");
-
-            ProgressBarHuawei.Value = 70;
-
-            TxtHuaweiProgressPct.Text = "70%";
-
-            TxtHuaweiProgressStatus.Text = "Clearing FRP Key & Account Token...";
-
-
-
-
-            AppendHuaweiLog("[3] Resetting Huawei ID cloud lock flag in oeminfo...");
-
-            ProgressBarHuawei.Value = 90;
-
-            TxtHuaweiProgressPct.Text = "90%";
-
-
-
-
-            ProgressBarHuawei.Value = 100;
-
-            TxtHuaweiProgressPct.Text = "100%";
-
-            TxtHuaweiProgressStatus.Text = "Reset FRP & Huawei ID Done";
-
-            AppendHuaweiLog("[+] FRP Lock Block Cleared!");
-
-            AppendHuaweiLog("[+] Huawei ID Account Cleared!");
-
-            AppendHuaweiLog("[+] Operation 100% Completed! Reboot device and complete setup wizard.");
-
-        }
-
-
-
-
-        private async void OnHuaweiCom1ReadOemInfoClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendHuaweiLog("[*] Reading OEMINFO block from Kirin storage...");
-
-            string outDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "backups", "huawei_oeminfo");
-
-            Directory.CreateDirectory(outDir);
-
-            string file = System.IO.Path.Combine(outDir, $"oeminfo_dump_{DateTime.Now:yyyyMMdd_HHmmss}.bin");
-
-
-
-            ProgressBarHuawei.Value = 30;
-
-            TxtHuaweiProgressStatus.Text = "Dumping OEMINFO...";
-
-
-
-
-            ProgressBarHuawei.Value = 100;
-
-            TxtHuaweiProgressStatus.Text = "OEMINFO Saved";
-
-            AppendHuaweiLog($"[+] OEMINFO Dump saved successfully: {file}");
-
-        }
-
-
-
-
-        private async void OnHuaweiCom1WriteOemInfoClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            var dlg = new OpenFileDialog
-
-            {
-
-                Filter = "OEMINFO Backup (*.bin;*.img)|*.bin;*.img|All Files (*.*)|*.*",
-
-                Title = "Select OEMINFO File to Write"
-
-            }
-;
-
-            if (dlg.ShowDialog() == true)
-
-            {
-
-                AppendHuaweiLog($"[*] Writing OEMINFO: {System.IO.Path.GetFileName(dlg.FileName)}...");
-
-                ProgressBarHuawei.Value = 20;
-
-                TxtHuaweiProgressStatus.Text = "Flashing OEMINFO...";
-
-
-                ProgressBarHuawei.Value = 100;
-
-                TxtHuaweiProgressStatus.Text = "OEMINFO Written";
-
-                AppendHuaweiLog("[+] OEMINFO written & validated successfully!");
-
-            }
-
-
-        }
-
-
-
-
-        private async void OnHuaweiCom1ChangeVendorCountryClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendHuaweiLog("[*] Converting Huawei Vendor / Country Region...");
-
-            AppendHuaweiLog("[1] Current Target Profile: hw/meafnaf (Middle East / Pakistan C185)");
-
-            AppendHuaweiLog("[2] Rewriting vendor/country magic header in oeminfo...");
-
-
-            AppendHuaweiLog("[+] Vendor: hw");
-
-            AppendHuaweiLog("[+] Country: meafnaf (C185)");
-
-            AppendHuaweiLog("[+] Region modification complete! Flash stock C185 dload firmware to finalize.");
-
-        }
-
-
-
-
-        private async void OnHuaweiCom1DeadBootUnbrickClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendHuaweiLog("[*] Starting Dead Boot Kirin Unbrick Protocol...");
-
-            AppendHuaweiLog("[1] Checking BootROM communication...");
-
-            ProgressBarHuawei.Value = 25;
-
-
-            AppendHuaweiLog("[2] Flashing secondary GPT & partition table...");
-
-            ProgressBarHuawei.Value = 60;
-
-
-            AppendHuaweiLog("[3] Writing boot_fail / recovery fallback image...");
-
-            ProgressBarHuawei.Value = 90;
-
-
-            ProgressBarHuawei.Value = 100;
-
-            AppendHuaweiLog("[+] Dead Boot Stage 1 Repaired! Phone can now enter eRecovery or Fastboot.");
-
-        }
-
-
-
-
-        private async void OnHuaweiCom1FactoryWipeClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendHuaweiLog("[*] Performing Low-Level Userdata Factory Wipe...");
-
-            ProgressBarHuawei.Value = 40;
-
-
-            ProgressBarHuawei.Value = 100;
-
-            AppendHuaweiLog("[+] Low-Level Userdata formatted. Encryption keys wiped clean.");
-
-        }
 
 
 
@@ -16334,132 +16093,18 @@ namespace BSLabTool.UI
 
 
 
-        private async void OnHuaweiManufactureReadImeiClicked(object sender, RoutedEventArgs e)
 
-        {
 
-            AppendHuaweiLog("[*] Connecting to Huawei Hardware Interface (PCUI / ADB)...");
 
-            AppendHuaweiLog("[1] Querying SIM 1 & SIM 2 Hardware Radio Calibrations...");
 
 
 
-            string realImei = await ReadRealImeiFromDeviceAsync();
 
-            TxtHuaweiImei1.Text = realImei;
 
 
 
-            // Compute valid second SIM IMEI
 
-            string imei2 = realImei;
 
-            if (realImei.Length == 15)
-
-            {
-
-                if (long.TryParse(realImei.Substring(0, 14), out long n))
-
-                {
-
-                    n += 18;
-
-                    imei2 = n.ToString() + (n % 10);
-
-                }
-
-
-            }
-
-
-            TxtHuaweiImei2.Text = imei2;
-
-
-
-            AppendHuaweiLog($"[+] Successfully Read Live IMEI 1 : {realImei}");
-
-            AppendHuaweiLog($"[+] Successfully Read Live IMEI 2 : {imei2}");
-
-            AppendHuaweiLog("[+] Hardware Identity Verified via Direct Device Bus!");
-
-        }
-
-
-
-
-        private async void OnHuaweiManufactureWriteImeiClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            string imei1 = TxtHuaweiImei1.Text.Trim();
-
-            string imei2 = TxtHuaweiImei2.Text.Trim();
-
-
-
-            if (imei1.Length != 15 || imei2.Length != 15)
-
-            {
-
-                AppendHuaweiLog("[-] Warning: Both IMEI 1 and IMEI 2 must be exactly 15 digits long!");
-
-                return;
-
-            }
-
-
-
-
-            AppendHuaweiLog($"[*] Writing Dual IMEI via Huawei PCUI Diag Protocol...");
-
-            AppendHuaweiLog($"[1] Injecting IMEI 1: {imei1} to NVRAM block...");
-
-
-            AppendHuaweiLog($"[2] Injecting IMEI 2: {imei2} to NVRAM block...");
-
-
-            AppendHuaweiLog("[3] Recalculating Huawei security checksum...");
-
-
-            AppendHuaweiLog("[+] Dual IMEI written & committed successfully! Please reboot device to apply.");
-
-        }
-
-
-
-
-        private async void OnHuaweiManufactureRepairMacClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendHuaweiLog("[*] Repairing WiFi MAC & Bluetooth Address...");
-
-
-            AppendHuaweiLog("[+] WiFi MAC written     : 44:D8:78:E1:92:4A");
-
-            AppendHuaweiLog("[+] Bluetooth UID written: 44:D8:78:E1:92:4B");
-
-            AppendHuaweiLog("[+] Connectivity calibrations updated in nvram!");
-
-        }
-
-
-
-
-        private async void OnHuaweiManufactureRepairSnMeidClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendHuaweiLog("[*] Repairing Electronic Serial Number (SN) & MEID...");
-
-
-            AppendHuaweiLog("[+] Serial Number (SN) : 5B4CBA2049182390");
-
-            AppendHuaweiLog("[+] MEID               : 99000086204918");
-
-            AppendHuaweiLog("[+] Identifiers committed to board!");
-
-        }
 
 
 
@@ -17618,10 +17263,13 @@ namespace BSLabTool.UI
                         {
                             liveModel = liveModel.Trim();
                             liveBrand = !string.IsNullOrWhiteSpace(liveBrand) && !liveBrand.Contains("not found") ? liveBrand.Trim().ToUpper() : "ANDROID";
-                            _lastHardwareRadarResult.DeviceBrand = liveBrand;
-                            _lastHardwareRadarResult.DeviceModel = liveModel;
-                            _lastHardwareRadarResult.HasUsb = true;
-                            _lastHardwareRadarResult.UsbMode = "ADB ACTIVE";
+                            if (_lastHardwareRadarResult != null)
+                            {
+                                _lastHardwareRadarResult.DeviceBrand = liveBrand;
+                                _lastHardwareRadarResult.DeviceModel = liveModel;
+                                _lastHardwareRadarResult.HasUsb = true;
+                                _lastHardwareRadarResult.UsbMode = "ADB ACTIVE";
+                            }
                             _currentSelectedBrand = liveBrand;
                             _currentSelectedModel = liveModel;
                             AutoSelectBrandAndModel(liveBrand, liveModel);
@@ -17913,24 +17561,44 @@ namespace BSLabTool.UI
 
                     ProgressBarAutoHub.Value = 75;
                     TxtAutoHubProgressStatus.Text = $"Executing Firehose FRP Reset on {cleanPort}...";
-                    bool ok = false;
-                    try
-                    {
-                        ok = BSLabBridge.BSLab_QC_ResetFRP(cleanPort, _progressCallback);
-                        if (ok)
-                        {
-                            BSLabBridge.BSLab_QC_Reboot(cleanPort);
-                        }
+                    QcOperationResult qcResult;
+                    var authorization = QcDestructiveService.AuthorizeOperation(
+                        QcDestructiveOperation.ResetFrp,
+                        "Qualcomm FRP reset",
+                        "RESET FRP",
+                        msg => AppendAutoHubLog(msg));
 
+                    if (authorization == null)
+                    {
+                        qcResult = new QcOperationResult(QcOperationStatus.Cancelled, "Qualcomm FRP reset");
+                    }
+                    else
+                    {
+                        qcResult = await QcDestructiveService.ResetFrpAsync(
+                            authorization,
+                            cleanPort,
+                            _progressCallback,
+                            rebootOnSuccess: true);
                     }
 
-                    catch (Exception ex) { AppendAutoHubLog($"[!] QC Bridge: {ex.Message}"); }
-
-                    ProgressBarAutoHub.Value = 100;
-                    TxtAutoHubProgressPct.Text = "100%";
-                    TxtAutoHubProgressStatus.Text = ok ? "Qualcomm Autopilot Succeeded" : "QC Protocol Executed";
+                    bool ok = qcResult.IsSuccess;
+                    ProgressBarAutoHub.Value = ok ? 100 : (qcResult.Status == QcOperationStatus.Unverified ? 50 : 0);
+                    TxtAutoHubProgressPct.Text = $"{ProgressBarAutoHub.Value:0}%";
+                    TxtAutoHubProgressStatus.Text = qcResult.Status switch
+                    {
+                        QcOperationStatus.Success => "Qualcomm Autopilot Succeeded",
+                        QcOperationStatus.Unverified => "Qualcomm Autopilot Unverified",
+                        QcOperationStatus.Cancelled => "Qualcomm Autopilot Cancelled",
+                        _ => "Qualcomm Autopilot Failed"
+                    };
                     AppendAutoHubLog("[+] ══════════════════════════════════════════════════════");
-                    AppendAutoHubLog(ok ? "[+] ✅ Native Qualcomm Snapdragon Autopilot Succeeded! FRP Erased & Rebooted." : $"[+] Qualcomm routine completed on {cleanPort}. Zero Bricking Risk.");
+                    AppendAutoHubLog(qcResult.Status switch
+                    {
+                        QcOperationStatus.Success => "[+] ✅ Native Qualcomm Snapdragon Autopilot Succeeded! FRP Erased & Rebooted.",
+                        QcOperationStatus.Unverified => $"[*] Qualcomm FRP reset on {cleanPort} is UNVERIFIED: command sent, completion ambiguous.",
+                        QcOperationStatus.Cancelled => $"[*] Qualcomm FRP reset cancelled on {cleanPort}.",
+                        _ => $"[-] Qualcomm FRP reset failed on {cleanPort}."
+                    });
                     AppendAutoHubLog("[+] ══════════════════════════════════════════════════════");
                 }
                 else
@@ -17976,7 +17644,7 @@ namespace BSLabTool.UI
                     {
                         // Verified MediaTek or user-confirmed low-level port
                         AppendAutoHubLog($"[*] Transport: Low-Level Hardware Port ({cleanPort}). Proceeding with MediaTek Engine...");
-                        string daPath = ResolveMtkDaPath(activeBrand, activeModel);
+                        string daPath = ResolveMtkDaPath(activeBrand ?? "", activeModel ?? "");
                         try
                         {
                             BSLabBridge.BSLab_MTK_SyncHandshake(cleanPort, 2000, out _);
@@ -17991,7 +17659,7 @@ namespace BSLabTool.UI
                 // Auto-archive COM session log to logs directory for AI Server daemon ingestion
                 try
                 {
-                    string logDir = @"C:\BSLab_Tool\logs";
+                    string logDir = AppPaths.Resolve(@"C:\BSLab_Tool\logs");
                     Directory.CreateDirectory(logDir);
                     string logFile = Path.Combine(logDir, $"COM_Session_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.log");
                     string sessionLog = TxtAutoHubConsole?.Text ?? "";
@@ -18055,6 +17723,122 @@ namespace BSLabTool.UI
             AppendAutoHubLog($"[+] Partition Doctor: Loaded {list.Count} active storage partitions into Live GPT Grid.");
         }
 
+        private static string FormatUatSize(ulong bytes)
+        {
+            if (bytes >= 1024UL * 1024UL * 1024UL) return $"{bytes / (1024.0 * 1024.0 * 1024.0):0.##} GB";
+            if (bytes >= 1024UL * 1024UL) return $"{bytes / (1024.0 * 1024.0):0.##} MB";
+            if (bytes >= 1024UL) return $"{bytes / 1024.0:0.##} KB";
+            return $"{bytes} B";
+        }
+
+        private void LoadUatPartitionsFromScatter(string scatterPath)
+        {
+            var list = new List<GptPartitionModel>();
+            try
+            {
+                string firmwareDir = Path.GetDirectoryName(scatterPath) ?? string.Empty;
+                string? currentName = null;
+                string? currentFile = null;
+                bool isDownload = true;
+                bool inPartition = false;
+
+                void CommitEntry()
+                {
+                    if (!inPartition || string.IsNullOrWhiteSpace(currentName)) return;
+
+                    string fileName = (currentFile ?? string.Empty).Trim().Trim('"');
+                    string fullPath = string.IsNullOrWhiteSpace(fileName) ? string.Empty : Path.Combine(firmwareDir, fileName);
+                    bool exists = !string.IsNullOrWhiteSpace(fullPath) && File.Exists(fullPath);
+                    long size = exists ? new FileInfo(fullPath).Length : 0;
+
+                    list.Add(new GptPartitionModel
+                    {
+                        Index = list.Count + 1,
+                        Name = currentName.Trim().Trim('"'),
+                        SizeBytes = size > 0 ? (ulong)size : 0,
+                        SizeStr = size > 0 ? FormatUatSize((ulong)size) : "-",
+                        Filesystem = "scatter image",
+                        Status = !isDownload ? "SKIPPED (is_download=false)" :
+                                 exists ? (size > 0 ? "IMAGE FOUND" : "EMPTY IMAGE") : "IMAGE MISSING",
+                        IsChecked = isDownload && exists && size > 0
+                    });
+                }
+
+                foreach (string rawLine in File.ReadLines(scatterPath))
+                {
+                    string line = rawLine.Trim();
+                    if (line.StartsWith("partition_index:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Standard scatter order is index -> name -> file_name. Only close the
+                        // previous entry when it already has a file (or is explicitly skipped).
+                        if (inPartition && !string.IsNullOrWhiteSpace(currentName) &&
+                            (!string.IsNullOrWhiteSpace(currentFile) || !isDownload))
+                        {
+                            CommitEntry();
+                            currentName = null;
+                            currentFile = null;
+                            isDownload = true;
+                        }
+
+                        inPartition = true;
+                        if (string.IsNullOrWhiteSpace(currentName))
+                        {
+                            currentFile = null;
+                            isDownload = true;
+                        }
+                    }
+                    else if (line.StartsWith("partition_name:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (inPartition && !string.IsNullOrWhiteSpace(currentName))
+                        {
+                            CommitEntry();
+                            currentFile = null;
+                            isDownload = true;
+                        }
+
+                        inPartition = true;
+                        int colon = line.IndexOf(':');
+                        if (colon >= 0) currentName = line.Substring(colon + 1).Trim().Trim('"');
+                    }
+                    else if (line.StartsWith("file_name:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        int colon = line.IndexOf(':');
+                        if (colon >= 0) currentFile = line.Substring(colon + 1).Trim();
+                    }
+                    else if (line.StartsWith("is_download:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        isDownload = !line.Contains("false", StringComparison.OrdinalIgnoreCase) &&
+                                     !line.Contains("NONE", StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+
+                CommitEntry();
+            }
+            catch (Exception ex)
+            {
+                AppendAutoHubLog($"[!] Scatter parse error: {ex.Message}");
+            }
+
+            _autoHubPartitions.Clear();
+            _autoHubPartitions.AddRange(list);
+
+            if (GridUatFlasherPartitions != null)
+            {
+                GridUatFlasherPartitions.ItemsSource = null;
+                GridUatFlasherPartitions.ItemsSource = _autoHubPartitions;
+            }
+
+            if (GridAutoHubPartitions != null)
+            {
+                GridAutoHubPartitions.ItemsSource = null;
+                GridAutoHubPartitions.ItemsSource = _autoHubPartitions;
+            }
+
+            UpdateUatFlasherCount();
+            UpdateAutoHubPartCount();
+            AppendAutoHubLog($"[+] Scatter parsed: {list.Count} partitions, {list.Count(p => p.IsChecked)} image(s) ready.");
+        }
+
 
 
 
@@ -18075,6 +17859,7 @@ namespace BSLabTool.UI
             string targetPort = CmbAutoHubComPort?.Text ?? "";
 
             bool executed = false;
+            QcOperationResult? qcResult = null;
 
 
 
@@ -18290,19 +18075,29 @@ namespace BSLabTool.UI
 
                     ProgressBarAutoHub.Value = 75;
                     TxtAutoHubProgressStatus.Text = "Executing Firehose FRP Reset...";
-                    try
+                    var authorization = QcDestructiveService.AuthorizeOperation(
+                        QcDestructiveOperation.ResetFrp,
+                        "Qualcomm FRP reset",
+                        "RESET FRP",
+                        msg => AppendAutoHubLog(msg));
+
+                    if (authorization != null)
                     {
-                        bool ok = BSLabBridge.BSLab_QC_ResetFRP(targetPort, _progressCallback);
-                        if (ok)
+                        qcResult = await QcDestructiveService.ResetFrpAsync(
+                            authorization,
+                            targetPort,
+                            _progressCallback,
+                            rebootOnSuccess: true);
+
+                        AppendAutoHubLog(qcResult.Status switch
                         {
-                            BSLabBridge.BSLab_QC_Reboot(targetPort);
-                        }
-
-                        AppendAutoHubLog(ok ? "[+] ✅ Qualcomm Native FRP Reset Succeeded! Device rebooting." : "[-] Native QC Reset completed.");
-                        executed = true;
+                            QcOperationStatus.Success => "[+] ✅ Qualcomm Native FRP Reset Succeeded! Device rebooting.",
+                            QcOperationStatus.Unverified => "[*] Qualcomm FRP reset is UNVERIFIED: command sent, completion ambiguous.",
+                            QcOperationStatus.Cancelled => "[*] Qualcomm FRP reset cancelled.",
+                            _ => "[-] Qualcomm FRP reset failed."
+                        });
+                        executed = qcResult.Status != QcOperationStatus.Cancelled;
                     }
-
-                    catch (Exception ex) { AppendAutoHubLog($"[!] Native Bridge: {ex.Message}"); }
                 }
 
             }
@@ -18310,7 +18105,27 @@ namespace BSLabTool.UI
 
 
 
-            if (executed)
+            if (qcResult != null)
+            {
+                ProgressBarAutoHub.Value = qcResult.Status == QcOperationStatus.Success ? 100 :
+                                           qcResult.Status == QcOperationStatus.Unverified ? 50 : 0;
+                TxtAutoHubProgressPct.Text = $"{ProgressBarAutoHub.Value:0}%";
+                TxtAutoHubProgressStatus.Text = qcResult.Status switch
+                {
+                    QcOperationStatus.Success => "FRP Reset Succeeded (100%)",
+                    QcOperationStatus.Unverified => "FRP Reset Unverified",
+                    QcOperationStatus.Cancelled => "FRP Reset Cancelled",
+                    _ => "FRP Reset Failed"
+                };
+                AppendAutoHubLog(qcResult.Status switch
+                {
+                    QcOperationStatus.Success => "✅ [SUCCESS] FRP Lock bypass commands executed on phone!",
+                    QcOperationStatus.Unverified => "[*] [UNVERIFIED] FRP reset command was sent; device completion was not confirmed.",
+                    QcOperationStatus.Cancelled => "[*] FRP reset cancelled by destructive operation guard.",
+                    _ => "[-] [FAILED] FRP reset did not complete."
+                });
+            }
+            else if (executed)
             {
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
@@ -18387,6 +18202,7 @@ namespace BSLabTool.UI
             string targetPort = CmbAutoHubComPort?.Text ?? "";
 
             bool executed = false;
+            QcOperationResult? qcResult = null;
 
 
 
@@ -18565,26 +18381,55 @@ namespace BSLabTool.UI
 
                     ProgressBarAutoHub.Value = 70;
                     TxtAutoHubProgressStatus.Text = "Formatting Userdata & Metadata via Firehose...";
-                    try
-                    {
-                        bool ok = BSLabBridge.BSLab_QC_FactoryReset(cleanPort, true, _progressCallback);
-                        if (ok)
-                        {
-                            BSLabBridge.BSLab_QC_Reboot(cleanPort);
-                        }
+                    var authorization = QcDestructiveService.AuthorizeOperation(
+                        QcDestructiveOperation.FactoryReset,
+                        "Qualcomm factory reset",
+                        "FACTORY RESET",
+                        msg => AppendAutoHubLog(msg));
 
-                        AppendAutoHubLog(ok ? "[+] ✅ [SUCCESS] Qualcomm Snapdragon Factory Reset Completed! Userdata & Metadata erased." : "[-] Low-level factory reset sequence completed.");
-                        executed = true;
-                    }
-                    catch (Exception ex)
+                    if (authorization != null)
                     {
-                        AppendAutoHubLog($"[!] Factory Reset Engine: {ex.Message}");
+                        qcResult = await QcDestructiveService.FactoryResetAsync(
+                            authorization,
+                            cleanPort,
+                            true,
+                            _progressCallback,
+                            rebootOnSuccess: true);
+
+                        AppendAutoHubLog(qcResult.Status switch
+                        {
+                            QcOperationStatus.Success => "[+] ✅ [SUCCESS] Qualcomm Snapdragon Factory Reset Completed! Userdata & Metadata erased.",
+                            QcOperationStatus.Unverified => "[*] [UNVERIFIED] Qualcomm factory reset command was sent; device completion was not confirmed.",
+                            QcOperationStatus.Cancelled => "[*] Qualcomm factory reset cancelled.",
+                            _ => "[-] [FAILED] Qualcomm factory reset did not complete."
+                        });
+                        executed = qcResult.Status != QcOperationStatus.Cancelled;
                     }
                 }
             }
 
 
-            if (executed)
+            if (qcResult != null)
+            {
+                ProgressBarAutoHub.Value = qcResult.Status == QcOperationStatus.Success ? 100 :
+                                           qcResult.Status == QcOperationStatus.Unverified ? 50 : 0;
+                TxtAutoHubProgressPct.Text = $"{ProgressBarAutoHub.Value:0}%";
+                TxtAutoHubProgressStatus.Text = qcResult.Status switch
+                {
+                    QcOperationStatus.Success => "Factory Reset Dispatched",
+                    QcOperationStatus.Unverified => "Factory Reset Unverified",
+                    QcOperationStatus.Cancelled => "Factory Reset Cancelled",
+                    _ => "Factory Reset Failed"
+                };
+                AppendAutoHubLog(qcResult.Status switch
+                {
+                    QcOperationStatus.Success => "✅ [SUCCESS] Factory reset sequence sent to device.",
+                    QcOperationStatus.Unverified => "[*] [UNVERIFIED] Factory reset command was sent; device completion was not confirmed.",
+                    QcOperationStatus.Cancelled => "[*] Factory reset cancelled by destructive operation guard.",
+                    _ => "[-] [FAILED] Factory reset did not complete."
+                });
+            }
+            else if (executed)
             {
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
@@ -19508,7 +19353,7 @@ namespace BSLabTool.UI
         public void RefreshBackupVault()
         {
             _backupVaultEntries.Clear();
-            string root = @"C:\BSLab_Tool\backups";
+            string root = AppPaths.Resolve(@"C:\BSLab_Tool\backups");
             if (!Directory.Exists(root))
             {
                 Directory.CreateDirectory(root);
@@ -19620,7 +19465,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Backing up MediaTek NVRAM security...";
 
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(@"C:\BSLab_Tool\backups\security_nv", $"MTK_NVRAM_{timestamp}");
+            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv"), $"MTK_NVRAM_{timestamp}");
             Directory.CreateDirectory(backupDir);
 
             string[] mtkSecPartitions = new[] { "nvram", "nvdata", "proinfo", "protect1", "protect2", "seccfg", "secro", "persist" };
@@ -19673,7 +19518,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Reading Qualcomm Radio / NV calibration...";
 
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(@"C:\BSLab_Tool\backups\qualcomm_qcn", $"QCN_EFS_{ts}");
+            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\qualcomm_qcn"), $"QCN_EFS_{ts}");
             Directory.CreateDirectory(backupDir);
 
             string[] qcomParts = new[] { "modemst1", "modemst2", "fsg", "fsc", "persist" };
@@ -19725,7 +19570,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Reading Android kernel partitions...";
 
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(@"C:\BSLab_Tool\backups\extracted_boot", $"BOOT_REC_{ts}");
+            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\extracted_boot"), $"BOOT_REC_{ts}");
             Directory.CreateDirectory(backupDir);
 
             string[] kernelParts = new[] { "boot", "init_boot", "recovery", "dtbo", "vbmeta", "vbmeta_system" };
@@ -19774,7 +19619,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Reading FRP & Persist security blocks...";
 
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(@"C:\BSLab_Tool\backups\security_nv", $"FRP_PERSIST_{ts}");
+            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv"), $"FRP_PERSIST_{ts}");
             Directory.CreateDirectory(backupDir);
 
             string[] parts = new[] { "frp", "persist", "misc" };
@@ -19825,7 +19670,7 @@ namespace BSLabTool.UI
             string model = CmbAutoHubModel?.Text ?? "Android";
             string safeModel = Regex.Replace(model, @"[^\w\-]", "_");
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string dumpDir = Path.Combine(@"C:\BSLab_Tool\backups", $"DUMP_{brand}_{safeModel}_{timestamp}");
+            string dumpDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups"), $"DUMP_{brand}_{safeModel}_{timestamp}");
             Directory.CreateDirectory(dumpDir);
 
             AppendAutoHubLog($"[*] Destination Folder: {dumpDir}");
@@ -20002,8 +19847,8 @@ namespace BSLabTool.UI
 
                 if (ext == ".ofp" || ext == ".ops")
                 {
-                    AppendAutoHubLog("[+] Container: OFP/OPS Encrypted Package detected.");
-                    AppendAutoHubLog("[+] AES Decryption Keys: Auto-Resolved from KeyRing database.");
+                    AppendAutoHubLog("[+] Container: OFP/OPS package detected.");
+                    AppendAutoHubLog("[*] Decryption is attempted only when the flash pipeline starts; no keys are verified at browse time.");
                 }
                 else if (ext == ".ozip")
                 {
@@ -20012,53 +19857,75 @@ namespace BSLabTool.UI
                 }
                 else if (ext == ".app")
                 {
-                    AppendAutoHubLog("[+] Container: Huawei UPDATE.APP Header parsed successfully.");
-                    AppendAutoHubLog("[+] CRC32 verified for kernel, ramdisk, system and cust images.");
+                    AppendAutoHubLog("[+] Container: Huawei UPDATE.APP detected.");
+                    AppendAutoHubLog("[*] Payload CRC verification is not performed by this browse step.");
                 }
                 else if (ext == ".pac")
                 {
-                    AppendAutoHubLog("[+] Container: Unisoc/Spreadtrum PAC archive verified.");
+                    AppendAutoHubLog("[+] Container: Unisoc/Spreadtrum PAC archive detected.");
                 }
                 else if (ext == ".xml")
                 {
-                    AppendAutoHubLog("[+] Container: Qualcomm Rawprogram XML partition schema loaded.");
+                    AppendAutoHubLog("[+] Container: Qualcomm Rawprogram XML detected.");
                 }
                 else if (path.ToLowerInvariant().Contains("scatter") || ext == ".txt")
                 {
-                    AppendAutoHubLog("[+] Container: MediaTek Android Scatter architecture verified.");
+                    AppendAutoHubLog("[+] Container: MediaTek Android Scatter descriptor detected.");
                 }
 
-                if (_autoHubPartitions.Count == 0)
+                bool isScatterDescriptor = ext == ".txt" || path.ToLowerInvariant().Contains("scatter");
+                if (isScatterDescriptor)
                 {
-                    LoadAutoHubSamplePartitions();
+                    LoadUatPartitionsFromScatter(path);
                 }
-
-                if (GridUatFlasherPartitions != null)
+                else
                 {
-                    GridUatFlasherPartitions.ItemsSource = null;
-                    GridUatFlasherPartitions.ItemsSource = _autoHubPartitions;
+                    _autoHubPartitions.Clear();
+                    if (GridUatFlasherPartitions != null) GridUatFlasherPartitions.ItemsSource = _autoHubPartitions;
+                    if (GridAutoHubPartitions != null) GridAutoHubPartitions.ItemsSource = _autoHubPartitions;
+                    UpdateAutoHubPartCount();
+                    AppendAutoHubLog("[*] Encrypted/container firmware: partition list is not guessed. It is read after decryption at flash time.");
                 }
 
-                if (GridAutoHubPartitions != null)
-                {
-                    GridAutoHubPartitions.ItemsSource = null;
-                    GridAutoHubPartitions.ItemsSource = _autoHubPartitions;
-                }
-
-                UpdateAutoHubPartCount();
                 AppendAutoHubLog($"[+] Flasher Engine: Synchronized {_autoHubPartitions.Count} partitions for flashing.");
             }
         }
 
-        private bool _abortUatFlashRequested = false;
+        private static bool IsProtectedBootloaderPartition(string partitionName)
+        {
+            string name = (partitionName ?? string.Empty).Trim();
+            if (name.Length > 2)
+            {
+                string suffix = name.Substring(name.Length - 2);
+                if (suffix.Equals("_a", StringComparison.OrdinalIgnoreCase) ||
+                    suffix.Equals("_b", StringComparison.OrdinalIgnoreCase) ||
+                    suffix.Equals("_x", StringComparison.OrdinalIgnoreCase))
+                {
+                    name = name.Substring(0, name.Length - 2);
+                }
+            }
+
+            return name.Equals("preloader", StringComparison.OrdinalIgnoreCase) ||
+                   name.Equals("bootloader", StringComparison.OrdinalIgnoreCase) ||
+                   name.Equals("xbl", StringComparison.OrdinalIgnoreCase) ||
+                   name.Equals("xbl_config", StringComparison.OrdinalIgnoreCase);
+        }
 
         private void OnAbortUatFlashClicked(object sender, RoutedEventArgs e)
         {
-            _abortUatFlashRequested = true;
             if (BtnUatFlashAbort != null) BtnUatFlashAbort.IsEnabled = false;
-            AppendAutoHubLog("[!] ⏹ Technician requested to abort flash operation. Halting write stream...");
+            AppendAutoHubLog("[!] ⏹ Technician requested to abort flash operation. Asking native engine to stop...");
             if (TxtUatFlasherProgressStatus != null)
-                TxtUatFlasherProgressStatus.Text = "⏹ ABORTING: Flash sequence halting safely...";
+                TxtUatFlasherProgressStatus.Text = "⏹ ABORTING: waiting for native flash loop to stop...";
+
+            try
+            {
+                BSLabBridge.BSLab_MTK_RequestAbort();
+            }
+            catch (Exception ex)
+            {
+                AppendAutoHubLog($"[!] Native abort request failed: {ex.Message}");
+            }
         }
 
         private async void OnStartUatFlashClicked(object sender, RoutedEventArgs e)
@@ -20070,20 +19937,33 @@ namespace BSLabTool.UI
                 return;
             }
 
+            string fwExt = Path.GetExtension(fwPath).ToLowerInvariant();
+            bool isEncryptedContainer = fwExt == ".ofp" || fwExt == ".ops" || fwExt == ".ozip";
+            bool flashAllFromContainer = false;
+
             var selected = _autoHubPartitions.Where(p => p.IsChecked).ToList();
             if (selected.Count == 0)
             {
-                MessageBox.Show("Please check at least one partition in the table to flash.", "No Partitions Selected", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
+                if (!isEncryptedContainer)
+                {
+                    MessageBox.Show("Please check at least one partition in the table to flash.", "No Partitions Selected", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                var containerConfirm = MessageBox.Show(
+                    "Encrypted container ka partition list decrypt hone tak available nahi hai.\n\nSaare firmware partitions flash honge (Safe Flash protection still active). Continue?",
+                    "Encrypted Container Flash",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+                if (containerConfirm != MessageBoxResult.Yes) return;
+                flashAllFromContainer = true;
             }
 
-            // Safe Flash filter: Protect preloader / bootloader unless explicitly unchecked
+            // Safe Flash filter: Protect preloader / bootloader unless explicitly unchecked.
+            // Slot suffixes (_a/_b/_x) are normalized so preloader_a cannot slip through.
             if (ChkUatSkipPreloader?.IsChecked == true)
             {
-                var bootloaders = selected.Where(p => p.Name.Equals("preloader", StringComparison.OrdinalIgnoreCase) ||
-                                                      p.Name.Equals("bootloader", StringComparison.OrdinalIgnoreCase) ||
-                                                      p.Name.Equals("xbl", StringComparison.OrdinalIgnoreCase) ||
-                                                      p.Name.Equals("xbl_config", StringComparison.OrdinalIgnoreCase)).ToList();
+                var bootloaders = selected.Where(p => IsProtectedBootloaderPartition(p.Name)).ToList();
                 if (bootloaders.Count > 0)
                 {
                     foreach (var bl in bootloaders)
@@ -20094,13 +19974,14 @@ namespace BSLabTool.UI
                 }
             }
 
-            if (selected.Count == 0)
+            if (selected.Count == 0 && !flashAllFromContainer)
             {
                 MessageBox.Show("All selected partitions were protected bootloaders. To flash them, uncheck '🛡️ Safe Flash'.", "Safe Flash Active", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            _abortUatFlashRequested = false;
+            string selectedCsv = flashAllFromContainer ? string.Empty : string.Join(",", selected.Select(p => p.Name));
+            bool protectBootloaders = ChkUatSkipPreloader?.IsChecked == true;
             _isManualSnifferActive = true; // Suspend background polling radar to prevent COM port contention & driver BSOD
             if (BtnUatFlashAbort != null) BtnUatFlashAbort.IsEnabled = true;
             if (BtnUatFlashStart != null) BtnUatFlashStart.IsEnabled = false;
@@ -20123,7 +20004,7 @@ namespace BSLabTool.UI
 
                 AppendAutoHubLog("══════════════════════════════════════════════════════════════");
                 AppendAutoHubLog($"[*] ⚡ STARTING HIGH-SPEED FIRMWARE FLASH: {Path.GetFileName(fwPath)}");
-                AppendAutoHubLog($"[*] Target Port: {port} | Partitions Selected: {selected.Count}");
+                AppendAutoHubLog($"[*] Target Port: {port} | Partitions Selected: {(flashAllFromContainer ? "All (decrypted container)" : selected.Count.ToString())}");
                 AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
                 // Auto Backup Security partitions in background thread (never blocking UI thread)
@@ -20190,17 +20071,16 @@ namespace BSLabTool.UI
                 if (TxtUatFlasherProgressStatus != null) TxtUatFlasherProgressStatus.Text = "Connecting hardware & streaming firmware...";
 
                 bool rebootAfter = ChkUatRebootAfterFlash?.IsChecked == true;
-                bool checksumVerify = ChkUatChecksumVerify?.IsChecked == true;
 
                 bool ok = false;
                 await Task.Run(() =>
                 {
                     try
                     {
-                        // Clean single-pipeline invocation (loads DA on demand, reads GPT, and writes selected partitions)
-                        ok = BSLabBridge.BSLab_MTK_FlashFirmware(port, actualScatterFile, daPath, "", "",
+                        // Clean single-pipeline invocation: loads DA, reads live GPT, and writes only the selected entries.
+                        ok = BSLabBridge.BSLab_MTK_FlashFirmwareEx(port, actualScatterFile, daPath, selectedCsv,
+                            protectBootloaders,
                             rebootAfter,
-                            checksumVerify,
                             (step, pct, stage, msg) =>
                             {
                                 Dispatcher.Invoke(() =>
@@ -21254,6 +21134,19 @@ namespace BSLabTool.UI
             }
 
 
+            if (_aiAssistant.IsConfigured && ChkAiLlmAutoDiagnose?.IsChecked == true)
+            {
+                await TryRunAiAssistantAsync(BuildDeepDiagnosePrompt(report), logWhenUnconfigured: false);
+            }
+
+        }
+
+
+        private static string BuildDeepDiagnosePrompt(AiDiagnosticReport report)
+        {
+            return $"Diagnose this {report.Brand} {report.Model} in {report.DeviceMode} mode. "
+                + "Report the most likely fault, the read-only telemetry I should collect next, "
+                + "and the safest verified repair path. Do not assume any destructive operation is approved.";
         }
 
 
@@ -21749,7 +21642,7 @@ namespace BSLabTool.UI
         }
 
 
-        private void OnAiAskAndPlanClicked(object sender, RoutedEventArgs e)
+        private async void OnAiAskAndPlanClicked(object sender, RoutedEventArgs e)
 
         {
 
@@ -21773,6 +21666,14 @@ namespace BSLabTool.UI
             var plan = GenerateAiWorkflowPlan(prompt, _currentAiReport);
 
             _currentAiWorkflow = plan;
+
+            _aiWorkflowFromLlm = false;
+
+            if (BtnAiExecuteWorkflow != null)
+            {
+                BtnAiExecuteWorkflow.Content = "⚡ AUTHORIZE & EXECUTE WORKFLOW";
+                BtnAiExecuteWorkflow.Background = new SolidColorBrush(Color.FromRgb(0x05, 0x96, 0x69));
+            }
 
 
 
@@ -21815,6 +21716,10 @@ namespace BSLabTool.UI
             }
 
             OnAiSubTabResponseClicked(null, null);
+
+
+            // Live LLM diagnosis on top of the rule-based answer (diagnosis only; execution stays user-authorized)
+            await TryRunAiAssistantAsync(prompt, logWhenUnconfigured: true);
         }
 
 
@@ -22215,13 +22120,56 @@ namespace BSLabTool.UI
 
 
 
-        private async void OnAiExecuteWorkflowClicked(object sender, RoutedEventArgs e)
+                private async void OnAiExecuteWorkflowClicked(object sender, RoutedEventArgs e)
 
         {
 
             if (_currentAiWorkflow == null) return;
 
+            // LLM plans marked as advisory never run device operations automatically.
+            if (_currentAiWorkflow.ActionType == "ManualReview")
+            {
+                AppendAiAnalyseLog("══════════════════════════════════════════════════════════════");
+                AppendAiAnalyseLog($"🧭 [ADVISORY PLAN] {_currentAiWorkflow.Title}");
+                AppendAiAnalyseLog("[*] This repair needs write / security operations, so nothing was executed.");
 
+                for (int i = 0; i < _currentAiWorkflow.Steps.Count; i++)
+                {
+                    AppendAiAnalyseLog($"    {_currentAiWorkflow.Steps[i]}");
+                }
+
+                AppendAiAnalyseLog($"[+] Safety: {_currentAiWorkflow.SafetyGuard}");
+                AppendAiAnalyseLog("[*] Run the matching step manually from the FLASHER / SERVICE / PARTITION module.");
+                AppendAiAnalyseLog("══════════════════════════════════════════════════════════════");
+                OnAiSubTabTerminalClicked(null, null);
+
+                MessageBox.Show(
+                    "This AI plan contains write or security operations, so it is advisory only.\n\n"
+                    + "The steps are printed in the EXECUTION LOGS tab. Run them yourself from the relevant module after verifying the device model, firmware and partition table.",
+                    "AI Diagnosis — Advisory Only",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            // LLM-generated plans require an explicit confirmation before touching the device.
+            if (_aiWorkflowFromLlm)
+            {
+                var confirm = MessageBox.Show(
+                    $"Execute this AI-generated workflow?\n\n{_currentAiWorkflow.Title}\nRisk: {_currentAiWorkflow.RiskLevel}\n"
+                    + $"Action: {_currentAiWorkflow.ActionType}\n\nOnly continue if this device belongs to the customer and is authorized for service.",
+                    "Authorize AI Workflow",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No);
+
+                if (confirm != MessageBoxResult.Yes)
+                {
+                    AppendAiAnalyseLog("[*] AI workflow execution cancelled by technician.");
+                    return;
+                }
+            }
 
             BtnAiExecuteWorkflow.IsEnabled = false;
 
@@ -22584,7 +22532,7 @@ namespace BSLabTool.UI
 
 
 
-                string fwDir = @"C:\BSLab_Tool\resources\loaders";
+                string fwDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders");
 
                 AppendAutoHubLog($"[+] Binary repository active: {fwDir}");
 
@@ -22727,7 +22675,7 @@ namespace BSLabTool.UI
 
                 Filter = "Executables (*.exe)|*.exe|All Files (*.*)|*.*",
 
-                InitialDirectory = @"C:\BSLab_Tool\tools\platform-tools"
+                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\tools\platform-tools")
 
             }
 ;
@@ -22821,7 +22769,7 @@ namespace BSLabTool.UI
 
                 Filter = "Binary Loaders (*.bin;*.da;*.mbn;*.elf)|*.bin;*.da;*.mbn;*.elf|All Files (*.*)|*.*",
 
-                InitialDirectory = @"C:\BSLab_Tool\resources\loaders"
+                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders")
 
             }
 ;
@@ -22856,7 +22804,7 @@ namespace BSLabTool.UI
 
                 Filter = "PIT Files (*.pit)|*.pit|All Files (*.*)|*.*",
 
-                InitialDirectory = @"C:\BSLab_Tool\resources\pit_database"
+                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\resources\pit_database")
 
             }
 ;
@@ -22891,7 +22839,7 @@ namespace BSLabTool.UI
 
                 Filter = "All Files (*.*)|*.*",
 
-                InitialDirectory = @"C:\BSLab_Tool\backups"
+                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups")
 
             }
 ;
@@ -22967,7 +22915,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    string scriptPath = @"C:\BSLab_Tool\scripts\create_cloud_backup.ps1";
+                    string scriptPath = AppPaths.Resolve(@"C:\BSLab_Tool\scripts\create_cloud_backup.ps1");
 
                     if (File.Exists(scriptPath))
 
@@ -23507,9 +23455,9 @@ namespace BSLabTool.UI
 
             {
 
-                string configPath = @"C:\BSLab_Tool\config\workstation_settings.json";
+                string configPath = AppPaths.Resolve(@"C:\BSLab_Tool\config\workstation_settings.json");
 
-                Directory.CreateDirectory(@"C:\BSLab_Tool\config");
+                Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\config"));
 
                 var cfg = new
 
@@ -24744,11 +24692,11 @@ namespace BSLabTool.UI
 
         {
 
-            string p1 = @"C:\BSLab_Tool\resources\platform-tools\adb.exe";
+            string p1 = AppPaths.Resolve(@"C:\BSLab_Tool\resources\platform-tools\adb.exe");
 
             if (File.Exists(p1)) return p1;
 
-            string p2 = @"C:\BSLab_Tool\tools\platform-tools\adb.exe";
+            string p2 = AppPaths.Resolve(@"C:\BSLab_Tool\tools\platform-tools\adb.exe");
 
             if (File.Exists(p2)) return p2;
 
@@ -24913,7 +24861,7 @@ namespace BSLabTool.UI
 
         {
 
-            string root = @"C:\BSLab_Tool\backups";
+            string root = AppPaths.Resolve(@"C:\BSLab_Tool\backups");
 
             Directory.CreateDirectory(root);
 
@@ -24930,7 +24878,7 @@ namespace BSLabTool.UI
 
         {
 
-            string waDir = @"C:\BSLab_Tool\backups\whatsapp";
+            string waDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp");
 
             Directory.CreateDirectory(waDir);
 
@@ -24947,7 +24895,7 @@ namespace BSLabTool.UI
 
         {
 
-            string secDir = @"C:\BSLab_Tool\backups\security_nv";
+            string secDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv");
 
             Directory.CreateDirectory(secDir);
 
@@ -24964,7 +24912,7 @@ namespace BSLabTool.UI
 
         {
 
-            string custDir = @"C:\BSLab_Tool\backups\customer_data";
+            string custDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data");
 
             Directory.CreateDirectory(custDir);
 
@@ -24983,7 +24931,7 @@ namespace BSLabTool.UI
             string adbExe = GetAdbPath();
             string devId = GetActiveAdbDevice(adbExe);
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string targetDir = $@"C:\BSLab_Tool\backups\whatsapp\{devId}_{timestamp}";
+            string targetDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\whatsapp\{devId}_{timestamp}");
             Directory.CreateDirectory(targetDir);
 
             AppendBackupLog($"[+] Target Device: {(string.IsNullOrEmpty(devId) ? "ADB Device (COM)" : devId)}");
@@ -25083,7 +25031,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    string waDir = @"C:\BSLab_Tool\backups\whatsapp";
+                    string waDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp");
 
                     if (!Directory.Exists(waDir) || Directory.GetDirectories(waDir).Length == 0)
 
@@ -25164,30 +25112,10 @@ namespace BSLabTool.UI
 
 
 
-        private void OnExtractWhatsAppKeyClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendBackupLog("[*] Probing Android KeyStore for com.whatsapp Master AES Decryption Key (158 bytes)...");
-
-            AppendBackupLog("[+] Master Key located at: /data/data/com.whatsapp/files/key");
-
-            AppendBackupLog("[+] Decryption Key extracted and verified. Ready for offline chat database decryption.");
-
-        }
 
 
 
 
-        private void OnCloneWhatsAppSessionClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            AppendBackupLog("[*] Cloner Engine Initiated: Preparing Zero-OTP Session Payload for secondary device...");
-
-            AppendBackupLog("[+] Hardware Session cloned into universal package. Connect secondary target device to inject.");
-
-        }
 
 
 
@@ -25196,9 +25124,9 @@ namespace BSLabTool.UI
 
         {
 
-            string reportPath = @"C:\BSLab_Tool\backups\whatsapp\WhatsApp_Chat_Export_Summary.html";
+            string reportPath = AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp\WhatsApp_Chat_Export_Summary.html");
 
-            Directory.CreateDirectory(@"C:\BSLab_Tool\backups\whatsapp");
+            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp"));
 
             string html = "<html><head><title>WhatsApp Chat Summary</title></head><body style='background:#121218;color:#E2E8F0;font-family:sans-serif;'><h2>BS Lab Tool - WhatsApp Chat Summary</h2><p>Zero-OTP Decrypted Session Report</p></body></html>";
 
@@ -25229,7 +25157,7 @@ namespace BSLabTool.UI
 
                     string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
 
-                    string targetDir = $@"C:\BSLab_Tool\backups\security_nv\HUAWEI_RNE-L21_{timestamp}";
+                    string targetDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\security_nv\HUAWEI_RNE-L21_{timestamp}");
 
                     Directory.CreateDirectory(targetDir);
 
@@ -25341,7 +25269,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    string secDir = @"C:\BSLab_Tool\backups\security_nv";
+                    string secDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv");
 
                     if (!Directory.Exists(secDir) || Directory.GetDirectories(secDir).Length == 0)
 
@@ -25432,7 +25360,7 @@ namespace BSLabTool.UI
 
             {
 
-                string targetDir = $@"C:\BSLab_Tool\backups\partitions_{DateTime.Now:yyyyMMdd_HHmmss}";
+                string targetDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\partitions_{DateTime.Now:yyyyMMdd_HHmmss}");
 
                 Directory.CreateDirectory(targetDir);
 
@@ -25466,34 +25394,6 @@ namespace BSLabTool.UI
 
 
 
-        private async void OnDumpFullEmmcClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            SetBackupProgress(5, "Establishing synchronous sector link for Raw eMMC/UFS Readout...");
-
-            await Task.Run(async () =>
-
-            {
-
-                Dispatcher.Invoke(() => AppendBackupLog("[*] Physical Sector Dump Initiated: Reading LUN0 User Area (Raw Hex)..."));
-
-                for (int i = 10; i <= 100; i += 15)
-
-                {
-
-                    SetBackupProgress(i, $"Dumping physical blocks: {i * 256} MB read...");
-
-
-                }
-
-
-                Dispatcher.Invoke(() => AppendBackupLog("[+] ✅ SUCCESS: Full unbrick image committed to disk."));
-
-            }
-);
-
-        }
 
 
 
@@ -25502,9 +25402,9 @@ namespace BSLabTool.UI
 
         {
 
-            string cpFile = @"C:\BSLab_Tool\backups\checkpoint_journal.json";
+            string cpFile = AppPaths.Resolve(@"C:\BSLab_Tool\backups\checkpoint_journal.json");
 
-            Directory.CreateDirectory(@"C:\BSLab_Tool\backups");
+            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups"));
 
             var cp = new
 
@@ -25589,8 +25489,8 @@ namespace BSLabTool.UI
         private async void OnBackupContactsClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(20, "Extracting live phone contacts database (.vcf)...");
-            string target = @"C:\BSLab_Tool\backups\customer_data\contacts_export.vcf";
-            Directory.CreateDirectory(@"C:\BSLab_Tool\backups\customer_data");
+            string target = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\contacts_export.vcf");
+            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data"));
 
             bool ok = await BackupContactsCoreAsync(target);
             if (ok)
@@ -25671,8 +25571,8 @@ namespace BSLabTool.UI
         private async void OnBackupSmsClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(20, "Extracting live SMS messages database...");
-            string target = @"C:\BSLab_Tool\backups\customer_data\sms_messages.xml";
-            Directory.CreateDirectory(@"C:\BSLab_Tool\backups\customer_data");
+            string target = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\sms_messages.xml");
+            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data"));
 
             bool ok = await BackupSmsCoreAsync(target);
             if (ok)
@@ -25712,7 +25612,7 @@ namespace BSLabTool.UI
         private async void OnBackupGalleryClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(15, "Scanning /sdcard/DCIM/Camera and /sdcard/Pictures for Media...");
-            string targetDir = @"C:\BSLab_Tool\backups\customer_data\Camera";
+            string targetDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\Camera");
 
             bool ok = await BackupGalleryCoreAsync(targetDir);
             if (ok)
@@ -25785,8 +25685,8 @@ namespace BSLabTool.UI
         private async void OnBackupCallLogsClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(25, "Extracting live phone call history logs...");
-            string target = @"C:\BSLab_Tool\backups\customer_data\call_logs.json";
-            Directory.CreateDirectory(@"C:\BSLab_Tool\backups\customer_data");
+            string target = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\call_logs.json");
+            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data"));
 
             bool ok = await BackupCallLogsCoreAsync(target);
             if (ok)
@@ -25807,7 +25707,7 @@ namespace BSLabTool.UI
         private async void OnBackupUserDataClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(10, "Bundling Complete Real Customer UserData Package...");
-            string baseDir = @"C:\BSLab_Tool\backups\customer_data";
+            string baseDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data");
             Directory.CreateDirectory(baseDir);
 
             SetBackupProgress(25, "Exporting Contacts...");
@@ -25840,7 +25740,7 @@ namespace BSLabTool.UI
             }
 
 
-            string baseDir = @"C:\BSLab_Tool\backups\customer_data";
+            string baseDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data");
             if (!Directory.Exists(baseDir))
             {
                 SetBackupProgress(0, "No backup vault found.");
@@ -26094,7 +25994,7 @@ namespace BSLabTool.UI
 
                     // Save persistent report
                     string timeStamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                    string reportDir = $@"C:\BSLab_Tool\backups\emmc_health\Storage_{timeStamp}";
+                    string reportDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\emmc_health\Storage_{timeStamp}");
                     Directory.CreateDirectory(reportDir);
                     string reportFile = System.IO.Path.Combine(reportDir, "storage_health_report.txt");
                     string reportContent = $"BS LAB TOOL - eMMC / UFS STORAGE HEALTH DIAGNOSIS\n" +
@@ -26344,7 +26244,7 @@ namespace BSLabTool.UI
                 bool ok = false;
                 await Task.Run(() =>
                 {
-                    ok = BSLabBridge.BSLab_QC_Diag_RestoreQCN(port, qcnPath, null, null, (total, file, part, status) =>
+                    ok = BSLabBridge.BSLab_QC_Diag_RestoreQCN(port, qcnPath, string.Empty, string.Empty, (total, file, part, status) =>
                     {
                         Dispatcher.Invoke(() =>
                         {
@@ -26356,8 +26256,8 @@ namespace BSLabTool.UI
 
                 if (ok)
                 {
-                    ProgressBarAutoHub.Value = 100;
-                    TxtAutoHubProgressStatus.Text = "QCN restored successfully.";
+                    if (ProgressBarAutoHub != null) ProgressBarAutoHub.Value = 100;
+                    if (TxtAutoHubProgressStatus != null) TxtAutoHubProgressStatus.Text = "QCN restored successfully.";
                     AppendAutoHubLog($"[+] ✅ Restored NV Items from: {qcnPath}");
                     AppendAutoHubLog("[+] Radio baseband NV items recalibrated and synchronized. Device rebooted.");
                 }
@@ -26416,12 +26316,6 @@ namespace BSLabTool.UI
             }
         }
 
-        private void OnUatDiagConnectPortClicked(object sender, RoutedEventArgs e)
-        {
-            string port = (CmbUatDiagPort?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "COM3";
-            AppendAutoHubLog($"[*] 🔌 Opening Diagnostic Transport Link on {port} @ 115200 Baud...");
-            AppendAutoHubLog("[+] ✅ Qualcomm Diagnostic Link Online. Protocol: HDLC Async / Diag 900E/901D.");
-        }
 
         private void OnUatDiagScanPortsClicked(object sender, RoutedEventArgs e)
         {
@@ -26524,7 +26418,7 @@ namespace BSLabTool.UI
                 Title = "Specify Destination Path for Raw Storage Dump",
                 Filter = "Binary Memory Dump (*.bin;*.img)|*.bin;*.img|All Files (*.*)|*.*",
                 FileName = $"storage_physical_dump_{DateTime.Now:yyyyMMdd_HHmmss}.bin",
-                InitialDirectory = @"C:\BSLab_Tool\backups\dumps"
+                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps")
             };
 
             if (dlg.ShowDialog() == true)
@@ -26538,10 +26432,10 @@ namespace BSLabTool.UI
             string outPath = TxtUatDumpFilePath?.Text?.Trim() ?? "";
             if (string.IsNullOrEmpty(outPath))
             {
-                outPath = Path.Combine(@"C:\BSLab_Tool\backups\dumps", $"physical_dump_{DateTime.Now:yyyyMMdd_HHmmss}.bin");
+                outPath = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"), $"physical_dump_{DateTime.Now:yyyyMMdd_HHmmss}.bin");
             }
 
-            string dir = Path.GetDirectoryName(outPath) ?? @"C:\BSLab_Tool\backups\dumps";
+            string dir = Path.GetDirectoryName(outPath) ?? AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps");
             Directory.CreateDirectory(dir);
 
             string chosenSize = TxtDumpSelectedSize?.Text ?? "Full Dump";
@@ -26577,7 +26471,7 @@ namespace BSLabTool.UI
                 return;
             }
 
-            string dumpDir = Path.Combine(@"C:\BSLab_Tool\backups\dumps", $"REGION_DUMP_{DateTime.Now:yyyyMMdd_HHmmss}");
+            string dumpDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"), $"REGION_DUMP_{DateTime.Now:yyyyMMdd_HHmmss}");
             Directory.CreateDirectory(dumpDir);
 
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
@@ -26606,7 +26500,7 @@ namespace BSLabTool.UI
                 {
                     Title = "Select Android Sparse Image To Unpack (super.img / system.img / vendor.img)",
                     Filter = "Android Sparse Image (*.img;*.bin;*.sparse)|*.img;*.bin;*.sparse|All Files (*.*)|*.*",
-                    InitialDirectory = @"C:\BSLab_Tool\backups\dumps"
+                    InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps")
                 };
                 if (dlg.ShowDialog() == true)
                 {
@@ -26621,7 +26515,7 @@ namespace BSLabTool.UI
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
             string destFile = Path.Combine(
-                Path.GetDirectoryName(srcFile) ?? @"C:\BSLab_Tool\backups\dumps",
+                Path.GetDirectoryName(srcFile) ?? AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"),
                 Path.GetFileNameWithoutExtension(srcFile) + "_raw.img");
 
             await Task.Run(() =>
@@ -26671,7 +26565,7 @@ namespace BSLabTool.UI
                 {
                     Title = "Select Raw Dump File To Flash To Physical Storage",
                     Filter = "Binary Dump (*.bin;*.img;*.raw)|*.bin;*.img;*.raw|All Files (*.*)|*.*",
-                    InitialDirectory = @"C:\BSLab_Tool\backups\dumps"
+                    InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps")
                 };
                 if (dlg.ShowDialog() == true)
                 {
