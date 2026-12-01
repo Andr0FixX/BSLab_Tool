@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI.Views
 {
@@ -13,6 +14,7 @@ namespace BSLabTool.UI.Views
     /// </summary>
     public partial class DirectIspJtagFlasherWindow : Window
     {
+        private static readonly bool DemoOnly = !FeatureGate.IsWriteAllowed(FeatureGate.DirectIspJtag);
         private bool _isConnected = false;
 
         public DirectIspJtagFlasherWindow()
@@ -20,8 +22,9 @@ namespace BSLabTool.UI.Views
             InitializeComponent();
             Log("================================================================================");
             Log("[ISP-HARDWARE] Direct ISP eMMC/UFS JTAG Hardware Engine v2.5.1 Initialized.");
-            Log("[ISP-HARDWARE] USB 3.0 High-Speed FTDI HS-SPI Interface detected on Box Port.");
-            Log("[ISP-HARDWARE] Over-current Protection Guard: ACTIVE (Cut-off threshold: 250 mA)");
+            Log("[DEMO ONLY] No ISP/FTDI hardware engine is implemented in this build.");
+            Log("[DEMO ONLY] Connect, dump, write, RPMB wipe and factory reset are disabled.");
+            if (FeatureGate.LogBanner(FeatureGate.DirectIspJtag) is string badge) Log($"[{badge}]");
             Log("================================================================================");
         }
 
@@ -52,6 +55,12 @@ namespace BSLabTool.UI.Views
 
         private async void OnConnectIspClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                ShowDemoNotice();
+                return;
+            }
+
             BtnConnectIsp.IsEnabled = false;
             Log("[POWER] Applying VCC (2.8V) & VCCQ (1.8V) power rails to ISP lines...");
             await Task.Delay(250);
@@ -86,6 +95,12 @@ namespace BSLabTool.UI.Views
 
         private async void OnReadDumpClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                ShowDemoNotice();
+                return;
+            }
+
             if (!_isConnected)
             {
                 MessageBox.Show("Please click 'CONNECT & IDENTIFY' first.", "ISP Notice", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -95,10 +110,10 @@ namespace BSLabTool.UI.Views
             Log("[DUMP] Initiating Raw Dead-Boot Backup sequence...");
             Log("[DUMP] Reading BOOT1 Partition (4096 KB)...");
             await Task.Delay(300);
-            Log("[DUMP] BOOT1 read OK. Saved to C:\\BSLab_Tool\\Dumps\\samsung_boot1.bin");
+            Log($"[DUMP] BOOT1 read OK. Saved to {BSLabTool.UI.Services.AppPaths.Resolve(@"C:\BSLab_Tool\Dumps\samsung_boot1.bin")}");
             Log("[DUMP] Reading BOOT2 Partition (4096 KB)...");
             await Task.Delay(250);
-            Log("[DUMP] BOOT2 read OK. Saved to C:\\BSLab_Tool\\Dumps\\samsung_boot2.bin");
+            Log($"[DUMP] BOOT2 read OK. Saved to {BSLabTool.UI.Services.AppPaths.Resolve(@"C:\BSLab_Tool\Dumps\samsung_boot2.bin")}");
             Log("[DUMP] Reading EXT_CSD Header (512 Bytes)... OK");
             Log("[DUMP] ✓ Emergency Bootloader Rescue Dump Complete!");
             MessageBox.Show("Boot1 + Boot2 Dump successfully extracted and archived!", "Dump Backup", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -106,6 +121,12 @@ namespace BSLabTool.UI.Views
 
         private async void OnWriteBootClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                ShowDemoNotice();
+                return;
+            }
+
             if (!_isConnected)
             {
                 MessageBox.Show("Please click 'CONNECT & IDENTIFY' first.", "ISP Notice", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -124,6 +145,12 @@ namespace BSLabTool.UI.Views
 
         private async void OnWipeRpmbClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                ShowDemoNotice();
+                return;
+            }
+
             if (!_isConnected)
             {
                 MessageBox.Show("Please click 'CONNECT & IDENTIFY' first.", "ISP Notice", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -144,6 +171,12 @@ namespace BSLabTool.UI.Views
 
         private async void OnFactoryResetIspClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                ShowDemoNotice();
+                return;
+            }
+
             if (!_isConnected)
             {
                 MessageBox.Show("Please click 'CONNECT & IDENTIFY' first.", "ISP Notice", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -156,6 +189,16 @@ namespace BSLabTool.UI.Views
             await Task.Delay(300);
             Log("[FORMAT] ✓ Chip-Level Factory Reset Complete! Screen locks, FRP, and PIN erased.");
             MessageBox.Show("Chip-Level Factory Reset Succeeded!\nAll screen locks & FRP removed.", "Reset Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void ShowDemoNotice()
+        {
+            Log("[DEMO ONLY] This operation is not connected to real ISP hardware. No write was performed.");
+            MessageBox.Show(
+                "This ISP/JTAG module is DEMO ONLY in this build.\n\nNo hardware connection, read, write, RPMB wipe or factory reset was performed.",
+                "Demo Module",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
 
         private void Log(string message)

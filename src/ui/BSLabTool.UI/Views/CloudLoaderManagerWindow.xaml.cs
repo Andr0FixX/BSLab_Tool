@@ -6,17 +6,20 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI.Views
 {
     public partial class CloudLoaderManagerWindow : Window
     {
+        private static readonly bool DemoOnly = !FeatureGate.IsWriteAllowed(FeatureGate.CloudLoaderManager);
         private bool _isDownloading = false;
 
         public CloudLoaderManagerWindow()
         {
             InitializeComponent();
             CheckLocalRepositoryStatus();
+            if (FeatureGate.LogBanner(FeatureGate.CloudLoaderManager) is string badge) AppendLog($"[{badge}]");
         }
 
         #region Window Controls
@@ -56,6 +59,12 @@ namespace BSLabTool.UI.Views
 
         private async void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                AppendLog("[DEMO ONLY] Cloud update check is disabled; no network request was made.");
+                return;
+            }
+
             AppendLog("[*] Querying GitHub Releases CDN for updated hardware packs...");
             await Task.Delay(800);
             AppendLog("[+] Cloud Manifest Version : v2026.11 (Latest)");
@@ -87,6 +96,12 @@ namespace BSLabTool.UI.Views
 
         private async Task DownloadPackageAsync(string packageTag)
         {
+            if (DemoOnly)
+            {
+                AppendLog("[DEMO ONLY] Loader download is disabled; no file was written.");
+                return;
+            }
+
             if (_isDownloading) return;
             _isDownloading = true;
 

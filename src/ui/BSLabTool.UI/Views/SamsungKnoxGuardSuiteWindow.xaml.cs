@@ -3,17 +3,31 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI.Views
 {
     public partial class SamsungKnoxGuardSuiteWindow : Window
     {
+        private static readonly bool DemoOnly = !FeatureGate.IsWriteAllowed(FeatureGate.SamsungKnoxGuard);
+
         public SamsungKnoxGuardSuiteWindow()
         {
             InitializeComponent();
-            AppendLog("[00:00:01] ⚡ BS LAB TOOL™ PRO — SAMSUNG KNOX GUARD & PAYJOY ENGINE ENGAGED");
-            AppendLog("[00:00:01] [*] Scanning USB bus for Samsung Mobile MTP Modem / Download Mode Port...");
-            SimulateAutoDetect();
+            AppendLog("[00:00:01] ⚡ BS LAB TOOL™ PRO — SAMSUNG KNOX GUARD & PAYJOY SUITE");
+            AppendLog("[DEMO ONLY] No USB/AT hardware engine is implemented in this build.");
+            AppendLog("[DEMO ONLY] Device detection, KG read, bypass, PayJoy and OTA actions are disabled.");
+            if (FeatureGate.LogBanner(FeatureGate.SamsungKnoxGuard) is string badge) AppendLog($"[{badge}]");
+        }
+
+        private void ShowDemoNotice()
+        {
+            AppendLog("[DEMO ONLY] No hardware command was sent and no device state was changed.");
+            MessageBox.Show(
+                "This Knox Guard / PayJoy module is DEMO ONLY in this build.\n\nNo device was detected and no bypass or wipe was performed.",
+                "Demo Module",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
 
         private void OnHeaderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -45,6 +59,7 @@ namespace BSLabTool.UI.Views
 
         private async void OnReadKgInfoClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly) { ShowDemoNotice(); return; }
             TxtProgressStatus.Text = "QUERYING SAMSUNG HARDWARE KNOX PARAMETERS...";
             ProgressKg.Value = 25;
             AppendLog("\n[01:10:00] [*] Querying Samsung Device Parameters via AT Diagnostic Modem...");
@@ -61,6 +76,7 @@ namespace BSLabTool.UI.Views
 
         private async void OnMtpKgBypassClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly) { ShowDemoNotice(); return; }
             TxtProgressStatus.Text = "INITIALIZING 1-CLICK MTP *#0*# KNOX GUARD BYPASS...";
             ProgressKg.Value = 10;
             AppendLog("\n[01:15:00] ⚡ INITIATING 1-CLICK MTP KNOX GUARD BYPASS");
@@ -90,6 +106,7 @@ namespace BSLabTool.UI.Views
 
         private async void OnPayJoyKillerClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly) { ShowDemoNotice(); return; }
             var confirm = MessageBox.Show(
                 "Are you sure you want to permanently eradicate PayJoy and FinTech MDM agent packages from this device?",
                 "Confirm PayJoy Elimination",
@@ -125,6 +142,7 @@ namespace BSLabTool.UI.Views
 
         private async void OnHardwareKgEradicationClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly) { ShowDemoNotice(); return; }
             TxtProgressStatus.Text = "EXECUTING BARE-METAL HARDWARE KG ERADICATION...";
             ProgressKg.Value = 20;
             AppendLog("\n[01:22:00] 🛡️ BARE-METAL HARDWARE KNOX GUARD ERADICATION ENGAGED");
@@ -152,6 +170,7 @@ namespace BSLabTool.UI.Views
 
         private async void OnDisableOtaClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly) { ShowDemoNotice(); return; }
             TxtProgressStatus.Text = "DISABLING SAMSUNG OTA UPDATE RECEIVERS...";
             ProgressKg.Value = 30;
             AppendLog("\n[01:25:00] 🔒 DISABLING SAMSUNG CLOUD FOTA AUTO-RELOCK SHIELD");

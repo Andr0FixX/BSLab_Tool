@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI.Views
 {
@@ -16,10 +17,11 @@ namespace BSLabTool.UI.Views
     /// </summary>
     public partial class OfficialFirmwareDownloaderWindow : Window
     {
-        private CancellationTokenSource _cts;
+        private static readonly bool DemoOnly = !FeatureGate.IsWriteAllowed(FeatureGate.FirmwareDownloader);
+        private CancellationTokenSource? _cts;
         private bool _isDownloading = false;
         private bool _isPaused = false;
-        private string _targetFolder = @"C:\BSLab_Tool\FirmwareVault";
+        private readonly string _targetFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FirmwareVault");
 
         public OfficialFirmwareDownloaderWindow()
         {
@@ -27,8 +29,9 @@ namespace BSLabTool.UI.Views
             EnsureStorageVault();
             Log("================================================================================");
             Log("[ROM-ENGINE] Official Firmware Downloader & Storage Engine v2.5.1 Initialized.");
+            Log("[DEMO ONLY] No server query or file download is implemented in this build.");
+            if (FeatureGate.LogBanner(FeatureGate.FirmwareDownloader) is string badge) Log($"[{badge}]");
             Log($"[ROM-ENGINE] Default Download Vault Directory: {_targetFolder}");
-            Log("[ROM-ENGINE] Active Direct CDNs: Samsung FOTA (Akamai) • Xiaomi Bigota • Transsion Cloud");
             Log("================================================================================");
         }
 
@@ -62,7 +65,8 @@ namespace BSLabTool.UI.Views
         {
             if (CmbBrand?.SelectedItem is ComboBoxItem item)
             {
-                string brand = item.Content.ToString();
+                string? brand = item.Content?.ToString();
+                if (string.IsNullOrWhiteSpace(brand)) return;
                 if (brand.Contains("Samsung"))
                 {
                     TxtModel.Text = "SM-S928B";
@@ -136,6 +140,13 @@ namespace BSLabTool.UI.Views
 
         private async void OnCheckFirmwareClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                Log("[DEMO ONLY] Firmware server check is disabled; no network request was made.");
+                MessageBox.Show("Firmware downloader is DEMO ONLY in this build.\n\nNo server was queried and no download link was generated.", "Demo Module", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
             string model = TxtModel.Text.Trim();
             string region = (CmbRegion.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "PAK";
 
@@ -156,6 +167,13 @@ namespace BSLabTool.UI.Views
 
         private async void OnStartDownloadClicked(object sender, RoutedEventArgs e)
         {
+            if (DemoOnly)
+            {
+                Log("[DEMO ONLY] Download engine is disabled; no file was written.");
+                MessageBox.Show("Firmware downloader is DEMO ONLY in this build.\n\nNo file was downloaded or unpacked.", "Demo Module", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
             if (_isDownloading)
             {
                 Log("[WARN] A download session is already active.");
