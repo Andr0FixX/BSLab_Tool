@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using BSLabTool.UI.Services;
 namespace BSLabTool.UI.Auth
 {
     public class SupabaseConfig
@@ -40,7 +41,7 @@ namespace BSLabTool.UI.Auth
                 string path = Path.Combine(baseDir, "resources", "auth", "supabase_config.json");
                 if (!File.Exists(path))
                 {
-                    path = @"C:\BSLab_Tool\resources\auth\supabase_config.json";
+                    path = AppPaths.Resolve(@"C:\BSLab_Tool\resources\auth\supabase_config.json");
                 }
 
                 if (File.Exists(path))
@@ -67,13 +68,6 @@ namespace BSLabTool.UI.Auth
                 var opt = new JsonSerializerOptions { WriteIndented = true };
                 string json = JsonSerializer.Serialize(this, opt);
                 File.WriteAllText(path, json);
-
-                // Also mirror to source directory if available
-                string devPath = @"C:\BSLab_Tool\resources\auth\supabase_config.json";
-                if (Path.GetDirectoryName(devPath) != null && Directory.Exists(Path.GetDirectoryName(devPath)))
-                {
-                    File.WriteAllText(devPath, json);
-                }
 
                 _instance = this;
             }

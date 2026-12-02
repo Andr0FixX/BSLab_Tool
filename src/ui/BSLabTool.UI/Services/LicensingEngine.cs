@@ -27,6 +27,22 @@ namespace BSLabTool.UI.Services
         private static string? _cachedHwid;
 
         /// <summary>
+        /// Key generation is only available in explicitly built admin binaries.
+        /// Production builds must never expose activation-key generation.
+        /// </summary>
+        public static bool IsAdminKeyGenEnabled
+        {
+            get
+            {
+#if BSLAB_ADMIN
+                return true;
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>
         /// Generates a persistent, tamper-resistant Hardware ID for the local machine
         /// </summary>
         public static string GetLocalHwid()
@@ -80,6 +96,9 @@ namespace BSLabTool.UI.Services
         /// </summary>
         public static string GenerateActivationKey(string clientName, string hwid, string tier, int durationDays)
         {
+            if (!IsAdminKeyGenEnabled)
+                throw new InvalidOperationException("Activation key generation is disabled in this production build.");
+
             hwid = hwid.Trim().ToUpperInvariant();
             clientName = clientName.Trim();
 
@@ -206,15 +225,17 @@ namespace BSLabTool.UI.Services
                 catch { }
             }
 
-            // Return Default Pre-activated Enterprise Developer License for Syed Bisharat Ali
+            // Never auto-issue a valid license. A missing or invalid license file
+            // must fail closed instead of granting an enterprise entitlement.
             return new LicenseInfo
             {
-                IsValid = true,
-                ClientName = "Syed Bisharat Ali (Lead Architect)",
+                IsValid = false,
+                ClientName = "Unregistered Technician",
                 Hwid = GetLocalHwid(),
-                Tier = "ENTERPRISE LIFETIME",
-                IsLifetime = true,
-                ExpiryDate = DateTime.UtcNow.AddYears(10)
+                Tier = "UNLICENSED",
+                IsLifetime = false,
+                ExpiryDate = DateTime.UtcNow,
+                ErrorMessage = "No valid license.lic was found for this workstation."
             };
         }
     }

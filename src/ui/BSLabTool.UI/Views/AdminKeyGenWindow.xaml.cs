@@ -13,6 +13,18 @@ namespace BSLabTool.UI.Views
         public AdminKeyGenWindow()
         {
             InitializeComponent();
+
+            if (!LicensingEngine.IsAdminKeyGenEnabled)
+            {
+                MessageBox.Show(
+                    "Activation KeyGen is disabled in this production build.\n\nActivation keys must be issued by an authorized vendor build.",
+                    "KeyGen Disabled",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                Close();
+                return;
+            }
+
             LoadSystemHwidAndLicense();
         }
 
@@ -69,6 +81,12 @@ namespace BSLabTool.UI.Views
 
         private void OnGenerateKeyClicked(object sender, RoutedEventArgs e)
         {
+            if (!LicensingEngine.IsAdminKeyGenEnabled)
+            {
+                MessageBox.Show("Activation KeyGen is disabled in this production build.", "KeyGen Disabled", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             string client = TxtClientName.Text.Trim();
             string hwid = TxtClientHwid.Text.Trim();
             if (string.IsNullOrEmpty(client) || string.IsNullOrEmpty(hwid))

@@ -9,6 +9,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using BSLabTool.UI.Services;
 namespace BSLabTool.UI.Views
 {
     /// <summary>
@@ -19,8 +20,8 @@ namespace BSLabTool.UI.Views
     public partial class WorkshopPosBillingWindow : Window
     {
         private int _currentTicketNumber = 1049;
-        private readonly string _ticketsDir = @"C:\BSLab_Tool\WorkshopTickets";
-        private readonly string _ticketsFilePath = @"C:\BSLab_Tool\WorkshopTickets\tickets.json";
+        private readonly string _ticketsDir = AppPaths.Resolve(@"C:\BSLab_Tool\WorkshopTickets");
+        private readonly string _ticketsFilePath = AppPaths.Resolve(@"C:\BSLab_Tool\WorkshopTickets\tickets.json");
 
         public WorkshopPosBillingWindow()
         {

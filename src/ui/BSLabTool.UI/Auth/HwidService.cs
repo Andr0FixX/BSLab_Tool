@@ -111,7 +111,7 @@ namespace BSLabTool.UI.Auth
                 _cachedHwid = $"BSLAB-{chunk1}-{chunk2}-{chunk3}-{chunk4}";
                 return _cachedHwid;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Ultra-safe fallback
                 string fallback = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Environment.MachineName))).Substring(0, 16);

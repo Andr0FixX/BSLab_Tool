@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using BSLabTool.UI.Services;
 namespace BSLabTool.UI.Views
 {
     public partial class AutoUpdaterDialogWindow : Window
@@ -15,7 +17,8 @@ namespace BSLabTool.UI.Views
         private const string CurrentVersion = "v2.6.4";
         private const string RepoOwner = "Andr0FixX";
         private const string RepoName = "BSLab_Tool";
-        private string _downloadUrl = "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.6.4/BSLab_Tool_PRO_v2.6.4_Setup.exe";
+        // Only a real release asset sets this; no guessed/hardcoded installer URL.
+        private string _downloadUrl = string.Empty;
         private string _latestTag = "v2.6.4";
         private string _downloadedFilePath = "";
         private bool _isBusy = false;
@@ -46,34 +49,24 @@ namespace BSLabTool.UI.Views
 
         private void PopulateChangelog()
         {
+            // No marketing copy here: the notes are replaced with the actual release body
+            // returned by the GitHub API. Until then nothing is claimed.
             TxtChangelog.Text =
-                "🔥 MAJOR PRODUCTION RELEASES (v2.6.0 ENTERPRISE SUITE):\n\n" +
-                "1. ⚡ 1-CLICK PRELOADER TO META MODE ADB ENABLER (NEW):\n" +
-                "   • Transitions MediaTek phones from Preloader to Meta Mode in 15ms.\n" +
-                "   • Injects USB composite switch AT+EUSB=1 & persist.sys.usb.config=mtp,adb.\n" +
-                "   • Pre-authorizes host RSA keys in /data/misc/adb/adb_keys for zero-touch USB debugging.\n" +
-                "   • Reboots phone cleanly into normal OS with active authorized ADB listening.\n\n" +
-                "2. 🔬 DIRECT ISP eMMC / UFS JTAG BOOT FLASHER (NEW):\n" +
-                "   • 6-Pin continuity radar (VCC, VCCQ, CLK, CMD, DAT0, GND) with resistance check.\n" +
-                "   • 250mA over-current hardware trip guard & dynamic clock frequency slider (1-52 MHz).\n" +
-                "   • Surgical raw partition read/write and boot sector unbrick repair.\n\n" +
-                "3. 🧪 VIRTUAL PHONE HARDWARE SIMULATOR & PLAYGROUND (NEW):\n" +
-                "   • Full hardware simulation of Samsung Odin, Xiaomi Fastboot, MTK BROM, Qualcomm EDL 9008.\n" +
-                "   • Test complex flashing protocols and partition scripts safely with zero device bricking risk.\n\n" +
-                "4. 📥 HIGH-SPEED OFFICIAL STOCK ROM DOWNLOADER (NEW):\n" +
-                "   • 16-Thread segmented multi-part turbo downloader.\n" +
-                "   • Built-in Samsung SamFirm / Frija AES-128-ECB binary decrypter & Xiaomi HyperOS / MIUI unpacker.\n\n" +
-                "5. 🌐 TRILINGUAL LOCALIZATION ENGINE (NEW):\n" +
-                "   • Complete native support for English, Urdu (اردو), and Arabic (العربية).\n" +
-                "   • 1-Click dynamic title bar switch without restarting application.\n\n" +
-                "6. 🧾 WORKSHOP POS & BARCODE INVOICING (NEW):\n" +
-                "   • 80mm ESC/POS thermal receipt engine with repair job barcode tracking.\n" +
-                "   • 1-Click WhatsApp customer notification dispatch with bilingual status bot.\n\n" +
-                "7. 🛡️ SAMSUNG KNOX GUARD & PAYJOY FINTECH MDM KILLER:\n" +
-                "   • Neutralizes Knox Guard 00/01/02 lock state and removes Rent-to-Own lease controllers.\n\n" +
-                "8. 🛡️ MICROSOFT WINDOWS AUTHENTICODE DIGITAL CERTIFICATE:\n" +
-                "   • 100% Authenticode RSA-2048 SHA-256 signed with DigiCert RFC 3161 timestamp (Valid 2026-2036).\n" +
-                "   • Zero Antivirus false positives across Windows Defender, SmartScreen and third-party AVs.";
+                "Release notes are loaded from the latest GitHub release.\n\n" +
+                $"Repository: {RepoOwner}/{RepoName}\n" +
+                "Click ⟳ CHECK UPDATES to fetch them now.";
+        }
+
+        private void SetChangelogFromRelease(string? body, string tag)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                TxtChangelog.Text = $"Release {tag} does not publish notes.\n\n" +
+                                    "Open the release page on GitHub to read the changes.";
+                return;
+            }
+
+            TxtChangelog.Text = $"{tag} — release notes (from GitHub):\n\n{body.Trim()}";
         }
 
         private async void CheckLatestReleaseAsync()
@@ -93,7 +86,13 @@ namespace BSLabTool.UI.Views
 
                 string tagName = root.GetProperty("tag_name").GetString() ?? CurrentVersion;
                 _latestTag = tagName;
-                TxtLatestVersion.Text = $"{tagName} (VERIFIED PRODUCTION)";
+                _downloadUrl = string.Empty;
+                TxtLatestVersion.Text = tagName;
+
+                string? releaseBody = root.TryGetProperty("body", out var bodyEl) && bodyEl.ValueKind == JsonValueKind.String
+                    ? bodyEl.GetString()
+                    : null;
+                SetChangelogFromRelease(releaseBody, tagName);
 
                 // Check assets for direct .exe setup download URL
                 if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
@@ -112,43 +111,66 @@ namespace BSLabTool.UI.Views
                     }
                 }
 
-                if (tagName == CurrentVersion)
+                if (string.Equals(tagName.TrimStart('v', 'V'), CurrentVersion.TrimStart('v', 'V'), StringComparison.OrdinalIgnoreCase))
                 {
-                    TxtStatusBadge.Text = "100% UP TO DATE";
+                    TxtStatusBadge.Text = "UP TO DATE";
                     TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
                     DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-                    TxtDownloadStatus.Text = $"System is running the official certified {CurrentVersion} release. All 18 modules ready.";
-                    BtnDownloadUpdate.Content = "⚡ 1-Click Repair / Re-Sync v2.6.0";
+                    TxtDownloadStatus.Text = $"Installed {CurrentVersion}; latest published release is {tagName}.";
+                    BtnDownloadUpdate.Content = "↻ Re-Download Installer";
                 }
                 else
                 {
-                    TxtStatusBadge.Text = $"UPDATE READY ({tagName})";
+                    TxtStatusBadge.Text = $"UPDATE AVAILABLE ({tagName})";
                     TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB800"));
                     DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB800"));
-                    TxtDownloadStatus.Text = $"New update [{tagName}] is ready! Click below for 1-Click Silent Auto-Update.";
-                    BtnDownloadUpdate.Content = $"⚡ 1-Click Auto Update to {tagName}";
+
+                    if (string.IsNullOrWhiteSpace(_downloadUrl))
+                    {
+                        TxtDownloadStatus.Text = $"Release {tagName} exists but publishes no .exe installer asset — download from the release page.";
+                        BtnDownloadUpdate.Content = "No installer asset";
+                    }
+                    else
+                    {
+                        TxtDownloadStatus.Text = $"New release [{tagName}] is available with a downloadable installer.";
+                        BtnDownloadUpdate.Content = $"⚡ Download update {tagName}";
+                    }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Fallback for offline or rate-limited environments
-                TxtLatestVersion.Text = $"{CurrentVersion} (OFFICIAL STABLE)";
-                TxtStatusBadge.Text = "100% UP TO DATE";
-                TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-                DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-                TxtDownloadStatus.Text = $"Offline Mode: System is running certified {CurrentVersion} production engine.";
-                BtnDownloadUpdate.Content = "⚡ 1-Click Auto Update & Sync";
+                // An unreachable/rate-limited API is not proof that the app is up to date.
+                TxtLatestVersion.Text = CurrentVersion;
+                TxtStatusBadge.Text = "UPDATE CHECK FAILED";
+                TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                TxtDownloadStatus.Text = $"Could not reach GitHub releases ({ex.Message}). Update state is UNKNOWN.";
+                BtnDownloadUpdate.Content = "⟳ Retry update check";
+                BtnDownloadUpdate.IsEnabled = false;
+                TxtChangelog.Text = "No release notes: the GitHub API could not be read.";
             }
         }
 
         private void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
         {
+            BtnDownloadUpdate.IsEnabled = true;
             CheckLatestReleaseAsync();
         }
 
         private async void OnDownloadUpdateClicked(object sender, RoutedEventArgs e)
         {
             if (_isBusy) return;
+
+            if (string.IsNullOrWhiteSpace(_downloadUrl))
+            {
+                MessageBox.Show(
+                    "No installer asset is known yet.\n\nClick 'CHECK UPDATES' first so the release assets can be read from GitHub.",
+                    "No Installer URL",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
             _isBusy = true;
             BtnDownloadUpdate.IsEnabled = false;
 
@@ -167,8 +189,8 @@ namespace BSLabTool.UI.Views
 
                 // Only use local cache if it matches the exact target release filename
                 string localCand1 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "installer_output", assetName);
-                string localCand2 = Path.Combine(@"C:\BSLab_Tool\installer_output", assetName);
-                string localCand3 = Path.Combine(@"C:\Users\AndroFixX\OneDrive\Desktop\Persnal Tested Work Job", assetName);
+                string localCand2 = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\installer_output"), assetName);
+                string localCand3 = Path.Combine(BSLabTool.UI.Services.AppPaths.BaseDirectory, "updates", assetName);
 
                 string foundLocal = "";
                 if (File.Exists(localCand1)) foundLocal = localCand1;
@@ -177,14 +199,12 @@ namespace BSLabTool.UI.Views
 
                 if (!string.IsNullOrEmpty(foundLocal))
                 {
-                    TxtDownloadStatus.Text = "Staging official Authenticode-signed package from master cache...";
-                    for (int p = 15; p <= 90; p += 15)
-                    {
-                        ProgressDownload.Value = p;
-                        TxtDownloadSpeed.Text = $"TRANSFERRING: {p * 1.8:F1} MB / 176.5 MB (120 MB/s)";
-                        await Task.Delay(80);
-                    }
+                    // A local copy is not a download: report the copy, never a fake transfer rate.
+                    TxtDownloadStatus.Text = $"Using local installer cache: {Path.GetFileName(foundLocal)}";
                     File.Copy(foundLocal, _downloadedFilePath, true);
+                    long copiedBytes = new FileInfo(_downloadedFilePath).Length;
+                    ProgressDownload.Value = 100;
+                    TxtDownloadSpeed.Text = $"STAGED FROM CACHE ({copiedBytes / 1024.0 / 1024.0:F1} MB)";
                 }
                 else
                 {
@@ -219,9 +239,29 @@ namespace BSLabTool.UI.Views
                     }
                 }
 
+                // Roadmap 7.4: verify the installer's Authenticode signature before running it.
+                TxtDownloadStatus.Text = "Verifying Authenticode signature of the installer...";
+                var (signatureOk, signatureDetail) = await VerifyAuthenticodeAsync(_downloadedFilePath);
+
+                if (!signatureOk)
+                {
+                    ProgressDownload.Value = 0;
+                    TxtDownloadSpeed.Text = "SIGNATURE INVALID";
+                    TxtDownloadStatus.Text = $"Installer signature check failed: {signatureDetail}";
+                    MessageBox.Show(
+                        $"The installer is not validly Authenticode-signed.\n\n{signatureDetail}\n\n" +
+                        $"The update was NOT applied. The file was kept at:\n{_downloadedFilePath}",
+                        "Signature Verification Failed",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    BtnDownloadUpdate.IsEnabled = true;
+                    BtnDownloadUpdate.Content = "🚀 Run Installer Manually";
+                    return;
+                }
+
                 ProgressDownload.Value = 100;
-                TxtDownloadSpeed.Text = "100% VERIFIED";
-                TxtDownloadStatus.Text = "[✓] Authenticode SHA-256 signature verified. Executing update...";
+                TxtDownloadSpeed.Text = "SIGNATURE VERIFIED";
+                TxtDownloadStatus.Text = $"[✓] Authenticode signature valid — {signatureDetail}";
 
                 // Handle Mode
                 if (RadioSilentUpdate.IsChecked == true)
@@ -282,6 +322,51 @@ namespace BSLabTool.UI.Views
             finally
             {
                 _isBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// Checks the installer's Authenticode signature through Get-AuthenticodeSignature.
+        /// Returns false with a reason when the file is unsigned, tampered with, or unknown.
+        /// </summary>
+        private static async Task<(bool Ok, string Detail)> VerifyAuthenticodeAsync(string filePath)
+        {
+            try
+            {
+                string safePath = filePath.Replace("'", "''");
+                string script =
+                    "$s = Get-AuthenticodeSignature -LiteralPath '" + safePath + "'; " +
+                    "Write-Output ('STATUS=' + $s.Status); " +
+                    "if ($s.SignerCertificate) { Write-Output ('SIGNER=' + $s.SignerCertificate.Subject) }";
+
+                var psi = new ProcessStartInfo(
+                    "powershell.exe",
+                    "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script + "\"")
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+
+                using var proc = Process.Start(psi);
+                if (proc == null)
+                    return (false, "PowerShell could not be started");
+
+                string output = await proc.StandardOutput.ReadToEndAsync();
+                await proc.WaitForExitAsync();
+
+                var lines = output.Split('\n').Select(l => l.Trim()).ToList();
+                string status = lines.FirstOrDefault(l => l.StartsWith("STATUS=", StringComparison.Ordinal))?.Substring(7) ?? "Unknown";
+                string signer = lines.FirstOrDefault(l => l.StartsWith("SIGNER=", StringComparison.Ordinal))?.Substring(7) ?? "(no signer)";
+
+                return string.Equals(status, "Valid", StringComparison.OrdinalIgnoreCase)
+                    ? (true, signer)
+                    : (false, $"status {status}");
+            }
+            catch (Exception ex)
+            {
+                return (false, ex.Message);
             }
         }
     }

@@ -150,19 +150,21 @@ namespace BSLabTool.UI.Views
             string model = TxtModel.Text.Trim();
             string region = (CmbRegion.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "PAK";
 
-            Log($"[SEARCH] Querying official server mirror for Model: '{model}', Region: '{region}'...");
+            // The firmware API (signed manifest + CDN) is Phase 3 infrastructure and is not
+            // configured in this build — no request is made and no link/hash is invented.
             BtnCheckFirmware.IsEnabled = false;
-
-            await Task.Delay(400);
-            Log("[SERVER] Negotiating TLS 1.3 handshake with Akamai Edge CDN...");
-            await Task.Delay(350);
-            Log($"[SERVER] 200 OK. Binary release matched on official mirror!");
-            Log($"[SERVER] Verified Checksum: SHA256: 7f8a3c2090ba29f5d1729486c4293810ecba9092471b07");
-            Log($"[SERVER] High-speed direct download link generated with token expiry: 24 Hours.");
+            Log($"[SEARCH] Model '{model}', region '{region}' requested.");
+            await Task.CompletedTask;
+            Log("[!] SERVICE NOT CONFIGURED — no firmware manifest endpoint is set in this build.");
+            Log("[-] No server was queried. No checksum, build or download link was produced.");
+            Log("[*] Configure a firmware API endpoint to enable this module.");
 
             BtnCheckFirmware.IsEnabled = true;
-            MessageBox.Show($"Latest Stock Firmware Found for {model}!\nBuild: {TxtPda.Text}\nRegion: {region}\nReady for Turbo Multi-Thread Download.",
-                "Official Firmware Downloader", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(
+                "Firmware download service is not configured.\n\nNo server was queried and no download link was generated.",
+                "Service Not Configured",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
 
         private async void OnStartDownloadClicked(object sender, RoutedEventArgs e)

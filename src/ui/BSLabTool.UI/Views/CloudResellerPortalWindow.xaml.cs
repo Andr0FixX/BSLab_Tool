@@ -12,11 +12,12 @@ namespace BSLabTool.UI.Views
     /// </summary>
     public partial class CloudResellerPortalWindow : Window
     {
-        private int _currentBalance = 4850;
+        private const string WalletServiceUnavailable = "The reseller credit ledger backend is not configured in this build. No balance was fetched and no transfer was made.";
 
         public CloudResellerPortalWindow()
         {
-            InitializeComponent();
+                        InitializeComponent();
+            TxtCreditBalance.Text = "SERVICE NOT CONFIGURED";
         }
 
         private void OnHeaderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -32,13 +33,12 @@ namespace BSLabTool.UI.Views
             Close();
         }
 
-        private async void OnRefreshBalanceClicked(object sender, RoutedEventArgs e)
+
+        private void OnRefreshBalanceClicked(object sender, RoutedEventArgs e)
         {
-            TxtCreditBalance.Text = "SYNCING...";
-            await Task.Delay(350);
-            TxtCreditBalance.Text = $"{_currentBalance:N0} CREDITS";
-            MessageBox.Show($"Cloud Wallet Synchronized Successfully!\nCurrent Balance: {_currentBalance:N0} Credits.",
-                "Cloud Wallet Sync", MessageBoxButton.OK, MessageBoxImage.Information);
+            TxtCreditBalance.Text = "SERVICE NOT CONFIGURED";
+            MessageBox.Show(WalletServiceUnavailable, "Wallet unavailable",
+                MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void OnBuyCreditsWhatsAppClicked(object sender, RoutedEventArgs e)
@@ -75,32 +75,11 @@ namespace BSLabTool.UI.Views
             }
         }
 
+
         private void OnTransferCreditsClicked(object sender, RoutedEventArgs e)
         {
-            string target = TxtSubAccountTarget.Text.Trim();
-            if (string.IsNullOrEmpty(target))
-            {
-                MessageBox.Show("Please enter a valid Sub-Account Username or Client HWID.", "Transfer Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (!int.TryParse(TxtTransferCredits.Text.Trim(), out int amount) || amount <= 0)
-            {
-                MessageBox.Show("Please enter a valid positive credit amount.", "Transfer Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (amount > _currentBalance)
-            {
-                MessageBox.Show($"Insufficient balance! You have {_currentBalance:N0} credits available.", "Balance Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            _currentBalance -= amount;
-            TxtCreditBalance.Text = $"{_currentBalance:N0} CREDITS";
-
-            MessageBox.Show($"✓ Successfully transferred {amount} Credits to '{target}'!\nTransaction Hash: TX-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}",
-                "Credits Transferred", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(WalletServiceUnavailable + "\n\nNo transaction id was issued.",
+                "Transfer unavailable", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         private void OnTopUpSubAccountClicked(object sender, RoutedEventArgs e)

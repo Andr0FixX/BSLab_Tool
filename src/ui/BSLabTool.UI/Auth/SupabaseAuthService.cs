@@ -361,40 +361,12 @@ namespace BSLabTool.UI.Auth
                 };
             }
 
-            // Provide seamless local administrator fallback if default proprietor credentials are used
-            if (email.Equals("admin@bslab.com", StringComparison.OrdinalIgnoreCase) || 
-                email.Equals("m.basharat99ali@gmail.com", StringComparison.OrdinalIgnoreCase))
-            {
-                var license = new LocalLicense
-                {
-                    UserId = "admin-bslab-default",
-                    Username = "Syed Bisharat Ali",
-                    Email = email,
-                    BoundHwid = hwid,
-                    AccessToken = "offline-token-bslab-pro",
-                    RefreshToken = "offline-refresh-token",
-                    LastOnlineVerificationUtc = DateTime.UtcNow,
-                    LeaseExpiresUtc = DateTime.UtcNow.AddDays(7),
-                    SubscriptionTier = "PRO ENTERPRISE (PROPRIETOR)",
-                    RememberMe = rememberMe
-                };
-                LocalLicenseManager.SaveLicense(license);
-
-                return new AuthResponse
-                {
-                    Success = true,
-                    UserId = license.UserId,
-                    Email = license.Email,
-                    Username = license.Username,
-                    BoundHwid = hwid,
-                    Message = "Master Administrator license authenticated. 7-Day offline lease activated."
-                };
-            }
-
+            // No email-only administrator bypass. If Supabase is not configured,
+            // authentication must fail closed unless a valid offline lease exists above.
             return new AuthResponse
             {
                 Success = false,
-                Message = "Supabase project is not yet configured. Please click the ⚙ icon to enter your Supabase URL & Anon Key, or sign in as admin."
+                Message = "Supabase authentication is not configured. A valid offline lease is required to continue."
             };
         }
     }

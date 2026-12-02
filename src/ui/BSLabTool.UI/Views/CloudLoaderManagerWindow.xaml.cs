@@ -49,12 +49,14 @@ namespace BSLabTool.UI.Views
             int uniCount = Directory.Exists(uniDir) ? Directory.GetFiles(uniDir, "*.*", SearchOption.AllDirectories).Length : 0;
 
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🌐 BS LAB TOOL PRO — CLOUD LOADER REPOSITORY ACTIVE");
+            AppendLog("🌐 BS LAB TOOL PRO — LOCAL LOADER REPOSITORY");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog($"[+] MTK Loaders Online      : {mtkCount} files registered");
-            AppendLog($"[+] Qualcomm Firehoses      : {qcCount} files registered");
-            AppendLog($"[+] Unisoc PAC Bootloaders  : {uniCount} files registered");
-            AppendLog("[+] Cloud CDN Status        : High-Speed SSL Mirror Ready");
+            AppendLog($"[+] MTK loaders on disk     : {mtkCount} file(s)");
+            AppendLog($"[+] Qualcomm firehoses      : {qcCount} file(s)");
+            AppendLog($"[+] Unisoc loaders          : {uniCount} file(s)");
+
+            // No loader CDN endpoint exists in this build, so the cloud state is stated honestly.
+            AppendLog("[*] Cloud CDN status        : NOT CONFIGURED (no loader manifest endpoint)");
         }
 
         private async void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
@@ -65,10 +67,12 @@ namespace BSLabTool.UI.Views
                 return;
             }
 
-            AppendLog("[*] Querying GitHub Releases CDN for updated hardware packs...");
-            await Task.Delay(800);
-            AppendLog("[+] Cloud Manifest Version : v2026.11 (Latest)");
-            AppendLog("[✓] All loader repositories verified against official upstream SHA-256.");
+            // Both the manifest endpoint and the package host are part of Phase 3 infra that
+            // does not exist yet, so no request is made and no version is invented.
+            AppendLog("[!] SERVICE NOT CONFIGURED — no cloud loader manifest endpoint is set.");
+            AppendLog("[-] No network request was made and no package was verified.");
+            AppendLog("[*] Local loaders above are the only ones available in this build.");
+            await Task.CompletedTask;
         }
 
         #endregion

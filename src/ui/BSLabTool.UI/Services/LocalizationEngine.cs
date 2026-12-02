@@ -18,7 +18,7 @@ namespace BSLabTool.UI.Services
     /// </summary>
     public static class LocalizationEngine
     {
-        public static event Action<AppLanguage> LanguageChanged;
+        public static event Action<AppLanguage>? LanguageChanged;
 
         private static AppLanguage _currentLanguage = AppLanguage.English;
         private static readonly string ConfigPath = Path.Combine(
@@ -213,7 +213,7 @@ namespace BSLabTool.UI.Services
             }
         }
 
-        public static string GetString(string key, string fallback = null)
+        public static string GetString(string key, string? fallback = null)
         {
             if (Strings.TryGetValue(key, out var dict))
             {
@@ -237,8 +237,8 @@ namespace BSLabTool.UI.Services
             {
                 if (File.Exists(ConfigPath))
                 {
-                    string json = File.ReadAllText(ConfigPath);
-                    if (Enum.TryParse<AppLanguage>(json.Trim(), out var parsed))
+                    string? json = File.ReadAllText(ConfigPath);
+                    if (!string.IsNullOrWhiteSpace(json) && Enum.TryParse<AppLanguage>(json.Trim(), out var parsed))
                     {
                         _currentLanguage = parsed;
                     }
@@ -251,8 +251,8 @@ namespace BSLabTool.UI.Services
         {
             try
             {
-                string dir = Path.GetDirectoryName(ConfigPath);
-                if (!Directory.Exists(dir))
+                string? dir = Path.GetDirectoryName(ConfigPath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
