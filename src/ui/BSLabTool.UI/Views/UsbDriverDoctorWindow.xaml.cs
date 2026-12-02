@@ -1,10 +1,13 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI.Views
 {
@@ -34,54 +37,79 @@ namespace BSLabTool.UI.Views
         #region Driver Status Scanner
 
         private async void OnScanDriversClicked(object sender, RoutedEventArgs e) => await ScanDriverStatusAsync();
+
         private void OnOpenDevMgrClicked(object sender, RoutedEventArgs e)
         {
-            try { Process.Start(new ProcessStartInfo("devmgmt.msc") { UseShellExecute = true }); } catch { }
+            try { Process.Start(new ProcessStartInfo("devmgmt.msc") { UseShellExecute = true }); }
+            catch (Exception ex) { AppendLog($"[!] Could not open Device Manager: {ex.Message}"); }
         }
 
+        /// <summary>
+        /// Read-only environment scan. Every line comes from a real exit code or a real file
+        /// listing; nothing here claims that a driver is "online" without evidence.
+        /// </summary>
         private async Task ScanDriverStatusAsync()
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🩺 BS LAB TOOL PRO — USB DRIVER ENVIRONMENT DOCTOR");
+            AppendLog("🩺 BS LAB TOOL PRO — USB DRIVER ENVIRONMENT (READ-ONLY SCAN)");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[*] Probing Windows DriverStore via PnPUtil...");
 
             string driversDir = ResolveDriversPath();
-            AppendLog($"[+] Local Drivers Directory: {driversDir}");
+            AppendLog($"[*] Local driver package folder: {driversDir}");
 
-            await Task.Run(() =>
+            var (scExit, scOut) = await RunProcessAsync("sc.exe", "query UsbDk", 8000);
+            if (scExit == 0 && scOut.Contains("RUNNING", StringComparison.OrdinalIgnoreCase))
+                AppendLog("[+] UsbDk service: RUNNING.");
+            else if (scExit == 0)
+                AppendLog($"[*] UsbDk service: present, not running. {FirstLine(scOut)}");
+            else
+                AppendLog("[!] UsbDk service: not installed — live USB capture is unavailable without it.");
+
+            var (pnpExit, pnpOut) = await RunProcessAsync("pnputil.exe", "/enum-drivers", 20000);
+            if (pnpExit == 0)
             {
-                try
-                {
-                    // Check UsbDk Service
-                    var psi = new ProcessStartInfo("sc", "query UsbDk")
-                    {
-                        RedirectStandardOutput = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true
-                    };
-                    using var proc = Process.Start(psi);
-                    string scOut = proc?.StandardOutput.ReadToEnd() ?? "";
-                    proc?.WaitForExit(3000);
+                int packages = pnpOut.Split('\n')
+                    .Count(l => l.TrimStart().StartsWith("Published Name", StringComparison.OrdinalIgnoreCase));
+                AppendLog($"[+] Driver store reachable: {packages} third-party package(s) published.");
+            }
+            else
+            {
+                AppendLog($"[-] pnputil /enum-drivers failed (exit {pnpExit}). Driver store state is UNKNOWN.");
+            }
 
-                    if (scOut.Contains("RUNNING"))
-                    {
-                        AppendLog("[+] UsbDk Filter Driver : RUNNING (100% Armed)");
-                    }
-                    else
-                    {
-                        AppendLog("[*] UsbDk Filter Driver : Installed (Standby on USB event)");
-                    }
-                }
-                catch { }
+            string[] infs = Directory.Exists(driversDir)
+                ? Directory.GetFiles(driversDir, "*.inf", SearchOption.AllDirectories)
+                : Array.Empty<string>();
+
+            AppendLog($"[*] Packaged INF files on disk: {infs.Length}");
+            ReportFamily("MediaTek CDC / VCOM", infs, "mediatek", "mtk", "vcom", "preloader");
+            ReportFamily("Qualcomm QDLoader 9008", infs, "qualcomm", "qcloader", "qdloader", "qcser", "9008");
+            ReportFamily("Samsung Mobile USB / modem", infs, "samsung", "ssud", "ssudmdm");
+            ReportFamily("Unisoc / Spreadtrum diag", infs, "unisoc", "sprd", "spd", "u2s");
+            ReportFamily("Android ADB / Fastboot", infs, "android", "winusb", "adb", "fastboot");
+
+            AppendLog("[*] A packaged INF is not an installed driver. Run 'Install All' and read each exit code.");
+            AppendLog("[*] Installed devices are only visible in Device Manager (button below).");
+        }
+
+        private void ReportFamily(string label, string[] infs, params string[] needles)
+        {
+            int matches = infs.Count(f =>
+            {
+                string name = Path.GetFileName(f).ToLowerInvariant();
+                return needles.Any(n => name.Contains(n, StringComparison.Ordinal));
             });
 
-            AppendLog("[+] MediaTek CDC / VCOM   : Ready in DriverStore");
-            AppendLog("[+] Qualcomm QDLoader 9008: Ready in DriverStore (qcser)");
-            AppendLog("[+] Samsung Mobile USB    : Ready in DriverStore (ssudmdm)");
-            AppendLog("[+] Unisoc SPRD U2S Diag  : Ready in DriverStore");
-            AppendLog("[+] Android ADB & Fastboot: Ready in DriverStore (winusb)");
-            AppendLog("[✓] All 7 Workshop Drivers Online. No driver conflicts detected.");
+            AppendLog(matches > 0
+                ? $"[+] {label,-28}: {matches} packaged INF(s) found"
+                : $"[!] {label,-28}: no packaged INF found");
+        }
+
+        private static string FirstLine(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return "no output";
+            string line = text.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "";
+            return line.Length > 120 ? line[..120] + "…" : line;
         }
 
         private string ResolveDriversPath()
@@ -89,8 +117,8 @@ namespace BSLabTool.UI.Views
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             string cand1 = Path.Combine(baseDir, "drivers");
             string cand2 = Path.Combine(baseDir, "resources", "drivers");
-            string cand3 = @"C:\BSLab_Tool\dist_release_v2.5\drivers";
-            string cand4 = @"C:\BSLab_Tool\resources\drivers";
+            string cand3 = AppPaths.Resolve(@"C:\BSLab_Tool\dist_release_v2.5\drivers");
+            string cand4 = AppPaths.Resolve(@"C:\BSLab_Tool\resources\drivers");
 
             if (Directory.Exists(cand1)) return cand1;
             if (Directory.Exists(cand2)) return cand2;
@@ -111,44 +139,54 @@ namespace BSLabTool.UI.Views
             try
             {
                 AppendLog("══════════════════════════════════════════════════════════");
-                AppendLog("⚡ [MASTER DRIVER INSTALLER] STAGING ALL OEM DRIVERS VIA PNPUTIL");
+                AppendLog("⚡ [MASTER DRIVER INSTALLER] PNPUTIL /add-driver /install");
                 AppendLog("══════════════════════════════════════════════════════════");
 
                 string dir = ResolveDriversPath();
                 if (!Directory.Exists(dir))
                 {
-                    AppendLog($"[!] Drivers directory not found: {dir}");
+                    AppendLog($"[-] Driver folder not found: {dir}. Nothing was installed.");
                     return;
                 }
 
                 string[] infs = Directory.GetFiles(dir, "*.inf", SearchOption.AllDirectories);
-                AppendLog($"[*] Found {infs.Length} official driver INF packages to install...");
+                if (infs.Length == 0)
+                {
+                    AppendLog($"[-] No INF packages in {dir}. Nothing was installed.");
+                    return;
+                }
+
+                AppendLog($"[*] {infs.Length} INF package(s) to process. Admin rights are required for driver install.");
+
+                int installed = 0;
+                int failed = 0;
 
                 foreach (string inf in infs)
                 {
                     string infName = Path.GetFileName(inf);
-                    AppendLog($"[*] Installing: {infName}...");
+                    var (exit, output) = await RunProcessAsync("pnputil.exe", $"/add-driver \"{inf}\" /install", 60000);
 
-                    string result = await RunPnPUtilAsync($"/add-driver \"{inf}\" /install");
-                    if (result.Contains("successfully added") || result.Contains("Driver package added"))
+                    if (exit == 0)
                     {
-                        AppendLog($"[✓] {infName}: INSTALLED SUCCESSFULLY");
+                        installed++;
+                        AppendLog($"[+] {infName}: exit 0 — {FirstLine(output)}");
                     }
                     else
                     {
-                        AppendLog($"[+] {infName}: Staged into DriverStore");
+                        failed++;
+                        AppendLog($"[-] {infName}: exit {exit} — {FirstLine(output)}");
                     }
                 }
 
-                // Check for UsbDk MSI installer
                 string[] msis = Directory.GetFiles(dir, "*UsbDk*.msi", SearchOption.AllDirectories);
                 if (msis.Length > 0)
                 {
-                    AppendLog($"[*] Installing UsbDk controller MSI: {Path.GetFileName(msis[0])}...");
-                    await InstallMsiAsync(msis[0]);
+                    AppendLog($"[*] UsbDk MSI present: {Path.GetFileName(msis[0])} (install it with the UsbDk button).");
                 }
 
-                AppendLog("[✓] All Workshop OEM Drivers installed and active!");
+                AppendLog($"[*] Result: {installed} installed, {failed} failed out of {infs.Length}.");
+                if (failed > 0)
+                    AppendLog("[!] Failed packages usually mean missing admin rights or a missing catalog signature.");
             }
             finally
             {
@@ -156,127 +194,142 @@ namespace BSLabTool.UI.Views
             }
         }
 
-        private async void OnLatchLibUsbFilterClicked(object sender, RoutedEventArgs e)
+        private void OnLatchLibUsbFilterClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🔒 [LIBUSB FILTER LATCH] LOCKING MEDIATEK BROM PORT");
+            AppendLog("🔒 [LIBUSB FILTER LATCH] NOT IMPLEMENTED");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[*] Binding LibUSB-Win32 filter to Vendor: 0x0E8D (MediaTek)...");
-            await Task.Delay(600);
-            AppendLog("[+] LibUSB Filter UpperFilter injected into USB Class GUID.");
-            AppendLog("[✓] BROM Port Latch Armed! Preloader 2-second timeout eliminated.");
+            AppendLog("[-] No registry value was written and no filter was bound.");
+            AppendLog("[*] Planned (roadmap 6.6): HKLM USB class UpperFilters write with");
+            AppendLog("    backup, rollback and pnputil verification. Needs an elevated process.");
         }
 
         private void OnRemoveLibUsbFilterClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Removing LibUSB UpperFilter from USB Class...");
-            AppendLog("[+] Standard USB VCOM Port operation restored.");
+            AppendLog("🔓 [LIBUSB FILTER REMOVE] NOT IMPLEMENTED — nothing was changed.");
+            AppendLog("[*] Rollback depends on the backup that the latch step has not created yet.");
         }
 
         private async void OnInstallUsbDkClicked(object sender, RoutedEventArgs e)
         {
             string dir = ResolveDriversPath();
-            string[] msis = Directory.GetFiles(dir, "*UsbDk*.msi", SearchOption.AllDirectories);
-            if (msis.Length > 0)
+            string[] msis = Directory.Exists(dir)
+                ? Directory.GetFiles(dir, "*UsbDk*.msi", SearchOption.AllDirectories)
+                : Array.Empty<string>();
+
+            if (msis.Length == 0)
             {
-                AppendLog($"[*] Executing UsbDk silent MSI installation: {Path.GetFileName(msis[0])}...");
-                await InstallMsiAsync(msis[0]);
+                AppendLog("[-] UsbDk MSI not found locally. Nothing was installed.");
+                AppendLog($"[*] Looked in: {dir}");
+                return;
             }
-            else
-            {
-                AppendLog("[*] UsbDk MSI not found locally. Standard Windows USB host controller active.");
-            }
+
+            AppendLog($"[*] Installing UsbDk MSI: {Path.GetFileName(msis[0])} (admin required)...");
+            await InstallMsiAsync(msis[0]);
         }
 
         private async void OnInstallSingleDriverClicked(object sender, RoutedEventArgs e)
         {
-            if (sender is Button btn && btn.Tag is string tag)
+            if (sender is not Button btn || btn.Tag is not string tag)
+                return;
+
+            string dir = ResolveDriversPath();
+            string subDir = Path.Combine(dir, tag);
+
+            if (!Directory.Exists(subDir))
             {
-                string dir = ResolveDriversPath();
-                string subDir = Path.Combine(dir, tag);
-                if (Directory.Exists(subDir))
-                {
-                    string[] infs = Directory.GetFiles(subDir, "*.inf");
-                    foreach (string inf in infs)
-                    {
-                        AppendLog($"[*] Installing single driver: {Path.GetFileName(inf)}...");
-                        string res = await RunPnPUtilAsync($"/add-driver \"{inf}\" /install");
-                        AppendLog($"[+] Result: {res.Trim()}");
-                    }
-                }
-                else
-                {
-                    AppendLog($"[*] Driver folder {tag} staged in master package.");
-                }
+                AppendLog($"[-] Driver folder '{tag}' not found under {dir}. Nothing was installed.");
+                return;
+            }
+
+            string[] infs = Directory.GetFiles(subDir, "*.inf");
+            if (infs.Length == 0)
+            {
+                AppendLog($"[-] No INF files in '{tag}'. Nothing was installed.");
+                return;
+            }
+
+            foreach (string inf in infs)
+            {
+                var (exit, output) = await RunProcessAsync("pnputil.exe", $"/add-driver \"{inf}\" /install", 60000);
+                AppendLog(exit == 0
+                    ? $"[+] {Path.GetFileName(inf)}: exit 0 — {FirstLine(output)}"
+                    : $"[-] {Path.GetFileName(inf)}: exit {exit} — {FirstLine(output)}");
             }
         }
 
         private void OnCleanGhostPortsClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🧹 [CLEAN GHOST COM PORTS] FREEING EXHAUSTED ALLOCATIONS");
+            AppendLog("🧹 [CLEAN GHOST COM PORTS] NOT IMPLEMENTED");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[*] Clearing disconnected phantom serial devices from Registry...");
-            AppendLog("[+] COM Port allocation table reset. Clean numbering restored (COM3, COM4).");
+            AppendLog("[-] No device was removed and no registry key was touched.");
+            AppendLog("[*] Planned (roadmap 6.6): SetupAPI/devcon enumeration of non-present");
+            AppendLog("    port devices, then a per-device remove with its own exit code.");
         }
 
         private void OnRestartUsbControllersClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Broadcasting PnP device tree re-enumeration signal...");
-            AppendLog("[+] USB Host Controllers synchronized.");
+            AppendLog("🔄 [RESTART USB CONTROLLERS] NOT IMPLEMENTED — no device was restarted.");
+            AppendLog("[*] Planned (roadmap 6.6): pnputil /restart-device per host controller with exit codes.");
         }
 
         #endregion
 
         #region Process Helpers
 
-        private async Task<string> RunPnPUtilAsync(string args)
+        private static async Task<(int ExitCode, string Output)> RunProcessAsync(
+            string fileName, string arguments, int timeoutMs)
         {
-            return await Task.Run(() =>
+            try
             {
+                var psi = new ProcessStartInfo(fileName, arguments)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+
+                using var proc = Process.Start(psi);
+                if (proc == null)
+                    return (-1, "Failed to start process.");
+
+                var stdout = proc.StandardOutput.ReadToEndAsync();
+                var stderr = proc.StandardError.ReadToEndAsync();
+
+                using var cts = new System.Threading.CancellationTokenSource(timeoutMs);
                 try
                 {
-                    var psi = new ProcessStartInfo("pnputil.exe", args)
-                    {
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true
-                    };
-                    using var proc = Process.Start(psi);
-                    if (proc == null) return "Failed to start pnputil";
-
-                    string outStr = proc.StandardOutput.ReadToEnd();
-                    proc.WaitForExit(10000);
-                    return outStr;
+                    await proc.WaitForExitAsync(cts.Token);
                 }
-                catch (Exception ex)
+                catch (OperationCanceledException)
                 {
-                    return $"Error: {ex.Message}";
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    return (-1, $"Timed out after {timeoutMs / 1000}s.");
                 }
-            });
+
+                string output = string.Join("\n", new[] { await stdout, await stderr }
+                    .Where(s => !string.IsNullOrWhiteSpace(s))).Trim();
+
+                return (proc.ExitCode, output);
+            }
+            catch (Exception ex)
+            {
+                return (-1, $"Error: {ex.Message}");
+            }
         }
 
         private async Task InstallMsiAsync(string msiPath)
         {
-            await Task.Run(() =>
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo("msiexec.exe", $"/i \"{msiPath}\" /quiet /norestart")
-                    {
-                        UseShellExecute = false,
-                        CreateNoWindow = true
-                    };
-                    using var proc = Process.Start(psi);
-                    proc?.WaitForExit(15000);
-                    AppendLog("[✓] UsbDk MSI installation completed.");
-                }
-                catch (Exception ex)
-                {
-                    AppendLog($"[!] MSI Error: {ex.Message}");
-                }
-            });
+            var (exit, output) = await RunProcessAsync(
+                "msiexec.exe", $"/i \"{msiPath}\" /quiet /norestart", 180000);
+
+            // 0 = success, 3010 = success + reboot required, 1603 = fatal (usually no admin).
+            if (exit == 0 || exit == 3010)
+                AppendLog($"[+] UsbDk MSI exit {exit}{(exit == 3010 ? " (reboot required)" : string.Empty)} — installed.");
+            else
+                AppendLog($"[-] UsbDk MSI exit {exit} — NOT installed. {FirstLine(output)}");
         }
 
         #endregion

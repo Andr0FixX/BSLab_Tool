@@ -212,8 +212,8 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Content="🔒 Latch LibUSB Filter (MTK BROM)" Style="{StaticResource DoctorActionButton}" Background="#7C3AED" BorderBrush="#A855F7" FontWeight="Bold" Click="OnLatchLibUsbFilterClicked" Margin="0,0,4,0"/>
-                                    <Button Grid.Column="1" Content="🔓 Remove LibUSB Filter (Standard)" Style="{StaticResource DoctorActionButton}" Click="OnRemoveLibUsbFilterClicked" Margin="4,0,0,0"/>
+                                    <Button Grid.Column="0" Content="🔒 Latch LibUSB Filter (MTK BROM)" Style="{StaticResource DoctorActionButton}" Background="#7C3AED" BorderBrush="#A855F7" FontWeight="Bold" Click="OnLatchLibUsbFilterClicked" Margin="0,0,4,0" IsEnabled="False" ToolTip="Not implemented — planned (roadmap 6.6): elevated UpperFilters write with backup and rollback"/>
+                                    <Button Grid.Column="1" Content="🔓 Remove LibUSB Filter (Standard)" Style="{StaticResource DoctorActionButton}" Click="OnRemoveLibUsbFilterClicked" Margin="4,0,0,0" IsEnabled="False" ToolTip="Not implemented — needs the filter backup that the latch step will create (roadmap 6.6)"/>
                                 </Grid>
 
                                 <Button Content="📦 Install UsbDk 64-bit Core Engine (MSI)" Style="{StaticResource DoctorActionButton}" Click="OnInstallUsbDkClicked"/>
@@ -263,8 +263,8 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Content="🧹 Clean Ghost COM Ports" Style="{StaticResource DoctorActionButton}" Click="OnCleanGhostPortsClicked" Margin="0,0,4,0"/>
-                                    <Button Grid.Column="1" Content="🔄 Restart USB Host Controllers" Style="{StaticResource DoctorActionButton}" Click="OnRestartUsbControllersClicked" Margin="4,0,0,0"/>
+                                    <Button Grid.Column="0" Content="🧹 Clean Ghost COM Ports" Style="{StaticResource DoctorActionButton}" Click="OnCleanGhostPortsClicked" Margin="0,0,4,0" IsEnabled="False" ToolTip="Not implemented — planned (roadmap 6.6): SetupAPI/devcon removal of non-present port devices"/>
+                                    <Button Grid.Column="1" Content="🔄 Restart USB Host Controllers" Style="{StaticResource DoctorActionButton}" Click="OnRestartUsbControllersClicked" Margin="4,0,0,0" IsEnabled="False" ToolTip="Not implemented — planned (roadmap 6.6): pnputil /restart-device per host controller"/>
                                 </Grid>
                             </StackPanel>
                         </Border>

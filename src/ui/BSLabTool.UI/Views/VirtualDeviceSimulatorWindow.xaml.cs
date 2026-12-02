@@ -50,7 +50,7 @@ namespace BSLabTool.UI.Views
         {
             if (CmbVirtualModel?.SelectedItem is ComboBoxItem item)
             {
-                _currentModel = item.Content.ToString();
+                _currentModel = item.Content?.ToString() ?? "Unknown";
                 LogBus($"[VIRTUAL-HW] Device Model switched to: {_currentModel}");
                 if (_currentModel.Contains("Samsung"))
                 {
@@ -75,7 +75,7 @@ namespace BSLabTool.UI.Views
         {
             if (CmbVirtualMode?.SelectedItem is ComboBoxItem item)
             {
-                _currentMode = item.Content.ToString();
+                _currentMode = item.Content?.ToString() ?? "Unknown";
                 LogBus($"[VIRTUAL-PORT] Mode changed to: {_currentMode}");
 
                 if (_currentMode.Contains("EDL 9008"))
@@ -203,7 +203,7 @@ namespace BSLabTool.UI.Views
             await Task.Delay(200);
             _isKnoxLocked = false;
             UpdateVirtualScreenState();
-            LogBus("[VIRTUAL-HW] ✓ Knox Guard Status: COMPLETED (PERMANENTLY UNLOCKED).");
+            LogBus("[SIM] [VIRTUAL-HW] Knox Guard template step completed inside the simulator only — no device was touched.");
         }
 
         private void OnTriggerCorruptNvramClicked(object sender, RoutedEventArgs e)

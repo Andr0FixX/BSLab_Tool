@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 
+using BSLabTool.UI.Services;
 namespace BSLabTool.UI.Views
 {
     public partial class VisualTestPointWindow : Window
@@ -42,7 +43,7 @@ namespace BSLabTool.UI.Views
                 string jsonPath = System.IO.Path.Combine(baseDir, "resources", "database", "testpoints_database.json");
                 if (!File.Exists(jsonPath))
                 {
-                    jsonPath = @"C:\BSLab_Tool\resources\database\testpoints_database.json";
+                    jsonPath = AppPaths.Resolve(@"C:\BSLab_Tool\resources\database\testpoints_database.json");
                 }
 
                 if (File.Exists(jsonPath))
