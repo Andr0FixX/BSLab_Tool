@@ -32,6 +32,29 @@ namespace BSLabTool.UI.Services
             return lower.Contains("okay") || lower.Contains("finished");
         }
 
+        /// <summary>
+        /// True when fastboot actually answered a device query, as opposed to a host-side
+        /// error, an empty string or a waiting-for-device hint. Used so no value is invented
+        /// when the phone is not in fastboot mode.
+        /// </summary>
+        public static bool IsFastbootAnswered(string output)
+        {
+            if (string.IsNullOrWhiteSpace(output)) return false;
+
+            string trimmed = output.Trim();
+            if (trimmed.StartsWith("[-]", StringComparison.Ordinal)) return false;
+
+            string lower = trimmed.ToLowerInvariant();
+            if (lower.Contains("waiting for device") || lower.Contains("no devices") ||
+                lower.Contains("cannot open") || lower.Contains("not recognized") ||
+                lower.Contains("is not recognized") || lower.Contains("command failed"))
+            {
+                return false;
+            }
+
+            return !lower.Contains("error:") && !lower.Contains("failed");
+        }
+
         public static string GetVarValue(string output, string key)
         {
             if (string.IsNullOrWhiteSpace(output)) return "";

@@ -1,8 +1,10 @@
 using System;
 using System.IO;
+using System.Text;
 using Xunit;
 using FluentAssertions;
 using BSLabTool.UI.Native;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.Tests.Native
 {
@@ -23,7 +25,7 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_GetVersion_WhenDllPresent_ReturnsVersionString()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             string version = BSLabBridge.BSLab_GetVersion();
             version.Should().NotBeNullOrWhiteSpace();
@@ -33,7 +35,7 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_Initialize_WhenDllPresent_ReturnsTrue()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             BSLabLogCallback cb = (level, msg) => { };
             bool ok = BSLabBridge.BSLab_Initialize(cb);
@@ -45,7 +47,7 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_MTK_SyncHandshake_WithInvalidPort_ReturnsFalseGracefully()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             bool ok = BSLabBridge.BSLab_MTK_SyncHandshake("NON_EXISTENT_PORT_999", 50, out ushort hwCode);
             ok.Should().BeFalse();
@@ -54,7 +56,7 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_Samsung_ScanDevices_WhenCalled_ReturnsSuccessAndValidJson()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             var sb = new System.Text.StringBuilder(4096);
             bool ok = BSLabBridge.BSLab_Samsung_ScanDevices(sb, sb.Capacity, out int deviceCount);
@@ -67,13 +69,13 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_Samsung_ParsePit_WithExistingPitFile_ReturnsPartitions()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             string pitDir = @"C:\BSLab_Tool\resources\loaders\samsung\pit";
-            if (!Directory.Exists(pitDir)) return;
+            Assert.True(Directory.Exists(pitDir), $"Samsung PIT directory not found: {pitDir}");
 
             var files = Directory.GetFiles(pitDir, "*.pit");
-            if (files.Length == 0) return;
+            Assert.True(files.Length > 0, $"No Samsung PIT files found in: {pitDir}");
 
             string samplePit = files[0];
             var sb = new System.Text.StringBuilder(32768);
@@ -86,7 +88,7 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_Samsung_VerifyTarMd5_WithGeneratedTarMd5_MatchesChecksum()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             string tempFile = Path.Combine(Path.GetTempPath(), $"test_samsung_{Guid.NewGuid():N}.tar.md5");
             try
@@ -122,7 +124,7 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_Samsung_Handshake_WithInvalidPort_ReturnsFalseGracefully()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             bool ok = BSLabBridge.BSLab_Samsung_Handshake("NON_EXISTENT_PORT_999");
             ok.Should().BeFalse();
@@ -131,10 +133,154 @@ namespace BSLabTool.Tests.Native
         [Fact]
         public void BSLab_Samsung_Abort_WhenCalled_DoesNotThrow()
         {
-            if (!IsDllAvailable) return;
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
             var act = () => BSLabBridge.BSLab_Samsung_Abort();
             act.Should().NotThrow();
+        }
+
+        [Fact]
+        public void BSLab_QC_ReadGPT_WithoutConnectedEdl_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            var sb = new StringBuilder(65536);
+            bool ok = BSLabBridge.BSLab_QC_ReadGPT("NON_EXISTENT_PORT_999", sb, sb.Capacity, out int count);
+
+            ok.Should().BeFalse();
+            count.Should().Be(0);
+        }
+
+        [Fact]
+        public void BSLab_QC_ErasePartition_WithoutConnectedEdl_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            bool ok = BSLabBridge.BSLab_QC_ErasePartition("NON_EXISTENT_PORT_999", "userdata", 0, 8, null!);
+            ok.Should().BeFalse();
+        }
+
+        [Theory]
+        [InlineData(true, null, QcOperationStatus.Success)]
+        [InlineData(false, "UNVERIFIED", QcOperationStatus.Unverified)]
+        [InlineData(false, "FAILED", QcOperationStatus.Failed)]
+        [InlineData(false, null, QcOperationStatus.Failed)]
+        public void QcDestructiveService_MapNativeResult_ReturnsStructuredStatus(
+            bool ok,
+            string? lastNativeStatus,
+            QcOperationStatus expected)
+        {
+            var result = QcDestructiveService.MapNativeResult(ok, lastNativeStatus, "Qualcomm test operation");
+
+            result.Status.Should().Be(expected);
+            result.Operation.Should().Be("Qualcomm test operation");
+        }
+
+        [Theory]
+        [InlineData("xbl", true)]
+        [InlineData("super", true)]
+        [InlineData("vbmeta", true)]
+        [InlineData("init_boot", true)]
+        [InlineData("nvram", true)]
+        [InlineData("userdata", true)]
+        [InlineData("modemst1", false)]
+        public void QcCriticalPartitionGuard_ClassifiesPartitions(string partition, bool expected)
+        {
+            QcCriticalPartitionGuard.IsCritical(partition).Should().Be(expected);
+        }
+
+        [Theory]
+        [InlineData(true, "FAILED", QcOperationStatus.Failed)]
+        [InlineData(true, "UNVERIFIED", QcOperationStatus.Unverified)]
+        [InlineData(true, "SUCCESS", QcOperationStatus.Success)]
+        [InlineData(false, "FAILED", QcOperationStatus.Failed)]
+        public void QcDestructiveService_MapNativeResult_DoesNotTrustTrueWithFailedLog(
+            bool ok,
+            string? lastNativeStatus,
+            QcOperationStatus expected)
+        {
+            var result = QcDestructiveService.MapNativeResult(ok, lastNativeStatus, "Qualcomm test operation");
+            result.Status.Should().Be(expected);
+        }
+
+        [Fact]
+        public void FastbootPreflight_LockedDevice_BlocksFlash()
+        {
+            var preflight = FastbootDestructiveService.EvaluatePreflight(
+                "SERIAL\tfastboot",
+                "product: pond",
+                "unlocked: no",
+                "current-slot: a");
+
+            preflight.DevicePresent.Should().BeTrue();
+            preflight.BootloaderUnlocked.Should().BeFalse();
+            preflight.IsSafeToFlash.Should().BeFalse();
+            preflight.BlockingFindings.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public void FastbootPreflight_UnlockedDevice_AllowsFlash()
+        {
+            var preflight = FastbootDestructiveService.EvaluatePreflight(
+                "SERIAL\tfastboot",
+                "product: pond",
+                "unlocked: yes",
+                "current-slot: a");
+
+            preflight.IsSafeToFlash.Should().BeTrue();
+            preflight.BlockingFindings.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void FastbootPreflight_MissingProduct_BlocksFlash()
+        {
+            var preflight = FastbootDestructiveService.EvaluatePreflight(
+                "SERIAL\tfastboot",
+                "",
+                "unlocked: yes",
+                "current-slot: a");
+
+            preflight.IsSafeToFlash.Should().BeFalse();
+            preflight.BlockingFindings.Should().Contain(f => f.Contains("product", StringComparison.OrdinalIgnoreCase));
+        }
+
+        [Fact]
+        public void LicensingEngine_GenerateActivationKey_IsDisabledInProductionBuild()
+        {
+            if (LicensingEngine.IsAdminKeyGenEnabled) return;
+
+            Action act = () => LicensingEngine.GenerateActivationKey("Test", "BSLAB-TEST", "PRO", 30);
+            act.Should().Throw<InvalidOperationException>();
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_WhenImageExceedsPartitionCapacity_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            // ConnectEDL fails without hardware, but it still creates the engine instance,
+            // allowing the capacity guard to be exercised without a live device.
+            BSLabBridge.BSLab_QC_ConnectEDL("NON_EXISTENT_PORT_999", @"C:\does-not-exist-prog.mbn", null!);
+
+            string tempImage = Path.Combine(Path.GetTempPath(), $"qc-capacity-{Guid.NewGuid():N}.img");
+            try
+            {
+                File.WriteAllBytes(tempImage, new byte[1024]); // 2 sectors, larger than the 1-sector target
+
+                bool ok = BSLabBridge.BSLab_QC_FlashPartition(
+                    "NON_EXISTENT_PORT_999",
+                    "boot",
+                    0,
+                    1,
+                    tempImage,
+                    null!);
+
+                ok.Should().BeFalse();
+            }
+            finally
+            {
+                if (File.Exists(tempImage)) File.Delete(tempImage);
+            }
         }
     }
 }
