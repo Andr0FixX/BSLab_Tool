@@ -470,6 +470,94 @@ namespace BSLabTool.UI
         }
 
         // ====================================================================
+        // Phase 5.2 — Huawei fastboot helpers (real CLI, evidence-based)
+        // ====================================================================
+
+        private async Task<OperationResult> RunFastbootOpAsync(string operationName, string arguments)
+        {
+            AppendHuaweiLog($"[*] fastboot {arguments}");
+
+            return await HardwareOps.RunAsync(
+                operationName,
+                async ct =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    string output = await ExecuteCliAsync("fastboot.exe", arguments);
+                    bool okay = FastbootOutputParser.IsCommandSuccessful(output);
+                    string raw = string.IsNullOrWhiteSpace(output) ? "(no output)" : output.Trim();
+                    AppendHuaweiLog($"[RAW] {raw}");
+
+                    var evidence = OperationResult.EvidenceOf(
+                        ("command", "fastboot " + arguments),
+                        ("response", raw));
+
+                    return okay
+                        ? OperationResult.Succeeded(operationName, "FASTBOOT_OKAY",
+                            $"fastboot {arguments} was acknowledged with OKAY.", evidence)
+                        : OperationResult.Failed(operationName, "FASTBOOT_REJECTED",
+                            $"fastboot {arguments} did not report OKAY; no state change is claimed.", evidence);
+                },
+                ShortOpTimeout,
+                null,
+                "FASTBOOT").ConfigureAwait(true);
+        }
+
+        private async Task<OperationResult> RunFastbootRebootAsync(string operationName, string arguments)
+        {
+            return await HardwareOps.RunAsync(
+                operationName,
+                async ct =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    string output = await ExecuteCliAsync("fastboot.exe", arguments);
+                    string raw = string.IsNullOrWhiteSpace(output) ? "(no output — device may have already rebooted)" : output.Trim();
+                    AppendHuaweiLog($"[RAW] {raw}");
+
+                    var evidence = OperationResult.EvidenceOf(
+                        ("command", "fastboot " + arguments),
+                        ("response", raw));
+
+                    if (FastbootOutputParser.IsCommandSuccessful(output))
+                    {
+                        return OperationResult.Succeeded(operationName, "REBOOT_ACKED",
+                            $"fastboot {arguments} was acknowledged.", evidence);
+                    }
+
+                    return OperationResult.Unverified(operationName, "REBOOT_UNCONFIRMED",
+                        $"fastboot {arguments} produced no OKAY. The reboot may still have happened; verify the phone screen.", evidence);
+                },
+                ShortOpTimeout,
+                null,
+                "FASTBOOT").ConfigureAwait(true);
+        }
+
+        private async Task<OperationResult> ReadFastbootValueAsync(string operationName, string arguments)
+        {
+            return await HardwareOps.RunAsync(
+                operationName,
+                async ct =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    string output = await ExecuteCliAsync("fastboot.exe", arguments);
+                    bool answered = FastbootOutputParser.IsFastbootAnswered(output);
+                    string raw = string.IsNullOrWhiteSpace(output) ? "(no response)" : output.Trim();
+
+                    var evidence = OperationResult.EvidenceOf(
+                        ("command", "fastboot " + arguments),
+                        ("response", raw));
+
+                    return answered
+                        ? OperationResult.Succeeded(operationName, "RAW_RESPONSE",
+                            "Value shown exactly as the device returned it.", evidence)
+                        : OperationResult.Failed(operationName, "NO_FASTBOOT_RESPONSE",
+                            "No fastboot response; no value is invented.", evidence);
+                },
+                ShortOpTimeout,
+                null,
+                "FASTBOOT").ConfigureAwait(true);
+        }
+
+        // ====================================================================
         // Huawei panels — no verified Kirin engine yet (Phase 5.2)
         // ====================================================================
 

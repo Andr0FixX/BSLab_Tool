@@ -319,16 +319,16 @@
                             <Border Background="#431407" CornerRadius="8" Padding="12" Margin="0,0,0,10" BorderBrush="#EA580C" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Text="⚡ XIAOMI / REDMI / POCO CLOUD SUITE" FontSize="13" FontWeight="Bold" Foreground="#F97316"/>
-                                    <TextBlock Text="Anti-Relock engine: disables finddevice cloud triggers and neutralizes Mi Account locks safely." FontSize="10" Foreground="#FED7AA" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                                    <TextBlock Text="Persist erase is destructive and is NOT a verified Mi Account bypass. Account lock state cannot be confirmed by Fastboot." FontSize="10" Foreground="#FED7AA" TextWrapping="Wrap" Margin="0,2,0,8"/>
 
-                                    <Button Content="🔒 Safe Mi Account Bypass (Anti-Relock Armed)" Style="{StaticResource WizardActionButton}" Background="#EA580C" BorderBrush="#F97316" FontWeight="Bold" Click="OnXiaomiSafeMiAccountClicked" Margin="0,0,0,6"/>
-                                    <Button Content="⚡ Fastboot 1-Click FRP Partition Wipe" Style="{StaticResource WizardActionButton}" Click="OnXiaomiFastbootFrpClicked" Margin="0,0,0,6"/>
-                                    <Button Content="📲 Recovery Sideload Assistant (Format Data)" Style="{StaticResource WizardActionButton}" Click="OnXiaomiSideloadFormatClicked" Margin="0,0,0,6"/>
+                                    <Button Content="🔒 Erase Persist (Mi Account Bypass NOT Guaranteed)" Style="{StaticResource WizardActionButton}" Background="#EA580C" BorderBrush="#F97316" FontWeight="Bold" Click="OnXiaomiSafeMiAccountClicked" Margin="0,0,0,6"/>
+                                    <Button Content="⚡ Erase FRP / Config (Lock NOT Verified)" Style="{StaticResource WizardActionButton}" Click="OnXiaomiFastbootFrpClicked" Margin="0,0,0,6"/>
+                                    <Button Content="📲 Recovery Sideload Info (Format Unsupported)" Style="{StaticResource WizardActionButton}" Click="OnXiaomiSideloadFormatClicked" Margin="0,0,0,6"/>
                                 </StackPanel>
                             </Border>
 
                             <TextBlock Text="FASTBOOT UTILITIES &amp; EDL SWITCH:" FontSize="10" FontWeight="Bold" Foreground="#64748B" Margin="2,4,0,6"/>
-                            <Button Content="🔌 Fastboot to EDL 9008 1-Click Switch" Style="{StaticResource WizardActionButton}" Click="OnXiaomiRebootEdlClicked" Margin="0,0,0,6"/>
+                            <Button Content="🔌 Fastboot to EDL Attempt (9008 NOT Verified)" Style="{StaticResource WizardActionButton}" Click="OnXiaomiRebootEdlClicked" Margin="0,0,0,6"/>
                             <Button Content="🛡️ Check Anti-Rollback (ARB) Protection" Style="{StaticResource WizardActionButton}" Click="OnXiaomiCheckArbClicked" Margin="0,0,0,6"/>
                             <Button Content="🔓 Request Fastboot Bootloader Unlock" Style="{StaticResource WizardActionButton}" Click="OnXiaomiUnlockBlClicked" Margin="0,0,0,6"/>
                         </StackPanel>

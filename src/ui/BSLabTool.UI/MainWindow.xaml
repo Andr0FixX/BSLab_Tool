@@ -519,6 +519,7 @@
                     <Button x:Name="TabUatBackup" Content="⋮ BACKUP" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
                     <Button x:Name="TabUatDiag" Content="⋮ DIAG" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
                     <Button x:Name="TabUatDump" Content="⋮ DUMP" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                    <Button x:Name="TabBtnAiAnalyse" Content="🤖 AI ANALYSE" ToolTip="AI Co-Pilot: live LLM diagnosis with user-authorized repair workflows" Style="{StaticResource CyberNavTab}" Foreground="#A78BFA" FontWeight="ExtraBold" Click="OnNavTabClicked" Margin="0,0,3,0"/>
 
                     <!-- Legacy & Left-Dock-Only Navigation Buttons Kept Hidden to preserve C# field bindings with 0 errors -->
                     <StackPanel Visibility="Collapsed">
@@ -532,7 +533,6 @@
                         <Button x:Name="TabUatIspJtag" Click="OnOpenIspJtagSuiteClicked"/>
                         <Button x:Name="TabUatAutoUpdate" Click="OnOpenAutoUpdaterClicked"/>
                         <Button x:Name="TabBtnAutoHub" Click="OnNavTabClicked"/>
-                        <Button x:Name="TabBtnAiAnalyse" Click="OnNavTabClicked"/>
                         <Button x:Name="TabBtnMtk" Click="OnNavTabClicked"/>
                         <Button x:Name="TabBtnQualcomm" Click="OnNavTabClicked"/>
                         <Button x:Name="TabBtnFastboot" Click="OnNavTabClicked"/>
@@ -1013,7 +1013,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Firmware Path (Scatter / OFP / OPS / OZIP / Update.app / PAC / Firehose):" FontSize="9" FontWeight="Bold" Foreground="#ECEFF1" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBox x:Name="TxtUatFirmwarePath" Grid.Column="1" Text="C:\Firmware\MT6765_Android_scatter.txt" Background="#141D24" Foreground="#4DD0E1" BorderBrush="#37474F" Height="26" VerticalContentAlignment="Center" Padding="6,0"/>
+                        <TextBox x:Name="TxtUatFirmwarePath" Grid.Column="1" Text="" ToolTip="Select a scatter / OFP / OPS / OZIP / Update.app / PAC / Firehose file" Background="#141D24" Foreground="#4DD0E1" BorderBrush="#37474F" Height="26" VerticalContentAlignment="Center" Padding="6,0"/>
                         <Button Content="📁 Browse..." Grid.Column="2" Width="80" Height="26" Margin="6,0,0,0" Background="#1F2B35" Foreground="#FFA726" BorderBrush="#37474F" FontWeight="Bold" FontSize="9.5" Click="OnBrowseUatFirmwareClicked"/>
                     </Grid>
                 </Border>
@@ -1023,17 +1023,12 @@
                     <DockPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="⚡ FIRMWARE PARTITIONS &amp; PAYLOAD MATRIX" FontSize="9.5" FontWeight="Bold" Foreground="#4DD0E1" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtUatFlasherCount" Text=" (18 Partitions Loaded)" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            <TextBlock x:Name="TxtUatFlasherCount" Text=" (0 Partitions Loaded)" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" Margin="6,0,0,0"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBox x:Name="TxtUatFlasherSearch" Width="120" Height="24" Background="#141D24" Foreground="#CBD5E1" BorderBrush="#37474F" Padding="4,2" FontSize="9" VerticalContentAlignment="Center" Margin="0,0,4,0" TextChanged="OnUatFlasherSearchTextChanged" ToolTip="Filter partitions by name"/>
                             <Button Content="☑️ All" Width="38" Height="24" Background="#1F2B35" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,3,0" Click="OnUatFlasherSelectAllClicked"/>
                             <Button Content="◻️ None" Width="42" Height="24" Background="#1F2B35" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,6,0" Click="OnUatFlasherDeselectAllClicked"/>
-                            <ComboBox x:Name="CmbUatFlashMode" Width="135" Height="24" Background="#141D24" Foreground="#FFA726" BorderBrush="#37474F" FontSize="9" VerticalContentAlignment="Center">
-                                <ComboBoxItem Content="⚡ Standard Download" IsSelected="True"/>
-                                <ComboBoxItem Content="🔄 Firmware Upgrade"/>
-                                <ComboBoxItem Content="⚠️ Format All + Download"/>
-                            </ComboBox>
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -1076,8 +1071,7 @@
                         <!-- Options & Flash Action Buttons -->
                         <DockPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <CheckBox x:Name="ChkUatChecksumVerify" Content="Checksum Verify" IsChecked="True" Foreground="#E2E8F0" FontSize="9.5" Margin="0,0,12,0"/>
-                                <CheckBox x:Name="ChkUatRebootAfterFlash" Content="Reboot After Flash" IsChecked="True" Foreground="#E2E8F0" FontSize="9.5" Margin="0,0,12,0"/>
+                                <CheckBox x:Name="ChkUatRebootAfterFlash" Content="Reboot After Flash" IsChecked="False" IsEnabled="False" ToolTip="Native MTK pipeline does not implement automatic reboot yet." Foreground="#E2E8F0" FontSize="9.5" Margin="0,0,12,0"/>
                                 <CheckBox x:Name="ChkUatBackupSecBeforeFlash" Content="Auto Backup Security (NVRAM / QCN)" IsChecked="True" Foreground="#38BDF8" FontSize="9.5" Margin="0,0,12,0"/>
                                 <CheckBox x:Name="ChkUatSkipPreloader" Content="🛡️ Safe Flash (Protect Preloader/BL)" IsChecked="True" Foreground="#FBBF24" FontSize="9.5"/>
                             </StackPanel>
@@ -1348,6 +1342,47 @@
                                     </StackPanel>
                                     <TextBlock x:Name="TxtAiEngineStatus" Text="● AI READY" FontSize="9" FontWeight="Bold" Foreground="#34D399" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </DockPanel>
+                            </Border>
+
+                            <!-- Live LLM Engine (Freebuff / OpenAI-compatible) -->
+                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock Text="🧠 LIVE LLM ENGINE" FontSize="8.5" FontWeight="Bold" Foreground="#A78BFA" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtAiLlmStatus" Text="● LLM NOT CONFIGURED" FontSize="8.5" FontWeight="Bold" Foreground="#F87171" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="TxtAiLlmModel" Text="Model: deepseek-v4-flash  |  Endpoint: https://freebuff.com/api/v1/paid" FontSize="7.5" Foreground="#64748B" Margin="0,2,0,5" TextTrimming="CharacterEllipsis"/>
+                                    <DockPanel>
+                                        <Button x:Name="BtnAiLlmSettings" Content="⚙ Configure Key / Model" Height="22" Padding="8,0" Background="#1E1B4B" Foreground="#C7D2FE" FontSize="8.5" FontWeight="Bold" BorderThickness="1" BorderBrush="#4338CA" Cursor="Hand" Click="OnAiLlmSettingsClicked"/>
+                                        <CheckBox x:Name="ChkAiLlmAutoDiagnose" Content="Ask LLM on every prompt" IsChecked="True" Foreground="#94A3B8" FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip="When unchecked, the built-in rule-based co-pilot answers alone."/>
+                                    </DockPanel>
+
+                                    <!-- Collapsible Key / Model Configuration -->
+                                    <Border x:Name="PanelAiLlmSettings" Visibility="Collapsed" Background="#0B1020" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="7" Margin="0,6,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="PROVIDER" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                            <ComboBox x:Name="CmbAiProvider" Height="24" Background="#070A13" Foreground="#F8FAFC" BorderBrush="#1E293B" BorderThickness="1" FontSize="9.5" SelectionChanged="OnAiLlmProviderChanged">
+                                                <ComboBoxItem Content="Internal (offline)"/>
+                                                <ComboBoxItem Content="Free (Google Gemini)"/>
+                                                <ComboBoxItem Content="Paid (OpenAI)"/>
+                                            </ComboBox>
+                                            <TextBlock Text="Env vars take precedence: OPENAI_API_KEY, GEMINI_API_KEY / GOOGLE_AI_API_KEY" FontSize="7" Foreground="#64748B" Margin="0,4,0,6" TextWrapping="Wrap"/>
+
+                                            <ToggleButton x:Name="BtnAiManualEntry" Content="▸ Manual entry (optional)" Height="18" Background="Transparent" Foreground="#94A3B8" FontSize="7.5" FontWeight="Bold" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Left" Checked="OnAiManualEntryToggled" Unchecked="OnAiManualEntryToggled"/>
+                                            <Border x:Name="PanelAiManualEntry" Visibility="Collapsed" Margin="0,4,0,0">
+                                                <StackPanel>
+                                                    <PasswordBox x:Name="PwdAiLlmApiKey" Height="22" Background="#070A13" Foreground="#F8FAFC" BorderBrush="#1E293B" BorderThickness="1" Padding="6,3" FontSize="9"/>
+                                                    <TextBox x:Name="TxtAiLlmModelInput" Height="22" Background="#070A13" Foreground="#F8FAFC" BorderBrush="#1E293B" BorderThickness="1" Padding="6,3" FontSize="9" Margin="0,4,0,0"/>
+                                                    <TextBox x:Name="TxtAiLlmBaseUrlInput" Height="22" Background="#070A13" Foreground="#F8FAFC" BorderBrush="#1E293B" BorderThickness="1" Padding="6,3" FontSize="9" Margin="0,4,0,0"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                        <Button Content="Save" Height="20" Padding="10,0" Background="#059669" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="OnAiLlmSaveSettingsClicked" Margin="0,0,6,0"/>
+                                                        <Button Content="Remove Key" Height="20" Padding="10,0" Background="#334155" Foreground="#CBD5E1" FontSize="8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="OnAiLlmClearKeyClicked"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
                             </Border>
 
                             <!-- 1-Click Deep Diagnose Hero Button -->
@@ -3608,7 +3643,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Button x:Name="BtnXiaomiSubTabFastboot" Grid.Column="0" Content="FASTBOOT / EDL" Style="{StaticResource SubTabButtonActive}" Click="OnXiaomiSubTabFastbootClicked"/>
                                 <Button x:Name="BtnXiaomiSubTabSideload" Grid.Column="1" Content="SIDELOAD RECOVERY" Style="{StaticResource SubTabButtonInactive}" Margin="2,0,0,0" Click="OnXiaomiSubTabSideloadClicked"/>
-                                <Button x:Name="BtnXiaomiSubTabMiFlash" Grid.Column="2" Content="MI FLASH TGZ" Style="{StaticResource SubTabButtonInactive}" Margin="2,0,0,0" Click="OnXiaomiSubTabMiFlashClicked"/>
+                                <Button x:Name="BtnXiaomiSubTabMiFlash" Grid.Column="2" Content="MI FLASH SCRIPT" Style="{StaticResource SubTabButtonInactive}" Margin="2,0,0,0" Click="OnXiaomiSubTabMiFlashClicked"/>
                             </Grid>
                         </Border>
 
@@ -3619,25 +3654,26 @@
                                 <StackPanel x:Name="PanelXiaomiFastboot" Visibility="Visible">
                                     <TextBlock Text="⚡ XIAOMI / REDMI FASTBOOT &amp; EDL 9008 SUITE:" FontSize="9" FontWeight="Bold" Foreground="#FF6700" Margin="4,2,0,6"/>
                                     <Button Content="● Xiaomi Read Device Info (Fastboot getvar all)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiFastbootReadInfoClicked"/>
-                                    <Button Content="● Xiaomi Reset FRP Lock (Universal Fastboot Wipe)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiResetFrpClicked"/>
-                                    <Button Content="● Xiaomi Bypass Mi Account (Safe Fastboot / Persist Wipe)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiBypassMiAccountClicked"/>
-                                    <Button Content="● Xiaomi Fastboot Reboot to EDL Mode (9008)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiRebootEdlClicked"/>
+                                    <Button Content="● Xiaomi Erase FRP / Config (Lock State Not Verified)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiResetFrpClicked"/>
+                                    <Button Content="● Xiaomi Erase Persist (Mi Account Bypass NOT Guaranteed)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiBypassMiAccountClicked"/>
+                                    <Button Content="● Xiaomi Fastboot Reboot to EDL (9008 Not Verified)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiRebootEdlClicked"/>
                                     <Button Content="● Xiaomi Unlock Bootloader (Fastboot Token / Instant)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiUnlockBlClicked"/>
-                                    <Button Content="● Xiaomi Wipe EFS / Reset Dual IMEI (Fix NV Data Corrupted)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiWipeEfsClicked"/>
+                                    <Button Content="● Xiaomi Wipe Modemst / FSG (IMEI NOT Restored)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiWipeEfsClicked"/>
                                     <Button Content="● Xiaomi Reboot Device to Normal System" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiRebootSystemClicked"/>
                                 </StackPanel>
 
                                 <!-- PANEL 2: SIDELOAD & RECOVERY -->
                                 <StackPanel x:Name="PanelXiaomiSideload" Visibility="Collapsed">
-                                    <TextBlock Text="📱 XIAOMI RECOVERY SIDELOAD (MI ASSISTANT):" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="4,2,0,6"/>
-                                    <Button Content="● Xiaomi Sideload Read Info (MIAssistant Identifiers)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiSideloadReadInfoClicked"/>
-                                    <Button Content="● Xiaomi Sideload Safe Format (Factory Reset / Wipe PIN)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiSideloadFormatClicked"/>
+                                    <TextBlock Text="📱 XIAOMI RECOVERY SIDELOAD (ADB):" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="4,2,0,6"/>
+                                    <Button Content="● Xiaomi Sideload Read Info (ADB State / Product Properties)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiSideloadReadInfoClicked"/>
+                                    <Button Content="● Xiaomi Sideload OTA / Recovery ROM (.zip)" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiSideloadOtaClicked"/>
+                                    <TextBlock Text="Sideload installs an OTA ZIP; it does NOT format userdata." FontSize="8.5" Foreground="#94A3B8" Margin="4,3,4,6" TextWrapping="Wrap"/>
                                     <Button Content="● Xiaomi Reboot Recovery to Normal OS" Style="{StaticResource CyberBulletButton}" Click="OnXiaomiRebootSystemClicked"/>
                                 </StackPanel>
 
                                 <!-- PANEL 3: MI FLASH ENGINE -->
                                 <StackPanel x:Name="PanelXiaomiMiFlash" Visibility="Collapsed">
-                                    <TextBlock Text="🏢 XIAOMI OFFICIAL FASTBOOT TGZ FLASHER:" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="4,2,0,6"/>
+                                    <TextBlock Text="🏢 XIAOMI OFFICIAL FASTBOOT FLASHER (EXTRACTED):" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="4,2,0,6"/>
                                     <Border Background="#161A26" CornerRadius="4" Padding="6,4" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
                                             <TextBlock Text="SELECT FASTBOOT SCRIPT (flash_all.bat):" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
@@ -3646,7 +3682,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBox x:Name="TxtXiaomiRomPath" Grid.Column="0" Height="24" Background="#0B0D13" Foreground="#38BDF8" BorderBrush="#253248" FontSize="10" FontFamily="Consolas" VerticalContentAlignment="Center" Padding="4,0" Text="Select flash_all.bat (TGZ Fastboot ROM)..."/>
+                                                <TextBox x:Name="TxtXiaomiRomPath" Grid.Column="0" Height="24" Background="#0B0D13" Foreground="#38BDF8" BorderBrush="#253248" FontSize="10" FontFamily="Consolas" VerticalContentAlignment="Center" Padding="4,0" Text="Select extracted flash_all.bat..."/>
                                                 <Button Grid.Column="1" Content="Browse" Height="24" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Margin="4,0,0,0" Click="OnBrowseXiaomiRomClicked"/>
                                             </Grid>
                                             <Button Content="⚡ FLASH XIAOMI FIRMWARE (FASTBOOT)" Height="28" Background="#FF6700" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="10.5" BorderThickness="0" Margin="0,4,0,0" Click="OnXiaomiFlashRomClicked"/>

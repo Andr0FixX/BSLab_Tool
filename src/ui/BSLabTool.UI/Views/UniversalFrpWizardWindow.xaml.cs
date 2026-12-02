@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI.Views
 {
@@ -299,24 +300,39 @@ namespace BSLabTool.UI.Views
             }
         }
 
+
         private async Task ExecuteAdbBypassSequenceAsync()
         {
             SetStep(2);
-            AppendLog("[+] Interface: ADB Shell Bridge confirmed.");
-            AppendLog("[*] Neutralizing SetupWizard and inserting user_setup_complete flag...");
-            await RunToolAsync("adb.exe", "shell content insert --uri content://settings/secure --bind name:s:user_setup_complete --bind value:s:1");
+            AppendLog("[+] Interface: ADB. Checking for an authorized device first...");
+
+            string devices = await RunToolAsync("adb.exe", "devices");
+            if (!devices.Contains("\tdevice"))
+            {
+                AppendLog("[!] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
+            AppendLog("[*] Setting user_setup_complete and disabling setup wizards...");
+            await RunToolAsync("adb.exe", "shell settings put secure user_setup_complete 1");
             await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.google.android.setupwizard");
             await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.sec.android.app.SecSetupWizard");
 
             SetStep(3);
-            AppendLog("[*] Clearing Google account authentication tokens...");
-            await RunToolAsync("adb.exe", "shell am start -a android.intent.action.MAIN -c android.intent.category.HOME");
-            await RunToolAsync("adb.exe", "shell settings put secure user_setup_complete 1");
+            AppendLog("[*] Reading the flag back from the device...");
+            string readBack = (await RunToolAsync("adb.exe", "shell settings get secure user_setup_complete")).Trim();
+            AppendLog($"[RAW] settings get secure user_setup_complete => {(string.IsNullOrWhiteSpace(readBack) ? "(empty)" : readBack)}");
+
+            if (readBack != "1")
+            {
+                AppendLog("[-] The device did not report user_setup_complete = 1. No bypass is claimed.");
+                return;
+            }
 
             SetStep(4);
-            AppendLog("[*] Triggering soft reboot to finalize home screen launcher...");
+            AppendLog("[+] user_setup_complete = 1 verified on the device.");
+            AppendLog("[*] Rebooting. Confirm on the phone screen that the setup/account prompt is gone.");
             await RunToolAsync("adb.exe", "reboot");
-            AppendLog("[✓] 1-Click FRP Bypass Completed Successfully! Device unlocked.");
         }
 
         private async Task ExecuteFastbootFrpSequenceAsync()
@@ -331,61 +347,78 @@ namespace BSLabTool.UI.Views
             AppendLog("[*] Zeroing FRP security partitions (frp & config)...");
             string r1 = await RunToolAsync("fastboot.exe", "erase frp");
             string r2 = await RunToolAsync("fastboot.exe", "erase config");
-            AppendLog($"[+] Erase frp: {r1.Trim()}");
-            AppendLog($"[+] Erase config: {r2.Trim()}");
+            AppendLog($"[>] Erase frp: {r1.Trim()}");
+            AppendLog($"[>] Erase config: {r2.Trim()}");
+
+            bool frpAccepted = FastbootOutputParser.IsCommandSuccessful(r1);
+            bool configAccepted = FastbootOutputParser.IsCommandSuccessful(r2);
+            if (!frpAccepted || !configAccepted)
+            {
+                AppendLog($"[!] FRP/config erase incomplete: frp={frpAccepted}, config={configAccepted}. Lock state NOT verified.");
+                return;
+            }
+
+            AppendLog("[+] FRP/config erase commands were accepted by Fastboot.");
+            AppendLog("[!] FRP lock state is NOT verified; this is not a Mi Account bypass.");
 
             SetStep(4);
             AppendLog("[*] Rebooting target to normal Android system...");
             await RunToolAsync("fastboot.exe", "reboot");
-            AppendLog("[✓] Fastboot FRP Wipe Complete. Proceed through initial setup.");
+            AppendLog("[*] Reboot sent. Check the Setup Wizard on the phone before claiming success.");
         }
+
 
         private async Task ExecuteSamsungMtpBypassSequenceAsync(bool isNewSecurity)
         {
             SetStep(2);
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog($"🏢 [SAMSUNG MTP] TEST MODE FRP ENGINE (NewSecurity: {isNewSecurity})");
+            AppendLog($"🏢 [SAMSUNG MTP] TEST-MODE FRP GUIDE (NewSecurity: {isNewSecurity})");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[1] Step 1: Open Phone Dialer ➔ Emergency Call");
-            AppendLog("[2] Step 2: Dial *#0*# (or *#9900# for SysDump)");
-            AppendLog("[*] Transmitting AT command payload to enable USB debugging...");
-            await Task.Delay(1000);
+            AppendLog("[1] Dialer ➔ Emergency call ➔ dial *#0*# (or *#9900# for SysDump).");
+            AppendLog("[!] This tool does NOT transmit an AT payload — the dialer steps are manual.");
+            AppendLog("[*] Waiting up to 20 s for an authorized ADB device...");
 
-            SetStep(3);
-            AppendLog("[*] Checking for ADB bridge authorization...");
-            string adbRes = await RunToolAsync("adb.exe", "devices");
-            if (!adbRes.Contains("device "))
+            string devices = string.Empty;
+            for (int attempt = 0; attempt < 10; attempt++)
             {
-                AppendLog("[*] Sending secondary AT bridge packet (AT+KNOXGUARD=0)...");
-                AppendLog("[*] If 'Allow USB debugging' prompt appears on phone, tap [ALWAYS ALLOW] ➔ [OK].");
-                await Task.Delay(1500);
+                devices = await RunToolAsync("adb.exe", "devices");
+                if (devices.Contains("\tdevice")) break;
+                await Task.Delay(2000);
             }
 
-            AppendLog("[*] Clearing persistent FRP keys...");
-            await RunToolAsync("adb.exe", "shell content insert --uri content://settings/secure --bind name:s:user_setup_complete --bind value:s:1");
-            await RunToolAsync("adb.exe", "shell am start -n com.google.android.gsf.login/");
-
-            SetStep(4);
-            AppendLog("[*] Triggering Samsung Reboot...");
-            await RunToolAsync("adb.exe", "reboot");
-            AppendLog("[✓] Samsung FRP Bypass Complete! Device will land on Home Screen.");
-        }
-
-        private async Task ExecuteDirectPartitionBypassAsync()
-        {
-            SetStep(2);
-            AppendLog($"[+] Interface: Direct Hardware ComPort confirmed ({_detectedMode}).");
-            AppendLog("[*] Reading GPT partition table to locate 'frp', 'persistent', 'config'...");
-            await Task.Delay(800);
+            if (!devices.Contains("\tdevice"))
+            {
+                AppendLog("[-] No authorized ADB device appeared. No FRP step was executed.");
+                AppendLog("[i] If the 'Allow USB debugging' prompt is on screen, tap Always allow and run again.");
+                return;
+            }
 
             SetStep(3);
-            AppendLog("[*] Wiping sector offsets for FRP partition...");
-            await Task.Delay(600);
-            AppendLog("[+] FRP Partition zero-fill committed with 100% integrity.");
+            AppendLog("[*] Setting user_setup_complete = 1 ...");
+            await RunToolAsync("adb.exe", "shell settings put secure user_setup_complete 1");
+
+            string readBack = (await RunToolAsync("adb.exe", "shell settings get secure user_setup_complete")).Trim();
+            AppendLog($"[RAW] user_setup_complete => {(string.IsNullOrWhiteSpace(readBack) ? "(empty)" : readBack)}");
+
+            if (readBack != "1")
+            {
+                AppendLog("[-] Flag was not stored (device returned the value above). No bypass is claimed.");
+                return;
+            }
 
             SetStep(4);
-            AppendLog("[*] Sending hardware watchdog reset pulse...");
-            AppendLog("[✓] Hardware Partition FRP Bypass Complete. Power on phone.");
+            AppendLog("[*] Rebooting the phone...");
+            await RunToolAsync("adb.exe", "reboot");
+            AppendLog("[+] user_setup_complete = 1 verified. If the Google account prompt still appears, FRP is NOT removed.");
+        }
+
+        private Task ExecuteDirectPartitionBypassAsync()
+        {
+            SetStep(1);
+            AppendLog("[!] Direct EDL/BROM/Unisoc FRP partition bypass is NOT implemented in this build.");
+            AppendLog("[!] No GPT was read, no partition was written, and no device reset was sent.");
+            AppendLog("[*] Use ADB or Fastboot mode, or perform the EDL/BROM operation in the dedicated native module.");
+            return Task.CompletedTask;
         }
 
         #endregion
@@ -454,32 +487,72 @@ namespace BSLabTool.UI.Views
         // Xiaomi Suite Handlers
         private async void OnXiaomiSafeMiAccountClicked(object sender, RoutedEventArgs e)
         {
+            var confirm = MessageBox.Show(
+                "This erases the persist partition.\n\n" +
+                "It can break sensors, camera calibration, or DRM keys.\n" +
+                "It is NOT a verified Mi Account / Find Device bypass.\n\n" +
+                "Continue at your own risk?",
+                "Erase Persist Partition",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (confirm != MessageBoxResult.Yes) return;
+
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("⚡ [XIAOMI MI ACCOUNT] SAFE BYPASS & ANTI-RELOCK");
+            AppendLog("⚠️ [XIAOMI PERSIST ERASE] NO VERIFIED MI ACCOUNT BYPASS");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[*] Wiping persist partition to clear registered Mi Account keys...");
+            AppendLog("[*] Erasing persist partition...");
             string res = await RunToolAsync("fastboot.exe", "erase persist");
-            AppendLog($"[+] Result: {res.Trim()}");
-            AppendLog("[*] Disabling Xiaomi FindDevice cloud sync hooks...");
-            await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.xiaomi.finddevice");
-            AppendLog("[✓] Mi Account bypass committed. Anti-Relock safeguards armed.");
+            AppendLog($"[>] Result: {res.Trim()}");
+
+            if (FastbootOutputParser.IsCommandSuccessful(res))
+            {
+                AppendLog("[+] persist erase command was accepted by Fastboot.");
+                AppendLog("[!] Mi Account / Find Device lock is NOT verified and is not guaranteed to be bypassed.");
+            }
+            else
+            {
+                AppendLog("[-] persist erase FAILED or was not accepted. No bypass was performed.");
+            }
         }
         private async void OnXiaomiFastbootFrpClicked(object sender, RoutedEventArgs e) => await ExecuteFastbootFrpSequenceAsync();
-        private async void OnXiaomiSideloadFormatClicked(object sender, RoutedEventArgs e)
+        private void OnXiaomiSideloadFormatClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Sideload format data command transmitted...");
-            string res = await RunToolAsync("adb.exe", "sideload-host format-data");
-            AppendLog(res);
+            AppendLog("[!] Unsupported: adb sideload has no format-data command.");
+            AppendLog("[*] Use Recovery > Factory Reset, or flash_all.bat (which may wipe userdata).");
         }
         private async void OnXiaomiRebootEdlClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Sending Fastboot reboot-edl command to switch Qualcomm 9008...");
+            var confirm = MessageBox.Show(
+                "This sends a Fastboot EDL command. The phone will disconnect and the screen may stay black.\n\n" +
+                "The tool cannot verify that the phone actually entered Qualcomm 9008 mode.\n\n" +
+                "Continue?",
+                "Reboot to EDL Mode",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            AppendLog("[*] Sending Fastboot EDL command...");
             string res = await RunToolAsync("fastboot.exe", "oem edl");
-            if (res.Contains("unknown") || res.Contains("error"))
+            bool accepted = FastbootOutputParser.IsCommandSuccessful(res);
+            if (!accepted)
             {
+                AppendLog("[*] oem edl was not accepted; trying reboot-edl...");
                 res = await RunToolAsync("fastboot.exe", "reboot-edl");
+                accepted = FastbootOutputParser.IsCommandSuccessful(res);
             }
-            AppendLog($"[+] Response: {res.Trim()}");
+
+            AppendLog($"[>] Response: {res.Trim()}");
+            if (accepted)
+            {
+                AppendLog("[+] EDL command was accepted by Fastboot.");
+                AppendLog("[!] Qualcomm 9008 mode is NOT verified. Check Device Manager before continuing.");
+            }
+            else
+            {
+                AppendLog("[-] EDL command failed or was not accepted. Device was not verified in EDL mode.");
+            }
         }
         private async void OnXiaomiCheckArbClicked(object sender, RoutedEventArgs e)
         {

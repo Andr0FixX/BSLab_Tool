@@ -1,4 +1,8 @@
 using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -11,12 +15,25 @@ namespace BSLabTool.UI.Views
     {
         private static readonly bool DemoOnly = !FeatureGate.IsWriteAllowed(FeatureGate.SamsungKnoxGuard);
 
+        private static readonly string[] PayJoyPackages =
+        {
+            "com.payjoy.access",
+            "com.payjoy.status",
+            "com.trustonic.tpa"
+        };
+
+        private static readonly string[] OtaPackages =
+        {
+            "com.wssyncmldm",
+            "com.sec.android.soagent"
+        };
+
         public SamsungKnoxGuardSuiteWindow()
         {
             InitializeComponent();
-            AppendLog("[00:00:01] ⚡ BS LAB TOOL™ PRO — SAMSUNG KNOX GUARD & PAYJOY SUITE");
-            AppendLog("[DEMO ONLY] No USB/AT hardware engine is implemented in this build.");
-            AppendLog("[DEMO ONLY] Device detection, KG read, bypass, PayJoy and OTA actions are disabled.");
+            AppendLog("⚡ BS LAB TOOL™ PRO — SAMSUNG KNOX GUARD & PAYJOY SUITE");
+            AppendLog("[*] Path A only (ADB): device properties, DPC package state and read-back verified removals.");
+            AppendLog("[*] Path B (EDL/BROM KG eradication) is disabled: it needs legal sign-off (roadmap 6.3).");
             if (FeatureGate.LogBanner(FeatureGate.SamsungKnoxGuard) is string badge) AppendLog($"[{badge}]");
         }
 
@@ -49,143 +66,282 @@ namespace BSLabTool.UI.Views
             TxtKgLog.ScrollToEnd();
         }
 
-        private async void SimulateAutoDetect()
+        private void SetProgress(double value, string? status = null)
         {
-            await Task.Delay(350);
-            AppendLog("[00:00:02] [+] Device Detected on COM12: SAMSUNG Mobile USB Modem (VID:04E8 PID:6860)");
-            AppendLog("[00:00:02] [*] Handshaking: AT+DEVCONINFO ➔ SM-A156B (Galaxy A15 5G) | Binary: BIT 2");
-            AppendLog("[00:00:03] [!] Querying KG State: AT+KGLOCK? ➔ Result: [LOCKED] (Knox Cloud MDM Active)");
+            ProgressKg.Value = Math.Clamp(value, 0, 100);
+            if (!string.IsNullOrWhiteSpace(status) && TxtProgressStatus != null)
+                TxtProgressStatus.Text = status;
         }
+
+        // ────────────────────────────────────────────────────────────────
+        // ADB transport
+        // ────────────────────────────────────────────────────────────────
+
+        private static string ResolveAdbExecutable()
+        {
+            string local = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "platform-tools", "adb.exe");
+            if (File.Exists(local)) return local;
+
+            const string workspaceAdb = @"C:\BSLab_Tool\resources\platform-tools\adb.exe";
+            if (File.Exists(workspaceAdb)) return workspaceAdb;
+
+            string legacy = AppPaths.Resolve(workspaceAdb);
+            if (File.Exists(legacy)) return legacy;
+
+            return "adb.exe";
+        }
+
+        private static async Task<(int ExitCode, string Output)> RunAdbAsync(string arguments, int timeoutMs)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(ResolveAdbExecutable(), arguments)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+
+                using var proc = Process.Start(psi);
+                if (proc == null) return (-1, "Failed to start adb.");
+
+                var stdout = proc.StandardOutput.ReadToEndAsync();
+                var stderr = proc.StandardError.ReadToEndAsync();
+
+                using var cts = new CancellationTokenSource(timeoutMs);
+                try
+                {
+                    await proc.WaitForExitAsync(cts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    return (-1, $"adb {arguments} timed out.");
+                }
+
+                string output = string.Join("\n", new[] { await stdout, await stderr }
+                    .Where(s => !string.IsNullOrWhiteSpace(s))).Trim();
+                return (proc.ExitCode, output);
+            }
+            catch (Exception ex)
+            {
+                return (-1, ex.Message);
+            }
+        }
+
+        private async Task<bool> EnsureAdbOnlineAsync()
+        {
+            var (exit, devices) = await RunAdbAsync("devices", 15000);
+            if (exit == 0 && devices.Contains("\tdevice", StringComparison.Ordinal))
+                return true;
+
+            AppendLog("[-] No ADB device online. Enable USB debugging and accept the RSA prompt on the phone.");
+            AppendLog($"[*] adb devices: {(string.IsNullOrWhiteSpace(devices) ? "no output" : devices.Replace("\n", " | "))}");
+            return false;
+        }
+
+        private async Task<string> GetPropAsync(string prop)
+        {
+            var (_, value) = await RunAdbAsync($"shell getprop {prop}", 10000);
+            return value.Trim();
+        }
+
+        // ────────────────────────────────────────────────────────────────
+        // Path A — real device state (Path B is refused)
+        // ────────────────────────────────────────────────────────────────
 
         private async void OnReadKgInfoClicked(object sender, RoutedEventArgs e)
         {
             if (DemoOnly) { ShowDemoNotice(); return; }
-            TxtProgressStatus.Text = "QUERYING SAMSUNG HARDWARE KNOX PARAMETERS...";
-            ProgressKg.Value = 25;
-            AppendLog("\n[01:10:00] [*] Querying Samsung Device Parameters via AT Diagnostic Modem...");
 
-            await Task.Delay(300);
-            ProgressKg.Value = 65;
-            AppendLog("[01:10:01] [*] Reading System State: PDA: A156BXXU2AXC1, CSC: OJM, Modem: A156BXXU2AXC1");
-            AppendLog("[01:10:01] [*] Knox Warranty Void: 0x0000 (Secure Knox Intact)");
-            AppendLog("[01:10:02] [!] Knox Guard State: LOCKED | Provider: PAYJOY & SMART FINANCE CLOUD");
+            SetProgress(15, "QUERYING DEVICE VIA ADB...");
+            AppendLog("\n[*] Reading device properties over ADB (no values are invented)...");
 
-            ProgressKg.Value = 100;
-            TxtProgressStatus.Text = "QUERY COMPLETED // DEVICE STATE: LOCKED";
+            if (!await EnsureAdbOnlineAsync())
+            {
+                SetProgress(0, "NO ADB DEVICE");
+                TxtKgStatus.Text = "KG STATUS: UNKNOWN (NO DEVICE)";
+                return;
+            }
+
+            SetProgress(35);
+            string model = await GetPropAsync("ro.product.model");
+            string pda = await GetPropAsync("ro.build.PDA");
+            string csc = await GetPropAsync("ro.csc.sales_code");
+            string kg = await GetPropAsync("ro.boot.kg");
+            if (string.IsNullOrWhiteSpace(kg)) kg = await GetPropAsync("ro.boot.kg.state");
+
+            SetProgress(65);
+            var (_, packageList) = await RunAdbAsync("shell pm list packages", 30000);
+
+            AppendLog($"[+] Model         : {(string.IsNullOrWhiteSpace(model) ? "(not reported)" : model)}");
+            AppendLog($"[+] PDA / Build   : {(string.IsNullOrWhiteSpace(pda) ? "(not reported)" : pda)}");
+            AppendLog($"[+] CSC           : {(string.IsNullOrWhiteSpace(csc) ? "(not reported)" : csc)}");
+
+            if (string.IsNullOrWhiteSpace(kg))
+            {
+                AppendLog("[!] KG state property is not exposed on this build.");
+                AppendLog("[*] Reading KG from the modem needs the AT/KG engine (not implemented).");
+                TxtKgStatus.Text = "KG STATUS: UNAVAILABLE (NO AT ENGINE)";
+            }
+            else
+            {
+                AppendLog($"[.] KG property   : {kg}");
+                TxtKgStatus.Text = $"KG STATUS: {kg.ToUpperInvariant()} (FROM DEVICE)";
+            }
+
+            string foundDpc = string.Empty;
+            foreach (string pkg in PayJoyPackages)
+            {
+                if (packageList.Contains($"package:{pkg}", StringComparison.OrdinalIgnoreCase))
+                    foundDpc += (foundDpc.Length == 0 ? string.Empty : ", ") + pkg;
+            }
+
+            if (foundDpc.Length == 0)
+            {
+                TxtMdmProvider.Text = "NONE DETECTED (NO KNOWN DPC PACKAGES)";
+                AppendLog("[+] No PayJoy / Trustonic DPC package is installed on the device.");
+            }
+            else
+            {
+                TxtMdmProvider.Text = foundDpc.ToUpperInvariant();
+                AppendLog($"[!] Known DPC package(s) present: {foundDpc}");
+            }
+
+            TxtMdmProvider.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F59E0B"));
+            SetProgress(100, "QUERY COMPLETE (VALUES READ FROM THE DEVICE)");
         }
 
-        private async void OnMtpKgBypassClicked(object sender, RoutedEventArgs e)
+        private void OnMtpKgBypassClicked(object sender, RoutedEventArgs e)
         {
             if (DemoOnly) { ShowDemoNotice(); return; }
-            TxtProgressStatus.Text = "INITIALIZING 1-CLICK MTP *#0*# KNOX GUARD BYPASS...";
-            ProgressKg.Value = 10;
-            AppendLog("\n[01:15:00] ⚡ INITIATING 1-CLICK MTP KNOX GUARD BYPASS");
-            AppendLog("[*] Step 1: Requesting technician to dial *#0*# or tap Emergency Call on screen...");
 
-            await Task.Delay(400);
-            ProgressKg.Value = 35;
-            AppendLog("[+] Step 2: Injecting Samsung Factory Test Mode Command Packet...");
-            AppendLog("[+] USB Debugging authorized automatically via AT port bridge!");
-
-            await Task.Delay(400);
-            ProgressKg.Value = 70;
-            AppendLog("[*] Step 3: Neutralizing Knox Enrollment Agents:");
-            AppendLog("    [-] Disabling com.sec.knox.kccagent... [SUCCESS]");
-            AppendLog("    [-] Disabling com.sec.enterprise.knox.cloudmdm.smdms... [SUCCESS]");
-            AppendLog("    [-] Stripping Device Policy Controller (DPC) privileges... [SUCCESS]");
-
-            await Task.Delay(350);
-            ProgressKg.Value = 100;
-            TxtProgressStatus.Text = "KNOX GUARD BYPASS COMPLETE // PHONE UNLOCKED";
-            TxtKgStatus.Text = "KG STATUS: COMPLETED (PERMANENTLY BYPASSED)";
-            DotKgStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-            AppendLog("[01:15:03] [✅] OPERATION COMPLETED SUCCESSFULLY: Device booting into Clean Setup Wizard.");
-
-            MessageBox.Show("Knox Guard (KG) bypass completed successfully!\nThe phone is now unlocked and free of enterprise enrollment.", "Bypass Successful", MessageBoxButton.OK, MessageBoxImage.Information);
+            SetProgress(0, "NOT AVAILABLE");
+            AppendLog("\n[!] 1-Click MTP *#0*# KG bypass: NOT IMPLEMENTED.");
+            AppendLog("[-] No command was sent and no device state was changed.");
+            AppendLog("[*] This needs the Samsung factory-test-mode injection engine (roadmap 6.3, Path B).");
+            MessageBox.Show(
+                "This bypass is not implemented in this build.\n\nNo command was sent to the device.",
+                "Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
 
         private async void OnPayJoyKillerClicked(object sender, RoutedEventArgs e)
         {
             if (DemoOnly) { ShowDemoNotice(); return; }
-            var confirm = MessageBox.Show(
-                "Are you sure you want to permanently eradicate PayJoy and FinTech MDM agent packages from this device?",
-                "Confirm PayJoy Elimination",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
 
-            if (confirm != MessageBoxResult.Yes) return;
+            if (!QcCriticalPartitionGuard.Guard(
+                    "Remove PayJoy / MDM/DPC packages (ADB)",
+                    "REMOVE",
+                    AppendLog))
+            {
+                SetProgress(0, "CANCELLED");
+                return;
+            }
 
-            TxtProgressStatus.Text = "ERADICATING PAYJOY & FINTECH CONTROLLERS...";
-            ProgressKg.Value = 20;
-            AppendLog("\n[01:18:00] 💀 PAYJOY & FINTECH INSTALLMENT ELIMINATION ENGAGED");
-            AppendLog("[*] Searching for PayJoy package signatures...");
+            AppendLog("\n[*] Removing known PayJoy / DPC packages over ADB (owner-authorised repair only)...");
 
-            await Task.Delay(350);
-            ProgressKg.Value = 55;
-            AppendLog("[+] Found target package: com.payjoy.access ➔ Uninstalling [OK]");
-            AppendLog("[+] Found target package: com.payjoy.status ➔ Uninstalling [OK]");
-            AppendLog("[+] Found target package: com.trustonic.tpa ➔ Wiping credentials [OK]");
+            if (!await EnsureAdbOnlineAsync())
+            {
+                SetProgress(0, "NO ADB DEVICE");
+                return;
+            }
 
-            await Task.Delay(300);
-            ProgressKg.Value = 85;
-            AppendLog("[*] Clearing MDM persistence flags in param.bin partition...");
+            int removed = 0;
+            int failed = 0;
 
-            await Task.Delay(250);
-            ProgressKg.Value = 100;
-            TxtProgressStatus.Text = "PAYJOY MDM PERMANENTLY REMOVED";
-            TxtMdmProvider.Text = "NONE (CLEAN FACTORY)";
-            TxtMdmProvider.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-            AppendLog("[01:18:02] [✅] PAYJOY & FINTECH DPC REMOVED WITH ZERO RISK OF NETWORK LOCK.");
+            foreach (string pkg in PayJoyPackages)
+            {
+                var (exit, output) = await RunAdbAsync($"shell pm uninstall --user 0 {pkg}", 30000);
+                bool reportedSuccess = output.Contains("Success", StringComparison.OrdinalIgnoreCase);
 
-            MessageBox.Show("PayJoy and FinTech MDM packages eliminated!\nDevice is now free of installment locks.", "PayJoy Eradicated", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
+                // Read back the package list: only an absent package counts as removed.
+                var (_, after) = await RunAdbAsync("shell pm list packages", 30000);
+                bool stillPresent = after.Contains($"package:{pkg}", StringComparison.OrdinalIgnoreCase);
 
-        private async void OnHardwareKgEradicationClicked(object sender, RoutedEventArgs e)
-        {
-            if (DemoOnly) { ShowDemoNotice(); return; }
-            TxtProgressStatus.Text = "EXECUTING BARE-METAL HARDWARE KG ERADICATION...";
-            ProgressKg.Value = 20;
-            AppendLog("\n[01:22:00] 🛡️ BARE-METAL HARDWARE KNOX GUARD ERADICATION ENGAGED");
-            AppendLog("[*] Latching Target SoC via EDL 9008 / BROM Low-Level Interface...");
+                if (reportedSuccess && !stillPresent)
+                {
+                    removed++;
+                    AppendLog($"[+] {pkg}: removed (confirmed by package list read-back).");
+                }
+                else if (!stillPresent && !reportedSuccess)
+                {
+                    AppendLog($"[*] {pkg}: not installed on this device.");
+                }
+                else
+                {
+                    failed++;
+                    AppendLog($"[-] {pkg}: still present after uninstall (exit {exit}). {(string.IsNullOrWhiteSpace(output) ? "" : output.Trim())}");
+                }
+            }
 
-            await Task.Delay(350);
-            ProgressKg.Value = 50;
-            AppendLog("[*] Zero-filling partition 'secops' (RPMB Hardware Block 0x03)...");
-            AppendLog("[*] Cleared 'persistent' and 'metadata' enrollment flags.");
+            SetProgress(removed > 0 ? 100 : 50,
+                removed > 0 ? "DPC PACKAGES REMOVED (READ-BACK VERIFIED)" : "NO PACKAGE REMOVED");
 
-            await Task.Delay(350);
-            ProgressKg.Value = 85;
-            AppendLog("[+] Forcing Knox Guard State: COMPLETED (Permanent Hardware Mask)");
-            AppendLog("[+] Disabling Samsung FOTA auto-sync daemon...");
+            TxtMdmProvider.Text = removed > 0
+                ? $"{removed} DPC PACKAGE(S) REMOVED — RE-CHECK DEVICE"
+                : "UNCHANGED";
 
-            await Task.Delay(250);
-            ProgressKg.Value = 100;
-            TxtProgressStatus.Text = "HARDWARE ERADICATION COMPLETE // KG: COMPLETED";
-            TxtKgStatus.Text = "KG STATUS: COMPLETED (SURVIVES HARD RESET)";
-            DotKgStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-            AppendLog("[01:22:02] [✅] SUCCESS: Hardware eradication complete. Survives full factory reset.");
-
-            MessageBox.Show("Hardware Knox Guard eradication complete!\nKG State is now COMPLETED and survives hard resets.", "Hardware Eradication Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            AppendLog($"[*] Result: {removed} removed, {failed} failed.");
+            AppendLog("[*] A device-owner DPC can re-install after a factory reset until the MDM enrolment is released.");
         }
 
         private async void OnDisableOtaClicked(object sender, RoutedEventArgs e)
         {
             if (DemoOnly) { ShowDemoNotice(); return; }
-            TxtProgressStatus.Text = "DISABLING SAMSUNG OTA UPDATE RECEIVERS...";
-            ProgressKg.Value = 30;
-            AppendLog("\n[01:25:00] 🔒 DISABLING SAMSUNG CLOUD FOTA AUTO-RELOCK SHIELD");
 
-            await Task.Delay(300);
-            ProgressKg.Value = 70;
-            AppendLog("[-] Disabled package: com.wssyncmldm (Samsung Software Update)");
-            AppendLog("[-] Disabled package: com.sec.android.soagent (Security Policy Update)");
+            AppendLog("\n[*] Disabling Samsung OTA update packages over ADB...");
 
-            await Task.Delay(250);
-            ProgressKg.Value = 100;
-            TxtProgressStatus.Text = "SAMSUNG OTA UPDATES BLOCKED";
-            AppendLog("[01:25:01] [✅] CLOUD RELOCK SHIELD ENGAGED. Phone will never re-lock via WiFi/OTA.");
+            if (!await EnsureAdbOnlineAsync())
+            {
+                SetProgress(0, "NO ADB DEVICE");
+                return;
+            }
 
-            MessageBox.Show("Samsung OTA update receivers disabled!\nYour phone will never automatically re-lock via cloud updates.", "OTA Disabled", MessageBoxButton.OK, MessageBoxImage.Information);
+            foreach (string pkg in OtaPackages)
+            {
+                var (exit, output) = await RunAdbAsync($"shell pm disable-user --user 0 {pkg}", 30000);
+                AppendLog(exit == 0 && !output.Contains("Exception", StringComparison.OrdinalIgnoreCase)
+                    ? $"[*] {pkg}: {output.Trim()}"
+                    : $"[-] {pkg}: exit {exit} {(string.IsNullOrWhiteSpace(output) ? "" : output.Trim())}");
+            }
+
+            // Only the device's own disabled-package list is evidence.
+            var (_, disabled) = await RunAdbAsync("shell pm list packages -d", 30000);
+            int verified = 0;
+            foreach (string pkg in OtaPackages)
+            {
+                if (disabled.Contains($"package:{pkg}", StringComparison.OrdinalIgnoreCase))
+                {
+                    verified++;
+                    AppendLog($"[+] {pkg}: verified disabled on the device.");
+                }
+                else
+                {
+                    AppendLog($"[-] {pkg}: not listed as disabled (may not exist on this build).");
+                }
+            }
+
+            SetProgress(verified > 0 ? 100 : 40,
+                verified > 0 ? $"OTA PACKAGES DISABLED ({verified}/{OtaPackages.Length} VERIFIED)" : "NOTHING VERIFIED");
+            AppendLog("[*] OTA blocking is a package-level setting; a firmware update (Odin) restores it.");
+        }
+
+        private void OnHardwareKgEradicationClicked(object sender, RoutedEventArgs e)
+        {
+            if (DemoOnly) { ShowDemoNotice(); return; }
+
+            SetProgress(0, "NOT AVAILABLE");
+            AppendLog("\n[!] Bare-metal (EDL/BROM) KG eradication: NOT IMPLEMENTED.");
+            AppendLog("[-] No partition was written. secops/persistent/RPMB were not touched.");
+            AppendLog("[*] Roadmap 6.3 Path B: requires legal/compliance sign-off before it ships.");
+            MessageBox.Show(
+                "Hardware KG eradication is not implemented and is gated behind legal sign-off.\n\nNo partition was written.",
+                "Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
 
         private void OnClearLogClicked(object sender, RoutedEventArgs e)

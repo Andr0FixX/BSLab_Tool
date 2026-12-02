@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using BSLabTool.UI.Native;
 
+using BSLabTool.UI.Services;
 namespace BSLabTool.UI
 {
     public partial class MainWindow : Window
@@ -30,13 +31,13 @@ namespace BSLabTool.UI
         {
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             string v6Path = Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V6.bin");
-            if (!File.Exists(v6Path)) v6Path = @"C:\BSLab_Tool\resources\loaders\mtk\MTK_DA_V6.bin";
+            if (!File.Exists(v6Path)) v6Path = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MTK_DA_V6.bin");
 
             string v5Path = Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V5.bin");
-            if (!File.Exists(v5Path)) v5Path = @"C:\BSLab_Tool\resources\loaders\mtk\MTK_DA_V5.bin";
+            if (!File.Exists(v5Path)) v5Path = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MTK_DA_V5.bin");
 
             string brandDaDir = Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da");
-            if (!Directory.Exists(brandDaDir)) brandDaDir = @"C:\BSLab_Tool\resources\loaders\mtk\brand_da";
+            if (!Directory.Exists(brandDaDir)) brandDaDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\brand_da");
 
             string bUpper = (brand ?? "").ToUpperInvariant();
             string mUpper = (model ?? "").ToUpperInvariant();
@@ -66,7 +67,7 @@ namespace BSLabTool.UI
             if ((bUpper.Contains("OPPO") || bUpper.Contains("REALME")) && (mUpper.Contains("6768") || mUpper.Contains("G85") || mUpper.Contains("G88")))
             {
                 string oppoMt6768Da = Path.Combine(baseDir, "resources", "loaders", "mtk", "oppo_realme.mt6768_android15(01.08.2025).bin");
-                if (!File.Exists(oppoMt6768Da)) oppoMt6768Da = @"C:\BSLab_Tool\resources\loaders\mtk\oppo_realme.mt6768_android15(01.08.2025).bin";
+                if (!File.Exists(oppoMt6768Da)) oppoMt6768Da = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\oppo_realme.mt6768_android15(01.08.2025).bin");
                 if (File.Exists(oppoMt6768Da))
                 {
                     ApplyProtocolSelection(true);
@@ -78,7 +79,7 @@ namespace BSLabTool.UI
                 (mUpper.Contains("13C") || mUpper.Contains("14C") || mUpper.Contains("15C") || mUpper.Contains("6768")))
             {
                 string redmiDa = Path.Combine(baseDir, "resources", "loaders", "mtk", "Redmi_14c.13.13c.15c_android15.da(01.08.2025_.bin");
-                if (!File.Exists(redmiDa)) redmiDa = @"C:\BSLab_Tool\resources\loaders\mtk\Redmi_14c.13.13c.15c_android15.da(01.08.2025_.bin";
+                if (!File.Exists(redmiDa)) redmiDa = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\Redmi_14c.13.13c.15c_android15.da(01.08.2025_.bin");
                 if (File.Exists(redmiDa))
                 {
                     ApplyProtocolSelection(true);
@@ -159,7 +160,7 @@ namespace BSLabTool.UI
                 string preloaderDir = Path.Combine(baseDir, "resources", "loaders", "mtk", "preloader");
                 if (!Directory.Exists(preloaderDir))
                 {
-                    preloaderDir = @"C:\BSLab_Tool\resources\loaders\mtk\preloader";
+                    preloaderDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\preloader");
                 }
 
                 if (!Directory.Exists(preloaderDir)) return "";
@@ -419,7 +420,7 @@ namespace BSLabTool.UI
         {
             string pDesc = (portDesc ?? "").ToUpperInvariant();
             string tPort = (targetPort ?? "").ToUpperInvariant();
-            string cleanPort = CleanComPort(targetPort);
+            string cleanPort = CleanComPort(targetPort ?? "");
             string bUpper = (brand ?? _currentSelectedBrand ?? "").ToUpperInvariant();
             string mUpper = (model ?? _currentSelectedModel ?? "").ToUpperInvariant();
 
@@ -494,7 +495,7 @@ namespace BSLabTool.UI
             }
 
             // 2. If it is verified MediaTek, it cannot be Qualcomm
-            if (IsHardwareMtkPort(portDesc, targetPort, brand, model)) return false;
+            if (IsHardwareMtkPort(portDesc ?? "", targetPort ?? "", brand ?? "", model ?? "")) return false;
 
             // 3. Known Qualcomm SoC models and silicon families
             if (bUpper.Contains("QUALCOMM") || mUpper.Contains("SNAPDRAGON") || mUpper.Contains("9008") ||
@@ -529,10 +530,10 @@ namespace BSLabTool.UI
 
             if (isMtk && !isExplicitQc)
             {
-                return ResolveMtkDaPath(brand, model);
+                return ResolveMtkDaPath(brand ?? "", model ?? "");
             }
 
-            return ResolveQcProgrammerPath(brand, model);
+            return ResolveQcProgrammerPath(brand ?? "", model ?? "");
         }
 
         /// <summary>

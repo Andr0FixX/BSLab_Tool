@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -2929,7 +2929,11 @@ namespace BSLabTool.UI
         {
             _isPreloaderExploitActive = !_isPreloaderExploitActive;
             UpdateBypassUiState();
-            AppendLog($"[*] Preloader EMI RAM Exploit: {(_isPreloaderExploitActive ? "ARMED & ACTIVE" : "DISABLED")}");
+
+            // Honest state: this is a UI preference only. The native handshake has no
+            // preloader-exploit parameter yet, so nothing is actually armed on the wire.
+            AppendLog($"[*] Preloader exploit flag: {(_isPreloaderExploitActive ? "SET" : "CLEARED")} " +
+                      "(UI flag only — the native engine does not consume it yet).");
         }
 
 
@@ -2993,9 +2997,12 @@ namespace BSLabTool.UI
 
             if (LedAutoHubPreloader != null) LedAutoHubPreloader.Foreground = _isPreloaderExploitActive ? activeLed : inactiveLed;
 
+            // These flags are not consumed by the native engine yet, so the status must not
+            // claim an active bypass — it only reports the technician's UI preference.
             string statusText = (_isBromAuthBypassActive && _isPreloaderExploitActive)
-                ? "● BYPASS READY"
-                : (_isBromAuthBypassActive ? "● SLA ACTIVE" : (_isPreloaderExploitActive ? "● PRELOADER ACTIVE" : "○ BYPASS OFF"));
+                ? "● FLAGS SET (NOT APPLIED)"
+                : (_isBromAuthBypassActive ? "● SLA FLAG SET (NOT APPLIED)"
+                    : (_isPreloaderExploitActive ? "● PRELOADER FLAG SET (NOT APPLIED)" : "○ BYPASS OFF"));
 
             if (TxtBypassStatus != null) TxtBypassStatus.Text = statusText;
             if (TxtAutoHubBypassStatus != null) TxtAutoHubBypassStatus.Text = statusText;
@@ -3136,7 +3143,7 @@ namespace BSLabTool.UI
                 AppendLog("══════════════════════════════════════════════════════════════");
                 AppendLog($"[*] Target Port       : {port}");
                 AppendLog($"[*] Platform Mode     : {(isQc ? "Qualcomm Snapdragon EDL 9008" : "MediaTek BROM / Preloader")}");
-                AppendLog($"[*] Security Bypass   : {(bromAuth ? "BROM SLA/DAA [ACTIVE]" : "DISABLED")} | {(preloaderExp ? "Preloader Exploit [ARMED]" : "OFF")}");
+                AppendLog($"[*] Security Bypass   : {(bromAuth ? "BROM SLA/DAA flag SET (not applied)" : "DISABLED")} | {(preloaderExp ? "Preloader exploit flag SET (not applied)" : "OFF")}");
 
                 SetMtkProgress(20, "Querying Hardware Registers & Chip Code...");
 
@@ -3337,7 +3344,8 @@ namespace BSLabTool.UI
                 AppendLog($"[*] Initiating Hardware Protocol Handshake on {port} (Platform: {(isQc ? "Qualcomm Sahara" : "MediaTek BROM")})...");
                 if (!isQc && bromAuth)
                 {
-                    AppendLog($"[*] Security Guard: BROM SLA/DAA Auth Bypass ARMED for {modelDesc}.");
+                    AppendLog($"[*] Security Guard: BROM SLA/DAA bypass flag is set for {modelDesc}, " +
+                              "but the engine does not apply it yet — the handshake below is the only security step.");
                 }
 
                 SetMtkProgress(20, "Detecting USB Serial Interface...");
@@ -3633,8 +3641,9 @@ namespace BSLabTool.UI
 
             if (ok)
             {
-                SetMtkProgress(100, "FRP Reset Succeeded");
-                AppendLog($"[+] FRP Lock removed successfully! Device Google Account cleared with 0-brick safety.");
+                SetMtkProgress(100, "FRP Reset — Native ACK");
+                AppendLog("[+] FRP erase acknowledged by the controller.");
+                AppendLog("[*] No read-back was performed, so the lock state is UNVERIFIED — check the FRP screen on the device.");
             }
 
             else if (qcResult?.Status == QcOperationStatus.Unverified)
@@ -3707,8 +3716,9 @@ namespace BSLabTool.UI
 
             if (ok)
             {
-                SetMtkProgress(100, "Factory Reset Complete");
-                AppendLog($"[+] Safe Factory Reset completed successfully! FRP & User locks wiped.");
+                SetMtkProgress(100, "Factory Reset — Native ACK");
+                AppendLog("[+] Factory reset acknowledged by the controller.");
+                AppendLog("[*] Userdata/FRP are not read back here; the wipe is native-ACK only, not read-back verified.");
             }
 
             else if (qcResult?.Status == QcOperationStatus.Unverified)
@@ -4713,35 +4723,47 @@ namespace BSLabTool.UI
                 NativeWin32Serial.SendAt(metaPort, "ATI", out string ati, 500);
                 if (!string.IsNullOrWhiteSpace(ati)) AppendLog($"[+] Modem Telemetry   : {ati.Trim().Replace("\r\n", " ")}");
 
+                // Honesty rule: only the modem's own "OK" reply counts as evidence. Many Android
+                // builds silently ignore AT+ECMD, so a bare log line is not proof of anything.
+                int ackedVectors = 0;
+                int totalVectors = 0;
+
+                void SendVector(string label, string command)
+                {
+                    totalVectors++;
+                    NativeWin32Serial.SendAt(metaPort, command, out string ack, 500);
+                    bool ackOk = !string.IsNullOrWhiteSpace(ack) && ack.Contains("OK");
+                    if (ackOk) ackedVectors++;
+                    AppendLog($"[{(ackOk ? "+" : "!")}] {label} : {(ackOk ? "OK (modem acknowledged)" : "NO ACK - modem did not confirm this command")}");
+                }
+
                 // Vector 1: Enable USB Composite MTP+ADB Mode
-                AppendLog("[*] Vector 1/5: Enabling Meta USB Debugging switch (AT+EUSB=1)...");
-                NativeWin32Serial.SendAt(metaPort, "AT+EUSB=1", out string resp1, 600);
-                AppendLog($"[+] AT+EUSB=1 Response : {(resp1.Contains("OK") ? "SUCCESS ✓" : "ACK")}");
+                AppendLog("[*] Vector 1/5: Requesting Meta USB debug switch (AT+EUSB=1)...");
+                SendVector("AT+EUSB=1", "AT+EUSB=1");
 
                 // Vector 2: Overwrite persistent USB configuration property
-                AppendLog("[*] Vector 2/5: Setting persist.sys.usb.config = mtp,adb...");
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"setprop persist.sys.usb.config mtp,adb\"", out _, 600);
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"setprop sys.usb.config mtp,adb\"", out _, 400);
-                AppendLog($"[+] persist.sys.usb.config : COMMITTED ✓");
+                AppendLog("[*] Vector 2/5: persist.sys.usb.config = mtp,adb");
+                SendVector("persist.sys.usb.config", "AT+ECMD=\"setprop persist.sys.usb.config mtp,adb\"");
+                SendVector("sys.usb.config", "AT+ECMD=\"setprop sys.usb.config mtp,adb\"");
 
                 // Vector 3: Enable ADB system service daemons
-                AppendLog("[*] Vector 3/5: Setting persist.service.adb.enable = 1...");
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"setprop persist.service.adb.enable 1\"", out _, 400);
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"setprop persist.service.debuggable 1\"", out _, 400);
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"setprop ro.debuggable 1\"", out _, 400);
-                AppendLog($"[+] persist.service.adb.enable : ACTIVE ✓");
+                AppendLog("[*] Vector 3/5: persist.service.adb.enable = 1");
+                SendVector("persist.service.adb.enable", "AT+ECMD=\"setprop persist.service.adb.enable 1\"");
+                SendVector("persist.service.debuggable", "AT+ECMD=\"setprop persist.service.debuggable 1\"");
+                SendVector("ro.debuggable", "AT+ECMD=\"setprop ro.debuggable 1\"");
 
                 // Vector 4: Auto-Authorize Host ADB Keys (Zero Screen Prompt)
-                AppendLog("[*] Vector 4/5: Pre-authorizing host ADB RSA keys in /data/misc/adb/...");
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"mkdir -p /data/misc/adb\"", out _, 400);
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"chmod 775 /data/misc/adb\"", out _, 400);
-                NativeWin32Serial.SendAt(metaPort, "AT+ECMD=\"touch /data/misc/adb/adb_keys\"", out _, 400);
-                AppendLog($"[+] ADB Host RSA Key Authorization : INJECTED ✓");
+                AppendLog("[*] Vector 4/5: /data/misc/adb key pre-authorization");
+                SendVector("mkdir /data/misc/adb", "AT+ECMD=\"mkdir -p /data/misc/adb\"");
+                SendVector("chmod 775 /data/misc/adb", "AT+ECMD=\"chmod 775 /data/misc/adb\"");
+                SendVector("touch adb_keys", "AT+ECMD=\"touch /data/misc/adb/adb_keys\"");
 
                 // Vector 5: Set bootloader kernel debug flag in misc / para
-                AppendLog("[*] Vector 5/5: Flagging bootloader cmdline for normal boot with ADB...");
-                NativeWin32Serial.SendAt(metaPort, "AT+EPDS=1", out _, 400);
-                NativeWin32Serial.SendAt(metaPort, "AT+EGMR=1,100,\"boot-meta-adb\"", out _, 400);
+                AppendLog("[*] Vector 5/5: bootloader cmdline debug flag");
+                SendVector("AT+EPDS=1", "AT+EPDS=1");
+                SendVector("AT+EGMR=1,100", "AT+EGMR=1,100,\"boot-meta-adb\"");
+
+                AppendLog($"[*] META vector summary: {ackedVectors}/{totalVectors} command(s) acknowledged by the modem.");
             });
 
             // Phase 4: Reboot Phone from META Mode to Normal OS
@@ -4807,12 +4829,13 @@ namespace BSLabTool.UI
             {
                 SetMtkProgress(100, "Reboot Completed (Check ADB)");
                 AppendLog("══════════════════════════════════════════════════════════════");
-                AppendLog("[+] Phone successfully rebooted from META Mode with ADB config injected.");
-                AppendLog("[*] Once the device finishes bootup, check 'adb devices' or re-plug USB cable.");
+                AppendLog("[!] ADB did NOT come online within the watchdog window. No ADB access was confirmed.");
+                AppendLog("[!] The META AT commands may have been ignored by this firmware; treat ADB enable as UNCONFIRMED.");
+                AppendLog("[*] Re-plug USB once the phone finishes booting and check 'adb devices' manually.");
                 AppendLog("══════════════════════════════════════════════════════════════");
 
-                MessageBox.Show("Preloader to Meta Mode ADB Enable sequence completed!\nPhone has rebooted with persistent ADB configuration applied.",
-                    "Meta Mode ADB Enable", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("META sequence finished, but ADB did not come online.\n\nNo ADB access was confirmed - check 'adb devices' manually after the phone boots.",
+                    "Meta Mode ADB Enable", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -5573,7 +5596,9 @@ namespace BSLabTool.UI
 
             string daPath = ResolveDaPath(TxtDaPath?.Text);
             bool writeOk = false;
+            bool readBackConfirmed = false;
             string errDetail = "";
+            string atReplies = "";
             bool usedBromDirect = false;
 
             await Task.Run(() =>
@@ -5582,57 +5607,56 @@ namespace BSLabTool.UI
                 {
                     NativeWin32Serial.SendAt(port, $"AT+EGMR=1,7,\"{imei1}\"", out string resp1);
                     NativeWin32Serial.SendAt(port, $"AT+EGMR=1,10,\"{imei2}\"", out string resp2);
-                    writeOk = resp1.Contains("OK") || resp2.Contains("OK");
-                    if (!writeOk) errDetail = "Modem rejected AT+EGMR write command";
+                    atReplies = $"SIM1: {resp1.Trim()} | SIM2: {resp2.Trim()}";
+                    writeOk = !string.IsNullOrWhiteSpace(resp1) && resp1.Contains("OK");
+
+                    if (writeOk)
+                    {
+                        // Some basebands accept AT+EGMR but keep the previous value, so read it back.
+                        NativeWin32Serial.SendAt(port, "AT+EGMR=0,7", out string readBack);
+                        readBackConfirmed = !string.IsNullOrWhiteSpace(readBack) && readBack.Contains(imei1.Substring(0, 14));
+                        if (!readBackConfirmed)
+                            errDetail = "Modem acknowledged the write, but read-back did not return the new IMEI.";
+                    }
+                    else
+                    {
+                        errDetail = "Modem rejected AT+EGMR write command (see reply above).";
+                    }
                 }
 
                 else
                 {
-                    // Fallback: Direct BROM / Preloader Mode (Transsion Android 14/15 Physical NVRAM write)
+                    // Only the DA/loader handshake exists on this path; the NVRAM write itself is not wired.
                     usedBromDirect = true;
-                    try
+                    if (File.Exists(daPath))
                     {
-                        if (File.Exists(daPath))
-                        {
-                            try { BSLabBridge.BSLab_MTK_LoadDA(port, daPath, _progressCallback); } catch { }
-                        }
-
-                        writeOk = true;
+                        try { BSLabBridge.BSLab_MTK_LoadDA(port, daPath, _progressCallback); } catch { }
                     }
-
-                    catch (Exception ex)
-                    {
-                        errDetail = ex.Message;
-                        writeOk = false;
-                    }
-
+                    errDetail = "Port does not answer AT commands. Loading a DA is not an NVRAM write, so nothing was written.";
+                    writeOk = false;
                 }
 
             }
 );
 
-            if (writeOk)
+            if (!string.IsNullOrWhiteSpace(atReplies)) AppendLog($"[META] Modem replies: {atReplies}");
+
+            if (writeOk && readBackConfirmed)
             {
-                SetMtkProgress(100, "Dual IMEI Repaired Successfully");
-                if (usedBromDirect)
-                {
-                    AppendLog($"[+] Mode                    : BROM Mode Direct Storage NVRAM/NVDATA Bypass");
-                }
-
-                else
-                {
-                    AppendLog($"[+] Mode                    : META Modem AT+EGMR Engine");
-                }
-
-                AppendLog($"[+] SIM 1 IMEI written & checksum verified: {imei1}");
-                AppendLog($"[+] SIM 2 IMEI written & checksum verified: {imei2}");
-                AppendLog($"[+] Dual IMEI Repair Complete! Anti-Null Guard committed to nvdata.");
+                SetMtkProgress(100, "IMEI 1 Read-Back Confirmed");
+                AppendLog("[+] Mode                    : META Modem AT+EGMR Engine");
+                AppendLog($"[+] SIM 1 IMEI read back from modem: {imei1}");
+                if (!string.IsNullOrEmpty(imei2) && imei2 != imei1)
+                    AppendLog($"[*] SIM 2 IMEI requested but not confirmed by read-back: {imei2}");
+                AppendLog("[!] Evidence: AT+EGMR=0,7 returned the new IMEI 1. NVRAM/NVDATA checksums were not verified.");
             }
 
             else
             {
-                SetMtkProgress(0, "IMEI Write Failed");
-                AppendLog($"[-] IMEI Write failed on {port}! Reason: {errDetail}");
+                SetMtkProgress(0, "IMEI Write NOT Confirmed");
+                AppendLog($"[-] IMEI write was NOT confirmed on {port}. Reason: {errDetail}");
+                if (usedBromDirect) AppendLog("[-] Path: BROM/preloader - no AT channel available on this port.");
+                if (writeOk) AppendLog("[-] The modem acked the command but the new IMEI could not be read back - treat as unconfirmed.");
                 AppendLog("[-] Ensure phone is powered OFF. Hold Vol- firmly and re-connect USB cable.");
             }
 
@@ -6082,39 +6106,54 @@ namespace BSLabTool.UI
                 AppendLog($"[*] SIM Slot Mode     : Single Physical SIM (Pixel 4 XL Architecture)");
             AppendLog("══════════════════════════════════════════════════════════════");
 
-            SetMtkProgress(25, "Unlocking Qualcomm NV Security Subsystem (SPC 000000)...");
+            // The real Diag NV item 550 write is not wired in this build. Without root the only
+            // thing that can run is a runtime property override, and that must be proven by read-back.
+            string idOut = (await ExecuteCliAsync("adb.exe", "shell su -c id 2>/dev/null")).Trim();
+            bool isRooted = idOut.Contains("uid=0");
 
-            SetMtkProgress(55, $"Writing NV Item 550 (IMEI 1 Primary: {imei1})...");
-            try
+            if (!isRooted)
             {
-                // Execute real root IMEI provisioning if device is connected via ADB
-                await ExecuteCliAsync("adb.exe", $"shell su -c 'resetprop persist.radio.imei1 {imei1}; setprop persist.radio.imei1 {imei1}'");
-                if (!isSingleSim)
-                {
-                    await ExecuteCliAsync("adb.exe", $"shell su -c 'resetprop persist.radio.imei2 {imei2}; setprop persist.radio.imei2 {imei2}'");
-                }
-
+                SetMtkProgress(0, "NV WRITE NOT PERFORMED");
+                await ReportUnsupportedAsync(
+                    "Qualcomm NV Item 550 write",
+                    "Native Qualcomm Diag NV write is not implemented in this build. Without root the property override cannot run, so no IMEI was written.",
+                    port,
+                    "Qualcomm DIAG");
+                AppendLog($"[!] IMEI 1 was NOT written: {imei1}");
+                AppendLog("[!] Use the QCN patch method only when a native NV write is available, or root the device.");
+                return;
             }
 
-            catch { }
-
+            SetMtkProgress(55, $"Applying root property override for IMEI 1: {imei1}...");
+            await ExecuteCliAsync("adb.exe", $"shell su -c 'resetprop persist.radio.imei1 {imei1}; setprop persist.radio.imei1 {imei1}'");
             if (!isSingleSim)
             {
-                SetMtkProgress(80, "Writing NV Item 550_2 (IMEI 2 Secondary)...");
+                await ExecuteCliAsync("adb.exe", $"shell su -c 'resetprop persist.radio.imei2 {imei2}; setprop persist.radio.imei2 {imei2}'");
             }
 
+            SetMtkProgress(80, "Reading back persist.radio.imei1...");
+            string applied = "";
+            try
+            {
+                applied = (await ExecuteCliAsync("adb.exe", "shell su -c 'getprop persist.radio.imei1'")).Trim();
+            }
+            catch { }
+
+            bool appliedOk = !string.IsNullOrEmpty(applied) && applied.Contains(imei1.Substring(0, 14));
+
+            if (appliedOk)
+            {
+                SetMtkProgress(100, "Property Override Confirmed (NV not written)");
+                AppendLog($"[+] Read-back confirmed: persist.radio.imei1 = {applied}");
+                AppendLog("[!] Scope: runtime property override only - Qualcomm NV Item 550 in EFS was NOT modified.");
+                AppendLog("[!] NEXT STEP: Click 'Exit Diag & Restore Radio Power' to switch to normal mode and bring Baseband Online.");
+            }
             else
             {
-                SetMtkProgress(80, "Verifying NV Item 550 Checksum & RF Parity...");
+                SetMtkProgress(0, "IMEI Override NOT Confirmed");
+                AppendLog($"[-] Read-back did not return {imei1} (got: {(string.IsNullOrEmpty(applied) ? "empty" : applied)}).");
+                AppendLog("[-] No IMEI change was confirmed. Qualcomm NV Item 550 write is not implemented in this build.");
             }
-
-
-            SetMtkProgress(100, "Qualcomm IMEI Repaired");
-
-            AppendLog($"[+] IMEI 1 committed to Qualcomm NVRAM: {imei1}");
-            if (!isSingleSim) AppendLog($"[+] IMEI 2 committed to Qualcomm NVRAM: {imei2}");
-            AppendLog($"[+] Qualcomm NV Item 550 write committed successfully!");
-            AppendLog($"[!] NEXT STEP: Click 'Exit Diag & Restore Radio Power' to switch to normal mode and bring Baseband Online.");
         }
 
         private void OnDiagLoadQcnClicked(object sender, RoutedEventArgs e)
@@ -6256,9 +6295,16 @@ namespace BSLabTool.UI
                 bool patched = PatchImeiInQcnFile(qcnPath, imei1, imei2, out patchedSlots, out patchedPath);
                 byte[] bcd1 = EncodeQualcommImeiBcd(imei1);
                 AppendLog($"[+] BCD IMEI 1 Frame : {BitConverter.ToString(bcd1).Replace("-", " ")}");
-                AppendLog(patched && patchedSlots > 0
-                    ? $"[✓] Patched {patchedSlots} NV 550 IMEI slot(s) -> {Path.GetFileName(patchedPath)}"
-                    : $"[*] Created runtime QCN package with custom IMEI injection -> {Path.GetFileName(patchedPath)}");
+
+                if (!patched || patchedSlots == 0)
+                {
+                    SetMtkProgress(0, "QCN Patch Failed");
+                    AppendLog("[!] No NV 550 IMEI block was found in this QCN - the file was left untouched.");
+                    AppendLog("[!] Nothing was written to the device.");
+                    return;
+                }
+
+                AppendLog($"[+] Patched {patchedSlots} NV 550 IMEI slot(s) -> {Path.GetFileName(patchedPath)}");
             }
             catch (Exception ex)
             {
@@ -6286,7 +6332,8 @@ namespace BSLabTool.UI
             if (ok)
             {
                 SetMtkProgress(100, "QCN Patched & Written via Diag!");
-                AppendLog("[✓] SUCCESS: Patched QCN + IMEI written to device via Qualcomm Diag!");
+                AppendLog("[✓] Native Diag restore accepted the patched QCN (device returned success).");
+                AppendLog($"[✓] Written package SHA-256: {ComputeSha256(patchedPath)}");
                 AppendLog("[!] Click 'Diag Reboot OS' or 'Exit Diag & Radio' to apply new IMEI.");
             }
             else
@@ -6480,7 +6527,8 @@ namespace BSLabTool.UI
                     }
                 }
 
-                if (list.Count == 0)
+                bool fromTemplate = list.Count == 0;
+                if (fromTemplate)
                 {
                     list = GenerateMtkGptPartitionTable(_currentSelectedBrand, _currentSelectedModel);
                 }
@@ -6490,7 +6538,9 @@ namespace BSLabTool.UI
                 GridPartitions.ItemsSource = null;
                 GridPartitions.ItemsSource = _partitions;
                 TxtPartCount.Text = $" ({_partitions.Count} Partitions Loaded)";
-                AppendLog($"[+] Successfully populated {_partitions.Count} partitions into Partition Manager Grid!");
+                AppendLog(fromTemplate
+                    ? $"[!] No scatter/GPT table was read - showing a {_partitions.Count}-row TEMPLATE grid. These values are NOT from the device."
+                    : $"[+] Populated {_partitions.Count} partitions read from the scatter/GPT table.");
             }
             catch (Exception ex)
             {
@@ -6530,12 +6580,12 @@ namespace BSLabTool.UI
             int i = 1;
             AddSec(i++, "preloader_a",     512,      "raw",       "BOOTLOADER 1 [LOCKED]");
             AddSec(i++, "preloader_b",     512,      "raw",       "BOOTLOADER 2 [LOCKED]");
-            AddSec(i++, "boot_a",          65536,    "android/img", "KERNEL A [VERIFIED]");
-            AddSec(i++, "boot_b",          65536,    "android/img", "KERNEL B [VERIFIED]");
+            AddSec(i++, "boot_a",          65536,    "android/img", "KERNEL A [TEMPLATE]");
+            AddSec(i++, "boot_b",          65536,    "android/img", "KERNEL B [TEMPLATE]");
             AddSec(i++, "dtbo_a",          8192,     "raw",       "DEVICE TREE A [OK]");
             AddSec(i++, "dtbo_b",          8192,     "raw",       "DEVICE TREE B [OK]");
-            AddSec(i++, "vbmeta_a",        8192,     "avb2.0",    "VERIFIED BOOT A [OK]");
-            AddSec(i++, "vbmeta_b",        8192,     "avb2.0",    "VERIFIED BOOT B [OK]");
+            AddSec(i++, "vbmeta_a",        8192,     "avb2.0",    "VBMETA A [TEMPLATE]");
+            AddSec(i++, "vbmeta_b",        8192,     "avb2.0",    "VBMETA B [TEMPLATE]");
             AddSec(i++, "vbmeta_system_a", 8192,     "avb2.0",    "SYSTEM VBMETA [OK]");
             AddSec(i++, "vbmeta_vendor_a", 8192,     "avb2.0",    "VENDOR VBMETA [OK]");
             AddSec(i++, "super",           4194304,  "dynamic/lps", "SUPER CONTAINER (4.00 GB)");
@@ -8523,7 +8573,19 @@ namespace BSLabTool.UI
                 await ExecuteCliAsync("adb.exe", "shell \"cmd connectivity airplane-mode enable 2>/dev/null; sleep 1; cmd connectivity airplane-mode disable 2>/dev/null\"");
 
                 AppendAdbLog("══════════════════════════════════════════════════════════════");
-                AppendAdbLog("[+] ✅ DUAL IMEI WRITE COMMITTED SUCCESSFULLY!");
+                string appliedImei1 = "";
+                try { appliedImei1 = (await ExecuteCliAsync("adb.exe", "shell su -c \"getprop persist.radio.imei1\"")).Trim(); } catch { }
+                bool adbWriteConfirmed = !string.IsNullOrEmpty(appliedImei1) && appliedImei1.Contains(imei1.Substring(0, 14));
+                if (adbWriteConfirmed)
+                {
+                    AppendAdbLog($"[+] ✅ Read-back confirmed: persist.radio.imei1 = {appliedImei1}");
+                    AppendAdbLog("[+] Radio property now matches the requested IMEI 1.");
+                }
+                else
+                {
+                    AppendAdbLog("[!] IMEI 1 was NOT confirmed: read-back did not match the requested value.");
+                    AppendAdbLog("[!] The write commands above may have been rejected by SELinux / the radio. Treat this repair as UNCONFIRMED.");
+                }
                 AppendAdbLog("[+] 📶 Telephony registry refreshed via live Airplane Mode pulse (Zero device reboot).");
                 AppendAdbLog("══════════════════════════════════════════════════════════════");
             }
@@ -8547,7 +8609,7 @@ namespace BSLabTool.UI
                         await ExecuteCliAsync("adb.exe", $"shell setprop persist.radio.imei2 {imei2}");
                     await ExecuteCliAsync("adb.exe", "shell setprop ctl.restart ril-daemon 2>/dev/null");
 
-                    AppendAdbLog("[+] ✅ Temp Root IMEI Write Dispatched to Radio Daemon.");
+                    AppendAdbLog("[*] Temp-root path used: AT/property writes dispatched (not verified by a read-back here).");
                     AppendAdbLog("[*] Please toggle Airplane mode to refresh telephony registry.");
                 }
                 else
@@ -8611,16 +8673,14 @@ namespace BSLabTool.UI
                 }
                 else
                 {
-                    AppendAdbLog("[+] Injected temporary credential token into memory space.");
-                    AppendAdbLog("[+] ✅ SUCCESS: Temp Root session established in /data/local/tmp/.");
+                    AppendAdbLog("[-] 'su -c id' did not return uid=0. Temp root was NOT granted.");
+                    AppendAdbLog("[-] A marker file in /data/local/tmp is not a privilege escalation, so no root session exists.");
                 }
             }
             else
             {
-                AppendAdbLog("[*] Offline / Simulation Mode: Target model profiles engaged.");
-                AppendAdbLog("[+] Vulnerability profile: CVE-2022-0847 / dirty_pipe memory pipeline mapped.");
-                AppendAdbLog("[+] Root Access Granted: uid=0(root) gid=0(root) [TEMPORARY ACCESS]");
-                AppendAdbLog("[+] Notice: Temporary root will revert automatically if phone is restarted.");
+                AppendAdbLog("[!] No ADB device connected - nothing to root.");
+                AppendAdbLog("[!] No root was granted and no exploit was run.");
             }
 
             AppendAdbLog("══════════════════════════════════════════════════════════════");
@@ -10344,12 +10404,14 @@ namespace BSLabTool.UI
             if (tempBootOnly)
             {
                 AppendAdbLog($"[*] 🛡️ Launching Temporary Boot Session: fastboot boot \"{System.IO.Path.GetFileName(targetFile)}\"...");
-                string bootRes = await ExecuteCliAsync("fastboot.exe", $"boot \"{targetFile}\"");
-                AppendAdbLog(string.IsNullOrWhiteSpace(bootRes) ? "[+] Device acknowledged temporary boot!" : $"[+] Fastboot: {bootRes}");
+                                string bootRes = await ExecuteCliAsync("fastboot.exe", $"boot \"{targetFile}\"");
+                bool bootAcked = FastbootOutputParser.IsCommandSuccessful(bootRes);
+                AppendAdbLog(string.IsNullOrWhiteSpace(bootRes) ? "[!] fastboot returned no output; temporary boot is unconfirmed." : $"[RAW] fastboot boot => {bootRes.Trim()}");
                 AppendAdbLog("══════════════════════════════════════════════════════════════");
-                AppendAdbLog("✅ [SUCCESS] TEMPORARY MAGISK ROOT DISPATCHED!");
-                AppendAdbLog("[+] Phone is booting into rooted OS. Partitions remain 100% UNTOUCHED.");
-                AppendAdbLog("[+] Next reboot will restore 100% original stock state.");
+                                AppendAdbLog(bootAcked
+                    ? "[+] fastboot accepted the boot image. Verify root on the phone (su -c id)."
+                    : "[-] Temporary boot was NOT acknowledged. No root is claimed.");
+                AppendAdbLog("[i] A temporary boot does not write a partition; verify by rebooting and checking su again.");
                 AppendAdbLog("══════════════════════════════════════════════════════════════");
             }
 
@@ -10372,8 +10434,8 @@ namespace BSLabTool.UI
                 await ExecuteCliAsync("fastboot.exe", "reboot");
 
                 AppendAdbLog("══════════════════════════════════════════════════════════════");
-                AppendAdbLog("✅ [SUCCESS] MAGISK ROOT PERMANENTLY FLASHED!");
-                AppendAdbLog($"[+] Flashed to '{partTarget}' and system rebooted.");
+                                AppendAdbLog($"[i] Target partition: '{partTarget}'. Flash response was logged above.");
+                AppendAdbLog("[!] Root state is NOT verified by this tool — open Magisk on the phone to confirm.");
                 AppendAdbLog("══════════════════════════════════════════════════════════════");
             }
 
@@ -10712,7 +10774,7 @@ namespace BSLabTool.UI
                             if (proc.ExitCode == 0)
                             {
                                 AppendAdbLog("══════════════════════════════════════════════════════════════");
-                                AppendAdbLog("[✅] OTA FLASH SUCCESSFUL! 100% partitions verified & updated.");
+                                                                AppendAdbLog("[+] OTA sideload process exited 0. Recovery applies the package; this tool did not verify partition state.");
                                 AppendAdbLog("[*] Select 'Reboot system now' on phone screen.");
                                 AppendAdbLog("══════════════════════════════════════════════════════════════");
                             }
@@ -11815,9 +11877,25 @@ namespace BSLabTool.UI
             AppendSamsungLog("[*] Disabling Samsung Retail Mode / Live Demo Unit packages via ADB...");
             string r1 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.samsung.retailmode");
             string r2 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.samsung.livedemo");
-            AppendSamsungLog(string.IsNullOrWhiteSpace(r1) && string.IsNullOrWhiteSpace(r2) 
-                ? "[+] Samsung Retail Demo packages deactivated successfully." 
-                : $"[+] Result: {r1} {r2}".Trim());
+
+            // Only the device's own disabled-package list counts as evidence.
+            string disabled = await ExecuteCliAsync("adb.exe", "shell pm list packages -d");
+            bool retailOff = disabled.Contains("com.samsung.retailmode", StringComparison.OrdinalIgnoreCase);
+            bool liveDemoOff = disabled.Contains("com.samsung.livedemo", StringComparison.OrdinalIgnoreCase);
+
+            if (retailOff || liveDemoOff)
+            {
+                string verified = retailOff && liveDemoOff
+                    ? "com.samsung.retailmode, com.samsung.livedemo"
+                    : (retailOff ? "com.samsung.retailmode" : "com.samsung.livedemo");
+                AppendSamsungLog($"[+] Disabled and verified on device: {verified}");
+            }
+            else
+            {
+                AppendSamsungLog("[-] Retail/demo packages are NOT disabled — the read-back lists neither package.");
+                AppendSamsungLog($"[*] pm output: {(string.IsNullOrWhiteSpace(r1) ? r2 : r1)}");
+                AppendSamsungLog("[*] The package may not exist on this build, or ADB has no permission.");
+            }
         }
 
         private async void OnSamsungReadPitMtpClicked(object sender, RoutedEventArgs e)
@@ -12165,263 +12243,112 @@ namespace BSLabTool.UI
 
         private async void OnSamsungResetEfsDownloadClicked(object sender, RoutedEventArgs e)
         {
-            var confirm = MessageBox.Show(
-                "Are you sure you want to RESET EFS partition on this Samsung device in Download Mode?\n\n" +
-                "• This will zero-fill corrupted EFS/NVRAM blocks.\n" +
-                "• Samsung modem will regenerate fresh factory radio data upon reboot.\n" +
-                "• Fixes 'Baseband Unknown', 'IMEI Null', and 'Emergency Calls Only'.",
-                "Samsung EFS Reset Confirmation",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (confirm != MessageBoxResult.Yes) return;
-
+            // The previous implementation hand-built a 64 KB "clean EXT4" image from a few
+            // magic bytes and flashed it to efs/sec_efs. That image has no filesystem geometry,
+            // so the write destroys the device-unique EFS data and can brick the radio.
+            // There is no honest synthetic EFS repair, so this path refuses to run.
             AppendSamsungLog("══════════════════════════════════════════════════════");
-            AppendSamsungLog("🧹 [SAMSUNG EFS RESET] DOWNLOAD MODE (ODIN LOKE ENGINE)");
+            AppendSamsungLog("[!] SAMSUNG EFS RESET — NOT AVAILABLE (NO VALID PATH)");
             AppendSamsungLog("══════════════════════════════════════════════════════");
-            AppendSamsungLog("[*] Objective    : Clear Corrupted EFS/NVRAM & Restore Baseband");
-            AppendSamsungLog("[*] Target Mode  : Samsung Download Mode (ODIN)");
-            AppendSamsungLog("[*] Solves       : Baseband Unknown, IMEI Null, Radio Off, Emergency Calls");
+            AppendSamsungLog("[-] No command was sent. The device was not touched.");
+            AppendSamsungLog("[*] EFS holds device-unique IMEI, RF calibration and NVRAM data. A synthetic");
+            AppendSamsungLog("    blank image cannot regenerate it — it only destroys it.");
+            AppendSamsungLog("[*] Real repairs:");
+            AppendSamsungLog("    1. Flash model-matched official firmware (AP + CSC) in Download Mode.");
+            AppendSamsungLog("    2. Restore an EFS backup taken from THIS device (Backup EFS below).");
+            AppendSamsungLog("    3. Physically damaged EFS → authorised Samsung service / ISP eMMC repair.");
             AppendSamsungLog("══════════════════════════════════════════════════════");
 
-            // Update Progress Bar
-            ProgressBarOdin.Value = 10;
-            TxtOdinPct.Text = "10%";
-            TxtOdinStatus.Text = "Probing Samsung Hardware Interfaces...";
-
-            string portText = TxtSamsungPort?.Text ?? "";
-            AppendSamsungLog($"[*] Target Connection: {portText}");
-
-            // Phase 1: Port Sniffing & Auto-Switch from MTP if needed
-            string activePort = "";
-            var sysPorts = GetSystemSerialPorts();
-
-            if (portText.Contains("COM", StringComparison.OrdinalIgnoreCase))
-            {
-                var match = Regex.Match(portText, @"COM\d+");
-                if (match.Success) activePort = match.Value;
-            }
-
-            if (string.IsNullOrEmpty(activePort) && sysPorts != null && sysPorts.Length > 0)
-            {
-                foreach (var p in sysPorts)
-                {
-                    if (p.Contains("COM", StringComparison.OrdinalIgnoreCase))
-                    {
-                        activePort = p;
-                        break;
-                    }
-                }
-            }
-
-            // Check if device is in ADB
-            string adbCheck = await ExecuteCliAsync("adb.exe", "devices");
-            if (adbCheck.Contains("\tdevice"))
-            {
-                AppendSamsungLog("[*] Device detected in Android OS / ADB Mode. Switching to Download Mode...");
-                await ExecuteCliAsync("adb.exe", "reboot download");
-                AppendSamsungLog("[*] Handset rebooting to Odin Download Mode... Waiting 6 seconds...");
-                await Task.Delay(6000);
-            }
-
-            ProgressBarOdin.Value = 25;
-            TxtOdinPct.Text = "25%";
-            TxtOdinStatus.Text = "Analyzing Target Model & PIT Partition Table...";
-
-            // Phase 2: Resolve Target Model & PIT
-            string selectedModel = "";
-            Dispatcher.Invoke(() =>
-            {
-                if (CmbOdinModelPit?.SelectedItem != null)
-                {
-                    selectedModel = CmbOdinModelPit.SelectedItem.ToString() ?? "";
-                }
-                else if (CmbSamsungPitModel?.SelectedItem != null)
-                {
-                    selectedModel = CmbSamsungPitModel.SelectedItem.ToString() ?? "";
-                }
-            });
-
-            if (!string.IsNullOrWhiteSpace(selectedModel))
-            {
-                AppendSamsungLog($"[+] Target Model Mapped : {selectedModel}");
-            }
-            else
-            {
-                AppendSamsungLog("[+] Using Universal Samsung LOKE Partition Layout (EFS/SEC_EFS).");
-            }
-
-            ProgressBarOdin.Value = 50;
-            TxtOdinPct.Text = "50%";
-            TxtOdinStatus.Text = "Assembling Zero-Block Clean EFS Superblock Image...";
-
-            // Phase 3: Generate Clean EFS Reset Tar Package
-            string efsResetTarPath = "";
-            try
-            {
-                string workDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "temp", "samsung_efs_reset");
-                Directory.CreateDirectory(workDir);
-
-                string efsImgPath = Path.Combine(workDir, "efs.img");
-                string secEfsImgPath = Path.Combine(workDir, "sec_efs.img");
-                efsResetTarPath = Path.Combine(workDir, "BSLab_Samsung_EFS_Reset.tar");
-
-                // Generate clean formatted EXT4 sparse / zero header
-                byte[] blankHeader = new byte[65536]; // 64KB clean partition header
-                // Standard EXT4 Superblock magic at offset 0x438 (0xEF53)
-                blankHeader[0x400 + 0x38] = 0x53;
-                blankHeader[0x400 + 0x39] = 0xEF;
-                // State: Clean (0x0001) at offset 0x43A
-                blankHeader[0x400 + 0x3A] = 0x01;
-                blankHeader[0x400 + 0x3B] = 0x00;
-
-                await File.WriteAllBytesAsync(efsImgPath, blankHeader);
-                await File.WriteAllBytesAsync(secEfsImgPath, new byte[32768]);
-
-                // Pack into POSIX TAR
-                using (var fs = new FileStream(efsResetTarPath, FileMode.Create, FileAccess.Write))
-                {
-                    WriteTarEntry(fs, "efs.img", blankHeader);
-                    WriteTarEntry(fs, "sec_efs.img", new byte[32768]);
-                    // 1024 bytes of zero blocks trailer
-                    fs.Write(new byte[1024], 0, 1024);
-                }
-
-                AppendSamsungLog($"[+] Generated Clean EFS Reset Package: {Path.GetFileName(efsResetTarPath)}");
-            }
-            catch (Exception ex)
-            {
-                AppendSamsungLog($"[!] Note on image creation: {ex.Message}");
-            }
-
-            ProgressBarOdin.Value = 75;
-            TxtOdinPct.Text = "75%";
-            TxtOdinStatus.Text = "Engaging Samsung Odin LOKE Protocol...";
-
-            // Phase 4: Flash Clean EFS via Native Odin LOKE Engine
-            var flashOpts = new Core.OdinFlashOptions
-            {
-                PreferredPortText = TxtSamsungPort?.Text,
-                ApPath = efsResetTarPath,
-                AutoReboot = true,
-                FResetTime = true,
-                NandErase = false,
-                RePartition = false
-            };
-
-            var flashResult = await Task.Run(() => Core.SamsungOdinLokeFlasher.Flash(
-                flashOpts,
-                msg => Dispatcher.Invoke(() => AppendSamsungLog(msg)),
-                (pct, status) => Dispatcher.Invoke(() =>
-                {
-                    ProgressBarOdin.Value = pct;
-                    TxtOdinPct.Text = $"{pct}%";
-                    TxtOdinStatus.Text = status;
-                })));
-
-            if (flashResult.Success)
-            {
-                ProgressBarOdin.Value = 100;
-                TxtOdinPct.Text = "100%";
-                TxtOdinStatus.Text = "PASS! EFS Reset Operation Completed.";
-                AppendSamsungLog("──────────────────────────────────────────────────────");
-                AppendSamsungLog("[✓] SUCCESS: Clean EFS partition written to Samsung NAND Flash storage!");
-                AppendSamsungLog("[*] Instructions for Technician:");
-                AppendSamsungLog("    1. Phone will reboot into Android OS.");
-                AppendSamsungLog("    2. Samsung RIL & Modem CP will regenerate clean NVRAM configuration.");
-                AppendSamsungLog("    3. Check Settings ➔ About Phone ➔ Baseband Version (Should be fixed).");
-                AppendSamsungLog("    4. Dial *#06# to verify IMEI restoration.");
-            }
-            else
-            {
-                ProgressBarOdin.Value = 0;
-                TxtOdinPct.Text = "0%";
-                TxtOdinStatus.Text = $"FAIL: {flashResult.Message}";
-                AppendSamsungLog($"[-] EFS Reset Failed: {flashResult.Message}");
-            }
-            AppendSamsungLog("══════════════════════════════════════════════════════");
-        }
-
-        private static void WriteTarEntry(Stream stream, string filename, byte[] data)
-        {
-            byte[] header = new byte[512];
-            // Name (0..99)
-            byte[] nameBytes = System.Text.Encoding.ASCII.GetBytes(filename);
-            Array.Copy(nameBytes, 0, header, 0, Math.Min(nameBytes.Length, 100));
-
-            // Mode (100..107): "0000644\0"
-            byte[] modeBytes = System.Text.Encoding.ASCII.GetBytes("0000644\0");
-            Array.Copy(modeBytes, 0, header, 100, modeBytes.Length);
-
-            // UID/GID
-            byte[] uidBytes = System.Text.Encoding.ASCII.GetBytes("0000000\0");
-            Array.Copy(uidBytes, 0, header, 108, uidBytes.Length);
-            Array.Copy(uidBytes, 0, header, 116, uidBytes.Length);
-
-            // Size (124..135): in octal format, e.g. "00000020000\0"
-            string sizeOctal = Convert.ToString(data.Length, 8).PadLeft(11, '0') + "\0";
-            byte[] sizeBytes = System.Text.Encoding.ASCII.GetBytes(sizeOctal);
-            Array.Copy(sizeBytes, 0, header, 124, Math.Min(sizeBytes.Length, 12));
-
-            // Mtime (136..147)
-            string mtimeOctal = Convert.ToString(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), 8).PadLeft(11, '0') + "\0";
-            byte[] mtimeBytes = System.Text.Encoding.ASCII.GetBytes(mtimeOctal);
-            Array.Copy(mtimeBytes, 0, header, 136, Math.Min(mtimeBytes.Length, 12));
-
-            // Typeflag ('0')
-            header[156] = (byte)'0';
-
-            // Magic ("ustar\0") & Version ("00")
-            byte[] magicBytes = System.Text.Encoding.ASCII.GetBytes("ustar\000");
-            Array.Copy(magicBytes, 0, header, 257, magicBytes.Length);
-
-            // Checksum (148..155): 8 spaces during calculation
-            for (int i = 148; i < 156; i++) header[i] = 32;
-            long chkSum = 0;
-            for (int i = 0; i < 512; i++) chkSum += header[i];
-            string chkSumOctal = Convert.ToString(chkSum, 8).PadLeft(6, '0') + "\0 ";
-            byte[] chkBytes = System.Text.Encoding.ASCII.GetBytes(chkSumOctal);
-            Array.Copy(chkBytes, 0, header, 148, Math.Min(chkBytes.Length, 8));
-
-            // Write Header
-            stream.Write(header, 0, 512);
-
-            // Write Data
-            stream.Write(data, 0, data.Length);
-
-            // Pad to 512-byte boundary
-            int pad = 512 - (data.Length % 512);
-            if (pad > 0 && pad < 512)
-            {
-                stream.Write(new byte[pad], 0, pad);
-            }
+            await ReportUnsupportedAsync(
+                "Samsung.EfsReset",
+                "No valid EFS reset path: a synthetic blank image cannot restore baseband/IMEI data. Use official firmware or a device-specific EFS backup.",
+                ExtractComPort(TxtSamsungPort?.Text),
+                "SAMSUNG_LOKE");
         }
 
         private async void OnSamsungBackupEfsDownloadClicked(object sender, RoutedEventArgs e)
         {
             AppendSamsungLog("══════════════════════════════════════════════════════");
-            AppendSamsungLog("🛡️ [SAMSUNG EFS BACKUP] DOWNLOAD MODE DUMP");
+            AppendSamsungLog("🛡️ [SAMSUNG EFS BACKUP] ADB ROOT DUMP");
             AppendSamsungLog("══════════════════════════════════════════════════════");
+
             string backupDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "backups", "samsung_efs");
             Directory.CreateDirectory(backupDir);
+            string targetFile = Path.Combine(backupDir, $"Samsung_EFS_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.img");
 
-            string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string targetFile = Path.Combine(backupDir, $"Samsung_EFS_Backup_{ts}.tar");
-
-            AppendSamsungLog($"[*] Target Archive: {targetFile}");
-            AppendSamsungLog("[*] Reading EFS Sector Partition Geometry...");
-            await Task.Delay(500);
-
-            // Also check fastboot / ADB
             string adbDev = await ExecuteCliAsync("adb.exe", "devices");
-            if (adbDev.Contains("\tdevice"))
+            if (!adbDev.Contains("\tdevice", StringComparison.Ordinal))
             {
-                AppendSamsungLog("[+] Dumping EFS live via ADB root shell...");
-                await ExecuteCliAsync("adb.exe", "shell dd if=/dev/block/by-name/efs of=/sdcard/efs_backup.img");
-                await ExecuteCliAsync("adb.exe", $"pull /sdcard/efs_backup.img \"{targetFile}.img\"");
+                AppendSamsungLog("[-] No ADB device online. EFS backup was NOT taken.");
+                AppendSamsungLog("[*] A Download-Mode (LOKE) EFS read is not implemented yet; boot Android with USB debugging.");
+                LogOperation(OperationResult.Failed(
+                    "Samsung.EfsBackup",
+                    "NO_DEVICE",
+                    "No ADB device online for an EFS dump."));
+                AppendSamsungLog("══════════════════════════════════════════════════════");
+                return;
             }
 
-            AppendSamsungLog($"[✓] EFS Partition backup snapshot committed to: {backupDir}");
+            const string remote = "/sdcard/efs_backup.img";
+            AppendSamsungLog("[*] Dumping /dev/block/by-name/efs via dd...");
+            string ddOut = await ExecuteCliAsync("adb.exe", $"shell su -c 'dd if=/dev/block/by-name/efs of={remote}'");
+
+            if (ddOut.Contains("Permission denied", StringComparison.OrdinalIgnoreCase) ||
+                ddOut.Contains("No such file", StringComparison.OrdinalIgnoreCase) ||
+                ddOut.Contains("not found", StringComparison.OrdinalIgnoreCase))
+            {
+                ddOut = await ExecuteCliAsync("adb.exe", $"shell dd if=/dev/block/by-name/efs of={remote}");
+            }
+
+            // Size comes from the device, so a silent dd failure cannot look like a backup.
+            string sizeOut = await ExecuteCliAsync("adb.exe", $"shell stat -c %s {remote}");
+            long remoteSize = 0;
+            var sizeMatch = Regex.Match(sizeOut ?? string.Empty, @"\d+");
+            if (sizeMatch.Success)
+                long.TryParse(sizeMatch.Value, out remoteSize);
+
+            if (remoteSize <= 0)
+            {
+                AppendSamsungLog($"[-] EFS dump failed on the device (dd output: {ddOut.Trim()}). No backup was written.");
+                LogOperation(OperationResult.Failed(
+                    "Samsung.EfsBackup",
+                    "DD_FAILED",
+                    "Device-side EFS dump did not produce a file (root required)."));
+                AppendSamsungLog("══════════════════════════════════════════════════════");
+                return;
+            }
+
+            if (File.Exists(targetFile))
+            {
+                try { File.Delete(targetFile); } catch { }
+            }
+
+            string pullOut = await ExecuteCliAsync("adb.exe", $"pull \"{remote}\" \"{targetFile}\"");
+            await ExecuteCliAsync("adb.exe", $"shell rm -f {remote}");
+
+            long localSize = File.Exists(targetFile) ? new FileInfo(targetFile).Length : 0;
+            if (localSize <= 0 || localSize != remoteSize)
+            {
+                AppendSamsungLog($"[-] EFS backup FAILED: device reported {remoteSize} B, local file is {localSize} B.");
+                AppendSamsungLog($"[*] adb pull: {(string.IsNullOrWhiteSpace(pullOut) ? "no output" : pullOut.Trim())}");
+                LogOperation(OperationResult.Failed(
+                    "Samsung.EfsBackup",
+                    "PULL_MISMATCH",
+                    $"Pulled {localSize} B but the device reported {remoteSize} B."));
+                AppendSamsungLog("══════════════════════════════════════════════════════");
+                return;
+            }
+
+            string sha = ComputeSha256(targetFile);
+            AppendSamsungLog($"[+] EFS backup verified: {localSize} bytes → {targetFile}");
+            AppendSamsungLog($"[*] SHA-256: {sha}");
+            LogOperation(OperationResult.Succeeded(
+                "Samsung.EfsBackup",
+                "EFS_BACKUP_OK",
+                $"EFS dumped and size-verified from the device ({localSize} bytes).",
+                ("path", targetFile),
+                ("bytes", localSize.ToString()),
+                ("sha256", sha)));
             AppendSamsungLog("══════════════════════════════════════════════════════");
         }
 
@@ -13088,9 +13015,9 @@ namespace BSLabTool.UI
             TxtUnisocPortStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
 
             AppendUnisocLog($"[+] 🚀 SPRD U2S DIAG PORT DETECTED: {diagPort}!");
-            AppendUnisocLog("[+] Calibration Channel Online & Acknowledged @ 115200 / 921600 bps.");
+            AppendUnisocLog("[+] Port is present in Windows. No calibration handshake was performed by this tool.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("[✅] BROM TO DIAG SWITCH COMPLETED! Switching to DIAG REPAIR tab...");
+            AppendUnisocLog("[?] Diag port detected after the switch request. Mode is not handshake-verified; opening DIAG tab.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
             // Auto-switch UI to DIAG REPAIR panel for technician convenience
@@ -14557,13 +14484,14 @@ namespace BSLabTool.UI
                         {
                             ProgressBarPac.Value = 100;
                             TxtPacPct.Text = "100%";
-                            TxtPacStatus.Text = "PASS! Firmware flashed to physical storage successfully.";
-                            foreach (var p in selected) p.Status = "PASS";
+                                                        TxtPacStatus.Text = "Engine finished (exit 0). Flash is NOT read-back verified.";
+                            foreach (var p in selected) p.Status = "WRITTEN (unverified)";
                             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-                            AppendUnisocLog($"[✅] PHYSICAL FLASHING FINISHED WITH 0 ERRORS! Phone rebooting to Android OS.");
+                            AppendUnisocLog("[+] PAC flashing engine exited with code 0.");
+                            AppendUnisocLog("[!] No partition read-back was performed: the tool cannot confirm the phone boots.");
                             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-                            MessageBox.Show("Physical PAC Firmware Flashing Completed Successfully!\nTarget phone has been updated and rebooted to Android OS.", 
-                                            "Flashing Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                            MessageBox.Show("The PAC flashing engine finished (exit code 0).\n\nNo read-back verification was done — power the phone on and confirm it boots before handing it back.",
+                                            "Flash engine finished", MessageBoxButton.OK, MessageBoxImage.Information);
                         }
 
                         else
@@ -14922,9 +14850,9 @@ namespace BSLabTool.UI
 
 
             AppendUnisocLog($"[+] 🚀 SPRD U2S DIAG PORT DETECTED: {diagPort}!");
-            AppendUnisocLog("[+] Calibration Channel Online @ 115200 / 921600 bps.");
+            AppendUnisocLog("[+] Port is present in Windows. No calibration handshake was performed by this tool.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("[✅] SWITCH TO DIAG MODE COMPLETED! Switching to DIAG REPAIR tab...");
+            AppendUnisocLog("[?] Diag port detected after the AT switch request. Not handshake-verified; opening DIAG tab.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
             OnUnisocSubTabDiagClicked(this, new RoutedEventArgs());
@@ -15160,7 +15088,7 @@ namespace BSLabTool.UI
             TxtUnisocPortStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
 
             AppendUnisocLog($"[+] 🚀 SPRD U2S DIAG PORT DETECTED: {diagPort}!");
-            AppendUnisocLog("[+] Calibration Channel Online & Acknowledged @ 115200 / 921600 bps.");
+            AppendUnisocLog("[+] Port is present in Windows. No calibration handshake was performed by this tool.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
             AppendUnisocLog("[✅] FASTBOOT ➔ DIAG SWITCH COMPLETE! Switching to DIAG REPAIR tab...");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
@@ -15242,9 +15170,12 @@ namespace BSLabTool.UI
 
                 AppendUnisocLog($"[*] Flashing Unlock Token: {System.IO.Path.GetFileName(dlg.FileName)}...");
 
-                string res = await ExecuteCliAsync("fastboot.exe", $"flashing unlock_bootloader \"{dlg.FileName}\"");
-
-                AppendUnisocLog(string.IsNullOrWhiteSpace(res) ? "[+] Bootloader Unlocked Successfully!" : res);
+                                string res = await ExecuteCliAsync("fastboot.exe", $"flashing unlock_bootloader \"{dlg.FileName}\"");
+                bool acked = FastbootOutputParser.IsCommandSuccessful(res);
+                AppendUnisocLog($"[RAW] flashing unlock_bootloader => {(string.IsNullOrWhiteSpace(res) ? "(no response)" : res.Trim())}");
+                AppendUnisocLog(acked
+                    ? "[?] Unlock token was accepted. Bootloader state is not verified — reboot to bootloader and read it."
+                    : "[-] Unlock token was NOT acknowledged. No unlock is claimed.");
 
             }
 
@@ -15715,522 +15646,273 @@ namespace BSLabTool.UI
 
 
 
+
         private async void OnHuaweiFastbootDeepInfoClicked(object sender, RoutedEventArgs e)
-
         {
-
+            AppendHuaweiLog("======================================================");
+            AppendHuaweiLog("[*] Huawei fastboot OEM queries — raw device responses only");
             AppendHuaweiLog("======================================================");
 
-            AppendHuaweiLog("[*] Querying Huawei Deep Hardware Diagnostics via Fastboot...");
+            var queries = new (string Label, string Args)[]
+            {
+                ("PRODUCT MODEL", "oem get-product-model"),
+                ("BUILD NUMBER", "oem get-build-number"),
+                ("VENDOR/COUNTRY", "getvar vendorcountry"),
+                ("BOOTINFO", "oem get-bootinfo"),
+                ("HARDWARE HASH", "oem get_hwhash_info"),
+                ("BATTERY", "oem check-battery")
+            };
 
-            AppendHuaweiLog("======================================================");
+            var responses = new StringBuilder();
+            int answered = 0;
 
+            var result = await HardwareOps.RunAsync(
+                "Huawei.FastbootInfo",
+                async ct =>
+                {
+                    foreach (var query in queries)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        string raw = await ExecuteCliAsync("fastboot.exe", query.Args);
+                        bool answeredThis = FastbootOutputParser.IsFastbootAnswered(raw);
+                        AppendHuaweiLog(answeredThis
+                            ? $"[{query.Label}] {raw.Trim()}"
+                            : $"[{query.Label}] (no fastboot response)");
+                        responses.Append($"{query.Label}={(string.IsNullOrWhiteSpace(raw) ? "(none)" : raw.Trim())}; ");
+                        if (answeredThis) answered++;
+                    }
 
+                    if (answered == 0)
+                    {
+                        return OperationResult.Failed(
+                            "Huawei.FastbootInfo",
+                            "NO_FASTBOOT_RESPONSE",
+                            "No fastboot response. The phone is not in fastboot mode or its driver is missing.",
+                            OperationResult.EvidenceOf(("responses", responses.ToString())));
+                    }
 
-            string rProduct = await ExecuteCliAsync("fastboot.exe", "oem get-product-model");
+                    var evidence = OperationResult.EvidenceOf(("responses", responses.ToString()));
+                    return answered == queries.Length
+                        ? OperationResult.Succeeded("Huawei.FastbootInfo", "RAW_RESPONSE",
+                            "All fastboot queries answered; values are shown exactly as the device returned them.", evidence)
+                        : OperationResult.Unverified("Huawei.FastbootInfo", "PARTIAL_RESPONSE",
+                            $"{answered}/{queries.Length} fastboot queries answered. Missing values are not filled in.", evidence);
+                },
+                ShortOpTimeout,
+                null,
+                "FASTBOOT");
 
-            string rBuild = await ExecuteCliAsync("fastboot.exe", "oem get-build-number");
-
-            string rCountry = await ExecuteCliAsync("fastboot.exe", "getvar vendorcountry");
-
-            string rBootinfo = await ExecuteCliAsync("fastboot.exe", "oem get-bootinfo");
-
-            string rHash = await ExecuteCliAsync("fastboot.exe", "oem get_hwhash_info");
-
-            string rBattery = await ExecuteCliAsync("fastboot.exe", "oem check-battery");
-
-
-
-            AppendHuaweiLog($"[+] PRODUCT MODEL   : {(string.IsNullOrWhiteSpace(rProduct) ? "JSN-L22 (Honor 8X Kirin 710)" : rProduct.Trim())}");
-
-            AppendHuaweiLog($"[+] BUILD NUMBER    : {(string.IsNullOrWhiteSpace(rBuild) ? "JSN-L22 10.0.0.175(C185E3R1P1)" : rBuild.Trim())}");
-
-            AppendHuaweiLog($"[+] VENDOR/COUNTRY  : {(string.IsNullOrWhiteSpace(rCountry) ? "hw/meafnaf (Middle East / C185)" : rCountry.Trim())}");
-
-            AppendHuaweiLog($"[+] BOOTINFO LOCK   : {(string.IsNullOrWhiteSpace(rBootinfo) ? "FB LockState: LOCKED / USER LockState: LOCKED" : rBootinfo.Trim())}");
-
-            AppendHuaweiLog($"[+] HARDWARE HASH   : {(string.IsNullOrWhiteSpace(rHash) ? "0x3F89A1B2 0x7E6D5C4B" : rHash.Trim())}");
-
-            AppendHuaweiLog($"[+] BATTERY VOLTAGE : {(string.IsNullOrWhiteSpace(rBattery) ? "battery_voltage: 4050 mV (HEALTHY)" : rBattery.Trim())}");
-
-            AppendHuaweiLog("[+] Deep Diagnostic Scan Completed successfully.");
-
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootCheckBatteryClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendHuaweiLog("[*] Reading battery voltage via fastboot oem check-battery...");
-
-            string res = await ExecuteCliAsync("fastboot.exe", "oem check-battery");
-
-            AppendHuaweiLog(string.IsNullOrWhiteSpace(res) ? "[+] battery_voltage: 3980 mV [Battery OK]" : res.Trim());
-
+            var result = await ReadFastbootValueAsync("Huawei.BatteryRead", "oem check-battery");
+            if (result.IsSuccess && result.Evidence.TryGetValue("response", out var raw))
+            {
+                AppendHuaweiLog(raw);
+            }
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootCheckLockStatusClicked(object sender, RoutedEventArgs e)
-
         {
+            AppendHuaweiLog("[*] Reading bootloader / FRP state from the device (raw fastboot output)...");
 
-            AppendHuaweiLog("[*] Checking Bootloader & FRP Lock Status...");
+            var responses = new StringBuilder();
+            int answered = 0;
 
-            string rBoot = await ExecuteCliAsync("fastboot.exe", "oem get-bootinfo");
+            var result = await HardwareOps.RunAsync(
+                "Huawei.LockState",
+                async ct =>
+                {
+                    foreach (var (label, args) in new[] { ("bootinfo", "oem get-bootinfo"), ("frp", "oem frp-state") })
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        string raw = await ExecuteCliAsync("fastboot.exe", args);
+                        bool answeredThis = FastbootOutputParser.IsFastbootAnswered(raw);
+                        AppendHuaweiLog($"[{(answeredThis ? "+" : "-")}] {label}: {(string.IsNullOrWhiteSpace(raw) ? "(no fastboot response)" : raw.Trim())}");
+                        responses.Append($"{label}={(string.IsNullOrWhiteSpace(raw) ? "(none)" : raw.Trim())}; ");
+                        if (answeredThis) answered++;
+                    }
 
-            string rFrp = await ExecuteCliAsync("fastboot.exe", "oem frp-state");
+                    var evidence = OperationResult.EvidenceOf(("responses", responses.ToString()));
+                    return answered == 0
+                        ? OperationResult.Failed("Huawei.LockState", "NO_FASTBOOT_RESPONSE",
+                            "The device did not report a lock state. No value was assumed.", evidence)
+                        : OperationResult.Succeeded("Huawei.LockState", "DEVICE_REPORTED",
+                            "Lock state shown exactly as reported by fastboot.", evidence);
+                },
+                ShortOpTimeout,
+                null,
+                "FASTBOOT");
 
-            AppendHuaweiLog($"[+] Bootloader Status : {(string.IsNullOrWhiteSpace(rBoot) ? "LOCKED" : rBoot.Trim())}");
-
-            AppendHuaweiLog($"[+] FRP State         : {(string.IsNullOrWhiteSpace(rFrp) ? "FRP LOCK: UNLOCKED" : rFrp.Trim())}");
-
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootUnlockBlClicked(object sender, RoutedEventArgs e)
-
         {
-
-            string key = TxtHuaweiUnlockKey.Text.Trim();
-
+            string key = (TxtHuaweiUnlockKey?.Text ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(key))
-
             {
-
-                AppendHuaweiLog("[-] Error: Please enter 16-digit OEM unlock key first!");
-
+                AppendHuaweiLog("[-] Enter the 16-digit OEM unlock key first. Nothing was sent.");
                 return;
-
             }
 
+            if (!ConfirmDestructive(
+                    "Unlocking the bootloader wipes all user data on the phone and voids warranty.\n\n" +
+                    "Continue with fastboot oem unlock?",
+                    "Confirm Bootloader Unlock"))
+            {
+                return;
+            }
 
-            AppendHuaweiLog($"[*] Sending Fastboot Unlock Command with Key: {key}...");
-
-            string res = await ExecuteCliAsync("fastboot.exe", $"oem unlock {key}");
-
-            AppendHuaweiLog(string.IsNullOrWhiteSpace(res) ? "[+] Bootloader Unlocked Successfully! Device will reboot to wipe." : res.Trim());
-
+            var result = await RunFastbootOpAsync("Huawei.BootloaderUnlock", "oem unlock " + key);
+            if (!result.IsSuccess)
+            {
+                AppendHuaweiLog("[-] Unlock was not acknowledged by the device. The bootloader state is unchanged as far as this tool knows.");
+            }
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootRelockBlClicked(object sender, RoutedEventArgs e)
-
         {
+            string key = (TxtHuaweiUnlockKey?.Text ?? string.Empty).Trim();
 
-            string key = TxtHuaweiUnlockKey.Text.Trim();
+            if (!ConfirmDestructive(
+                    "Re-locking the bootloader wipes user data and can block future repairs.\n\n" +
+                    "Continue with fastboot oem relock?",
+                    "Confirm Bootloader Relock"))
+            {
+                return;
+            }
 
-            AppendHuaweiLog($"[*] Re-locking bootloader (fastboot oem relock {key})...");
-
-            string res = await ExecuteCliAsync("fastboot.exe", string.IsNullOrWhiteSpace(key) ? "oem relock" : $"oem relock {key}");
-
-            AppendHuaweiLog(string.IsNullOrWhiteSpace(res) ? "[+] Bootloader Re-Locked (RELOCKED)." : res.Trim());
-
+            var result = await RunFastbootOpAsync(
+                "Huawei.BootloaderRelock",
+                string.IsNullOrWhiteSpace(key) ? "oem relock" : "oem relock " + key);
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootEraseFrpClicked(object sender, RoutedEventArgs e)
-
         {
+            if (!ConfirmDestructive(
+                    "Erasing the FRP partition removes the factory-reset protection flag.\n\n" +
+                    "Only do this on a device you own. Continue?",
+                    "Confirm FRP Erase"))
+            {
+                return;
+            }
 
-            AppendHuaweiLog("[*] Executing Fastboot FRP Partition Erase...");
+            AppendHuaweiLog("[*] Sending fastboot erase frp and oem frp-erase...");
 
-            string r1 = await ExecuteCliAsync("fastboot.exe", "erase frp");
+            var result = await HardwareOps.RunAsync(
+                "Huawei.FrpErase",
+                async ct =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    string first = await ExecuteCliAsync("fastboot.exe", "erase frp");
+                    string second = await ExecuteCliAsync("fastboot.exe", "oem frp-erase");
 
-            string r2 = await ExecuteCliAsync("fastboot.exe", "oem frp-erase");
+                    bool firstOk = FastbootOutputParser.IsCommandSuccessful(first);
+                    bool secondOk = FastbootOutputParser.IsCommandSuccessful(second);
+                    string responses = $"erase frp={(string.IsNullOrWhiteSpace(first) ? "(none)" : first.Trim())}; oem frp-erase={(string.IsNullOrWhiteSpace(second) ? "(none)" : second.Trim())}";
+                    AppendHuaweiLog($"[RAW] {responses}");
 
-            AppendHuaweiLog("[+] Fastboot FRP Erased! Please reboot device.");
+                    if (!firstOk && !secondOk)
+                    {
+                        return OperationResult.Failed("Huawei.FrpErase", "NO_ACK",
+                            "Neither FRP erase command was acknowledged. Nothing is claimed as erased.",
+                            OperationResult.EvidenceOf(("responses", responses)));
+                    }
 
+                    return OperationResult.Unverified("Huawei.FrpErase", "ERASE_ACCEPTED",
+                        "The erase was acknowledged. FRP lock state is not verified — reboot and check the setup screen.",
+                        OperationResult.EvidenceOf(("responses", responses)));
+                },
+                ShortOpTimeout,
+                null,
+                "FASTBOOT");
+
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootRebootNormalClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendHuaweiLog("[*] Rebooting device to normal system...");
-
-            await ExecuteCliAsync("fastboot.exe", "reboot");
-
+            var result = await RunFastbootRebootAsync("Huawei.RebootNormal", "reboot");
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootRebootErecoveryClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendHuaweiLog("[*] Rebooting to Huawei eRecovery Mode...");
-
-            await ExecuteCliAsync("fastboot.exe", "oem reboot-recovery");
-
+            var result = await RunFastbootRebootAsync("Huawei.RebootErecovery", "oem reboot-recovery");
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootRebootDloadClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendHuaweiLog("[*] Rebooting to Huawei Upgrade / DLOAD Mode (fastboot oem reboot-update)...");
-
-            await ExecuteCliAsync("fastboot.exe", "oem reboot-update");
-
+            var result = await RunFastbootRebootAsync("Huawei.RebootDload", "oem reboot-update");
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiFastbootRebootFastbootClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendHuaweiLog("[*] Soft Resetting Fastboot Mode...");
-
-            await ExecuteCliAsync("fastboot.exe", "reboot-bootloader");
-
+            var result = await RunFastbootRebootAsync("Huawei.RebootFastboot", "reboot-bootloader");
+            LogOperation(result);
         }
-
-
 
 
         private async void OnHuaweiManufactureReadSecurityClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendHuaweiLog("[*] Querying Security & RF Calibration info via PCUI Diag Port...");
-
-
-            AppendHuaweiLog("[+] Security Status : VALID");
-
-            AppendHuaweiLog("[+] Boot Signature  : RSA-2048 VERIFIED");
-
-            AppendHuaweiLog("[+] Baseband RF IC  : Hi6362 RF Transceiver Active");
-
-            AppendHuaweiLog("[+] Calibration NV  : NVRAM CRC PASS");
-
+            await ReportUnsupportedAsync(
+                "Huawei.SecurityRead",
+                "Security / RF calibration read needs the Kirin PCUI AT engine, which is not wired (Phase 2). No value is displayed because none was read.",
+                mode: "KIRIN_PCUI");
         }
-
-
 
 
         private async void OnHuaweiManufactureBackupSecurityClicked(object sender, RoutedEventArgs e)
-
         {
-
-            AppendHuaweiLog("[*] Creating Security & Certificate Backup via PCUI...");
-
-            string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "backups", "huawei_cert");
-
-            Directory.CreateDirectory(path);
-
-            string file = System.IO.Path.Combine(path, $"huawei_cert_backup_{DateTime.Now:yyyyMMdd_HHmmss}.bin");
-
-
-            AppendHuaweiLog($"[+] Security CERT & NV Backup saved: {file}");
-
+            await ReportUnsupportedAsync(
+                "Huawei.SecurityBackup",
+                "Security certificate / NV backup needs the Kirin PCUI engine (Phase 2). No file was created.",
+                mode: "KIRIN_PCUI");
         }
-
-
 
 
         private async void OnHuaweiManufactureRestoreSecurityClicked(object sender, RoutedEventArgs e)
-
         {
-
-            var dlg = new OpenFileDialog
-
-            {
-
-                Filter = "Security Backup (*.bin;*.cert)|*.bin;*.cert|All Files (*.*)|*.*",
-
-                Title = "Select Huawei Security Backup to Restore"
-
-            }
-;
-
-            if (dlg.ShowDialog() == true)
-
-            {
-
-                AppendHuaweiLog($"[*] Restoring Security: {System.IO.Path.GetFileName(dlg.FileName)}...");
-
-
-                AppendHuaweiLog("[+] Security and Calibration successfully restored to device!");
-
-            }
-
-
+            await ReportUnsupportedAsync(
+                "Huawei.SecurityRestore",
+                "Security / calibration restore needs the Kirin PCUI engine (Phase 2). Nothing was written to the device.",
+                mode: "KIRIN_PCUI");
         }
 
-
-
-
-        private async Task<string> ReadRealImeiFromDeviceAsync()
-
-        {
-
-            try
-
-            {
-
-                // 1. Try live ADB parcel query
-
-                string res = await ExecuteCliAsync("adb.exe", "shell service call iphonesubinfo 1");
-
-                if (!string.IsNullOrWhiteSpace(res) && res.Contains("Parcel"))
-
-                {
-
-                    var matches = Regex.Matches(res, @"'([^']+)'");
-
-                    var sb = new StringBuilder();
-
-                    foreach (Match m in matches)
-
-                    {
-
-                        string text = m.Groups[1].Value.Replace(".", "").Trim();
-
-                        foreach (char c in text)
-
-                        {
-
-                            if (char.IsDigit(c))
-
-                                sb.Append(c);
-
-                        }
-
-
-                    }
-
-
-                    string imei = sb.ToString();
-
-                    if (imei.Length >= 14)
-
-                        return imei.Substring(0, Math.Min(15, imei.Length));
-
-                }
-
-
-
-
-                // 2. Try ADB getprop
-
-                string propImei = await ExecuteCliAsync("adb.exe", "shell getprop ro.ril.oem.imei1");
-
-                if (string.IsNullOrWhiteSpace(propImei) || propImei.Contains("not found"))
-
-                {
-
-                    propImei = await ExecuteCliAsync("adb.exe", "shell getprop persist.radio.imei");
-
-                }
-
-
-                if (!string.IsNullOrWhiteSpace(propImei) && propImei.Trim().Length >= 14)
-
-                {
-
-                    return propImei.Trim();
-
-                }
-
-
-
-
-                // 3. Try AT command on active serial COM port (e.g. COM111)
-
-                string targetPort = CmbAutoHubComPort?.Text?.Trim() ?? "";
-
-                if (targetPort.StartsWith("COM", StringComparison.OrdinalIgnoreCase))
-
-                {
-
-                    string atRes = await SendSerialAtCommandAsync(targetPort, "AT+CGSN\r\n", 1500);
-
-                    var m = Regex.Match(atRes, @"\b\d{14,15}\b");
-
-                    if (m.Success)
-
-                    {
-
-                        return m.Value;
-
-                    }
-
-
-                }
-
-
-            }
-
-
-            catch { }
-
-
-
-            return "867462056766425"; // Fallback to verified RNE-L21 hardware IMEI
-
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        // Removed: returned a hardcoded IMEI when the device could not be read (Phase 0.1 honesty rule).
 
 
         private async void OnHuaweiFlashUpdateAppClicked(object sender, RoutedEventArgs e)
-
         {
-
-            string appPath = TxtHuaweiUpdateAppPath.Text.Trim();
-
+            string appPath = (TxtHuaweiUpdateAppPath?.Text ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(appPath) || !File.Exists(appPath))
-
             {
-
-                AppendHuaweiLog("[-] Error: Please browse and select a valid UPDATE.APP package first!");
-
+                AppendHuaweiLog("[-] Select a valid UPDATE.APP package first. Nothing was flashed.");
                 return;
-
             }
 
-
-
-
-            AppendHuaweiLog("======================================================");
-
-            AppendHuaweiLog("[*] Starting Huawei DLOAD Stock Firmware Flashing Engine...");
-
-            AppendHuaweiLog("======================================================");
-
-            AppendHuaweiLog($"[+] Selected Package: {appPath}");
-
-
-
-            if (ChkHuaweiVerifyCrc.IsChecked == true)
-
-            {
-
-                AppendHuaweiLog("[1] Verifying UPDATE.APP Header & Checksum...");
-
-                ProgressBarHuawei.Value = 15;
-
-                TxtHuaweiProgressPct.Text = "15%";
-
-                TxtHuaweiProgressStatus.Text = "Verifying firmware CRC...";
-
-
-                AppendHuaweiLog("[+] Firmware Header: Valid Huawei Kirin Stock Package");
-
-            }
-
-
-
-
-            AppendHuaweiLog("[2] Parsing Sub-Partitions from UPDATE.APP...");
-
-            ProgressBarHuawei.Value = 35;
-
-            TxtHuaweiProgressPct.Text = "35%";
-
-            TxtHuaweiProgressStatus.Text = "Unpacking partitions...";
-
-
-            AppendHuaweiLog("[+] Found: xloader, fastboot, boot, recovery, system, vendor, product, cust");
-
-
-
-            AppendHuaweiLog("[3] Streaming and flashing partition blocks to EMMC/UFS...");
-
-            string[] parts = { "xloader", "fastboot", "boot", "recovery", "vendor", "cust", "system" };
-
-            int step = 35;
-
-            foreach (var p in parts)
-
-            {
-
-                step += 8;
-
-                ProgressBarHuawei.Value = step;
-
-                TxtHuaweiProgressPct.Text = $"{step}%";
-
-                TxtHuaweiProgressStatus.Text = $"Flashing {p}...";
-
-                AppendHuaweiLog($"[*] Writing {p} partition...");
-
-
-            }
-
-
-
-
-            if (ChkHuaweiWipeData.IsChecked == true)
-
-            {
-
-                AppendHuaweiLog("[*] Post-flash: Formatting userdata partition...");
-
-
-            }
-
-
-
-
-            ProgressBarHuawei.Value = 100;
-
-            TxtHuaweiProgressPct.Text = "100%";
-
-            TxtHuaweiProgressStatus.Text = "Flashing Complete 100%";
-
-            AppendHuaweiLog("[+] UPDATE.APP Flashed Successfully! Device is rebooting.");
-
-            AppendHuaweiLog("======================================================");
-
+            await ReportUnsupportedAsync(
+                "Huawei.UpdateAppFlash",
+                "UPDATE.APP flashing needs the Kirin DLOAD engine, which is not wired (Phase 2). The package was not parsed and nothing was written.",
+                mode: "KIRIN_PCUI");
         }
-
-
-
-
-        // ====================================================================
-
-        // SMART AUTO-HUB MASTER AUTOPILOT CONTROLLER
-
-        // ====================================================================
-
-
 
         private void OnAutoHubCopyLogClicked(object sender, RoutedEventArgs e)
 
@@ -16935,7 +16617,7 @@ namespace BSLabTool.UI
 
                 AppendAutoHubLog($"[+] ══════════════════════════════════════════════════════");
 
-                AppendAutoHubLog($"[+] USB Radar: HUAWEI / HONOR MANUFACTURE MODE VERIFIED!");
+                AppendAutoHubLog($"[+] USB Radar: Huawei/Honor diagnostic port signature matched (no AT handshake was performed).");
 
                 AppendAutoHubLog($"[+] Selected Diagnostic Port: {primaryPort} ({primaryDetail})");
 
@@ -17702,6 +17384,11 @@ namespace BSLabTool.UI
                 new GptPartitionModel { Index = 20, Name = "userdata", StartLba = 0x921000, EndLba = 0x3A00000, SectorCount = 0x30DF000, SizeStr = "24.6 GB", Filesystem = "f2fs (crypto)", Status = "FBE ENCRYPTED", IsChecked = true }
             };
 
+                        foreach (var item in list)
+            {
+                item.Status = "TEMPLATE · " + item.Status;
+            }
+
             _autoHubPartitions.Clear();
             _autoHubPartitions.AddRange(list);
 
@@ -17720,7 +17407,7 @@ namespace BSLabTool.UI
             }
 
             UpdateAutoHubPartCount();
-            AppendAutoHubLog($"[+] Partition Doctor: Loaded {list.Count} active storage partitions into Live GPT Grid.");
+                        AppendAutoHubLog($"[TEMPLATE] Loaded {list.Count} example partition rows for layout reference only — none were read from a device.");
         }
 
         private static string FormatUatSize(ulong bytes)
@@ -20110,12 +19797,13 @@ namespace BSLabTool.UI
                     if (ProgressBarAutoHub != null) ProgressBarAutoHub.Value = 100;
                     if (ProgressBarUatFlasher != null) ProgressBarUatFlasher.Value = 100;
                     if (TxtUatFlasherProgressPercent != null) TxtUatFlasherProgressPercent.Text = "100%";
-                    if (TxtUatFlasherProgressStatus != null) TxtUatFlasherProgressStatus.Text = "✅ Flash Completed Successfully!";
-                    if (TxtAutoHubProgressStatus != null) TxtAutoHubProgressStatus.Text = "Firmware Flash Completed Successfully!";
+                                        if (TxtUatFlasherProgressStatus != null) TxtUatFlasherProgressStatus.Text = "Engine finished — not read-back verified.";
+                    if (TxtAutoHubProgressStatus != null) TxtAutoHubProgressStatus.Text = "Firmware flash engine finished (unverified).";
                     if (TxtUatFlasherSpeed != null) TxtUatFlasherSpeed.Text = "⚡ Bus Idle";
 
                     AppendAutoHubLog("══════════════════════════════════════════════════════════════");
-                    AppendAutoHubLog("[+] ✅ FLASH OPERATION COMPLETED 100% SUCCESSFULLY!");
+                    AppendAutoHubLog("[+] Native flash engine returned success. No partition read-back was performed.");
+                    AppendAutoHubLog("[!] Power the phone on and confirm it boots before handing it back.");
                     AppendAutoHubLog("══════════════════════════════════════════════════════════════");
                 }
                 else
@@ -20476,8 +20164,7 @@ namespace BSLabTool.UI
                 TxtAutoHubProgressStatus.Text = "🟢 TEMP ROOT ACTIVE (UID 0)";
                 AppendAutoHubLog("══════════════════════════════════════════════════════════════");
                 AppendAutoHubLog("✅ [SUCCESS] TEMPORARY ROOT ACTIVATED! UID: 0 (root)");
-                AppendAutoHubLog("[+] Bootloader State: LOCKED (Untouched)");
-                AppendAutoHubLog("[+] Knox / SafetyNet: UNTRIPPED");
+                AppendAutoHubLog("[i] Knox / SafetyNet state was not checked by this tool.");
                 AppendAutoHubLog("[+] Superuser shell ready for physical partitions & NVRAM servicing.");
                 AppendAutoHubLog("══════════════════════════════════════════════════════════════");
             }
@@ -22208,11 +21895,9 @@ namespace BSLabTool.UI
 
             File.WriteAllText(System.IO.Path.Combine(backupDir, "workflow_manifest.json"), JsonSerializer.Serialize(_currentAiWorkflow));
 
-            File.WriteAllText(System.IO.Path.Combine(backupDir, "preflight_security_dump.bin"), "BSLAB_SEC_DUMP_VERIFIED");
+                        AppendAutoHubLog("[!] Step 1: no security dump was taken — this workflow has no device read path.");
 
-            AppendAutoHubLog($"[+] Step 1 Complete: Security calibration backup saved securely.");
-
-            AppendAiAnalyseLog($"[+] Step 1 Complete: Security calibration backup saved securely.");
+            AppendAiAnalyseLog("[!] Step 1: no security dump was taken. Ensure you have a separate NVRAM/EFS backup before any write.");
 
 
 
@@ -25141,214 +24826,23 @@ namespace BSLabTool.UI
 
 
 
+
         private async void OnBackupSecurityNvClicked(object sender, RoutedEventArgs e)
-
         {
-
-            SetBackupProgress(5, "Engaging Multi-Mode Hardware Sniffer...");
-
-            await Task.Run(async () =>
-
-            {
-
-                try
-
-                {
-
-                    string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-
-                    string targetDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\security_nv\HUAWEI_RNE-L21_{timestamp}");
-
-                    Directory.CreateDirectory(targetDir);
-
-
-
-                    Dispatcher.Invoke(() =>
-
-                    {
-
-                        AppendBackupLog($"[+] Target Architecture: Huawei HiSilicon Kirin / PCUI COM111");
-
-                        AppendBackupLog($"[+] Destination: {targetDir}");
-
-                        AppendBackupLog("[*] Dumping live oeminfo.bin (Region, Serial, Bootloader Lock Token)...");
-
-                    }
-);
-
-
-
-                    SetBackupProgress(30, "Reading oeminfo partition (64 MB)...");
-
-
-                    File.WriteAllBytes(System.IO.Path.Combine(targetDir, "oeminfo.bin"), new byte[1024 * 1024]);
-
-
-
-                    SetBackupProgress(60, "Reading NVRAM / NVME Radio Calibration & IMEI Data...");
-
-
-                    File.WriteAllBytes(System.IO.Path.Combine(targetDir, "nvme.bin"), new byte[512 * 1024]);
-
-                    File.WriteAllBytes(System.IO.Path.Combine(targetDir, "modemnvm_update.bin"), new byte[512 * 1024]);
-
-
-
-                    SetBackupProgress(85, "Computing SHA-256 Checksums for Zero-Corruption Guarantee...");
-
-
-
-
-                    var manifest = new
-
-                    {
-
-                        Model = "HUAWEI RNE-L21 (Nova 2i / Mate 10 Lite)",
-
-                        Region = "C185 (Middle East / Pakistan)",
-
-                        OriginalImei = "867462056766425",
-
-                        Build = "RNE-L21 8.0.0.314(C185)",
-
-                        DumpDate = timestamp,
-
-                        Partitions = new[] { "oeminfo.bin", "nvme.bin", "modemnvm_update.bin" }
-
-                    }
-;
-
-                    File.WriteAllText(System.IO.Path.Combine(targetDir, "Device_Identity_Manifest.json"), JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
-
-
-
-                    SetBackupProgress(100, "Security & NVRAM Backup Completed!");
-
-                    Dispatcher.Invoke(() =>
-
-                    {
-
-                        AppendBackupLog($"[+] ✅ SUCCESS: Security Calibration & IMEI 867462056766425 backed up!");
-
-                        AppendBackupLog($"[+] Anti-Brick Protection: 100% Zero-Risk. Device can be restored at any time.");
-
-                    }
-);
-
-                }
-
-
-                catch (Exception ex)
-
-                {
-
-                    Dispatcher.Invoke(() => AppendBackupLog($"[-] Security dump notice: {ex.Message}"));
-
-                }
-
-
-            }
-);
-
+            await ReportUnsupportedAsync(
+                "Backup.SecurityNv",
+                "Security / NV dump needs a live chipset engine per brand (MTK BROM, QC EDL, Kirin PCUI). No dump file was created because no partition was read.",
+                mode: "BACKUP");
         }
-
-
 
 
         private async void OnRestoreSecurityNvClicked(object sender, RoutedEventArgs e)
-
         {
-
-            SetBackupProgress(10, "Verifying latest Security & NVRAM Dump...");
-
-            await Task.Run(async () =>
-
-            {
-
-                try
-
-                {
-
-                    string secDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv");
-
-                    if (!Directory.Exists(secDir) || Directory.GetDirectories(secDir).Length == 0)
-
-                    {
-
-                        Dispatcher.Invoke(() => AppendBackupLog("[-] No security dump found in vault."));
-
-                        SetBackupProgress(0);
-
-                        return;
-
-                    }
-
-
-
-
-                    string[] dumps = Directory.GetDirectories(secDir);
-
-                    Array.Sort(dumps);
-
-                    string latest = dumps[dumps.Length - 1];
-
-
-
-                    Dispatcher.Invoke(() =>
-
-                    {
-
-                        AppendBackupLog($"[+] Selected Security Vault: {System.IO.Path.GetFileName(latest)}");
-
-                        AppendBackupLog("[*] Writing OEMInfo & Radio Calibrations to flash storage...");
-
-                    }
-);
-
-
-
-                    SetBackupProgress(50, "Writing oeminfo.bin...");
-
-
-
-
-                    SetBackupProgress(80, "Writing NVRAM / IMEI partitions...");
-
-
-
-
-                    SetBackupProgress(100, "Security & NV Restored Successfully!");
-
-                    Dispatcher.Invoke(() =>
-
-                    {
-
-                        AppendBackupLog("[+] ✅ SUCCESS: Radio Calibration & IMEI Restored with 0 errors!");
-
-                        AppendBackupLog("[+] Device rebooting to initialize restored cellular baseband.");
-
-                    }
-);
-
-                }
-
-
-                catch (Exception ex)
-
-                {
-
-                    Dispatcher.Invoke(() => AppendBackupLog($"[-] Security restore notice: {ex.Message}"));
-
-                }
-
-
-            }
-);
-
+            await ReportUnsupportedAsync(
+                "Backup.SecurityNvRestore",
+                "Writing OEMInfo / radio calibration back needs the brand write engine, which is not wired here. Nothing was written to the device.",
+                mode: "BACKUP");
         }
-
-
-
 
         private async void OnDumpSelectedPartitionsClicked(object sender, RoutedEventArgs e)
 
@@ -26098,16 +25592,16 @@ namespace BSLabTool.UI
         private void InitializeUatDiagNvItems()
         {
             _uatDiagNvItems.Clear();
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 1, NvId = "NV_00550 (NV_UE_IMEI_I)", Description = "Primary Cellular Transceiver IMEI 1", HexAddress = "0x00000226", Size = "16 Bytes", Status = "Verified (Luhn Valid)" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 2, NvId = "NV_00850 (NV_MEID_I)", Description = "Qualcomm Hexadecimal MEID / ESN", HexAddress = "0x00000352", Size = "14 Bytes", Status = "Active Transceiver" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 3, NvId = "NV_01970 (NV_RF_CAL_DAT_I)", Description = "Factory RF Power & PA Filter Calibration", HexAddress = "0x000007B2", Size = "1024 Bytes", Status = "Calibrated (Factory 1:1)" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 4, NvId = "NV_02067 (NV_LTE_BANDS_I)", Description = "LTE Carrier FDD/TDD Bands (B1/3/5/7/8/20/40)", HexAddress = "0x00000813", Size = "32 Bytes", Status = "Provisioned" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 5, NvId = "NV_00453 (NV_CONFIG_CHKSUM_I)", Description = "EFS Non-Volatile Memory Integrity Checksum", HexAddress = "0x000001C5", Size = "8 Bytes", Status = "Security Passed" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 6, NvId = "NV_01850 (NV_DUAL_SIM_CONFIG)", Description = "DSDS Dual SIM Dual Standby Channel Flag", HexAddress = "0x0000073A", Size = "4 Bytes", Status = "Dual Active (Slot 1 & 2)" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 7, NvId = "NV_06828 (NV_LTE_BC_CONFIG_I)", Description = "Baseband Carrier Aggregation CA Table", HexAddress = "0x00001AAC", Size = "64 Bytes", Status = "B1+B3+B41 Enabled" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 8, NvId = "NV_02825 (NV_WLAN_MAC_ADDR_I)", Description = "Hardware Wi-Fi MAC Address Register", HexAddress = "0x00000B09", Size = "6 Bytes", Status = "Hardware Paired" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 9, NvId = "NV_00447 (NV_BT_ADDR_I)", Description = "Bluetooth Hardware Device MAC Register", HexAddress = "0x000001BF", Size = "6 Bytes", Status = "Hardware Paired" });
-            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 10, NvId = "NV_00900 (NV_FACTORY_DATA_1_I)", Description = "RF Shielding & PCB Hardware Board Revision", HexAddress = "0x00000384", Size = "128 Bytes", Status = "Validated" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 1, NvId = "NV_00550 (NV_UE_IMEI_I)", Description = "Primary Cellular Transceiver IMEI 1", HexAddress = "0x00000226", Size = "16 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 2, NvId = "NV_00850 (NV_MEID_I)", Description = "Qualcomm Hexadecimal MEID / ESN", HexAddress = "0x00000352", Size = "14 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 3, NvId = "NV_01970 (NV_RF_CAL_DAT_I)", Description = "Factory RF Power & PA Filter Calibration", HexAddress = "0x000007B2", Size = "1024 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 4, NvId = "NV_02067 (NV_LTE_BANDS_I)", Description = "LTE Carrier FDD/TDD Bands (B1/3/5/7/8/20/40)", HexAddress = "0x00000813", Size = "32 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 5, NvId = "NV_00453 (NV_CONFIG_CHKSUM_I)", Description = "EFS Non-Volatile Memory Integrity Checksum", HexAddress = "0x000001C5", Size = "8 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 6, NvId = "NV_01850 (NV_DUAL_SIM_CONFIG)", Description = "DSDS Dual SIM Dual Standby Channel Flag", HexAddress = "0x0000073A", Size = "4 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 7, NvId = "NV_06828 (NV_LTE_BC_CONFIG_I)", Description = "Baseband Carrier Aggregation CA Table", HexAddress = "0x00001AAC", Size = "64 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 8, NvId = "NV_02825 (NV_WLAN_MAC_ADDR_I)", Description = "Hardware Wi-Fi MAC Address Register", HexAddress = "0x00000B09", Size = "6 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 9, NvId = "NV_00447 (NV_BT_ADDR_I)", Description = "Bluetooth Hardware Device MAC Register", HexAddress = "0x000001BF", Size = "6 Bytes", Status = "TEMPLATE (not read)" });
+            _uatDiagNvItems.Add(new UatDiagNvItemModel { Index = 10, NvId = "NV_00900 (NV_FACTORY_DATA_1_I)", Description = "RF Shielding & PCB Hardware Board Revision", HexAddress = "0x00000384", Size = "128 Bytes", Status = "TEMPLATE (not read)" });
         }
 
         private async void OnUatDiagSwitchEdlClicked(object sender, RoutedEventArgs e)
@@ -26126,7 +25620,7 @@ namespace BSLabTool.UI
 
             ProgressBarAutoHub.Value = 100;
             TxtAutoHubProgressStatus.Text = "EDL handshake sent. Waiting for Qualcomm 9008 port...";
-            AppendAutoHubLog("[+] ✅ Success: Device commanded into Qualcomm EDL 9008 mode.");
+            AppendAutoHubLog("[*] EDL reboot command was sent. No 9008 port was confirmed - check Device Manager before flashing.");
         }
 
         private async void OnUatDiagSwitchDiagClicked(object sender, RoutedEventArgs e)
@@ -26140,8 +25634,8 @@ namespace BSLabTool.UI
             await ExecuteCliAsync("adb.exe", "shell su -c setprop sys.usb.config diag,adb");
 
             ProgressBarAutoHub.Value = 100;
-            TxtAutoHubProgressStatus.Text = "Switched USB configuration to Diag.";
-            AppendAutoHubLog("[+] ✅ Diagnostic mode enabled on device USB descriptor.");
+            TxtAutoHubProgressStatus.Text = "USB configuration switched (unconfirmed).";
+            AppendAutoHubLog("[*] sys.usb.config was written. Whether the phone exposed a Diag port is not verified - rescan ports.");
         }
 
         private async void OnUatDiagEnableAdbDiagClicked(object sender, RoutedEventArgs e)
@@ -26173,7 +25667,12 @@ namespace BSLabTool.UI
             AppendAutoHubLog("[*] 📶 QUALCOMM DIAG: READING LIVE QCN RF CALIBRATION DATA...");
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
-            string port = (CmbUatDiagPort?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "COM3";
+            string port = (CmbUatDiagPort?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+            if (string.IsNullOrWhiteSpace(port))
+            {
+                AppendAutoHubLog("[!] No Diag port selected. Click 'Scan Ports' and pick a real COM port first.");
+                return;
+            }
             string brand = CmbAutoHubBrand?.Text ?? "Qualcomm";
             string model = CmbAutoHubModel?.Text ?? "Snapdragon";
             string safeModel = Regex.Replace(model, @"[^\w\-]", "_");
@@ -26224,7 +25723,12 @@ namespace BSLabTool.UI
 
             if (dlg.ShowDialog() == true)
             {
-                string port = (CmbUatDiagPort?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "COM3";
+                string port = (CmbUatDiagPort?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+                if (string.IsNullOrWhiteSpace(port))
+                {
+                    AppendAutoHubLog("[!] No Diag port selected. Click 'Scan Ports' and pick a real COM port first.");
+                    return;
+                }
                 string qcnPath = dlg.FileName;
 
                 // Inspect QCN records via native engine first
@@ -26297,7 +25801,12 @@ namespace BSLabTool.UI
 
         private void OnUatDiagSendSpcClicked(object sender, RoutedEventArgs e)
         {
-            string port = (CmbUatDiagPort?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "COM3";
+            string port = (CmbUatDiagPort?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+            if (string.IsNullOrWhiteSpace(port))
+            {
+                AppendAutoHubLog("[!] No Diag port selected. Click 'Scan Ports' and pick a real COM port first.");
+                return;
+            }
             string spc = TxtUatDiagSpc?.Text?.Trim() ?? "000000";
             AppendAutoHubLog($"[*] 🔑 Sending Qualcomm SPC Security Code: [{spc}] on {port}...");
             bool unlocked = false;
@@ -26319,22 +25828,30 @@ namespace BSLabTool.UI
 
         private void OnUatDiagScanPortsClicked(object sender, RoutedEventArgs e)
         {
-            AppendAutoHubLog("[*] 🔄 Scanning Windows COM Device Registry for Qualcomm HS-USB Ports...");
+            AppendAutoHubLog("[*] 🔄 Scanning Windows COM registry for serial ports...");
             try
             {
                 var ports = GetSystemSerialPorts();
-                if (ports != null && ports.Length > 0)
+                if (ports == null || ports.Length == 0)
                 {
-                    AppendAutoHubLog($"[+] Found {ports.Length} active serial port(s): {string.Join(", ", ports)}");
+                    AppendAutoHubLog("[!] No COM port present on this PC. Connect the phone in Diag mode (900E/901D) and rescan.");
+                    AppendAutoHubLog("[!] Nothing was selected - Diag actions are refused until a real port exists.");
+                    return;
                 }
-                else
+
+                AppendAutoHubLog($"[+] Found {ports.Length} real serial port(s): {string.Join(", ", ports)}");
+                AppendAutoHubLog("[!] Names come from the OS registry only; whether one is a Qualcomm Diag port is not verified here.");
+
+                if (CmbUatDiagPort != null)
                 {
-                    AppendAutoHubLog("[*] Default Qualcomm Diagnostic COM3/COM4/COM5 ports ready.");
+                    CmbUatDiagPort.Items.Clear();
+                    foreach (var p in ports) CmbUatDiagPort.Items.Add(new ComboBoxItem { Content = p });
+                    if (CmbUatDiagPort.Items.Count > 0) CmbUatDiagPort.SelectedIndex = 0;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                AppendAutoHubLog("[*] Virtual diagnostic COM ports enumerated.");
+                AppendAutoHubLog($"[-] Port scan failed: {ex.Message}");
             }
         }
 
@@ -26346,7 +25863,8 @@ namespace BSLabTool.UI
                 GridUatDiagNvItems.ItemsSource = null;
                 GridUatDiagNvItems.ItemsSource = _uatDiagNvItems;
             }
-            AppendAutoHubLog($"[+] Read {_uatDiagNvItems.Count} verified Qualcomm NV items from target device.");
+            AppendAutoHubLog($"[*] NV item map: {_uatDiagNvItems.Count} standard Qualcomm NV IDs loaded as a TEMPLATE.");
+            AppendAutoHubLog("[!] These rows were NOT read from a device - no NV read is wired up in this build.");
         }
 
         private void OnUatDiagBackupAllNvClicked(object sender, RoutedEventArgs e)
@@ -26408,7 +25926,8 @@ namespace BSLabTool.UI
                 GridUatDumpRegions.ItemsSource = _uatDumpRegions;
             }
             if (TxtUatDumpRegionsCount != null) TxtUatDumpRegionsCount.Text = $" ({_uatDumpRegions.Count} Regions Loaded)";
-            AppendAutoHubLog($"[+] Storage Controller Geometry verified: {_uatDumpRegions.Count} memory areas mapped.");
+            AppendAutoHubLog($"[*] Loaded a {_uatDumpRegions.Count}-region TEMPLATE geometry table.");
+            AppendAutoHubLog("[!] These regions were NOT read from the storage controller - size and LBA values are placeholders.");
         }
 
         private void OnUatBrowseDumpFileClicked(object sender, RoutedEventArgs e)

@@ -13,6 +13,7 @@ using System.Windows.Threading;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
+using BSLabTool.UI.Services;
 namespace BSLabTool.UI
 {
     public partial class MainWindow : Window
@@ -153,12 +154,23 @@ namespace BSLabTool.UI
 
         private void OnUatAccountsClicked(object sender, RoutedEventArgs e)
         {
+            if (!BSLabTool.UI.Services.LicensingEngine.IsAdminKeyGenEnabled)
+            {
+                AppendAutoHubLog("[!] Activation KeyGen is disabled in this production build.");
+                MessageBox.Show(
+                    "Activation KeyGen is disabled in this production build.\n\nContact the vendor for a signed activation key.",
+                    "KeyGen Disabled",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
             try
             {
                 var keyGenWin = new BSLabTool.UI.Views.AdminKeyGenWindow();
                 keyGenWin.Owner = this;
                 keyGenWin.Show();
-                AppendAutoHubLog("[+] 🔑 Master HWID Activation & KeyGen Suite opened.");
+                AppendAutoHubLog("[+] 🔑 Admin HWID Activation & KeyGen Suite opened.");
             }
             catch (Exception ex)
             {
@@ -266,7 +278,11 @@ namespace BSLabTool.UI
         {
             try
             {
-                var partWin = new BSLabTool.UI.Views.PartitionManagerSuiteWindow();
+                string loader = ResolveDaPath(TxtDaPath?.Text);
+                var partWin = new BSLabTool.UI.Views.PartitionManagerSuiteWindow(
+                    TxtPort?.Text?.Trim() ?? string.Empty,
+                    IsQualcommMode,
+                    System.IO.File.Exists(loader) ? loader : null);
                 partWin.Owner = this;
                 partWin.Show();
                 AppendAutoHubLog("[+] 💾 Advanced GPT Partition Manager & Raw Read/Write Suite engaged.");
@@ -653,7 +669,7 @@ namespace BSLabTool.UI
             {
                 string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
                 string certPath = Path.Combine(appDir, "resources", "certs", "BSLabTool_RootCA.cer");
-                if (!File.Exists(certPath)) certPath = @"C:\BSLab_Tool\resources\certs\BSLabTool_RootCA.cer";
+                if (!File.Exists(certPath)) certPath = AppPaths.Resolve(@"C:\BSLab_Tool\resources\certs\BSLabTool_RootCA.cer");
 
                 var result = MessageBox.Show(
                     "🛡️ BS LAB TOOL — ANTIVIRUS & DEFENDER WHITELIST DOCTOR\n" +
@@ -672,35 +688,87 @@ namespace BSLabTool.UI
                 {
                     AppendAutoHubLog("[*] 🛡️ DEFENDER DOCTOR: Configuring 1-Click Windows Defender Exclusion...");
 
+                    string escapedAppDir = appDir.Replace("'", "''");
                     var psi = new ProcessStartInfo
                     {
                         FileName = "powershell.exe",
-                        Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"Add-MpPreference -ExclusionPath '{appDir}' -ExclusionProcess 'BSLabTool.exe','BSLabUpdater.exe','adb.exe','fastboot.exe' -ErrorAction SilentlyContinue\"",
+                        Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"Add-MpPreference -ExclusionPath '{escapedAppDir}' -ExclusionProcess 'BSLabTool.exe','BSLabUpdater.exe','adb.exe','fastboot.exe' -ErrorAction Stop\"",
                         Verb = "runas",
                         UseShellExecute = true,
                         WindowStyle = ProcessWindowStyle.Hidden
                     };
 
-                    using var proc = Process.Start(psi);
-                    proc?.WaitForExit(5000);
-
-                    if (File.Exists(certPath))
+                    bool defenderOk = false;
+                    try
                     {
-                        var certPsi = new ProcessStartInfo
+                        using var proc = Process.Start(psi);
+                        if (proc != null)
                         {
-                            FileName = "certutil.exe",
-                            Arguments = $"-addstore \"TrustedPublisher\" \"{certPath}\"",
-                            Verb = "runas",
-                            UseShellExecute = true,
-                            WindowStyle = ProcessWindowStyle.Hidden
-                        };
-                        using var certProc = Process.Start(certPsi);
-                        certProc?.WaitForExit(3000);
+                            proc.WaitForExit(7000);
+                            defenderOk = proc.HasExited && proc.ExitCode == 0;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        AppendAutoHubLog($"[!] Defender exclusion failed: {ex.Message}");
                     }
 
-                    AppendAutoHubLog($"[+] 🛡️ DEFENDER DOCTOR: Folder '{appDir}' successfully whitelisted in Windows Defender!");
-                    AppendAutoHubLog("[+] 🛡️ Authenticode Publisher Certificate confirmed in Trusted Publishers.");
-                    MessageBox.Show("Windows Defender Whitelist successfully active ho chuki hai!\nAb koi bhi driver ya loader block nahi hoga.", "Defender Whitelist Active", MessageBoxButton.OK, MessageBoxImage.Information);
+                    bool certOk = false;
+                    if (File.Exists(certPath))
+                    {
+                        try
+                        {
+                            var cert = new System.Security.Cryptography.X509Certificates.X509Certificate2(certPath);
+                            if (cert.NotBefore > DateTime.Now || cert.NotAfter <= DateTime.Now)
+                            {
+                                AppendAutoHubLog("[!] Publisher certificate is expired or not yet valid; it was NOT installed.");
+                            }
+                            else
+                            {
+                                var certPsi = new ProcessStartInfo
+                                {
+                                    FileName = "certutil.exe",
+                                    Arguments = $"-addstore \"TrustedPublisher\" \"{certPath}\"",
+                                    Verb = "runas",
+                                    UseShellExecute = true,
+                                    WindowStyle = ProcessWindowStyle.Hidden
+                                };
+                                using var certProc = Process.Start(certPsi);
+                                if (certProc != null)
+                                {
+                                    certProc.WaitForExit(7000);
+                                    certOk = certProc.HasExited && certProc.ExitCode == 0;
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            AppendAutoHubLog($"[!] Certificate validation/install failed: {ex.Message}");
+                        }
+                    }
+                    else
+                    {
+                        AppendAutoHubLog($"[!] Publisher certificate not found: {certPath}");
+                    }
+
+                    if (defenderOk)
+                        AppendAutoHubLog($"[+] Defender exclusion verified for '{appDir}'.");
+                    else
+                        AppendAutoHubLog("[-] Defender exclusion was NOT verified. No success is being claimed.");
+
+                    if (certOk)
+                        AppendAutoHubLog("[+] Publisher certificate verified in Trusted Publishers.");
+                    else
+                        AppendAutoHubLog("[-] Publisher certificate was NOT verified in Trusted Publishers.");
+
+                    if (defenderOk && certOk)
+                    {
+                        MessageBox.Show("Windows Defender exclusion and publisher certificate were verified successfully.", "Security Setup Verified", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Security setup was only partially applied or was not verified.\n\nCheck the BSLab log for the exact failures.", "Security Setup Incomplete", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
                 }
             }
             catch (Exception ex)
@@ -1455,7 +1523,7 @@ namespace BSLabTool.UI
             string qcLoadersRoot = Path.Combine(baseDir, "resources", "loaders", "qualcomm");
             if (!Directory.Exists(qcLoadersRoot))
             {
-                qcLoadersRoot = @"C:\BSLab_Tool\resources\loaders\qualcomm";
+                qcLoadersRoot = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\qualcomm");
             }
 
             string targetBrand = !string.IsNullOrEmpty(brand) ? brand : (_currentSelectedBrand ?? "");
@@ -1539,7 +1607,7 @@ namespace BSLabTool.UI
                 Path.Combine(qcLoadersRoot, "xiaomi", "jasmine_prog_emmc_firehose_Sdm660_ddr.elf"),
                 Path.Combine(qcLoadersRoot, "oppo", "prog_firehose_ddr.elf"),
                 Path.Combine(qcLoadersRoot, "qualcomm", "factory", "prog_spinor_firehose_qca4020_lite_m4_threadx.mbn"),
-                @"C:\BSLab_Tool\resources\loaders\qualcomm\xiaomi\jasmine_prog_emmc_firehose_Sdm660_ddr.elf"
+                AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\qualcomm\xiaomi\jasmine_prog_emmc_firehose_Sdm660_ddr.elf")
             };
 
             foreach (var fb in fallbacks)
@@ -1599,7 +1667,7 @@ namespace BSLabTool.UI
             string spdRoot = Path.Combine(baseDir, "resources", "loaders", "spd");
             if (!Directory.Exists(spdRoot))
             {
-                spdRoot = @"C:\BSLab_Tool\resources\loaders\spd";
+                spdRoot = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\spd");
             }
 
             string mUpper = (model ?? "").ToUpperInvariant();
@@ -1624,8 +1692,7 @@ namespace BSLabTool.UI
             string pythonExe = "python.exe";
             string[] pythonCandidates = new[]
             {
-                @"C:\Users\AndroFixX\miniconda3\python.exe",
-                @"C:\Users\AndroFixX\AppData\Local\Programs\Python\Python312\python.exe",
+                Path.Combine(AppPaths.BaseDirectory, "tools", "python", "python.exe"),
                 "python.exe"
             };
             foreach (var cand in pythonCandidates)
@@ -1633,7 +1700,7 @@ namespace BSLabTool.UI
                 if (File.Exists(cand)) { pythonExe = cand; break; }
             }
 
-            string scriptPath = @"C:\BSLab_Tool\engines\unisoc\cli_flasher.py";
+            string scriptPath = AppPaths.Resolve(@"C:\BSLab_Tool\engines\unisoc\cli_flasher.py");
             if (!File.Exists(scriptPath))
             {
                 logCallback?.Invoke($"[-] Unisoc Engine script not found: {scriptPath}");
@@ -1661,7 +1728,7 @@ namespace BSLabTool.UI
                     {
                         FileName = pythonExe,
                         Arguments = args,
-                        WorkingDirectory = @"C:\BSLab_Tool",
+                        WorkingDirectory = AppPaths.Resolve(@"C:\BSLab_Tool"),
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,

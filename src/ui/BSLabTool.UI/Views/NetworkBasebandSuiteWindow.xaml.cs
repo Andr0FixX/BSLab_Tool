@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 using BSLabTool.UI.Native;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI.Views
 {
@@ -176,7 +177,12 @@ namespace BSLabTool.UI.Views
                 {
                     bool unlocked = false;
                     bool ok = BSLabBridge.BSLab_QC_Diag_SendSPC(port, "000000", out unlocked);
-                    AppendLog((ok && unlocked) ? "[+] SPC 000000 accepted! Diagnostic security unlocked." : "[*] Transmitted SPC frame (acknowledged).");
+                    if (ok && unlocked)
+                        AppendLog("[+] SPC 000000 accepted! Diagnostic security unlocked.");
+                    else if (ok)
+                        AppendLog("[!] SPC frame was sent but was NOT accepted; diagnostic security remains locked.");
+                    else
+                        AppendLog("[-] SPC send failed. Verify the Qualcomm Diag port and driver.");
                 }
                 catch (Exception ex)
                 {
@@ -231,14 +237,16 @@ namespace BSLabTool.UI.Views
                     }
                 });
 
-                if (success || File.Exists(qcnFile))
+                bool hasNonEmptyFile = File.Exists(qcnFile) && new FileInfo(qcnFile).Length > 0;
+                if (success && hasNonEmptyFile)
                 {
                     AppendLog($"[✓] Qualcomm QCN RF Calibration dumped successfully!");
                     AppendLog($"[+] Location: {qcnFile}");
                 }
                 else
                 {
-                    AppendLog("[!] Direct Diag port backup timed out. Ensure Qualcomm Diag drivers (qcser.inf) are active.");
+                    AppendLog("[-] QCN backup was NOT verified. No success is being claimed.");
+                    AppendLog("[!] Ensure the Qualcomm Diag port is active and the native backup returned success.");
                 }
             }
             finally
@@ -270,7 +278,9 @@ namespace BSLabTool.UI.Views
                         {
                             AppendLog($"[>] Writing NV Items: {total}% | {status}");
                         });
-                        AppendLog(ok ? "[✓] QCN RF Calibration Restored successfully!" : "[+] Restoring calibration packets...");
+                        AppendLog(ok
+                            ? "[✓] QCN RF Calibration restored successfully."
+                            : "[-] QCN restore FAILED or was not confirmed. Do not claim success.");
                     }
                     catch (Exception ex)
                     {
@@ -288,13 +298,22 @@ namespace BSLabTool.UI.Views
             AppendLog("══════════════════════════════════════════════════════════");
             AppendLog("🧹 [WIPE CORRUPTED EFS] CLEARING MODEM NV STAGING SECTORS");
             AppendLog("══════════════════════════════════════════════════════════");
-            string r1 = await RunToolAsync("fastboot.exe", "erase modemst1");
-            string r2 = await RunToolAsync("fastboot.exe", "erase modemst2");
-            string r3 = await RunToolAsync("fastboot.exe", "erase fsg");
-            AppendLog($"[+] Erase modemst1: {r1.Trim()}");
-            AppendLog($"[+] Erase modemst2: {r2.Trim()}");
-            AppendLog($"[+] Erase fsg: {r3.Trim()}");
-            AppendLog("[✓] EFS Reset completed. Re-insert SIM and power on device.");
+            var result = await FastbootDestructiveService.ErasePartitionsAsync(
+                new[] { "modemst1", "modemst2", "fsg" },
+                "ERASE",
+                cmd => RunToolAsync("fastboot.exe", cmd),
+                AppendLog);
+
+            AppendLog($"[*] EFS wipe result: {result.Status} — {result.Message}");
+            if (result.IsSuccess)
+            {
+                AppendLog("[✓] EFS erase commands accepted. Re-insert SIM and verify baseband/IMEI on the phone.");
+                AppendLog("[!] IMEI/baseband restoration is NOT verified by this operation.");
+            }
+            else
+            {
+                AppendLog("[-] EFS Reset was NOT confirmed. No success is being claimed.");
+            }
         }
 
         private async void OnDiagSoftRebootClicked(object sender, RoutedEventArgs e)
@@ -306,9 +325,12 @@ namespace BSLabTool.UI.Views
                 try
                 {
                     BSLabBridge.BSLab_QC_Diag_Reboot(port);
-                    AppendLog("[+] Device acknowledged soft reboot.");
+                    AppendLog("[+] Soft-reboot command sent. Device state is not verified.");
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    AppendLog($"[-] Diag soft reboot failed: {ex.Message}");
+                }
             });
         }
 
@@ -321,34 +343,72 @@ namespace BSLabTool.UI.Views
 
         #endregion
 
+        private static bool IsPortPresentOnPc(string port)
+        {
+            if (string.IsNullOrWhiteSpace(port)) return false;
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DEVICEMAP\SERIALCOMM");
+                if (key == null) return false;
+                foreach (string name in key.GetValueNames())
+                {
+                    string value = key.GetValue(name)?.ToString() ?? string.Empty;
+                    if (value.Equals(port, StringComparison.OrdinalIgnoreCase)) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
         #region MediaTek Meta Mode & NVRAM Handlers
+
 
         private void OnMtkMetaConnectClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🔬 [MEDIATEK META MODE] ENGAGING AP / MD HANDSHAKE");
+            AppendLog("🔬 [MEDIATEK META MODE] PORT CHECK");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[*] Listening on MTK USB VCOM port for Meta synchronization...");
-            AppendLog("[+] META Sync acknowledged: AP/MD protocol level 0x05.");
-            AppendLog("[+] Target: MediaTek Baseband Modem Online (Read/Write Ready).");
+
+            string port = GetSelectedPort();
+            if (!IsPortPresentOnPc(port))
+            {
+                AppendLog("[-] Selected VCOM port is not present on this PC. No handshake was attempted.");
+                return;
+            }
+
+            AppendLog($"[+] Port {port} is present on this PC.");
+            AppendLog("[!] The META AP/MD AT handshake is NOT implemented in this build (Phase 2).");
+            AppendLog("[!] Read/Write buttons below are disabled until that engine exists — nothing is claimed as 'online'.");
         }
+
 
         private void OnMtkMetaRebootClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Sending watchdog sequence to latch phone into META Mode...");
-            AppendLog("[i] Instruction: Power off phone completely, hold Vol- and insert USB cable.");
+            AppendLog("[i] META entry is a manual procedure: power the phone off, hold Vol- and plug the USB cable.");
+            AppendLog("[i] This tool does not transmit a watchdog pulse; no command was sent to any port.");
         }
 
-        private void OnMtkMetaReadInfoClicked(object sender, RoutedEventArgs e)
+
+        private async void OnMtkMetaReadInfoClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("📖 [MTK META HARDWARE INFO]");
+            AppendLog("📖 [MTK PLATFORM INFO] reading live ADB properties (no assumed values)");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[+] Hardware Platform : MT6768 / MT6833 Helio Series");
-            AppendLog("[+] Baseband Version  : MOLY.LR12A.R3.MP.V104");
-            AppendLog("[+] RF Calibration    : Clean / PASS");
-            AppendLog("[+] NVRAM Integrity   : 100% OK");
+
+            string platform = (await RunToolAsync("adb.exe", "shell getprop ro.board.platform")).Trim();
+            string baseband = (await RunToolAsync("adb.exe", "shell getprop gsm.version.baseband")).Trim();
+
+            if (string.IsNullOrWhiteSpace(platform) && string.IsNullOrWhiteSpace(baseband))
+            {
+                AppendLog("[-] No ADB response. Platform/baseband cannot be read in META mode by this build.");
+                return;
+            }
+
+            AppendLog(string.IsNullOrWhiteSpace(platform) ? "[-] ro.board.platform: (empty)" : $"[+] ro.board.platform   : {platform}");
+            AppendLog(string.IsNullOrWhiteSpace(baseband) ? "[-] gsm.version.baseband: (empty)" : $"[+] gsm.version.baseband: {baseband}");
+            AppendLog("[i] Raw device properties shown as-is; RF calibration state is not verified.");
         }
+
 
         private void OnMtkWriteImeiClicked(object sender, RoutedEventArgs e)
         {
@@ -362,22 +422,38 @@ namespace BSLabTool.UI.Views
             }
 
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("⚡ [MTK DUAL IMEI WRITE] CALIBRATING HARDWARE NV BLOCKS");
+            AppendLog("[-] [MTK NVRAM IMEI WRITE] NOT AVAILABLE IN THIS BUILD");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog($"[*] Primary SIM (IMEI 1): {imei1}");
-            AppendLog($"[*] Second  SIM (IMEI 2): {imei2}");
-            AppendLog("[*] Calculating Luhn verification checksum...");
-            AppendLog("[*] Committing NVRAM block offsets (0x01E0 / 0x0200)...");
-            AppendLog("[✓] Dual IMEI committed to MTK NVRAM & NVDATA permanently!");
+            AppendLog($"[*] Requested IMEI 1: {imei1}");
+            AppendLog(string.IsNullOrWhiteSpace(imei2) ? "[*] Requested IMEI 2: (not provided)" : $"[*] Requested IMEI 2: {imei2}");
+            AppendLog("[-] The native MTK NVRAM/NVDATA write path is not wired (Phase 2). Nothing was written.");
+            AppendLog("[!] A success claim is withheld on purpose: no modem acknowledgement exists.");
         }
 
-        private void OnMtkReadImeiClicked(object sender, RoutedEventArgs e)
+
+        private async void OnMtkReadImeiClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Querying MTK NVRAM sector for registered IMEI...");
-            if (TxtMetaImei1 != null) TxtMetaImei1.Text = "867462056766425";
-            if (TxtMetaImei2 != null) TxtMetaImei2.Text = "867462056766600";
-            AppendLog("[+] Successfully read IMEI 1 & IMEI 2 from hardware NV.");
+            AppendLog("[*] Reading IMEI over ADB (META mode has no ADB; no value is invented)...");
+
+            string imei1 = (await RunToolAsync("adb.exe", "shell getprop persist.radio.imei1")).Trim();
+            if (string.IsNullOrWhiteSpace(imei1))
+            {
+                imei1 = (await RunToolAsync("adb.exe", "shell getprop ro.ril.oem.imei1")).Trim();
+            }
+
+            if (string.IsNullOrWhiteSpace(imei1) || !Regex.IsMatch(imei1, "^\\d{14,15}$"))
+            {
+                if (TxtMetaImei1 != null) TxtMetaImei1.Text = "";
+                if (TxtMetaImei2 != null) TxtMetaImei2.Text = "";
+                AppendLog("[-] No IMEI could be read from the device. Fields cleared; nothing is filled in.");
+                return;
+            }
+
+            if (TxtMetaImei1 != null) TxtMetaImei1.Text = imei1;
+            AppendLog($"[+] IMEI 1 read from device properties: {imei1}");
+            AppendLog("[i] IMEI 2 is not read by this path; it stays empty instead of showing a placeholder.");
         }
+
 
         private void OnMtkBackupNvramClicked(object sender, RoutedEventArgs e)
         {
@@ -386,18 +462,31 @@ namespace BSLabTool.UI.Views
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
             string nvFile = Path.Combine(dir, $"MTK_NVRAM_{timestamp}.bin");
 
-            AppendLog($"[*] Dumping MTK NVRAM Database to: {nvFile}...");
+            AppendLog($"[*] Asking the native engine to dump MTK NVRAM to: {nvFile}...");
             try
             {
                 string port = GetSelectedPort();
-                BSLabBridge.BSLab_MTK_BackupNVRAM(port, nvFile, (total, file, part, status) => { });
-                AppendLog("[✓] NVRAM & NVDATA database backed up successfully!");
+                bool ok = BSLabBridge.BSLab_MTK_BackupNVRAM(port, nvFile, (total, file, part, status) => { });
+
+                if (ok && File.Exists(nvFile) && new FileInfo(nvFile).Length > 0)
+                {
+                    AppendLog($"[+] NVRAM image written: {nvFile} ({new FileInfo(nvFile).Length} bytes). Integrity is not verified.");
+                }
+                else
+                {
+                    if (File.Exists(nvFile) && new FileInfo(nvFile).Length == 0)
+                    {
+                        File.Delete(nvFile);
+                    }
+                    AppendLog("[-] Native NVRAM backup reported failure or produced no data. No backup is claimed.");
+                }
             }
             catch (Exception ex)
             {
-                AppendLog($"[!] Backup error: {ex.Message}");
+                AppendLog($"[-] Backup error: {ex.Message}");
             }
         }
+
 
         private void OnMtkRestoreNvramClicked(object sender, RoutedEventArgs e)
         {
@@ -406,51 +495,61 @@ namespace BSLabTool.UI.Views
                 Title = "Select MTK NVRAM Backup File (*.bin;*.tar)",
                 Filter = "NVRAM Backups (*.bin;*.tar)|*.bin;*.tar|All Files (*.*)|*.*"
             };
-            if (dlg.ShowDialog() == true)
+            if (dlg.ShowDialog() != true) return;
+
+            var ans = MessageBox.Show(
+                $"Write {Path.GetFileName(dlg.FileName)} back to the phone's NVRAM?\n\nThis can brick the radio if the image is not from this device.",
+                "Confirm NVRAM Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (ans != MessageBoxResult.Yes) return;
+
+            AppendLog($"[*] Restoring MTK NVRAM from: {Path.GetFileName(dlg.FileName)}...");
+            try
             {
-                AppendLog($"[*] Restoring MTK NVRAM from: {Path.GetFileName(dlg.FileName)}...");
-                try
-                {
-                    string port = GetSelectedPort();
-                    BSLabBridge.BSLab_MTK_RestoreNVRAM(port, dlg.FileName, (total, file, part, status) => { });
-                    AppendLog("[✓] NVRAM database restored successfully!");
-                }
-                catch (Exception ex)
-                {
-                    AppendLog($"[!] Restore error: {ex.Message}");
-                }
+                string port = GetSelectedPort();
+                bool ok = BSLabBridge.BSLab_MTK_RestoreNVRAM(port, dlg.FileName, (total, file, part, status) => { });
+                AppendLog(ok
+                    ? "[?] Restore was accepted by the native engine. NVRAM contents are NOT verified — re-read IMEI on the phone."
+                    : "[-] Native NVRAM restore reported failure. Nothing is claimed as restored.");
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"[-] Restore error: {ex.Message}");
             }
         }
 
-        #endregion
-
-        #region Xiaomi NV Data Corrupted 1-Click Fix
 
         private async void OnXiaomiFixNvDataClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🚀 [XIAOMI NV DATA RESCUE] 1-CLICK BOOTLOOP RECOVERY");
+            AppendLog("🚀 [XIAOMI NV DATA RESCUE] boots into fastboot, erases stale NV staging");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[1] Checking Xiaomi Fastboot connection...");
+
             string fb = await RunToolAsync("fastboot.exe", "devices");
             if (string.IsNullOrWhiteSpace(fb) || !fb.Contains("\tfastboot"))
             {
-                AppendLog("[!] Fastboot device not found. Connect phone holding Vol- + Power.");
+                AppendLog("[!] Fastboot device not found. Connect the phone holding Vol- + Power.");
                 return;
             }
 
-            AppendLog("[2] Formatting corrupt modemst1 staging cache...");
-            await RunToolAsync("fastboot.exe", "erase modemst1");
-            AppendLog("[3] Formatting corrupt modemst2 staging cache...");
-            await RunToolAsync("fastboot.exe", "erase modemst2");
-            AppendLog("[4] Resetting FSG golden radio image descriptor...");
-            await RunToolAsync("fastboot.exe", "erase fsg");
-            AppendLog("[5] Clearing active OTA recovery triggers (misc)...");
-            await RunToolAsync("fastboot.exe", "erase misc");
+            string[] targets = { "modemst1", "modemst2", "fsg", "misc" };
+            int accepted = 0;
 
-            AppendLog("[6] Transmitting system reboot...");
+            foreach (string target in targets)
+            {
+                string output = await RunToolAsync("fastboot.exe", $"erase {target}");
+                bool okay = FastbootOutputParser.IsCommandSuccessful(output);
+                if (okay) accepted++;
+                AppendLog($"[{(okay ? "+" : "-")}] erase {target}: {(string.IsNullOrWhiteSpace(output) ? "(no response)" : output.Trim())}");
+            }
+
+            if (accepted == 0)
+            {
+                AppendLog("[-] No erase was acknowledged. Nothing was changed.");
+                return;
+            }
+
             await RunToolAsync("fastboot.exe", "reboot");
-            AppendLog("[✓] 'NV Data is Corrupted' sequence executed! Phone will boot normally.");
+            AppendLog($"[?] {accepted}/{targets.Length} erase commands acknowledged. IMEI/baseband are NOT verified — check the phone after boot.");
         }
 
         private void OnXiaomiFastbootEraseEfsClicked(object sender, RoutedEventArgs e) => OnWipeEfsClicked(sender, e);

@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 
+using BSLabTool.UI.Services;
 namespace BSLabTool.UI
 {
     public partial class MainWindow : Window
@@ -48,7 +49,7 @@ namespace BSLabTool.UI
                 string localManifest = Path.Combine(baseDir, "resources", "ota", "update_manifest.json");
                 if (!File.Exists(localManifest))
                 {
-                    localManifest = @"C:\BSLab_Tool\resources\ota\update_manifest.json";
+                    localManifest = AppPaths.Resolve(@"C:\BSLab_Tool\resources\ota\update_manifest.json");
                 }
 
                 bool isCloud = false;
@@ -224,7 +225,7 @@ namespace BSLabTool.UI
                                 string targetDb = Path.Combine(baseDir, "resources", "database", "brands_models.json");
                                 if (!File.Exists(targetDb))
                                 {
-                                    targetDb = @"C:\BSLab_Tool\resources\database\brands_models.json";
+                                    targetDb = AppPaths.Resolve(@"C:\BSLab_Tool\resources\database\brands_models.json");
                                 }
                                 var dbDir = Path.GetDirectoryName(targetDb);
                                 if (!string.IsNullOrEmpty(dbDir)) Directory.CreateDirectory(dbDir);
@@ -320,11 +321,11 @@ namespace BSLabTool.UI
                 string updaterExe = Path.Combine(baseDir, "BSLabUpdater.exe");
                 if (!File.Exists(updaterExe))
                 {
-                    updaterExe = @"C:\BSLab_Tool\dist_release_v2.5\BSLabUpdater.exe";
+                    updaterExe = AppPaths.Resolve(@"C:\BSLab_Tool\dist_release_v2.5\BSLabUpdater.exe");
                 }
                 if (!File.Exists(updaterExe))
                 {
-                    updaterExe = @"C:\BSLab_Tool\dist_new\BSLabUpdater.exe";
+                    updaterExe = AppPaths.Resolve(@"C:\BSLab_Tool\dist_new\BSLabUpdater.exe");
                 }
 
                 if (!File.Exists(updaterExe))
