@@ -8670,6 +8670,372 @@
         "UFS / eMMC Direct Read",
         "Bootloop Unbrick"
       ]
+    },
+    "Galaxy S24 FE (SM-S721B)": {
+      "chipset": "Samsung Exynos 2400e",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy S25+ (SM-S936B)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Galaxy S25 Edge (SM-S937B)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Galaxy S25 FE (SM-S731B)": {
+      "chipset": "Samsung Exynos 2400",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy S26 (SM-S942B)": {
+      "chipset": "Samsung Exynos 2600",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy S26+ (SM-S947B)": {
+      "chipset": "Samsung Exynos 2600",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy S26 Ultra (SM-S948B)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite Gen 5",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Galaxy A56 5G (SM-A566B)": {
+      "chipset": "Samsung Exynos 1580",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy A56 5G (SM-A566E)": {
+      "chipset": "Samsung Exynos 1580",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy A36 5G (SM-A366E)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Galaxy A26 5G (SM-A266B)": {
+      "chipset": "Samsung Exynos 1380",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy A26 5G (SM-A266M)": {
+      "chipset": "Samsung Exynos 1280",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy A17 5G (SM-A176B)": {
+      "chipset": "Samsung Exynos 1330",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy A07 5G (SM-A076B)": {
+      "chipset": "MediaTek Dimensity 6300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Galaxy M56 5G (SM-M566B)": {
+      "chipset": "Samsung Exynos 1480",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy M36 5G (SM-M366B)": {
+      "chipset": "Samsung Exynos 1380",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy M06 5G (SM-M066B)": {
+      "chipset": "MediaTek Dimensity 6300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Galaxy F56 5G": {
+      "chipset": "Samsung Exynos 1480",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy Z Fold7 (SM-F966B)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Galaxy Z Fold7 (SM-F966U)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Galaxy Z Flip7 (SM-F766B)": {
+      "chipset": "Samsung Exynos 2500",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy Z Flip7 (SM-F766U)": {
+      "chipset": "Samsung Exynos 2500",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy Z Flip7 FE (SM-F761B)": {
+      "chipset": "Samsung Exynos 2400",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy Tab S10 FE (SM-X520)": {
+      "chipset": "Samsung Exynos 1580",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy Tab S10 FE 5G (SM-X526B)": {
+      "chipset": "Samsung Exynos 1580",
+      "platform": "samsung",
+      "cpu_family": "Exynos Series",
+      "loader_file": "odin_bl_auto.tar",
+      "testpoint": "Download Mode: Hold Vol- + Vol+ & Insert USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Odin Flash",
+        "MTP FRP Reset",
+        "Safe Wipe",
+        "PIT Inspection"
+      ]
+    },
+    "Galaxy XCover7 Pro (SM-G556B)": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
     }
   },
   "Xiaomi": {
@@ -12089,6 +12455,367 @@
         "EDL Flash",
         "Mi Account Bypass",
         "FRP Reset"
+      ]
+    },
+    "Xiaomi 15 (24129PN74G)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xiaomi 15 Pro (2410DPN6CC)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xiaomi 15 Ultra (25010PN30G)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xiaomi 17 (25113PN0EC)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite Gen 5",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xiaomi 17 Pro (25098PN5AC)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite Gen 5",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xiaomi 14T (2406APNFAG)": {
+      "chipset": "MediaTek Dimensity 8300 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Xiaomi 14T Pro (2407FPN8EG)": {
+      "chipset": "MediaTek Dimensity 9300+",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Poco F7 (25053PC47G)": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Poco F7 Pro (24117RK2CG)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Poco F7 Ultra (24122RKC7G)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Poco X7 (24095PCADG)": {
+      "chipset": "MediaTek Dimensity 7300 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Poco X7 Pro (2412DPC0AG)": {
+      "chipset": "MediaTek Dimensity 8400 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Poco C75 (2410FPCC5G)": {
+      "chipset": "MediaTek Helio G81",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Poco M7 Pro 5G (2409FPCC4G)": {
+      "chipset": "MediaTek Dimensity 7025 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Note 14 4G (24117RN76G)": {
+      "chipset": "MediaTek Helio G99 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Note 14 Pro 4G (24116RACCG)": {
+      "chipset": "MediaTek Helio G100 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Note 15 5G (25098RA98G)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Redmi Note 15 Pro 5G (25080RABDG)": {
+      "chipset": "MediaTek Dimensity 7400-Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Note 15 Pro+ 5G (2510ERA8BG)": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Redmi 15 5G (25057RN09G)": {
+      "chipset": "Qualcomm Snapdragon 6s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Redmi 15C (25078RA3EA)": {
+      "chipset": "MediaTek Helio G81 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Turbo 4 (24129RT7CC)": {
+      "chipset": "MediaTek Dimensity 8400 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Turbo 4 Pro (25053RT47C)": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Redmi K80 (24117RK2CC)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Redmi K80 Pro (24122RKC7C)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
       ]
     }
   },
@@ -20817,6 +21544,238 @@
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
       ]
+    },
+    "X200 (V2415)": {
+      "chipset": "MediaTek Dimensity 9400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "X200 Pro (V2413)": {
+      "chipset": "MediaTek Dimensity 9400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "X200 Pro mini": {
+      "chipset": "MediaTek Dimensity 9400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "X200 Ultra": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "X200 FE (V2505)": {
+      "chipset": "MediaTek Dimensity 9300+",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "X300 (V2515)": {
+      "chipset": "MediaTek Dimensity 9500",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "X300 Pro (V2514)": {
+      "chipset": "MediaTek Dimensity 9500",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "V50 (V2427)": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "V60 (V2511)": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Y39 (V2436)": {
+      "chipset": "Qualcomm Snapdragon 4 Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Y19s": {
+      "chipset": "Unisoc Tiger T612",
+      "platform": "unisoc",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "T4": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "X Fold5 (V2429)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "iQOO 13 (V2408A)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "iQOO Neo10 Pro (V2426A)": {
+      "chipset": "MediaTek Dimensity 9400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "iQOO Z9 Turbo (V2352A)": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
     }
   },
   "Oppo": {
@@ -27516,6 +28475,211 @@
         "Backup NVRAM / NVDATA (IMEI Protection)",
         "Scatter Firmware Flashing"
       ]
+    },
+    "Find X8 (CPH2651)": {
+      "chipset": "MediaTek Dimensity 9400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Find X8 Pro (CPH2659)": {
+      "chipset": "MediaTek Dimensity 9400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Find X8s (PKT110)": {
+      "chipset": "MediaTek Dimensity 9400+",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Reno13 (CPH2689)": {
+      "chipset": "MediaTek Dimensity 8350",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Reno13 Pro (CPH2697)": {
+      "chipset": "MediaTek Dimensity 8350",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Reno13 F (CPH2701)": {
+      "chipset": "MediaTek Helio G100",
+      "platform": "mtk",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Reno14 (CPH2737)": {
+      "chipset": "MediaTek Dimensity 8350",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Reno14 Pro (CPH2739)": {
+      "chipset": "MediaTek Dimensity 8450",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Reno14 F (CPH2743)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "A5 Pro 5G (CPH2695)": {
+      "chipset": "MediaTek Dimensity 6300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "A3x (CPH2641)": {
+      "chipset": "Qualcomm Snapdragon 6s Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "F29 Pro 5G (CPH2705)": {
+      "chipset": "MediaTek Dimensity 7300 Energy",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "K12 Plus (PKS110)": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pad 3 Pro (OPD2401)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
     }
   },
   "Realme": {
@@ -31862,6 +33026,138 @@
         "EFS / QCN Backup & Restore",
         "UFS / eMMC Direct Read",
         "Bootloop Unbrick"
+      ]
+    },
+    "GT 7 (RMX5061)": {
+      "chipset": "MediaTek Dimensity 9400e",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "14 Pro (RMX5057)": {
+      "chipset": "MediaTek Dimensity 7300 Energy",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "14 Pro+ (RMX5054)": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "14 (RMX5070)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "P3 Ultra": {
+      "chipset": "MediaTek Dimensity 8350 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "P3 Pro": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Narzo 80 Pro": {
+      "chipset": "MediaTek Dimensity 7400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Narzo 80x": {
+      "chipset": "MediaTek Dimensity 6300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "C75 (RMX3941)": {
+      "chipset": "MediaTek Helio G92 Max",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
       ]
     }
   },
@@ -37185,6 +38481,141 @@
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
       ]
+    },
+    "Camon 40": {
+      "chipset": "MediaTek Helio G100",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Camon 40 Pro": {
+      "chipset": "MediaTek Helio G100",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Camon 40 Premier": {
+      "chipset": "MediaTek Dimensity 8350",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Camon 40 Pro 5G": {
+      "chipset": "MediaTek Dimensity 7300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Pova 7": {
+      "chipset": "MediaTek Helio G100",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Pova 7 Pro": {
+      "chipset": "MediaTek Dimensity 7300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Pova 7 Ultra": {
+      "chipset": "MediaTek Dimensity 8350",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Spark 30C": {
+      "chipset": "MediaTek Helio G81",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Camon 30S": {
+      "chipset": "MediaTek Helio G100",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
     }
   },
   "Infinix": {
@@ -41207,6 +42638,111 @@
         "NVRAM / NVDATA Backup",
         "META Mode Dual IMEI Repair",
         "Format Userdata / Safe Wipe"
+      ]
+    },
+    "Note 50": {
+      "chipset": "MediaTek Helio G100",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Note 50 Pro": {
+      "chipset": "MediaTek Helio G100",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Note 50 Pro+ 5G": {
+      "chipset": "MediaTek Dimensity 8350",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Hot 60": {
+      "chipset": "MediaTek Dimensity 7020",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Hot 60 Pro": {
+      "chipset": "MediaTek Helio G200",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "GT 30 Pro": {
+      "chipset": "MediaTek Dimensity 8350",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Smart 9": {
+      "chipset": "MediaTek Helio G81",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
       ]
     }
   },
@@ -45274,6 +46810,146 @@
         "Write OEMINFO",
         "Dload Flash"
       ]
+    },
+    "Mate 70 (CLS-AL00)": {
+      "chipset": "HiSilicon Kirin 9020",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Mate 70 Pro (PLR-AL00)": {
+      "chipset": "HiSilicon Kirin 9020",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Mate 70 Pro+ (PLA-AL10)": {
+      "chipset": "HiSilicon Kirin 9020",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Mate X6 (ICL-AL10)": {
+      "chipset": "HiSilicon Kirin 9020",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Pura 80 (HED-AL00)": {
+      "chipset": "HiSilicon Kirin 9010S",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Pura 80 Pro (LMR-AL00)": {
+      "chipset": "HiSilicon Kirin 9020",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Pura 80 Ultra (LMR-AL10)": {
+      "chipset": "HiSilicon Kirin 9020",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Nova 13 (BLK-AL80)": {
+      "chipset": "HiSilicon Kirin 8000",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Nova 13 Pro (MIS-AL00)": {
+      "chipset": "HiSilicon Kirin 8000",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
+    },
+    "Mate XT Ultimate": {
+      "chipset": "HiSilicon Kirin 9010",
+      "platform": "kirin",
+      "cpu_family": "Kirin Series",
+      "loader_file": "usb_com_1.0",
+      "testpoint": "USB COM 1.0: Test Point / Manufacture Mode",
+      "edl_voltage": "1.8V",
+      "features": [
+        "USB COM 1.0 Mode",
+        "FRP Reset",
+        "Firmware Recovery",
+        "Safe Wipe"
+      ]
     }
   },
   "Honor": {
@@ -47587,6 +49263,132 @@
         "Mi Account / Cloud Bypass",
         "EFS / QCN Backup & Restore",
         "UFS / eMMC Direct Read",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Magic 7": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Magic 7 Pro": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Magic 7 RSR Porsche Design": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Honor 400 (DNY-NX9)": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Honor 400 Pro (DNP-NX9)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Honor X9c (BRP-NX1)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Honor X9b (ALI-NX1)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Magic V3 (FCP-N49)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Magic V Flip": {
+      "chipset": "Qualcomm Snapdragon 8+ Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
         "Bootloop Unbrick"
       ]
     }
@@ -52168,6 +53970,120 @@
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
       ]
+    },
+    "Edge 60 Fusion": {
+      "chipset": "MediaTek Dimensity 7400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Edge 60 Stylus": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Moto G85 5G": {
+      "chipset": "Qualcomm Snapdragon 6s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Moto G75 5G": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Razr 60 Ultra": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Edge 50 Ultra": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Edge 50 Pro": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "ThinkPhone 25": {
+      "chipset": "MediaTek Dimensity 7300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
     }
   },
   "Itel": {
@@ -55884,6 +57800,35 @@
         "Safe Factory Reset",
         "Important Security Partitions Backup"
       ]
+    },
+    "S24": {
+      "chipset": "MediaTek Helio G91 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "City 100": {
+      "chipset": "Unisoc T7250",
+      "platform": "unisoc",
+      "cpu_family": "Tiger Series",
+      "loader_file": "fdl_t606.bin",
+      "testpoint": "BROM / DIAG: Hold Vol- & connect USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "PAC Firmware Flash",
+        "FDL BootROM Handshake",
+        "Direct FRP Remove",
+        "Safe Factory Reset"
+      ]
     }
   },
   "OnePlus": {
@@ -57489,6 +59434,119 @@
         "UFS / eMMC Direct Read",
         "Bootloop Unbrick"
       ]
+    },
+    "OnePlus 13 (CPH2649)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "OnePlus 13R (CPH2645)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "OnePlus 13T (PKX110)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "OnePlus 15 (CPH2747)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite Gen 5",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "OnePlus 15R (CPH2767)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 5",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Nord 4 (CPH2661)": {
+      "chipset": "Qualcomm Snapdragon 7+ Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Nord 5 (CPH2707)": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Nord CE5": {
+      "chipset": "MediaTek Dimensity 8350 Apex",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
     }
   },
   "Google (Pixel)": {
@@ -57878,6 +59936,132 @@
         "PIT Re-Partition Doctor",
         "KG / Knox Guard State Check",
         "CSC Regional Change"
+      ]
+    },
+    "Pixel 9 (GUR25)": {
+      "chipset": "Google Tensor G4",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 9 Pro (GEC77)": {
+      "chipset": "Google Tensor G4",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 9 Pro XL (GZC4K)": {
+      "chipset": "Google Tensor G4",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 9 Pro Fold (GGH2X)": {
+      "chipset": "Google Tensor G4",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 9a (GTF7P)": {
+      "chipset": "Google Tensor G4",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 10 (GLBW0)": {
+      "chipset": "Google Tensor G5",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 10 Pro (GEHN3)": {
+      "chipset": "Google Tensor G5",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 10 Pro XL (G45RY)": {
+      "chipset": "Google Tensor G5",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Pixel 10 Pro Fold (GU0NP)": {
+      "chipset": "Google Tensor G5",
+      "platform": "google",
+      "cpu_family": "Google Tensor",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "Fastboot / EDL 9008 service pads",
+      "edl_voltage": "1.8V",
+      "features": [
+        "Fastboot Flashing",
+        "FRP Reset",
+        "Factory Image Restore",
+        "Bootloop Unbrick"
       ]
     }
   },
@@ -64849,6 +67033,35 @@
         "EFS / QCN Backup & Restore",
         "UFS / eMMC Direct Read",
         "Bootloop Unbrick"
+      ]
+    },
+    "Legion Y700 2025 (TB321FU)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Legion Y900 2023 (TB570FU)": {
+      "chipset": "MediaTek Dimensity 9000",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
       ]
     }
   },
@@ -76023,6 +78236,48 @@
         "NVRAM / NVDATA Backup",
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
+      ]
+    },
+    "Zenfone 12 Ultra (ASUSAI2501H)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Zenfone 11 Ultra": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Zenfone 10": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
       ]
     }
   },
@@ -117079,6 +119334,77 @@
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
       ]
+    },
+    "HTC U24 Pro": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "HTC U23 Pro": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "HTC U23": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "HTC Desire 21 Pro 5G": {
+      "chipset": "Qualcomm Snapdragon 690",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "HTC Wildfire E3": {
+      "chipset": "MediaTek Helio P22",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
     }
   },
   "Hurricane": {
@@ -136851,6 +139177,48 @@
         "Safe Factory Reset",
         "Important Security Partitions Backup"
       ]
+    },
+    "Meizu 21": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Meizu 21 Pro": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Meizu 22": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
     }
   },
   "Micromax": {
@@ -145155,6 +147523,78 @@
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
       ]
+    },
+    "Phone 3 (A024)": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Phone 3a (A059)": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Phone 3a Pro (A059P)": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "CMF Phone 2 Pro (A001)": {
+      "chipset": "MediaTek Dimensity 7300 Pro",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "CMF Phone 1 (A015)": {
+      "chipset": "MediaTek Dimensity 7300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
     }
   },
   "Nubia": {
@@ -145276,6 +147716,76 @@
         "Direct FRP Remove",
         "Safe Factory Reset",
         "Important Security Partitions Backup"
+      ]
+    },
+    "Z60 Ultra (NX721J)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Z70 Ultra (NX733J)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Red Magic 9 Pro (NX769J)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Red Magic 10 Pro (NX789J)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Red Magic 10 Air (NX779J)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
       ]
     }
   },
@@ -157724,6 +160234,62 @@
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
       ]
+    },
+    "Aquos R9": {
+      "chipset": "Qualcomm Snapdragon 7+ Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Aquos R9 Pro": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Aquos Sense9": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Aquos R8 Pro": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
     }
   },
   "Sico": {
@@ -161110,6 +163676,118 @@
         "NVRAM / NVDATA Backup",
         "Format Userdata / Safe Wipe",
         "Bootloop Fix"
+      ]
+    },
+    "Xperia 1 VII (XQ-FS44)": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xperia 1 VI (XQ-EC72)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xperia 1 V (XQ-DQ72)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xperia 5 V (XQ-DE72)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xperia 10 VII (XQ-FE44)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xperia 10 VI (XQ-ES72)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xperia 10 V (XQ-DC72)": {
+      "chipset": "Qualcomm Snapdragon 695",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Xperia 1 IV (XQ-CT72)": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
       ]
     }
   },
@@ -168783,6 +171461,51 @@
         "EFS / QCN Backup & Restore",
         "UFS / eMMC Direct Read",
         "Bootloop Unbrick"
+      ]
+    },
+    "TCL 60 XE NxtPaper 5G": {
+      "chipset": "MediaTek Dimensity 6100+",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "TCL 50 Pro NxtPaper": {
+      "chipset": "MediaTek Dimensity 6300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "TCL 50 SE": {
+      "chipset": "MediaTek Helio G81",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
       ]
     }
   },
@@ -186892,6 +189615,62 @@
         "Safe Factory Reset",
         "Important Security Partitions Backup"
       ]
+    },
+    "Axon 60 Ultra": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 2",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Axon 60": {
+      "chipset": "Unisoc Tiger T616",
+      "platform": "unisoc",
+      "cpu_family": "Tiger Series",
+      "loader_file": "fdl_t606.bin",
+      "testpoint": "BROM / DIAG: Hold Vol- & connect USB",
+      "edl_voltage": "1.8V",
+      "features": [
+        "PAC Firmware Flash",
+        "FDL BootROM Handshake",
+        "Direct FRP Remove",
+        "Safe Factory Reset"
+      ]
+    },
+    "Nubia Flip 5G (NX724J)": {
+      "chipset": "Qualcomm Snapdragon 7 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Axon 50 Ultra": {
+      "chipset": "Qualcomm Snapdragon 8+ Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
     }
   },
   "Zuum": {
@@ -188114,6 +190893,305 @@
       "learned_from_live_telemetry": true,
       "learned_date": "2026-11-16 12:43:10",
       "last_verified_telemetry": "2026-11-16 12:44:47"
+    }
+  },
+  "iQOO": {
+    "iQOO 13": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "iQOO Neo10 Pro": {
+      "chipset": "MediaTek Dimensity 9400",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "iQOO Z9 Turbo": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "iQOO Neo9 Pro (V2339A)": {
+      "chipset": "MediaTek Dimensity 9300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "iQOO Z9x (V2353A)": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 1",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    }
+  },
+  "Redmi": {
+    "Redmi Note 14 4G": {
+      "chipset": "MediaTek Helio G99 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Note 14 Pro 5G": {
+      "chipset": "MediaTek Dimensity 7300-Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Note 15 5G": {
+      "chipset": "Qualcomm Snapdragon 6 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Redmi Note 15 Pro+ 5G": {
+      "chipset": "Qualcomm Snapdragon 7s Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Redmi 15C": {
+      "chipset": "MediaTek Helio G81 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi Turbo 4": {
+      "chipset": "MediaTek Dimensity 8400 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Redmi K80": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    }
+  },
+  "Poco": {
+    "Poco F7": {
+      "chipset": "Qualcomm Snapdragon 8s Gen 4",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Poco F7 Pro": {
+      "chipset": "Qualcomm Snapdragon 8 Gen 3",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Poco F7 Ultra": {
+      "chipset": "Qualcomm Snapdragon 8 Elite",
+      "platform": "qualcomm",
+      "cpu_family": "Snapdragon Series",
+      "loader_file": "prog_firehose_generic.elf",
+      "testpoint": "EDL 9008: Short TP pins to GND (1.8V)",
+      "edl_voltage": "1.8V",
+      "features": [
+        "EDL 9008 Flashing",
+        "FRP Reset (EDL)",
+        "EFS / QCN Backup & Restore",
+        "Bootloop Unbrick"
+      ]
+    },
+    "Poco X7": {
+      "chipset": "MediaTek Dimensity 7300-Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Poco X7 Pro": {
+      "chipset": "MediaTek Dimensity 8400 Ultra",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "Poco C75": {
+      "chipset": "MediaTek Helio G81",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    }
+  },
+  "CMF by Nothing": {
+    "CMF Phone 1": {
+      "chipset": "MediaTek Dimensity 7300",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
+    },
+    "CMF Phone 2 Pro": {
+      "chipset": "MediaTek Dimensity 7300 Pro",
+      "platform": "mtk",
+      "cpu_family": "Helio / Dimensity Series",
+      "loader_file": "DA_SWSEC_AUTO.bin",
+      "testpoint": "BROM: Hold Vol- or Short TP to GND",
+      "edl_voltage": "1.8V",
+      "features": [
+        "BROM Direct Flash",
+        "FRP 1-Click Reset",
+        "NVRAM / NVDATA Backup",
+        "Format Userdata / Safe Wipe",
+        "Bootloop Fix"
+      ]
     }
   }
 }

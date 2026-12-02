@@ -1,14 +1,14 @@
 {
-    "version": "2.5.5",
-    "app_version": "2.5.5",
-    "release_date": "2026-11-21 23:30:00",
-    "file_name": "brands_models.json",
-    "file_size": 5978192,
-    "sha256": "aca0945a1bb30a6c3a34a82dd6541a64294fe36a186cc2163a8e57ed8ec414f1",
-    "total_models": 11923,
-    "binary_update_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.5.5/BSLab_Update.zip",
-    "binary_sha256": "4c7a07d4e9c5bda6b8d65b8909c0fc2b8802c4aff6c688c938348c5485f022e3",
-    "mandatory": false,
-    "change_log": "\u2022 Smart Samsung PIT Model & Vendor Identification Engine (Vendor, Region, Binary Bit, Build PDA)\n\u2022 Hardware Port Status Box Fix (3-Column Grid Layout with Auto-Ellipsis & Detailed Tooltips)\n\u2022 Dedicated Two-Row PIT Model Search & Full-Width Selector (Live Multi-Keyword Filter)\n\u2022 Seamless PIT Auto-Latching on Right-Panel Samsung Model Selection\n\u2022 Verified Physical Partition Information Tables for Galaxy A01 Series (SM-A015A, SM-A015F, etc.)",
-    "status": "STABLE_RELEASE"
+  "version": "2.5.5",
+  "app_version": "2.5.5",
+  "release_date": "2026-11-21 23:30:00",
+  "file_name": "brands_models.json",
+  "file_size": 6076841,
+  "sha256": "0a2852f00fefebd3490f40d08819822229562191aadc4625f0277dd4add5edd7",
+  "total_models": 12138,
+  "binary_update_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.5.5/BSLab_Update.zip",
+  "binary_sha256": "4c7a07d4e9c5bda6b8d65b8909c0fc2b8802c4aff6c688c938348c5485f022e3",
+  "mandatory": false,
+  "change_log": "• Smart Samsung PIT Model & Vendor Identification Engine (Vendor, Region, Binary Bit, Build PDA)\n• Hardware Port Status Box Fix (3-Column Grid Layout with Auto-Ellipsis & Detailed Tooltips)\n• Dedicated Two-Row PIT Model Search & Full-Width Selector (Live Multi-Keyword Filter)\n• Seamless PIT Auto-Latching on Right-Panel Samsung Model Selection\n• Verified Physical Partition Information Tables for Galaxy A01 Series (SM-A015A, SM-A015F, etc.)",
+  "status": "STABLE_RELEASE"
 }

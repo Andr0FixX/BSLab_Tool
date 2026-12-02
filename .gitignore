@@ -64,6 +64,9 @@ dump/
 dumps/
 archives/
 
+# Backup copies of source files (*.bak, *.bak_clean, *.bak_uat, ...)
+*.bak*
+
 # Logs & Diagnostics
 *.log
 logs/
@@ -91,3 +94,7 @@ Desktop.ini
 .idea/
 *.swp
 .agents/
+
+# Android build toolchain (downloaded locally, not source)
+android/.toolchain/
+android/SnakeGame/build/
