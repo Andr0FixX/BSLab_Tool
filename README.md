@@ -200,6 +200,29 @@ Or compile directly with GCC:
     -I src\native\BSLabCore\include `
     -I src\native\BSLabCore\src `
     src\native\BSLabCore\src\BSLabCore.cpp `
+    src\native\BSLabCore\src\WinSerialPort.cpp `
+    src\native\BSLabCore\src\MtkEngine.cpp `
+    src\native\BSLabCore\src\DaParser.cpp `
+    src\native\BSLabCore\src\GptParser.cpp `
+    src\native\BSLabCore\src\MtkStreamFlasher.cpp `
+    src\native\BSLabCore\src\MtkServiceEngine.cpp `
+    src\native\BSLabCore\src\QcSahara.cpp `
+    src\native\BSLabCore\src\QcFirehose.cpp `
+    src\native\BSLabCore\src\QcEngine.cpp `
+    src\native\BSLabCore\src\NativeTarReader.cpp `
+    src\native\BSLabCore\src\NativeMd5.cpp `
+    src\native\BSLabCore\src\SamsungPitReader.cpp `
+    src\native\BSLabCore\src\SamsungModemEngine.cpp `
+    src\native\BSLabCore\src\SamsungOdinEngine.cpp `
+    src\native\BSLabCore\src\SpdBslProtocol.cpp `
+    src\native\BSLabCore\src\SpdPacParser.cpp `
+    src\native\BSLabCore\src\SpdFdlEngine.cpp `
+    src\native\BSLabCore\src\UnisocEngine.cpp `
+    src\native\BSLabCore\src\KirinRescueEngine.cpp `
+    src\native\BSLabCore\src\HuaweiPcuiEngine.cpp `
+    src\native\BSLabCore\src\HuaweiFastboot.cpp `
+    src\native\BSLabCore\src\PartitionDoctorEngine.cpp `
+    src\native\BSLabCore\src\QcDiagQcnEngine.cpp `
     src\native\BSLabCore\src\UniversalUnpackerEngine.cpp `
     -o dist_new\BSLabCore.dll -static -lsetupapi -lws2_32
 ```

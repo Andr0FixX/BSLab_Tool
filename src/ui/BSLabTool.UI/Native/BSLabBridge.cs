@@ -145,6 +145,21 @@ namespace BSLabTool.UI.Native
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_MTK_FlashFirmwareEx(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string scatterPath,
+            [MarshalAs(UnmanagedType.LPStr)] string daPath,
+            [MarshalAs(UnmanagedType.LPStr)] string selectedPartitionsCsv,
+            [MarshalAs(UnmanagedType.I1)] bool protectBootloaders,
+            [MarshalAs(UnmanagedType.I1)] bool rebootAfter,
+            BSLabProgressCallback progressCb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void BSLab_MTK_RequestAbort();
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool BSLab_MTK_ResetFRP(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string daPath,
@@ -236,6 +251,20 @@ namespace BSLabTool.UI.Native
             ulong startLba,
             ulong sectorCount,
             [MarshalAs(UnmanagedType.LPWStr)] string imagePath,
+            BSLabProgressCallback progressCb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void BSLab_QC_Abort();
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_QC_ReadPartition(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string partitionName,
+            ulong startLba,
+            ulong sectorCount,
+            [MarshalAs(UnmanagedType.LPWStr)] string outPath,
             BSLabProgressCallback progressCb
         );
 

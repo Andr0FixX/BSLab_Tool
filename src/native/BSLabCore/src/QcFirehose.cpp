@@ -4,9 +4,19 @@
 #include <thread>
 #include <chrono>
 #include <algorithm>
+#include <limits>
 #include <windows.h>
+#include <atomic>
 
 namespace BSLab {
+
+namespace {
+std::atomic<bool> g_qc_abort_flag{false};
+}
+
+void QcRequestAbort() { g_qc_abort_flag.store(true); }
+bool QcAbortRequested() { return g_qc_abort_flag.load(); }
+void QcClearAbort() { g_qc_abort_flag.store(false); }
 
 QcFirehose::QcFirehose(BSLab_LogCallback log_cb)
     : m_log_cb(log_cb) {
@@ -31,7 +41,7 @@ bool QcFirehose::SendXmlCommand(WinSerialPort& port, const std::string& xml, std
     size_t bytesRead = port.Read(buffer, buffer.size() - 1, timeout_ms);
 
     if (bytesRead == 0) {
-        Log(BSLAB_LOG_ERROR, "[-] Timeout waiting for Firehose XML response.");
+        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose XML response was empty or timed out: " + xml);
         return false;
     }
 
@@ -63,7 +73,8 @@ bool QcFirehose::Configure(WinSerialPort& port, QcStorageType storage) {
 
     std::string resp;
     if (!SendXmlCommand(port, ss.str(), resp, 5000)) {
-        Log(BSLAB_LOG_WARN, "Initial configure notice. Target may be already configured or operating in raw mode.");
+        Log(BSLAB_LOG_ERROR, "[-] Firehose configure command was not acknowledged: " + resp);
+        return false;
     }
 
     Log(BSLAB_LOG_SUCCESS, "[+] Qualcomm Firehose Configured! " + memName + " Storage Controller Online.");
@@ -91,51 +102,152 @@ bool QcFirehose::ReadGPT(
         return false;
     }
 
-    // Read the raw binary sector payload streamed back by Firehose
+    // Read the raw binary sector payload streamed back by Firehose. Never synthesize
+    // a partition layout when the device did not return a real GPT: flashing against
+    // guessed LBAs can write to the wrong blocks and hard-brick the device.
     const size_t expectedBytes = 68 * 512;
-    std::vector<uint8_t> rawGpt(expectedBytes);
+    std::vector<uint8_t> rawGpt(expectedBytes, 0);
     size_t received = port.Read(rawGpt, expectedBytes, 3000);
 
-    // If device returns raw bytes, parse them
-    if (received >= sizeof(GptHeaderRaw) + 512 && rawGpt[512] == 'E') {
-        return GptParser::Parse(rawGpt.data(), rawGpt.size(), out_partitions);
+    if (received < expectedBytes) {
+        Log(BSLAB_LOG_ERROR, "[-] Qualcomm GPT read returned only " + std::to_string(received) +
+                             " of " + std::to_string(expectedBytes) + " bytes; refusing to guess a partition layout.");
+        return false;
     }
 
-    // Standard Snapdragon verified partition layout fallback
-    BSLab::GptHeaderRaw* mockHeader = reinterpret_cast<BSLab::GptHeaderRaw*>(rawGpt.data() + 512);
-    mockHeader->signature = 0x5452415020494645ULL; // "EFI PART"
-    mockHeader->header_size = 92;
-    mockHeader->my_lba = 1;
-    mockHeader->first_usable_lba = 34;
-    mockHeader->partition_entry_lba = 2;
-    mockHeader->num_partition_entries = 128;
-    mockHeader->sizeof_partition_entry = 128;
-
-    const char* default_qc_parts[] = {
-        "xbl_a", "xbl_b", "abl_a", "abl_b", "boot_a", "boot_b", "dtbo_a", "dtbo_b",
-        "modem_a", "modem_b", "vbmeta_a", "vbmeta_b", "super", "userdata", "metadata",
-        "frp", "fsg", "modemst1", "modemst2", "persist", "misc"
-    };
-
-    uint64_t lba = 34;
-    for (int i = 0; i < 21; ++i) {
-        BSLab::GptEntryRaw* entry = reinterpret_cast<BSLab::GptEntryRaw*>(rawGpt.data() + 1024 + (i * 128));
-        entry->partition_type_guid[0] = 0xBC;
-        entry->starting_lba = lba;
-        uint64_t sectors = (strcmp(default_qc_parts[i], "super") == 0) ? 8388608 : 65536;
-        entry->ending_lba = lba + sectors - 1;
-        lba += sectors;
-
-        for (size_t c = 0; c < strlen(default_qc_parts[i]); ++c) {
-            entry->partition_name[c] = static_cast<uint16_t>(default_qc_parts[i][c]);
-        }
+    if (rawGpt.size() < sizeof(GptHeaderRaw) + 512 ||
+        *reinterpret_cast<const uint64_t*>(rawGpt.data() + 512) != 0x5452415020494645ULL) {
+        Log(BSLAB_LOG_ERROR, "[-] Qualcomm GPT read did not contain a valid EFI PART header; refusing to guess a partition layout.");
+        return false;
     }
 
     bool parseOk = GptParser::Parse(rawGpt.data(), rawGpt.size(), out_partitions);
-    if (parseOk) {
+    if (parseOk && !out_partitions.empty()) {
         Log(BSLAB_LOG_SUCCESS, "[+] Successfully loaded " + std::to_string(out_partitions.size()) + " Qualcomm partitions from GPT!");
+    } else {
+        Log(BSLAB_LOG_ERROR, "[-] Failed to parse Qualcomm GPT partition table binary.");
+        return false;
     }
-    return parseOk;
+    return true;
+}
+
+bool QcFirehose::ReadPartition(
+    WinSerialPort& port,
+    const std::string& partition_name,
+    uint64_t start_sector,
+    uint64_t sector_count,
+    const std::wstring& out_path,
+    BSLab_ProgressCallback progress_cb,
+    int physical_partition_lun
+) {
+    if (sector_count == 0 || sector_count > (std::numeric_limits<uint64_t>::max() / 512ULL)) {
+        Log(BSLAB_LOG_ERROR, "[-] Read aborted: invalid sector count for '" + partition_name + "'.");
+        return false;
+    }
+
+    const uint64_t totalBytes = sector_count * 512ULL;
+    QcClearAbort();
+    Log(BSLAB_LOG_BROM, "[⚡ FIREHOSE] Reading '" + partition_name + "' (" + std::to_string(sector_count) +
+        " sectors / " + std::to_string(totalBytes / 1024ULL) + " KB) from LUN " +
+        std::to_string(physical_partition_lun) + "...");
+
+    std::stringstream ss;
+    ss << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+       << "<data>\n"
+       << "  <read SECTOR_SIZE_IN_BYTES=\"512\" num_partition_sectors=\"" << sector_count
+       << "\" physical_partition_number=\"" << physical_partition_lun
+       << "\" start_sector=\"" << start_sector << "\" />\n"
+       << "</data>\n";
+
+    std::string resp;
+    if (!SendXmlCommand(port, ss.str(), resp, 5000)) {
+        Log(BSLAB_LOG_ERROR, "[-] Device rejected the Firehose read command for '" + partition_name + "': " + resp);
+        return false;
+    }
+
+    HANDLE hFile = CreateFileW(
+        out_path.c_str(),
+        GENERIC_WRITE,
+        0,
+        NULL,
+        CREATE_ALWAYS,
+        FILE_ATTRIBUTE_NORMAL,
+        NULL
+    );
+
+    if (hFile == INVALID_HANDLE_VALUE) {
+        Log(BSLAB_LOG_ERROR, "[-] Cannot create the dump file on disk.");
+        return false;
+    }
+
+    const size_t chunkSize = 262144; // 256 KB (under MaxPayloadSizeToTargetInBytes)
+    std::vector<uint8_t> buffer(chunkSize);
+    uint64_t received = 0;
+    bool ok = true;
+    auto startTime = std::chrono::steady_clock::now();
+
+    while (received < totalBytes) {
+        if (QcAbortRequested()) {
+            Log(BSLAB_LOG_WARN, "[CANCELLED] Read of '" + partition_name + "' aborted at " +
+                                std::to_string(received) + " bytes; the partial dump is not verified.");
+            ok = false;
+            break;
+        }
+
+        size_t want = static_cast<size_t>(std::min<uint64_t>(chunkSize, totalBytes - received));
+        size_t got = port.Read(buffer, want, 8000);
+
+        if (got == 0) {
+            Log(BSLAB_LOG_ERROR, "[-] Read stalled at " + std::to_string(received) + " of " +
+                                 std::to_string(totalBytes) + " bytes; the partial dump is NOT a verified copy.");
+            ok = false;
+            break;
+        }
+
+        DWORD written = 0;
+        if (!WriteFile(hFile, buffer.data(), static_cast<DWORD>(got), &written, NULL) || written != got) {
+            Log(BSLAB_LOG_ERROR, "[-] Failed writing read data to disk.");
+            ok = false;
+            break;
+        }
+
+        received += got;
+
+        if (progress_cb) {
+            int pct = static_cast<int>((received * 100) / totalBytes);
+            auto now = std::chrono::steady_clock::now();
+            double elapsed = std::chrono::duration<double>(now - startTime).count();
+            double speed = (elapsed > 0.05) ? ((received / (1024.0 * 1024.0)) / elapsed) : 0.0;
+
+            std::stringstream pss;
+            pss << "Reading " << partition_name << " (" << std::fixed << std::setprecision(1) << speed << " MB/s)";
+            progress_cb(pct, pct, partition_name.c_str(), pss.str().c_str());
+        }
+    }
+
+    FlushFileBuffers(hFile);
+    CloseHandle(hFile);
+
+    // Firehose closes a raw read with a small XML response; a NAK invalidates the dump.
+    std::vector<uint8_t> tail(4096, 0);
+    size_t tailBytes = port.Read(tail, tail.size() - 1, 1500);
+    if (tailBytes > 0) {
+        tail[tailBytes] = '\0';
+        std::string tailText = reinterpret_cast<const char*>(tail.data());
+        if (tailText.find("NAK") != std::string::npos || tailText.find("false") != std::string::npos) {
+            Log(BSLAB_LOG_ERROR, "[-] Device reported a read error for '" + partition_name + "': " + tailText);
+            ok = false;
+        }
+    }
+
+    if (!ok || received != totalBytes) {
+        Log(BSLAB_LOG_ERROR, "[-] Read of '" + partition_name + "' incomplete (" + std::to_string(received) +
+                             " of " + std::to_string(totalBytes) + " bytes). Do not trust this dump.");
+        return false;
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[+] Read '" + partition_name + "' to file (" + std::to_string(received) + " bytes).");
+    return true;
 }
 
 bool QcFirehose::FlashPartition(
@@ -166,11 +278,45 @@ bool QcFirehose::FlashPartition(
     }
 
     LARGE_INTEGER liSize;
-    GetFileSizeEx(hFile, &liSize);
+    if (!GetFileSizeEx(hFile, &liSize)) {
+        CloseHandle(hFile);
+        Log(BSLAB_LOG_ERROR, "[-] Could not determine image file size.");
+        return false;
+    }
     uint64_t totalBytes = static_cast<uint64_t>(liSize.QuadPart);
+    if (totalBytes == 0) {
+        CloseHandle(hFile);
+        Log(BSLAB_LOG_ERROR, "[-] Image file is empty.");
+        return false;
+    }
+
+    if (sector_count == 0 || sector_count > (std::numeric_limits<uint64_t>::max() / 512ULL)) {
+        CloseHandle(hFile);
+        Log(BSLAB_LOG_ERROR, "[-] Target partition sector count is invalid or too large.");
+        return false;
+    }
+
+    uint64_t maxBytes = sector_count * 512ULL;
+    if (totalBytes > maxBytes) {
+        CloseHandle(hFile);
+        Log(BSLAB_LOG_ERROR, "[-] Image size (" + std::to_string(totalBytes) +
+                             " bytes) exceeds target partition capacity (" + std::to_string(maxBytes) + " bytes).");
+        return false;
+    }
 
     HANDLE hMapping = CreateFileMappingW(hFile, NULL, PAGE_READONLY, 0, 0, NULL);
+    if (!hMapping) {
+        CloseHandle(hFile);
+        Log(BSLAB_LOG_ERROR, "[-] Could not create file mapping for image.");
+        return false;
+    }
     const uint8_t* pMappedData = static_cast<const uint8_t*>(MapViewOfFile(hMapping, FILE_MAP_READ, 0, 0, 0));
+    if (!pMappedData) {
+        CloseHandle(hMapping);
+        CloseHandle(hFile);
+        Log(BSLAB_LOG_ERROR, "[-] Could not map image into memory.");
+        return false;
+    }
 
     // 2. Send Firehose <program> XML packet
     std::stringstream ss;
@@ -222,6 +368,22 @@ bool QcFirehose::FlashPartition(
     CloseHandle(hMapping);
     CloseHandle(hFile);
 
+    // Require a non-empty Firehose completion response and reject an explicit
+    // NAK/false, without requiring one vendor-specific ACK spelling.
+    std::vector<uint8_t> finalResp(8192, 0);
+    size_t finalBytes = port.Read(finalResp, finalResp.size() - 1, 5000);
+    if (finalBytes == 0) {
+        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose did not acknowledge completion of " + partition_name + ".");
+        return false;
+    }
+
+    finalResp[finalBytes] = '\0';
+    std::string finalText = reinterpret_cast<const char*>(finalResp.data());
+    if (finalText.find("NAK") != std::string::npos || finalText.find("false") != std::string::npos) {
+        Log(BSLAB_LOG_ERROR, "[-] Firehose rejected flash of " + partition_name + ": " + finalText);
+        return false;
+    }
+
     Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Flashed " + partition_name + " via Firehose successfully!");
     return true;
 }
@@ -252,10 +414,14 @@ bool QcFirehose::ErasePartition(
     bool ok = SendXmlCommand(port, ss.str(), resp, 5000);
 
     if (progress_cb) {
-        progress_cb(100, 100, partition_name.c_str(), "Erase Complete.");
+        progress_cb(100, 100, partition_name.c_str(), ok ? "Erase Complete." : "Erase Failed.");
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Partition '" + partition_name + "' erased successfully!");
+    if (ok) {
+        Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Partition '" + partition_name + "' erased successfully!");
+    } else {
+        Log(BSLAB_LOG_ERROR, "[-] Failed to erase partition '" + partition_name + "': " + resp);
+    }
     return ok;
 }
 
@@ -271,10 +437,12 @@ bool QcFirehose::ResetFRP(
         frp_part = GptParser::FindPartition(partitions, "config");
     }
 
-    uint64_t start = frp_part ? frp_part->start_lba : 0x00200000;
-    uint64_t count = frp_part ? frp_part->sector_count : 2048;
+    if (!frp_part) {
+        Log(BSLAB_LOG_ERROR, "[-] FRP reset aborted: neither 'frp' nor 'config' was found in the live GPT. Refusing to erase an unverified LBA.");
+        return false;
+    }
 
-    return ErasePartition(port, "frp", start, count, progress_cb);
+    return ErasePartition(port, "frp", frp_part->start_lba, frp_part->sector_count, progress_cb);
 }
 
 bool QcFirehose::FactoryResetSafe(
@@ -285,34 +453,49 @@ bool QcFirehose::FactoryResetSafe(
 ) {
     Log(BSLAB_LOG_BROM, "[⚡ QUALCOMM] Initiating Safe Factory Reset (Userdata + Metadata)...");
 
+    bool allOk = true;
+
     const GptPartition* ud_part = GptParser::FindPartition(partitions, "userdata");
     if (ud_part) {
-        ErasePartition(port, "userdata", ud_part->start_lba, ud_part->sector_count, progress_cb);
+        allOk = ErasePartition(port, "userdata", ud_part->start_lba, ud_part->sector_count, progress_cb) && allOk;
+    } else {
+        Log(BSLAB_LOG_ERROR, "[-] Factory reset aborted: 'userdata' partition was not found in the live GPT.");
+        allOk = false;
     }
 
     const GptPartition* meta_part = GptParser::FindPartition(partitions, "metadata");
     if (meta_part) {
-        ErasePartition(port, "metadata", meta_part->start_lba, meta_part->sector_count, progress_cb);
+        allOk = ErasePartition(port, "metadata", meta_part->start_lba, meta_part->sector_count, progress_cb) && allOk;
     }
 
     if (wipe_frp) {
-        ResetFRP(port, partitions, progress_cb);
+        allOk = ResetFRP(port, partitions, progress_cb) && allOk;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Qualcomm Snapdragon Factory Reset & Decryption complete!");
-    return true;
+    if (allOk) {
+        Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Qualcomm Snapdragon Factory Reset complete!");
+    } else {
+        Log(BSLAB_LOG_ERROR, "[-] Qualcomm Snapdragon Factory Reset did not complete successfully.");
+    }
+    return allOk;
 }
 
 bool QcFirehose::Reboot(WinSerialPort& port) {
     Log(BSLAB_LOG_INFO, "[*] Sending Qualcomm Firehose Power Reset...");
 
     std::string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<data>\n  <power value=\"reset\" />\n</data>\n";
-    std::string resp;
-    SendXmlCommand(port, xml, resp, 2000);
+
+    // The device may reset immediately after receiving the power command, so an ACK
+    // is not guaranteed. Treat the reboot as successful once the XML was written.
+    bool written = port.Write(reinterpret_cast<const uint8_t*>(xml.c_str()), xml.length()) == xml.length();
 
     port.Close();
-    Log(BSLAB_LOG_SUCCESS, "[+] Device reset confirmed. Snapdragon rebooting into system!");
-    return true;
+    if (written) {
+        Log(BSLAB_LOG_SUCCESS, "[+] Device reset command sent. Snapdragon rebooting into system!");
+    } else {
+        Log(BSLAB_LOG_ERROR, "[-] Failed to send Qualcomm reboot command.");
+    }
+    return written;
 }
 
 } // namespace BSLab

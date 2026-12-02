@@ -50,7 +50,10 @@ $Sources = @(
     (Join-Path $NativeSrcDir "UnisocEngine.cpp"),
     (Join-Path $NativeSrcDir "KirinRescueEngine.cpp"),
     (Join-Path $NativeSrcDir "HuaweiPcuiEngine.cpp"),
-    (Join-Path $NativeSrcDir "HuaweiFastboot.cpp")
+    (Join-Path $NativeSrcDir "HuaweiFastboot.cpp"),
+    (Join-Path $NativeSrcDir "PartitionDoctorEngine.cpp"),
+    (Join-Path $NativeSrcDir "QcDiagQcnEngine.cpp"),
+    (Join-Path $NativeSrcDir "UniversalUnpackerEngine.cpp")
 )
 
 foreach ($src in $Sources) {

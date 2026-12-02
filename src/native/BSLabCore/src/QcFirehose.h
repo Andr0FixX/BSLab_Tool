@@ -14,6 +14,11 @@ enum class QcStorageType {
     UFS
 };
 
+// Cooperative abort flag for long-running Firehose transfers (read/flash).
+void QcRequestAbort();
+bool QcAbortRequested();
+void QcClearAbort();
+
 class QcFirehose {
 public:
     QcFirehose(BSLab_LogCallback log_cb = nullptr);
@@ -26,6 +31,18 @@ public:
     bool ReadGPT(
         WinSerialPort& port,
         std::vector<GptPartition>& out_partitions,
+        int physical_partition_lun = 0
+    );
+
+    // Read a raw sector range from the device into a local file (Firehose <read> + raw stream).
+    // Returns true only when every requested byte was received and written.
+    bool ReadPartition(
+        WinSerialPort& port,
+        const std::string& partition_name,
+        uint64_t start_sector,
+        uint64_t sector_count,
+        const std::wstring& out_path,
+        BSLab_ProgressCallback progress_cb = nullptr,
         int physical_partition_lun = 0
     );
 

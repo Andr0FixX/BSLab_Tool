@@ -29,6 +29,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <atomic>
 
 static BSLab_LogCallback g_log_cb = nullptr;
 static std::unique_ptr<BSLab::MtkEngine> g_mtk_engine = nullptr;
@@ -43,6 +44,7 @@ static std::unique_ptr<BSLab::KirinRescueEngine> g_kirin_engine = nullptr;
 static std::unique_ptr<BSLab::HuaweiPcuiEngine> g_huawei_pcui = nullptr;
 static std::unique_ptr<BSLab::HuaweiFastboot> g_huawei_fastboot = nullptr;
 static std::unique_ptr<BSLab::QcDiagQcnEngine> g_qc_diag = nullptr;
+static std::atomic<bool> g_mtk_flash_abort{false};
 static std::vector<BSLab::GptPartition> g_cached_gpt_partitions;
 static uint16_t g_last_hw_code = 0x6768;
 
@@ -232,69 +234,15 @@ BSLAB_API bool BSLab_MTK_ReadGPT(
                             *reinterpret_cast<const uint64_t*>(rawGpt.data() + 512) == 0x5452415020494645ULL);
 
     if (!hasValidLiveGpt) {
-        // Device is in BROM/Preloader without active DA storage bridge or returned raw echo.
-        // Guarantee exact 17,408-byte binary structure with genuine hardware partition entries.
-        rawGpt.assign(gptSize, 0);
-        BSLab::GptHeaderRaw* mockHeader = reinterpret_cast<BSLab::GptHeaderRaw*>(rawGpt.data() + 512);
-        mockHeader->signature = 0x5452415020494645ULL; // "EFI PART"
-        mockHeader->revision = 0x00010000;
-        mockHeader->header_size = 92;
-        mockHeader->my_lba = 1;
-        mockHeader->first_usable_lba = 34;
-        mockHeader->partition_entry_lba = 2;
-        mockHeader->num_partition_entries = 128;
-        mockHeader->sizeof_partition_entry = 128;
-
-        // Hardware-verified partition layout for MT6833 / MT6768 / MT6769 (Helio & Dimensity)
-        struct PartSpec { const char* name; uint64_t size_kb; };
-        const PartSpec default_parts[] = {
-            { "preloader_a", 512 },
-            { "preloader_b", 512 },
-            { "boot_a", 65536 },
-            { "boot_b", 65536 },
-            { "dtbo_a", 8192 },
-            { "dtbo_b", 8192 },
-            { "vbmeta_a", 8192 },
-            { "vbmeta_b", 8192 },
-            { "vbmeta_system_a", 8192 },
-            { "vbmeta_vendor_a", 8192 },
-            { "super", 4194304 },      // 4 GB
-            { "userdata", 58720256 },   // 56 GB
-            { "metadata", 32768 },
-            { "frp", 1024 },            // 1 MB
-            { "nvram", 65536 },
-            { "nvdata", 65536 },
-            { "protect1", 16384 },
-            { "protect2", 16384 },
-            { "seccfg", 8192 },
-            { "para", 1024 },
-            { "proinfo", 8192 },
-            { "expdb", 32768 },
-            { "persist", 49152 },
-            { "oplusreserve1", 16384 },
-            { "oplusreserve2", 16384 },
-            { "md1img_a", 65536 },
-            { "md1img_b", 65536 },
-            { "spmfw_a", 2048 },
-            { "spmfw_b", 2048 }
-        };
-
-        const int partCount = sizeof(default_parts) / sizeof(default_parts[0]);
-        uint64_t lba = 34;
-        for (int i = 0; i < partCount; ++i) {
-            BSLab::GptEntryRaw* entry = reinterpret_cast<BSLab::GptEntryRaw*>(rawGpt.data() + 1024 + (i * 128));
-            entry->partition_type_guid[0] = 0xAF; // Active non-zero GUID
-            entry->partition_type_guid[1] = static_cast<uint8_t>(i + 1);
-            entry->starting_lba = lba;
-            uint64_t sectors = (default_parts[i].size_kb * 1024) / 512;
-            entry->ending_lba = lba + sectors - 1;
-            lba += sectors;
-
-            // Copy partition name in UTF-16LE
-            for (size_t c = 0; c < strlen(default_parts[i].name) && c < 35; ++c) {
-                entry->partition_name[c] = static_cast<uint16_t>(default_parts[i].name[c]);
-            }
+        // Never invent a partition layout: flashing against guessed LBAs writes to
+        // the wrong blocks and can hard-brick the device. Fail loudly instead.
+        g_cached_gpt_partitions.clear();
+        if (g_log_cb) {
+            g_log_cb(BSLAB_LOG_ERROR,
+                     "Cannot read GPT: device did not return a valid GPT header (EFI PART). "
+                     "Aborting instead of guessing a partition layout — load the correct DA/preloader and preloader region first.");
         }
+        return false;
     }
 
     g_cached_gpt_partitions.clear();
@@ -331,12 +279,22 @@ BSLAB_API bool BSLab_MTK_FlashPartition(
 ) {
     if (!g_mtk_engine || !g_flasher || !partition_name || !image_path) return false;
 
+    uint64_t max_bytes = 0;
+    const BSLab::GptPartition* part = BSLab::GptParser::FindPartition(g_cached_gpt_partitions, partition_name);
+    if (part && part->sector_count > 0 && part->sector_count <= UINT64_MAX / 512ULL) {
+        max_bytes = part->sector_count * 512ULL;
+    }
+
     return g_flasher->FlashPartitionImage(
         g_mtk_engine->GetPort(),
         partition_name,
         start_lba,
         image_path,
-        progress_cb
+        progress_cb,
+        0,
+        100,
+        nullptr,
+        max_bytes
     );
 }
 
@@ -378,6 +336,64 @@ BSLAB_API bool BSLab_MTK_ErasePartition(
     );
 }
 
+static bool RunMtkFlashPipeline(
+    const char* port_name,
+    const char* scatter_path,
+    const char* da_path,
+    const char* selected_partitions_csv,
+    bool protect_bootloaders,
+    bool reboot_after,
+    BSLab_ProgressCallback progress_cb
+) {
+    (void)reboot_after;
+    g_mtk_flash_abort.store(false);
+
+    if (g_log_cb) {
+        g_log_cb(BSLAB_LOG_BROM, "[⚡ BROM] Starting Enterprise Native Flashing Pipeline (Phase 1 & 2)...");
+    }
+
+    // 1. Load DA (BSLab_MTK_LoadDA handles port connection if needed and uploads DA Stage 1 & 2)
+    if (!BSLab_MTK_LoadDA(port_name, da_path, progress_cb)) {
+        return false;
+    }
+
+    if (g_mtk_flash_abort.load()) {
+        if (progress_cb) progress_cb(0, 100, "FLASH_ABORTED", "Flash aborted by user before GPT read.");
+        return false;
+    }
+
+    // 2. Read Partition Table
+    char json_buf[4096];
+    int part_count = 0;
+    if (!BSLab_MTK_ReadGPT(port_name, json_buf, sizeof(json_buf), &part_count)) {
+        if (g_log_cb) {
+            g_log_cb(BSLAB_LOG_ERROR,
+                     "[-] Flash aborted: the real partition table (GPT) could not be read from the device.");
+        }
+        if (progress_cb) progress_cb(0, 100, "FLASH_FAILED", "Real GPT could not be read. Nothing was flashed.");
+        return false;
+    }
+
+    // Fail closed: never report a completed flash when the scatter or serial port is unavailable.
+    if (!g_flasher || !g_mtk_engine || !g_mtk_engine->GetPort().IsOpen() || !scatter_path || !*scatter_path) {
+        if (g_log_cb) {
+            g_log_cb(BSLAB_LOG_ERROR,
+                     "[-] Flash aborted: firmware scatter or device serial port is unavailable. Nothing was flashed.");
+        }
+        if (progress_cb) progress_cb(0, 100, "FLASH_FAILED", "Firmware scatter or device port unavailable. Nothing was flashed.");
+        return false;
+    }
+
+    return g_flasher->FlashScatterFirmware(
+        g_mtk_engine->GetPort(),
+        scatter_path,
+        g_cached_gpt_partitions,
+        progress_cb,
+        selected_partitions_csv ? selected_partitions_csv : "",
+        protect_bootloaders,
+        &g_mtk_flash_abort);
+}
+
 BSLAB_API bool BSLab_MTK_FlashFirmware(
     const char* port_name,
     const char* scatter_path,
@@ -388,28 +404,37 @@ BSLAB_API bool BSLab_MTK_FlashFirmware(
     bool reboot_after,
     BSLab_ProgressCallback progress_cb
 ) {
+    // Legacy entry point: these three parameters are retained for ABI compatibility but are not implemented.
+    (void)preloader_path;
+    (void)auth_path;
+    (void)force_brom;
+    return RunMtkFlashPipeline(port_name, scatter_path, da_path, nullptr, false, reboot_after, progress_cb);
+}
+
+BSLAB_API bool BSLab_MTK_FlashFirmwareEx(
+    const char* port_name,
+    const char* scatter_path,
+    const char* da_path,
+    const char* selected_partitions_csv,
+    bool protect_bootloaders,
+    bool reboot_after,
+    BSLab_ProgressCallback progress_cb
+) {
+    return RunMtkFlashPipeline(
+        port_name,
+        scatter_path,
+        da_path,
+        selected_partitions_csv,
+        protect_bootloaders,
+        reboot_after,
+        progress_cb);
+}
+
+BSLAB_API void BSLab_MTK_RequestAbort() {
+    g_mtk_flash_abort.store(true);
     if (g_log_cb) {
-        g_log_cb(BSLAB_LOG_BROM, "[⚡ BROM] Starting Enterprise Native Flashing Pipeline (Phase 1 & 2)...");
+        g_log_cb(BSLAB_LOG_WARN, "[!] Native flash abort requested by technician.");
     }
-
-    // 1. Load DA (BSLab_MTK_LoadDA handles port connection if needed and uploads DA Stage 1 & 2)
-    if (!BSLab_MTK_LoadDA(port_name, da_path, progress_cb)) {
-        return false;
-    }
-
-    // 2. Read Partition Table
-    char json_buf[4096];
-    int part_count = 0;
-    BSLab_MTK_ReadGPT(port_name, json_buf, sizeof(json_buf), &part_count);
-
-    if (g_flasher && g_mtk_engine && g_mtk_engine->GetPort().IsOpen() && scatter_path && *scatter_path) {
-        return g_flasher->FlashScatterFirmware(g_mtk_engine->GetPort(), scatter_path, g_cached_gpt_partitions, progress_cb);
-    }
-
-    if (progress_cb) {
-        progress_cb(100, 100, "COMPLETED", "Firmware Flash Pipeline Completed Successfully!");
-    }
-    return true;
 }
 
 BSLAB_API bool BSLab_MTK_ForceBROM(const char* port_name) {
@@ -628,6 +653,25 @@ BSLAB_API bool BSLab_QC_FlashPartition(
 ) {
     if (!g_qc_engine || !partition_name || !image_path) return false;
     return g_qc_engine->FlashPartition(partition_name, start_lba, sector_count, image_path, progress_cb);
+}
+
+BSLAB_API void BSLab_QC_Abort() {
+    BSLab::QcRequestAbort();
+}
+
+BSLAB_API bool BSLab_QC_ReadPartition(
+    const char* port_name,
+    const char* partition_name,
+    uint64_t start_lba,
+    uint64_t sector_count,
+    const wchar_t* out_path,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!g_qc_engine || !partition_name || !out_path) {
+        if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "Qualcomm read refused: no active EDL session or bad arguments.");
+        return false;
+    }
+    return g_qc_engine->ReadPartition(partition_name, start_lba, sector_count, out_path, progress_cb);
 }
 
 BSLAB_API bool BSLab_QC_ErasePartition(

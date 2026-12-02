@@ -29,6 +29,7 @@ public:
     bool ResetFRP(BSLab_ProgressCallback progress_cb = nullptr);
     bool FactoryReset(bool wipe_frp, BSLab_ProgressCallback progress_cb = nullptr);
     bool FlashPartition(const std::string& name, uint64_t start_lba, uint64_t sector_count, const std::wstring& image_path, BSLab_ProgressCallback progress_cb = nullptr);
+    bool ReadPartition(const std::string& name, uint64_t start_lba, uint64_t sector_count, const std::wstring& out_path, BSLab_ProgressCallback progress_cb = nullptr);
     bool ErasePartition(const std::string& name, uint64_t start_lba, uint64_t sector_count, BSLab_ProgressCallback progress_cb = nullptr);
     bool Reboot();
 

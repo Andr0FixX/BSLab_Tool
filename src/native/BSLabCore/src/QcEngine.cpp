@@ -44,7 +44,9 @@ bool QcEngine::ConnectAndBootFirehose(
 
     // 3. Configure Firehose Storage Mode
     if (!m_firehose.Configure(m_port, QcStorageType::EMMC)) {
-        Log(BSLAB_LOG_WARN, "Notice: Storage configure completed with defaults.");
+        Log(BSLAB_LOG_ERROR, "[-] Firehose storage configuration failed; aborting EDL session.");
+        m_port.Close();
+        return false;
     }
 
     Log(BSLAB_LOG_SUCCESS, "[+] Qualcomm Snapdragon Engine Ready! Storage & Partition Doctor Active.");
@@ -81,6 +83,16 @@ bool QcEngine::FlashPartition(
     BSLab_ProgressCallback progress_cb
 ) {
     return m_firehose.FlashPartition(m_port, name, start_lba, sector_count, image_path, progress_cb);
+}
+
+bool QcEngine::ReadPartition(
+    const std::string& name,
+    uint64_t start_lba,
+    uint64_t sector_count,
+    const std::wstring& out_path,
+    BSLab_ProgressCallback progress_cb
+) {
+    return m_firehose.ReadPartition(m_port, name, start_lba, sector_count, out_path, progress_cb);
 }
 
 bool QcEngine::ErasePartition(

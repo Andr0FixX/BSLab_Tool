@@ -118,6 +118,8 @@ BSLAB_API bool BSLab_MTK_ErasePartition(
     BSLab_ProgressCallback progress_cb
 );
 
+// Legacy entry point. preloader_path, auth_path and force_brom are retained for ABI
+// compatibility but are not implemented; use BSLab_MTK_FlashFirmwareEx for new callers.
 BSLAB_API bool BSLab_MTK_FlashFirmware(
     const char* port_name,
     const char* scatter_path,
@@ -128,6 +130,23 @@ BSLAB_API bool BSLab_MTK_FlashFirmware(
     bool reboot_after,
     BSLab_ProgressCallback progress_cb
 );
+
+// Flash only the selected scatter entries. selected_partitions_csv is a comma-separated
+// allow-list; null/empty means all entries. protect_bootloaders skips preloader/
+// bootloader/xbl families even when they appear in the list. Returns false unless every
+// requested partition was written and acknowledged by the device.
+BSLAB_API bool BSLab_MTK_FlashFirmwareEx(
+    const char* port_name,
+    const char* scatter_path,
+    const char* da_path,
+    const char* selected_partitions_csv,
+    bool protect_bootloaders,
+    bool reboot_after,
+    BSLab_ProgressCallback progress_cb
+);
+
+// Requests the active native MTK flash loop to stop at the next chunk/partition boundary.
+BSLAB_API void BSLab_MTK_RequestAbort();
 
 /**
  * One-Click Service Operations
@@ -212,6 +231,26 @@ BSLAB_API bool BSLab_QC_ReadGPT(
     char* out_json_buffer,
     int max_buffer_len,
     int* out_partition_count
+);
+
+/**
+ * Requests cancellation of the running Qualcomm Firehose read.
+ */
+BSLAB_API void BSLab_QC_Abort();
+
+/**
+ * Reads a raw sector range from a Qualcomm partition into a local file (Firehose <read>).
+ * Returns true only when every requested byte was received and written to disk.
+ *
+ * BSLab_QC_ReadPartition(port, name, start_sector, sector_count, out_path, cb)
+ */
+BSLAB_API bool BSLab_QC_ReadPartition(
+    const char* port_name,
+    const char* partition_name,
+    uint64_t start_lba,
+    uint64_t sector_count,
+    const wchar_t* out_path,
+    BSLab_ProgressCallback progress_cb
 );
 
 /**
