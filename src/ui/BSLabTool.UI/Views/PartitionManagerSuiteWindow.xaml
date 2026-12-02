@@ -122,13 +122,19 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Target Chipset Mode Badge -->
-                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#101D38" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="20" Padding="12,4">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Ellipse Width="8" Height="8" Fill="#00FFA3" Margin="0,0,6,0"/>
-                            <TextBlock x:Name="TxtTargetMode" Text="CONNECTED MODE: AUTO-DETECT (EDL 9008 / BROM / FASTBOOT)" FontSize="10" FontWeight="Bold" Foreground="#00F0FF" FontFamily="JetBrains Mono, Consolas"/>
-                        </StackPanel>
-                    </Border>
+                    <!-- Live Device Connection Controls -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="Platform" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="CmbPlatform" Width="132" Height="26" Background="#111B30" Foreground="#F8FAFC" BorderBrush="#334155" FontSize="10" VerticalContentAlignment="Center">
+                            <ComboBoxItem IsSelected="True">MediaTek BROM</ComboBoxItem>
+                            <ComboBoxItem>Qualcomm EDL</ComboBoxItem>
+                        </ComboBox>
+                        <TextBlock Text="Port" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" Margin="12,0,6,0"/>
+                        <ComboBox x:Name="CmbPort" Width="92" Height="26" IsEditable="True" Background="#111B30" Foreground="#F8FAFC" BorderBrush="#334155" FontSize="10" VerticalContentAlignment="Center"/>
+                        <Button Click="OnRefreshPortsClicked" Content="⟳" Width="26" Height="26" Margin="4,0,0,0" Background="#111B30" Foreground="#00F0FF" BorderThickness="0" FontSize="12" Cursor="Hand" ToolTip="Refresh COM ports"/>
+                        <Button Click="OnBrowseLoaderClicked" Content="Loader…" Height="26" Padding="8,0" Margin="8,0,0,0" Background="#111B30" Foreground="#F8FAFC" FontSize="10" Cursor="Hand" ToolTip="Select Download Agent (MediaTek .bin/.da) or Firehose programmer (Qualcomm .mbn/.elf)"/>
+                        <TextBlock x:Name="TxtLoaderName" Text="no loader" FontSize="9" Foreground="#64748B" VerticalAlignment="Center" Margin="6,0,0,0" MaxWidth="110" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
 
                     <!-- Window Control Buttons -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -142,6 +148,7 @@
             <Border Grid.Row="1" Background="#060B16" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="16,12">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
@@ -232,6 +239,31 @@
                             <Button Click="OnSelectAllClicked" Content="Select All" Style="{StaticResource CyberButton}" Padding="8,4" FontSize="10" Margin="0,0,6,0"/>
                             <Button Click="OnClearSelectionClicked" Content="Clear" Style="{StaticResource CyberButton}" Padding="8,4" FontSize="10"/>
                         </StackPanel>
+                    </Grid>
+
+                    <!-- Row 3: Service operations (native, evidence-checked) -->
+                    <Grid Grid.Row="2" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Service:" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Button Click="OnResetFrpClicked" Style="{StaticResource CyberButton}" Padding="10,4" FontSize="10" Margin="0,0,6,0" ToolTip="Erase the FRP partition through the loaded DA / Firehose programmer">
+                                <TextBlock Text="RESET FRP"/>
+                            </Button>
+                            <Button Click="OnFactoryResetClicked" Style="{StaticResource CyberButton}" Padding="10,4" FontSize="10" Margin="0,0,6,0" ToolTip="Wipe userdata (and optionally FRP) through the native engine">
+                                <TextBlock Text="FACTORY RESET"/>
+                            </Button>
+                            <Button Click="OnAbortClicked" Style="{StaticResource CyberButton}" Padding="10,4" FontSize="10" ToolTip="Request abort from the native engine">
+                                <TextBlock Text="ABORT"/>
+                            </Button>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1" Text="Service ops run through the native engine; completion is logged with the device's own read-back where available."
+                                   FontSize="9" Foreground="#64748B" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                   FontFamily="JetBrains Mono, Consolas"/>
                     </Grid>
                 </Grid>
             </Border>
