@@ -4,8 +4,61 @@
 #include <sstream>
 #include <iomanip>
 #include <chrono>
+#include <set>
+#include <algorithm>
+#include <cctype>
+#include <vector>
 
 namespace BSLab {
+
+namespace {
+
+constexpr size_t kStreamChunkSize = 131072; // 128 KB
+
+std::string TrimCopy(const std::string& value) {
+    size_t begin = 0;
+    while (begin < value.size() && std::isspace(static_cast<unsigned char>(value[begin]))) ++begin;
+    size_t end = value.size();
+    while (end > begin && std::isspace(static_cast<unsigned char>(value[end - 1]))) --end;
+    return value.substr(begin, end - begin);
+}
+
+std::string NormalizePartitionName(const std::string& value) {
+    std::string name = TrimCopy(value);
+    std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    if (name.size() > 2) {
+        const std::string suffix = name.substr(name.size() - 2);
+        if (suffix == "_a" || suffix == "_b" || suffix == "_x") {
+            name.resize(name.size() - 2);
+        }
+    }
+    return name;
+}
+
+bool IsProtectedBootloaderName(const std::string& value) {
+    const std::string name = NormalizePartitionName(value);
+    return name == "preloader" || name == "bootloader" || name == "xbl" || name == "xbl_config";
+}
+
+std::set<std::string> ParseSelectedPartitions(const std::string& csv) {
+    std::set<std::string> selected;
+    std::stringstream ss(csv);
+    std::string item;
+    while (std::getline(ss, item, ',')) {
+        item = NormalizePartitionName(item);
+        if (!item.empty()) selected.insert(item);
+    }
+    return selected;
+}
+
+bool MatchesSelectedPartition(const std::set<std::string>& selected, const std::string& partitionName) {
+    if (selected.empty()) return true;
+    return selected.find(NormalizePartitionName(partitionName)) != selected.end();
+}
+
+} // namespace
 
 #pragma pack(push, 1)
 struct AndroidSparseHeader {
@@ -56,7 +109,9 @@ bool MtkStreamFlasher::FlashPartitionImage(
     const std::wstring& image_file_path,
     BSLab_ProgressCallback progress_cb,
     int base_overall_pct,
-    int overall_weight
+    int overall_weight,
+    const std::atomic<bool>* abort_flag,
+    uint64_t max_bytes
 ) {
     Log(BSLAB_LOG_BROM, "[⚡ FLASH] Opening file for Zero-Copy Memory Mapped Streaming: " + partition_name);
 
@@ -89,6 +144,12 @@ bool MtkStreamFlasher::FlashPartitionImage(
         return true;
     }
 
+    if (max_bytes != 0 && totalBytes > max_bytes) {
+        CloseHandle(hFile);
+        Log(BSLAB_LOG_ERROR, "[-] Image for '" + partition_name + "' is larger than its GPT partition. Refusing to overwrite adjacent blocks.");
+        return false;
+    }
+
     // 2. Create Win32 File Mapping Kernel Object
     HANDLE hMapping = CreateFileMappingW(hFile, NULL, PAGE_READONLY, 0, 0, NULL);
     if (!hMapping) {
@@ -112,7 +173,7 @@ bool MtkStreamFlasher::FlashPartitionImage(
     if (totalBytes >= sizeof(AndroidSparseHeader) &&
         *reinterpret_cast<const uint32_t*>(pMappedData) == 0xED26FF3A) {
         Log(BSLAB_LOG_INFO, "[*] Partition '" + partition_name + "' detected as Android Sparse Image (0xED26FF3A). Engaging Zero-Memory Chunk Streamer...");
-        bool sparseOk = FlashSparseImage(port, partition_name, start_lba, pMappedData, totalBytes, progress_cb, base_overall_pct, overall_weight);
+        bool sparseOk = FlashSparseImage(port, partition_name, start_lba, pMappedData, totalBytes, progress_cb, base_overall_pct, overall_weight, abort_flag, max_bytes);
         UnmapViewOfFile(pMappedData);
         CloseHandle(hMapping);
         CloseHandle(hFile);
@@ -141,6 +202,14 @@ bool MtkStreamFlasher::FlashPartitionImage(
     auto startTime = std::chrono::steady_clock::now();
 
     while (sentBytes < totalBytes) {
+        if (abort_flag && abort_flag->load()) {
+            Log(BSLAB_LOG_WARN, "[!] Flash abort requested while streaming '" + partition_name + "'.");
+            UnmapViewOfFile(pMappedData);
+            CloseHandle(hMapping);
+            CloseHandle(hFile);
+            return false;
+        }
+
         size_t toWrite = static_cast<size_t>(std::min(static_cast<uint64_t>(chunkSize), totalBytes - sentBytes));
 
         // Directly transmit from mapped physical memory pointer (Zero Copy!)
@@ -168,12 +237,38 @@ bool MtkStreamFlasher::FlashPartitionImage(
         }
     }
 
-    // 6. Cleanup Win32 Handles
+    // 6. Await DA write-completion status ACK (verifies the storage controller accepted the data)
+    bool writeOk = ReadDaWriteStatus(port, partition_name);
+
+    // 7. Cleanup Win32 Handles
     UnmapViewOfFile(pMappedData);
     CloseHandle(hMapping);
     CloseHandle(hFile);
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] Flashed " + partition_name + " successfully (" + GptParser::FormatSize(totalBytes) + ")!");
+    if (!writeOk) return false;
+
+    Log(BSLAB_LOG_SUCCESS, "[✓] Flashed " + partition_name + " successfully (" + GptParser::FormatSize(totalBytes) + ") - DA status verified!");
+    return true;
+}
+
+bool MtkStreamFlasher::ReadDaWriteStatus(WinSerialPort& port, const std::string& partition_name) {
+    std::vector<uint8_t> ack;
+    size_t got = port.Read(ack, 2, 3000);
+
+    if (got != 2) {
+        Log(BSLAB_LOG_ERROR, "[\u2717] " + partition_name + ": no DA write status ACK within timeout - write is unverified and must not be reported as success.");
+        return false;
+    }
+
+    if (ack[0] != 0 || ack[1] != 0) {
+        std::stringstream ss;
+        ss << "[\u2717] " << partition_name << ": DA write status rejected (0x" << std::hex << std::uppercase
+           << static_cast<int>(ack[0]) << " 0x" << static_cast<int>(ack[1]) << std::dec << ").";
+        Log(BSLAB_LOG_ERROR, ss.str());
+        return false;
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[\u2713] " + partition_name + ": DA write status ACK OK (0x00 0x00).");
     return true;
 }
 
@@ -279,29 +374,70 @@ bool MtkStreamFlasher::FlashSparseImage(
     uint64_t totalBytes,
     BSLab_ProgressCallback progress_cb,
     int base_overall_pct,
-    int overall_weight
+    int overall_weight,
+    const std::atomic<bool>* abort_flag,
+    uint64_t max_bytes
 ) {
+    if (totalBytes < sizeof(AndroidSparseHeader)) return false;
+
     const AndroidSparseHeader* sHdr = reinterpret_cast<const AndroidSparseHeader*>(pData);
     if (sHdr->magic != 0xED26FF3A || sHdr->blk_sz == 0) return false;
+    if (sHdr->file_hdr_sz < sizeof(AndroidSparseHeader) ||
+        sHdr->chunk_hdr_sz < sizeof(AndroidChunkHeader) ||
+        static_cast<uint64_t>(sHdr->file_hdr_sz) > totalBytes) {
+        Log(BSLAB_LOG_ERROR, "[-] Invalid Android Sparse header sizes for '" + partition_name + "'.");
+        return false;
+    }
 
-    uint32_t blk_sz = sHdr->blk_sz;
+    const uint64_t blk_sz = sHdr->blk_sz;
+    if (max_bytes != 0 && sHdr->total_blks > max_bytes / blk_sz) {
+        Log(BSLAB_LOG_ERROR, "[-] Sparse image for '" + partition_name + "' expands beyond its GPT partition.");
+        return false;
+    }
+
     uint64_t cur_lba = start_lba;
-    uint64_t totalBlocks = sHdr->total_blks;
+    const uint64_t totalBlocks = sHdr->total_blks;
     uint64_t processedBlocks = 0;
     const uint8_t* ptr = pData + sHdr->file_hdr_sz;
     const uint8_t* endPtr = pData + totalBytes;
 
     auto startTime = std::chrono::steady_clock::now();
 
-    for (uint32_t c = 0; c < sHdr->total_chunks && ptr + sHdr->chunk_hdr_sz <= endPtr; ++c) {
+    for (uint32_t c = 0; c < sHdr->total_chunks; ++c) {
+        if (abort_flag && abort_flag->load()) {
+            Log(BSLAB_LOG_WARN, "[!] Flash abort requested while streaming sparse partition '" + partition_name + "'.");
+            return false;
+        }
+
+        if (ptr > endPtr || static_cast<uint64_t>(endPtr - ptr) < sHdr->chunk_hdr_sz) {
+            Log(BSLAB_LOG_ERROR, "[-] Truncated sparse chunk header in '" + partition_name + "'.");
+            return false;
+        }
+
         const AndroidChunkHeader* cHdr = reinterpret_cast<const AndroidChunkHeader*>(ptr);
-        uint32_t chunk_blocks = cHdr->chunk_sz;
-        uint64_t chunk_bytes = static_cast<uint64_t>(chunk_blocks) * blk_sz;
+        const uint32_t chunk_blocks = cHdr->chunk_sz;
+        const uint64_t chunk_bytes = static_cast<uint64_t>(chunk_blocks) * blk_sz;
+
+        // Every chunk must fit inside the mapped image and inside the declared block budget.
+        if (static_cast<uint64_t>(cHdr->total_sz) < sHdr->chunk_hdr_sz ||
+            static_cast<uint64_t>(cHdr->total_sz) > static_cast<uint64_t>(endPtr - ptr)) {
+            Log(BSLAB_LOG_ERROR, "[-] Corrupt sparse chunk bounds in '" + partition_name + "'.");
+            return false;
+        }
+
+        if (processedBlocks > totalBlocks || chunk_blocks > totalBlocks - processedBlocks) {
+            Log(BSLAB_LOG_ERROR, "[-] Sparse chunk block count exceeds the declared total in '" + partition_name + "'.");
+            return false;
+        }
 
         if (cHdr->chunk_type == 0xCAC1) { // CHUNK_TYPE_RAW
             const uint8_t* rawData = ptr + sHdr->chunk_hdr_sz;
-            uint64_t rawDataLen = cHdr->total_sz - sHdr->chunk_hdr_sz;
-            size_t toWrite = static_cast<size_t>(std::min(rawDataLen, chunk_bytes));
+            uint64_t rawDataLen = static_cast<uint64_t>(cHdr->total_sz) - sHdr->chunk_hdr_sz;
+            if (rawDataLen != chunk_bytes) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse RAW chunk payload does not match its declared block range in '" + partition_name + "'.");
+                return false;
+            }
+            size_t toWrite = static_cast<size_t>(rawDataLen);
 
             // Write chunk to DA
             uint8_t write_hdr[17];
@@ -313,20 +449,84 @@ bool MtkStreamFlasher::FlashSparseImage(
 
             if (port.Write(write_hdr, 17) != 17) return false;
 
-            const size_t chunkSize = 131072; // 128KB chunks
             size_t sent = 0;
             while (sent < toWrite) {
-                size_t step = std::min(chunkSize, toWrite - sent);
+                size_t step = std::min(kStreamChunkSize, toWrite - sent);
                 if (port.Write(rawData + sent, step) != step) return false;
                 sent += step;
             }
 
+            // Await DA write-completion status ACK for this raw chunk
+            if (!ReadDaWriteStatus(port, partition_name)) return false;
+
             cur_lba += (toWrite / 512);
         } else if (cHdr->chunk_type == 0xCAC3) { // CHUNK_TYPE_DONT_CARE
+            if (static_cast<uint64_t>(cHdr->total_sz) != sHdr->chunk_hdr_sz) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse DONT_CARE chunk must not contain payload bytes in '" + partition_name + "'.");
+                return false;
+            }
             // Advance target LBA without transmitting any USB bytes!
             cur_lba += (chunk_bytes / 512);
         } else if (cHdr->chunk_type == 0xCAC2) { // CHUNK_TYPE_FILL
+            // Payload is a 4-byte value repeated across the whole chunk. A skipped FILL
+            // chunk leaves old flash data behind, so write it explicitly and verify ACK.
+            if (static_cast<uint64_t>(cHdr->total_sz) != static_cast<uint64_t>(sHdr->chunk_hdr_sz) + 4) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse FILL chunk must contain exactly its 4-byte pattern in '" + partition_name + "'.");
+                return false;
+            }
+
+            if (chunk_bytes == 0) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse FILL chunk declares zero blocks in '" + partition_name + "'.");
+                return false;
+            }
+
+            const uint8_t* fillPtr = ptr + sHdr->chunk_hdr_sz;
+            const uint32_t fillValue = static_cast<uint32_t>(fillPtr[0]) |
+                                       (static_cast<uint32_t>(fillPtr[1]) << 8) |
+                                       (static_cast<uint32_t>(fillPtr[2]) << 16) |
+                                       (static_cast<uint32_t>(fillPtr[3]) << 24);
+
+            const size_t fillChunkSize = static_cast<size_t>(std::min<uint64_t>(chunk_bytes, kStreamChunkSize));
+            std::vector<uint8_t> fillBuffer(fillChunkSize);
+            for (size_t i = 0; i < fillChunkSize; ++i) {
+                fillBuffer[i] = static_cast<uint8_t>((fillValue >> ((i % 4) * 8)) & 0xFF);
+            }
+
+            uint8_t write_hdr[17];
+            write_hdr[0] = 0xD4; // DA Write Opcode
+            for (int i = 0; i < 8; ++i) {
+                write_hdr[1 + i] = (cur_lba >> ((7 - i) * 8)) & 0xFF;
+                write_hdr[9 + i] = (chunk_bytes >> ((7 - i) * 8)) & 0xFF;
+            }
+
+            if (port.Write(write_hdr, 17) != 17) return false;
+
+            uint64_t sent = 0;
+            while (sent < chunk_bytes) {
+                if (abort_flag && abort_flag->load()) {
+                    Log(BSLAB_LOG_WARN, "[!] Flash abort requested while streaming sparse FILL partition '" + partition_name + "'.");
+                    return false;
+                }
+
+                size_t step = static_cast<size_t>(std::min<uint64_t>(fillBuffer.size(), chunk_bytes - sent));
+                if (port.Write(fillBuffer.data(), step) != step) return false;
+                sent += step;
+            }
+
+            if (!ReadDaWriteStatus(port, partition_name)) return false;
             cur_lba += (chunk_bytes / 512);
+        } else if (cHdr->chunk_type == 0xCAC4) { // CHUNK_TYPE_CRC32
+            if (chunk_blocks != 0 ||
+                static_cast<uint64_t>(cHdr->total_sz) != static_cast<uint64_t>(sHdr->chunk_hdr_sz) + 4) {
+                Log(BSLAB_LOG_ERROR, "[-] Malformed sparse CRC32 metadata chunk in '" + partition_name + "'.");
+                return false;
+            }
+            Log(BSLAB_LOG_WARN, "[!] Sparse CRC32 metadata chunk present in '" + partition_name + "'; checksum is not recomputed by this pipeline.");
+        } else {
+            std::ostringstream typeHex;
+            typeHex << "0x" << std::hex << std::uppercase << cHdr->chunk_type;
+            Log(BSLAB_LOG_ERROR, "[-] Unsupported sparse chunk type " + typeHex.str() + " in '" + partition_name + "'.");
+            return false;
         }
 
         processedBlocks += chunk_blocks;
@@ -346,6 +546,13 @@ bool MtkStreamFlasher::FlashSparseImage(
         }
     }
 
+    if (processedBlocks != totalBlocks) {
+        Log(BSLAB_LOG_ERROR, "[-] Sparse image incomplete for '" + partition_name + "': processed " +
+                             std::to_string(processedBlocks) + " of " + std::to_string(totalBlocks) +
+                             " declared blocks. Refusing to report success.");
+        return false;
+    }
+
     Log(BSLAB_LOG_SUCCESS, "[✓] Android Sparse partition '" + partition_name + "' flashed successfully!");
     return true;
 }
@@ -354,7 +561,10 @@ bool MtkStreamFlasher::FlashScatterFirmware(
     WinSerialPort& port,
     const std::string& scatter_path,
     const std::vector<GptPartition>& partitions,
-    BSLab_ProgressCallback progress_cb
+    BSLab_ProgressCallback progress_cb,
+    const std::string& selected_partitions_csv,
+    bool protect_bootloaders,
+    const std::atomic<bool>* abort_flag
 ) {
     Log(BSLAB_LOG_BROM, "[⚡ SCATTER] Parsing MediaTek Firmware Descriptor: " + scatter_path);
 
@@ -370,7 +580,6 @@ bool MtkStreamFlasher::FlashScatterFirmware(
     struct ScatterEntry {
         std::string part_name;
         std::string file_name;
-        uint64_t linear_addr = 0;
         bool is_download = true;
     };
 
@@ -400,12 +609,6 @@ bool MtkStreamFlasher::FlashScatterFirmware(
                 cur.file_name = line.substr(colon + 1);
                 while (!cur.file_name.empty() && (cur.file_name.front() == ' ' || cur.file_name.front() == '\t')) cur.file_name.erase(0, 1);
             }
-        } else if (line.find("linear_start_addr:") != std::string::npos) {
-            auto colon = line.find(':');
-            if (colon != std::string::npos) {
-                std::string addrStr = line.substr(colon + 1);
-                try { cur.linear_addr = std::stoull(addrStr, nullptr, 16); } catch (...) {}
-            }
         } else if (line.find("is_download:") != std::string::npos) {
             if (line.find("false") != std::string::npos || line.find("NONE") != std::string::npos) {
                 cur.is_download = false;
@@ -417,10 +620,25 @@ bool MtkStreamFlasher::FlashScatterFirmware(
     }
     inFile.close();
 
-    // Filter valid image files present in firmware directory
+    const std::set<std::string> selected = ParseSelectedPartitions(selected_partitions_csv);
+
+    // Filter by the technician's selection, the safe-flash guard, and real files on disk.
     std::vector<std::pair<ScatterEntry, std::wstring>> downloadQueue;
+    size_t skippedUnselected = 0;
+    size_t skippedProtected = 0;
     for (const auto& entry : entries) {
         if (!entry.is_download || entry.file_name.empty() || entry.file_name == "NONE") continue;
+
+        if (protect_bootloaders && IsProtectedBootloaderName(entry.part_name)) {
+            Log(BSLAB_LOG_WARN, "[SAFE FLASH] Skipping protected bootloader partition '" + entry.part_name + "'.");
+            ++skippedProtected;
+            continue;
+        }
+
+        if (!MatchesSelectedPartition(selected, entry.part_name)) {
+            ++skippedUnselected;
+            continue;
+        }
 
         std::filesystem::path fullPath = fwDir / entry.file_name;
         if (std::filesystem::exists(fullPath) && std::filesystem::file_size(fullPath) > 0) {
@@ -429,31 +647,80 @@ bool MtkStreamFlasher::FlashScatterFirmware(
     }
 
     if (downloadQueue.empty()) {
-        Log(BSLAB_LOG_WARN, "No firmware image files located in scatter folder. Using partition map verification.");
-        return true;
+        std::ostringstream details;
+        details << "No flashable partitions remain after filtering. Selected entries not matched: " << skippedUnselected
+                << "; protected bootloaders skipped: " << skippedProtected
+                << "; folder: '" << fwDir.string() << "'.";
+        Log(BSLAB_LOG_ERROR, "[-] " + details.str() + " Nothing was flashed — aborting instead of reporting a false success.");
+        if (progress_cb) {
+            progress_cb(0, 100, "FLASH_FAILED", details.str().c_str());
+        }
+        return false;
     }
 
     Log(BSLAB_LOG_SUCCESS, "[+] Queued " + std::to_string(downloadQueue.size()) + " verified firmware partitions for high-speed streaming.");
 
     size_t total = downloadQueue.size();
     for (size_t i = 0; i < total; ++i) {
+        if (abort_flag && abort_flag->load()) {
+            Log(BSLAB_LOG_WARN, "[!] Flash abort requested before partition " + std::to_string(i + 1) + "/" + std::to_string(total) + ".");
+            if (progress_cb) progress_cb(0, 100, "FLASH_ABORTED", "Flash aborted by user.");
+            return false;
+        }
+
         const auto& item = downloadQueue[i];
         const auto& entry = item.first;
         const auto& imgPath = item.second;
 
-        // Resolve LBA: From GPT map or Scatter Linear Start Address
-        uint64_t target_lba = entry.linear_addr / 512;
+        // Resolve LBA strictly from the live GPT. The scatter's linear_start_addr is only a
+        // build-time hint and is frequently wrong for the actual device: writing there can
+        // land on a completely different partition and hard-brick the phone.
         const GptPartition* gptPart = GptParser::FindPartition(partitions, entry.part_name);
-        if (gptPart) {
-            target_lba = gptPart->start_lba;
+
+        if (!gptPart) {
+            // Narrow, safe name-mismatch mapping: a scatter file that names a partition without
+            // a slot suffix (e.g. "preloader") while the device exposes it as an A/B pair
+            // ("preloader_a" / "preloader_b"). Only the A slot is used, as before.
+            const std::string& name = entry.part_name;
+            const bool hasSlotSuffix = (name.size() > 2 &&
+                                        (name.compare(name.size() - 2, 2, "_a") == 0 ||
+                                         name.compare(name.size() - 2, 2, "_b") == 0 ||
+                                         name.compare(name.size() - 2, 2, "_x") == 0));
+
+            if (!hasSlotSuffix) {
+                const std::string slotA = name + "_a";
+                const GptPartition* slotPart = GptParser::FindPartition(partitions, slotA);
+                if (slotPart) {
+                    gptPart = slotPart;
+                    Log(BSLAB_LOG_WARN, "[!] Scatter partition '" + name + "' is not in the GPT — mapped to A/B slot '" +
+                                        slotA + "' (LBA " + std::to_string(slotPart->start_lba) + ").");
+                }
+            }
+
+            if (!gptPart) {
+                Log(BSLAB_LOG_ERROR, "[-] Partition '" + name +
+                                     "' does not exist in the device GPT. Refusing to flash using the scatter file's guessed address (would write to the wrong blocks).");
+                return false;
+            }
         }
+
+        uint64_t target_lba = gptPart->start_lba;
 
         int base_pct = static_cast<int>((i * 100) / total);
         int weight = static_cast<int>(100 / total);
 
         Log(BSLAB_LOG_INFO, "[*] (" + std::to_string(i + 1) + "/" + std::to_string(total) + ") Streaming '" + entry.part_name + "' (LBA: 0x" + std::to_string(target_lba) + ")...");
 
-        if (!FlashPartitionImage(port, entry.part_name, target_lba, imgPath, progress_cb, base_pct, weight)) {
+        uint64_t partition_bytes = 0;
+        if (gptPart->sector_count > 0) {
+            if (gptPart->sector_count > UINT64_MAX / 512ULL) {
+                Log(BSLAB_LOG_ERROR, "[-] GPT sector count overflow for partition '" + entry.part_name + "'.");
+                return false;
+            }
+            partition_bytes = gptPart->sector_count * 512ULL;
+        }
+
+        if (!FlashPartitionImage(port, entry.part_name, target_lba, imgPath, progress_cb, base_pct, weight, abort_flag, partition_bytes)) {
             Log(BSLAB_LOG_ERROR, "[-] Failed to flash partition: " + entry.part_name);
             return false;
         }

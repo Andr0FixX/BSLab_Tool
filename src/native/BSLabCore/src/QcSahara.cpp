@@ -87,9 +87,12 @@ bool QcSahara::SendDone(WinSerialPort& port) {
             Log(BSLAB_LOG_SUCCESS, "[+] Sahara Image Transfer DONE confirmed by Snapdragon CPU!");
             return true;
         }
+        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Sahara DONE was not confirmed by the device.");
+        return false;
     }
 
-    return true;
+    Log(BSLAB_LOG_WARN, "[UNVERIFIED] Timeout waiting for Sahara DONE_RESP.");
+    return false;
 }
 
 bool QcSahara::UploadProgrammer(
@@ -168,8 +171,8 @@ bool QcSahara::UploadProgrammer(
             transferComplete = true;
         }
         else {
-            Log(BSLAB_LOG_WARN, "Received unexpected Sahara opcode: " + std::to_string(pReq->cmd));
-            break;
+            Log(BSLAB_LOG_ERROR, "Received unexpected Sahara opcode: " + std::to_string(pReq->cmd) + "; aborting programmer upload.");
+            return false;
         }
     }
 

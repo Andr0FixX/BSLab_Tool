@@ -252,7 +252,12 @@ bool MtkServiceEngine::RestoreNVRAM(
                 progress_cb(overall, 0, part_name.c_str(), "Restoring RF/IMEI calibration...");
             }
 
-            if (m_flasher.FlashPartitionImage(port, part_name, part->start_lba, in_path, progress_cb)) {
+            uint64_t max_bytes = 0;
+            if (part->sector_count > 0 && part->sector_count <= UINT64_MAX / 512ULL) {
+                max_bytes = part->sector_count * 512ULL;
+            }
+
+            if (m_flasher.FlashPartitionImage(port, part_name, part->start_lba, in_path, progress_cb, 0, 100, nullptr, max_bytes)) {
                 count++;
             }
         }
