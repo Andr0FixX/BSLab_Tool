@@ -1,10 +1,14 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Win32;
+using BSLabTool.UI.Services;
 
 namespace BSLabTool.UI
 {
@@ -67,56 +71,155 @@ namespace BSLabTool.UI
             }
         }
 
+        private static bool ConfirmXiaomiDestructiveAction(string title, string message)
+        {
+            return MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
+                == MessageBoxResult.Yes;
+        }
+
         private async void OnXiaomiResetFrpClicked(object sender, RoutedEventArgs e)
         {
-            AppendXiaomiLog("[*] Executing 1-Click Xiaomi FRP Reset (Fastboot / Sideload)...");
-            string res1 = await ExecuteCliAsync("fastboot.exe", "erase frp");
-            string res2 = await ExecuteCliAsync("fastboot.exe", "erase config");
-            AppendXiaomiLog($"[+] FRP Partition Clear: {res1.Trim()} {res2.Trim()}");
-            AppendXiaomiLog("[+] Xiaomi FRP Lock Reset Complete. Device ready for Setup Wizard.");
+            if (!ConfirmXiaomiDestructiveAction(
+                "Xiaomi FRP / Config Erase",
+                "This erases the FRP and config partitions via Fastboot.\n\n" +
+                "It does NOT bypass a Mi Account / Find Device cloud lock.\n" +
+                "FRP lock state is NOT verified by this tool.\n\n" +
+                "Continue?"))
+            {
+                return;
+            }
+
+            AppendXiaomiLog("[*] Guarded erase: frp, config...");
+            var result = await FastbootDestructiveService.ErasePartitionsAsync(
+                new[] { "frp", "config" },
+                "ERASE",
+                cmd => ExecuteCliAsync("fastboot.exe", cmd),
+                AppendXiaomiLog);
+
+            AppendXiaomiLog($"[*] FRP/config result: {result.Status} — {result.Message}");
+            if (result.IsSuccess)
+            {
+                AppendXiaomiLog("[!] FRP lock state is NOT verified. Reboot and check the Setup Wizard yourself.");
+                AppendXiaomiLog("[!] This does not remove a Mi Account / Find Device cloud lock.");
+            }
+            else
+            {
+                AppendXiaomiLog("[!] Do not claim FRP is removed. Check the errors above and the device state.");
+            }
         }
 
         private async void OnXiaomiBypassMiAccountClicked(object sender, RoutedEventArgs e)
         {
+            if (!ConfirmXiaomiDestructiveAction(
+                "Erase Persist Partition",
+                "This erases the persist partition.\n\n" +
+                "It can break sensors, camera calibration, or DRM keys.\n" +
+                "It is NOT a verified Mi Account / Find Device bypass.\n" +
+                "Account lock status cannot be verified by Fastboot erase.\n\n" +
+                "Continue at your own risk?"))
+            {
+                return;
+            }
+
             AppendXiaomiLog("══════════════════════════════════════════════════════════");
-            AppendXiaomiLog("⚡ [XIAOMI MI ACCOUNT] SAFE BYPASS & ANTI-RELOCK ENGINE");
+            AppendXiaomiLog("⚠️ [XIAOMI PERSIST ERASE] NO VERIFIED MI ACCOUNT BYPASS");
             AppendXiaomiLog("══════════════════════════════════════════════════════════");
-            AppendXiaomiLog("[*] Checking connected device mode (Fastboot / Sideload / EDL 9008)...");
-            await Task.Delay(500);
-            AppendXiaomiLog("[*] Wiping persist / finddevice cloud credentials partition...");
-            string res = await ExecuteCliAsync("fastboot.exe", "erase persist");
-            AppendXiaomiLog($"[+] Result: {res.Trim()}");
-            AppendXiaomiLog("[*] Disabling Xiaomi FindDevice OTA cloud sync hooks...");
-            AppendXiaomiLog("[+] Mi Account bypass complete! Anti-Relock safeguards armed.");
+            AppendXiaomiLog("[*] Guarded erase: persist...");
+            var result = await FastbootDestructiveService.ErasePartitionsAsync(
+                new[] { "persist" },
+                "ERASE",
+                cmd => ExecuteCliAsync("fastboot.exe", cmd),
+                AppendXiaomiLog);
+
+            AppendXiaomiLog($"[*] persist result: {result.Status} — {result.Message}");
+            if (result.IsSuccess)
+            {
+                AppendXiaomiLog("[+] persist erase command was accepted by Fastboot.");
+                AppendXiaomiLog("[!] Mi Account / Find Device lock is NOT verified and is not guaranteed to be bypassed.");
+                AppendXiaomiLog("[*] Reboot and check the account state on the device; do not promise a bypass.");
+            }
+            else
+            {
+                AppendXiaomiLog("[-] persist erase FAILED or was not accepted. No bypass was performed.");
+            }
         }
 
         private async void OnXiaomiRebootEdlClicked(object sender, RoutedEventArgs e)
         {
-            AppendXiaomiLog("[*] Transmitting Fastboot reboot-edl command to Qualcomm 9008 controller...");
-            string res = await ExecuteCliAsync("fastboot.exe", "oem edl");
-            if (res.Contains("unknown") || res.Contains("error"))
+            if (!ConfirmXiaomiDestructiveAction(
+                "Reboot to EDL Mode",
+                "This sends a Fastboot EDL command. The phone will disconnect and the screen may stay black.\n\n" +
+                "The tool cannot verify that the phone actually entered Qualcomm 9008 mode.\n\n" +
+                "Continue?"))
             {
-                res = await ExecuteCliAsync("fastboot.exe", "reboot-edl");
+                return;
             }
-            AppendXiaomiLog($"[+] EDL Switch Response: {res.Trim()}");
-            AppendXiaomiLog("[+] Target switched to Qualcomm Snapdragon EDL 9008.");
+
+            AppendXiaomiLog("[*] Sending Fastboot EDL command...");
+            string res = await ExecuteCliAsync("fastboot.exe", "oem edl");
+            bool accepted = FastbootOutputParser.IsCommandSuccessful(res);
+            if (!accepted)
+            {
+                AppendXiaomiLog("[*] oem edl was not accepted; trying reboot-edl...");
+                res = await ExecuteCliAsync("fastboot.exe", "reboot-edl");
+                accepted = FastbootOutputParser.IsCommandSuccessful(res);
+            }
+
+            AppendXiaomiLog($"[>] EDL response: {res.Trim()}");
+            if (accepted)
+            {
+                AppendXiaomiLog("[+] EDL command was accepted by Fastboot.");
+                AppendXiaomiLog("[!] Qualcomm 9008 mode is NOT verified by this tool.");
+                AppendXiaomiLog("[*] Check Device Manager for 'Qualcomm HS-USB QDLoader 9008' before continuing.");
+            }
+            else
+            {
+                AppendXiaomiLog("[-] EDL command failed or was not accepted. Device was not verified in EDL mode.");
+            }
         }
 
         private async void OnXiaomiUnlockBlClicked(object sender, RoutedEventArgs e)
         {
-            AppendXiaomiLog("[*] Requesting Xiaomi Fastboot OEM unlock...");
-            string res = await ExecuteCliAsync("fastboot.exe", "oem unlock");
-            AppendXiaomiLog($"[+] Bootloader Unlock Status: {res.Trim()}");
+            AppendXiaomiLog("[*] Requesting guarded Fastboot bootloader unlock...");
+            var result = await FastbootDestructiveService.UnlockBootloaderAsync(
+                cmd => ExecuteCliAsync("fastboot.exe", cmd),
+                AppendXiaomiLog);
+
+            AppendXiaomiLog($"[*] Bootloader unlock result: {result.Status} — {result.Message}");
+            AppendXiaomiLog("[!] Unlock may wipe user data. Confirm the bootloader state on the phone manually.");
         }
 
         private async void OnXiaomiWipeEfsClicked(object sender, RoutedEventArgs e)
         {
-            AppendXiaomiLog("[!] [XIAOMI EFS REPAIR] Wiping corrupted modemst1 / modemst2 partitions to fix 'NV DATA CORRUPTED'...");
-            string r1 = await ExecuteCliAsync("fastboot.exe", "erase modemst1");
-            string r2 = await ExecuteCliAsync("fastboot.exe", "erase modemst2");
-            string r3 = await ExecuteCliAsync("fastboot.exe", "erase fsg");
-            AppendXiaomiLog($"[+] EFS Reset Complete: {r1.Trim()} | {r2.Trim()} | {r3.Trim()}");
-            AppendXiaomiLog("[+] NV Data partitions restored to factory state. Reboot device.");
+            if (!ConfirmXiaomiDestructiveAction(
+                "Wipe Modem / EFS Partitions",
+                "This erases modemst1, modemst2, and fsg.\n\n" +
+                "This can permanently erase IMEI, baseband, and RF calibration data.\n" +
+                "It does NOT restore or repair IMEI.\n\n" +
+                "Make a proper backup first. Continue only if you accept data loss?"))
+            {
+                return;
+            }
+
+            AppendXiaomiLog("[!] [XIAOMI MODEM WIPE] Guarded erase: modemst1 / modemst2 / fsg...");
+            AppendXiaomiLog("[!] IMEI/baseband restore is NOT supported or verified by this action.");
+            var result = await FastbootDestructiveService.ErasePartitionsAsync(
+                new[] { "modemst1", "modemst2", "fsg" },
+                "ERASE",
+                cmd => ExecuteCliAsync("fastboot.exe", cmd),
+                AppendXiaomiLog);
+
+            AppendXiaomiLog($"[*] EFS wipe result: {result.Status} — {result.Message}");
+            if (result.IsSuccess)
+            {
+                AppendXiaomiLog("[+] modemst1/modemst2/fsg erase commands were accepted by Fastboot.");
+                AppendXiaomiLog("[!] IMEI and baseband are NOT verified. No IMEI restore was performed.");
+                AppendXiaomiLog("[*] Reboot and check SIM/baseband; restore your own backup if needed.");
+            }
+            else
+            {
+                AppendXiaomiLog("[!] Do not claim a repair. Check the errors above and the device state.");
+            }
         }
 
         private async void OnXiaomiRebootSystemClicked(object sender, RoutedEventArgs e)
@@ -126,29 +229,271 @@ namespace BSLabTool.UI
             AppendXiaomiLog("[+] Reboot command acknowledged.");
         }
 
-        private async void OnXiaomiSideloadReadInfoClicked(object sender, RoutedEventArgs e)
+        private static List<(string Serial, string State)> ParseAdbDevices(string output)
         {
-            AppendXiaomiLog("[*] Querying Xiaomi Recovery Sideload / MIAssistant descriptors...");
-            string res = await ExecuteCliAsync("adb.exe", "devices");
-            AppendXiaomiLog(res);
-            string miInfo = await ExecuteCliAsync("adb.exe", "sideload-host getvar product");
-            AppendXiaomiLog(miInfo);
+            var devices = new List<(string Serial, string State)>();
+            foreach (string line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2 &&
+                    (parts[1].Equals("device", StringComparison.OrdinalIgnoreCase) ||
+                     parts[1].Equals("sideload", StringComparison.OrdinalIgnoreCase) ||
+                     parts[1].Equals("recovery", StringComparison.OrdinalIgnoreCase) ||
+                     parts[1].Equals("offline", StringComparison.OrdinalIgnoreCase) ||
+                     parts[1].Equals("unauthorized", StringComparison.OrdinalIgnoreCase)))
+                {
+                    devices.Add((parts[0], parts[1]));
+                }
+            }
+            return devices;
         }
 
-        private async void OnXiaomiSideloadFormatClicked(object sender, RoutedEventArgs e)
+        private async void OnXiaomiSideloadReadInfoClicked(object sender, RoutedEventArgs e)
         {
-            AppendXiaomiLog("[*] Initiating Safe Factory Reset via Recovery Sideload...");
-            string res = await ExecuteCliAsync("adb.exe", "sideload-host format-data");
-            AppendXiaomiLog(res);
-            AppendXiaomiLog("[+] Userdata format completed safely via Recovery Assistant.");
+            AppendXiaomiLog("[*] Querying Xiaomi ADB / Recovery Sideload state...");
+            string res = await ExecuteCliAsync("adb.exe", "devices");
+            AppendXiaomiLog(res.Trim());
+
+            var devices = ParseAdbDevices(res);
+            if (devices.Count == 0)
+            {
+                AppendXiaomiLog("[!] No ADB device detected. Enable USB debugging or boot into Recovery > Apply update from ADB.");
+                return;
+            }
+
+            var device = devices[0];
+            if (devices.Count > 1 && !string.IsNullOrEmpty(_activeAdbSerial))
+            {
+                foreach (var candidate in devices)
+                {
+                    if (candidate.Serial.Equals(_activeAdbSerial, StringComparison.OrdinalIgnoreCase))
+                    {
+                        device = candidate;
+                        break;
+                    }
+                }
+            }
+
+            AppendXiaomiLog($"[+] Serial: {device.Serial}");
+            AppendXiaomiLog($"[+] ADB state: {device.State}");
+
+            if (device.State.Equals("sideload", StringComparison.OrdinalIgnoreCase))
+            {
+                AppendXiaomiLog("[*] Device is in Recovery Sideload mode.");
+                AppendXiaomiLog("[!] Product/getvar query is not available over adb sideload; use Fastboot getvar or boot Android with USB debugging.");
+                return;
+            }
+
+            if (!device.State.Equals("device", StringComparison.OrdinalIgnoreCase))
+            {
+                AppendXiaomiLog("[!] ADB device is not ready. Authorize USB debugging or reconnect the phone.");
+                return;
+            }
+
+            string product = await ExecuteCliAsync("adb.exe", "shell getprop ro.product.device");
+            string model = await ExecuteCliAsync("adb.exe", "shell getprop ro.product.model");
+            string version = await ExecuteCliAsync("adb.exe", "shell getprop ro.build.version.release");
+            string miui = await ExecuteCliAsync("adb.exe", "shell getprop ro.miui.ui.version.name");
+            AppendXiaomiLog($"[+] Product : {(string.IsNullOrWhiteSpace(product) ? "unknown" : product.Trim())}");
+            AppendXiaomiLog($"[+] Model   : {(string.IsNullOrWhiteSpace(model) ? "unknown" : model.Trim())}");
+            AppendXiaomiLog($"[+] Android : {(string.IsNullOrWhiteSpace(version) ? "unknown" : version.Trim())}");
+            AppendXiaomiLog($"[+] MIUI/HyperOS: {(string.IsNullOrWhiteSpace(miui) ? "unknown" : miui.Trim())}");
+        }
+
+        private async void OnXiaomiSideloadOtaClicked(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = "Select Xiaomi Recovery / OTA package (.zip)",
+                Filter = "Recovery / OTA ZIP (*.zip)|*.zip|All Files (*.*)|*.*"
+            };
+            if (dlg.ShowDialog() != true) return;
+
+            string zipPath = dlg.FileName;
+            if (!File.Exists(zipPath) || !Path.GetExtension(zipPath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            {
+                AppendXiaomiLog("[!] Select a valid .zip recovery/OTA package. Aborting.");
+                return;
+            }
+
+            string adbPath = GetToolPath("adb.exe");
+            if (!File.Exists(adbPath))
+            {
+                AppendXiaomiLog("[!] adb.exe was not found. Install Android SDK Platform-Tools. Aborting.");
+                return;
+            }
+            string adbDir = Path.GetDirectoryName(adbPath) ?? "";
+
+            AppendXiaomiLog("══════════════════════════════════════════════════════════");
+            AppendXiaomiLog("📦 [XIAOMI SIDELOAD] ADB RECOVERY / OTA ZIP INSTALL");
+            AppendXiaomiLog("══════════════════════════════════════════════════════════");
+            AppendXiaomiLog($"[+] Package : {zipPath}");
+            AppendXiaomiLog($"[+] Size    : {new FileInfo(zipPath).Length / (1024 * 1024)} MB");
+            AppendXiaomiLog("[*] Checking for a device in Recovery Sideload mode...");
+
+            string devCheck = await ExecuteCliAsync("adb.exe", "devices");
+            AppendXiaomiLog(devCheck.Trim());
+            var sideloadDevices = new List<(string Serial, string State)>();
+            foreach (var candidate in ParseAdbDevices(devCheck))
+            {
+                if (candidate.State.Equals("sideload", StringComparison.OrdinalIgnoreCase))
+                {
+                    sideloadDevices.Add(candidate);
+                }
+            }
+
+            if (sideloadDevices.Count == 0)
+            {
+                AppendXiaomiLog("[!] No device in Recovery Sideload mode.");
+                AppendXiaomiLog("[*] On phone: Recovery > Apply update from ADB. Then click this button again.");
+                AppendXiaomiLog("[!] Normal Android mode cannot run adb sideload; this tool will not fake a reboot into recovery.");
+                return;
+            }
+
+            string serial = sideloadDevices[0].Serial;
+            if (sideloadDevices.Count > 1)
+            {
+                serial = "";
+                if (!string.IsNullOrEmpty(_activeAdbSerial))
+                {
+                    foreach (var candidate in sideloadDevices)
+                    {
+                        if (candidate.Serial.Equals(_activeAdbSerial, StringComparison.OrdinalIgnoreCase))
+                        {
+                            serial = candidate.Serial;
+                            break;
+                        }
+                    }
+                }
+
+                if (string.IsNullOrEmpty(serial))
+                {
+                    AppendXiaomiLog($"[!] Multiple sideload devices detected: {string.Join(", ", sideloadDevices.Select(d => d.Serial))}");
+                    AppendXiaomiLog("[!] Bind the intended device first; nothing was flashed.");
+                    return;
+                }
+            }
+
+            var confirm = MessageBox.Show(
+                $"Sideload this OTA/recovery ZIP?\n\n{zipPath}\n\n" +
+                "This installs the package; it does NOT directly format userdata.\n\nContinue?",
+                "Xiaomi Sideload",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            AppendXiaomiLog($"[+] Target serial: {serial}");
+            AppendXiaomiLog("[*] Transferring package to recovery. DO NOT disconnect USB...");
+            _isOperationCancelled = false;
+
+            await Task.Run(() =>
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = adbPath,
+                        Arguments = $"sideload \"{zipPath}\"",
+                        WorkingDirectory = adbDir,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                    psi.Environment["PATH"] = adbDir + ";" + (Environment.GetEnvironmentVariable("PATH") ?? "");
+                    psi.Environment["ANDROID_SERIAL"] = serial;
+
+                    using var proc = Process.Start(psi);
+                    if (proc == null)
+                    {
+                        Dispatcher.Invoke(() => AppendXiaomiLog("[!] Failed to start adb sideload."));
+                        return;
+                    }
+
+                    _activeChildProcess = proc;
+                    object statsLock = new object();
+                    bool sawTransferComplete = false;
+                    bool sawFailure = false;
+
+                    void RecordSideloadLine(string line)
+                    {
+                        lock (statsLock)
+                        {
+                            if (line.Contains("Total xfer", StringComparison.OrdinalIgnoreCase))
+                            {
+                                sawTransferComplete = true;
+                            }
+                            if (line.Contains("failed", StringComparison.OrdinalIgnoreCase) ||
+                                line.Contains("error:", StringComparison.OrdinalIgnoreCase) ||
+                                line.Contains("no devices", StringComparison.OrdinalIgnoreCase) ||
+                                line.Contains("closed", StringComparison.OrdinalIgnoreCase))
+                            {
+                                sawFailure = true;
+                            }
+                        }
+                    }
+
+                    proc.OutputDataReceived += (s, args) =>
+                    {
+                        if (string.IsNullOrEmpty(args.Data)) return;
+                        RecordSideloadLine(args.Data);
+                        Dispatcher.Invoke(() => AppendXiaomiLog(args.Data));
+                    };
+                    proc.ErrorDataReceived += (s, args) =>
+                    {
+                        if (string.IsNullOrEmpty(args.Data)) return;
+                        RecordSideloadLine(args.Data);
+                        Dispatcher.Invoke(() => AppendXiaomiLog(args.Data));
+                    };
+
+                    proc.BeginOutputReadLine();
+                    proc.BeginErrorReadLine();
+                    proc.WaitForExit();
+                    proc.WaitForExit(); // Drain asynchronous output handlers.
+
+                    bool aborted = _isOperationCancelled;
+                    int exitCode = proc.ExitCode;
+                    bool succeeded = !aborted && exitCode == 0 && sawTransferComplete;
+
+                    Dispatcher.Invoke(() =>
+                    {
+                        if (aborted)
+                        {
+                            AppendXiaomiLog("[-] Xiaomi sideload aborted by technician.");
+                        }
+                        else if (succeeded)
+                        {
+                            AppendXiaomiLog("[+] OTA sideload completed (transfer finished).");
+                            if (sawFailure)
+                            {
+                                AppendXiaomiLog("[!] Some adb messages looked like errors, but the transfer reached 100%. Verify the recovery result on the phone.");
+                            }
+                            AppendXiaomiLog("[*] Recovery may ask you to reboot. First boot can take several minutes.");
+                        }
+                        else
+                        {
+                            AppendXiaomiLog($"[-] Xiaomi sideload FAILED (exit code {exitCode}, transfer complete: {sawTransferComplete}).");
+                            AppendXiaomiLog("[!] Do NOT disconnect. Check the adb errors above and the phone's recovery screen.");
+                        }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Dispatcher.Invoke(() => AppendXiaomiLog($"[!] Xiaomi sideload error: {ex.Message}"));
+                }
+                finally
+                {
+                    _activeChildProcess = null;
+                }
+            });
         }
 
         private void OnBrowseXiaomiRomClicked(object sender, RoutedEventArgs e)
         {
             var dlg = new OpenFileDialog
             {
-                Title = "Select Xiaomi Fastboot ROM (flash_all.bat or images folder)",
-                Filter = "Batch Scripts (*.bat)|*.bat|All Files (*.*)|*.*"
+                Title = "Select Xiaomi Fastboot ROM script (flash_all.bat)",
+                Filter = "Xiaomi Fastboot Script (flash_all.bat)|flash_all.bat|All Files (*.*)|*.*"
             };
             if (dlg.ShowDialog() == true)
             {
@@ -165,13 +510,259 @@ namespace BSLabTool.UI
                 MessageBox.Show("Barah-e-karam pehle valid Xiaomi Fastboot ROM (flash_all.bat) select karein.", "Xiaomi Flasher", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            AppendXiaomiLog("══════════════════════════════════════════════════════════");
-            AppendXiaomiLog($"⚡ [MI FLASH] EXECUTING FASTBOOT SCRIPT: {Path.GetFileName(scriptPath)}");
-            AppendXiaomiLog("══════════════════════════════════════════════════════════");
+
+            string scriptName = Path.GetFileName(scriptPath);
+            if (!scriptName.Equals("flash_all.bat", StringComparison.OrdinalIgnoreCase))
+            {
+                if (scriptName.Equals("flash_all_lock.bat", StringComparison.OrdinalIgnoreCase))
+                {
+                    AppendXiaomiLog("[!] flash_all_lock.bat is BLOCKED: it relocks the bootloader and can leave the phone unbootable.");
+                }
+                else if (scriptName.Equals("flash_all_except_storage.bat", StringComparison.OrdinalIgnoreCase))
+                {
+                    AppendXiaomiLog("[!] flash_all_except_storage.bat is BLOCKED in this flow: it is not the expected full-flash script.");
+                    AppendXiaomiLog("[*] If you intentionally need a keep-storage flash, review and run that script manually.");
+                }
+                else
+                {
+                    AppendXiaomiLog($"[!] Unsupported Xiaomi flash script: {scriptName}. Only the ROM's flash_all.bat is allowed.");
+                }
+                MessageBox.Show("Only the expected flash_all.bat is allowed.\n\nflash_all_lock.bat and flash_all_except_storage.bat are blocked.",
+                    "Xiaomi Flasher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var inspection = XiaomiFlashScriptInspector.Inspect(scriptPath);
+            if (!inspection.IsValid)
+            {
+                foreach (string finding in inspection.BlockedFindings)
+                {
+                    AppendXiaomiLog($"[!] Script validation: {finding}");
+                }
+                MessageBox.Show("Xiaomi flash script validation failed. Check the Xiaomi log for details.",
+                    "Xiaomi Flasher", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            AppendXiaomiLog($"[+] Script SHA-256: {inspection.Sha256}");
+            AppendXiaomiLog($"[+] Fastboot command count: {inspection.FastbootCommandCount}");
+            foreach (string warning in inspection.Warnings)
+            {
+                AppendXiaomiLog($"[*] Script warning: {warning}");
+            }
+
             string dir = Path.GetDirectoryName(scriptPath) ?? "";
-            string res = await ExecuteCliAsync("cmd.exe", $"/c cd /d \"{dir}\" && \"{scriptPath}\"");
-            AppendXiaomiLog(res);
-            AppendXiaomiLog("[+] Xiaomi Fastboot Firmware Flash Sequence Completed Successfully.");
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+            {
+                AppendXiaomiLog("[!] Xiaomi ROM folder not found. Aborting.");
+                return;
+            }
+
+            string? platformToolsDir = PlatformToolsPreflight.ResolveFastbootDirectory(GetToolPath("fastboot.exe"));
+            if (string.IsNullOrEmpty(platformToolsDir))
+            {
+                AppendXiaomiLog("[!] fastboot.exe was not found in the app platform-tools folder or PATH. Aborting.");
+                return;
+            }
+
+            IReadOnlyList<string> missingPlatformFiles = PlatformToolsPreflight.FindMissingFiles(platformToolsDir);
+            if (missingPlatformFiles.Count > 0)
+            {
+                AppendXiaomiLog($"[!] Platform-tools preflight FAILED in {platformToolsDir}: missing {string.Join(", ", missingPlatformFiles)}");
+                AppendXiaomiLog("[*] Download the full Android SDK Platform-Tools package and extract all files next to fastboot.exe.");
+                return;
+            }
+
+            string fbDevices = await ExecuteCliAsync("fastboot.exe", "devices");
+            AppendXiaomiLog(fbDevices.Trim());
+            if (!FastbootOutputParser.IsDeviceListed(fbDevices))
+            {
+                AppendXiaomiLog("[!] fastboot output did not list a usable device. Aborting before flashing.");
+                return;
+            }
+
+            var serials = new List<string>();
+            foreach (string line in fbDevices.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2 && parts[1].Contains("fastboot", StringComparison.OrdinalIgnoreCase))
+                {
+                    serials.Add(parts[0]);
+                }
+            }
+
+            if (serials.Count == 0)
+            {
+                AppendXiaomiLog("[!] No Xiaomi device detected in Fastboot mode. Aborting.");
+                return;
+            }
+
+            string serial = serials[0];
+            if (serials.Count > 1)
+            {
+                serial = "";
+                if (!string.IsNullOrEmpty(_activeAdbSerial))
+                {
+                    foreach (string candidate in serials)
+                    {
+                        if (candidate.Equals(_activeAdbSerial, StringComparison.OrdinalIgnoreCase))
+                        {
+                            serial = candidate;
+                            break;
+                        }
+                    }
+                }
+
+                if (string.IsNullOrEmpty(serial))
+                {
+                    AppendXiaomiLog($"[!] Multiple fastboot devices detected: {string.Join(", ", serials)}");
+                    AppendXiaomiLog("[!] Select/bind the intended device first; no device was flashed.");
+                    return;
+                }
+            }
+
+            string productOut = await ExecuteCliAsync("fastboot.exe", $"-s {serial} getvar product");
+            string unlockedOut = await ExecuteCliAsync("fastboot.exe", $"-s {serial} getvar unlocked");
+            string antiOut = await ExecuteCliAsync("fastboot.exe", $"-s {serial} getvar anti");
+            string slotOut = await ExecuteCliAsync("fastboot.exe", $"-s {serial} getvar current-slot");
+
+            var devicePreflight = XiaomiDevicePreflight.Evaluate(productOut, unlockedOut, antiOut, slotOut);
+            AppendXiaomiLog($"[+] Device product  : {(string.IsNullOrWhiteSpace(devicePreflight.Product) ? "unknown" : devicePreflight.Product)}");
+            AppendXiaomiLog($"[+] Bootloader      : {(string.IsNullOrWhiteSpace(devicePreflight.Unlocked) ? "unknown" : devicePreflight.Unlocked)}");
+            AppendXiaomiLog($"[+] Anti-rollback   : {(string.IsNullOrWhiteSpace(devicePreflight.AntiRollback) ? "unknown" : devicePreflight.AntiRollback)}");
+            if (!string.IsNullOrWhiteSpace(devicePreflight.CurrentSlot))
+            {
+                AppendXiaomiLog($"[+] Current slot    : {devicePreflight.CurrentSlot}");
+            }
+
+            foreach (string warning in devicePreflight.Warnings)
+            {
+                AppendXiaomiLog($"[!] Device preflight: {warning}");
+            }
+
+            if (!devicePreflight.IsSafeToFlash)
+            {
+                foreach (string finding in devicePreflight.BlockingFindings)
+                {
+                    AppendXiaomiLog($"[!] Device preflight BLOCKED: {finding}");
+                }
+                MessageBox.Show("Device preflight failed. Check the Xiaomi log before flashing.",
+                    "Xiaomi Flasher", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                $"Device product: {devicePreflight.Product}\n" +
+                $"Bootloader: {devicePreflight.Unlocked}\n" +
+                $"Anti-rollback: {(string.IsNullOrWhiteSpace(devicePreflight.AntiRollback) ? "unknown" : devicePreflight.AntiRollback)}\n" +
+                $"Script: {scriptName}\n" +
+                $"SHA-256: {inspection.Sha256}\n\n" +
+                "Confirm this ROM is for the connected product.\n" +
+                "This will flash firmware and may wipe user data.\n\nContinue?",
+                "Xiaomi Fastboot Flash",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            AppendXiaomiLog("══════════════════════════════════════════════════════════");
+            AppendXiaomiLog($"⚡ [MI FLASH] EXECUTING FASTBOOT SCRIPT: {scriptName}");
+            AppendXiaomiLog("══════════════════════════════════════════════════════════");
+            AppendXiaomiLog($"[+] Directory      : {dir}");
+            AppendXiaomiLog($"[+] Platform tools : {platformToolsDir}");
+            AppendXiaomiLog($"[+] Target serial  : {serial}");
+            AppendXiaomiLog("[*] Running flash script in background...");
+
+            _isOperationCancelled = false;
+            await Task.Run(() =>
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = "cmd.exe",
+                        Arguments = $"/d /c call \"{scriptPath}\" < nul",
+                        WorkingDirectory = dir,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                    psi.Environment["PATH"] = platformToolsDir + ";" + (Environment.GetEnvironmentVariable("PATH") ?? "");
+                    psi.Environment["ANDROID_SERIAL"] = serial;
+
+                    using var proc = Process.Start(psi);
+                    if (proc == null)
+                    {
+                        Dispatcher.Invoke(() => AppendXiaomiLog("[!] Failed to start the Xiaomi flash script."));
+                        return;
+                    }
+
+                    _activeChildProcess = proc;
+                    object statsLock = new object();
+                    int okayCount = 0;
+                    int failureCount = 0;
+
+                    void RecordFlashLine(string line)
+                    {
+                        bool isOkay = line.Contains("OKAY", StringComparison.OrdinalIgnoreCase);
+                        bool isFailure = FastbootOutputParser.IsFlashFailureLine(line);
+                        lock (statsLock)
+                        {
+                            if (isOkay) okayCount++;
+                            if (isFailure) failureCount++;
+                        }
+                    }
+
+                    proc.OutputDataReceived += (s, args) =>
+                    {
+                        if (string.IsNullOrEmpty(args.Data)) return;
+                        RecordFlashLine(args.Data);
+                        Dispatcher.Invoke(() => AppendXiaomiLog(args.Data));
+                    };
+                    proc.ErrorDataReceived += (s, args) =>
+                    {
+                        if (string.IsNullOrEmpty(args.Data)) return;
+                        RecordFlashLine(args.Data);
+                        Dispatcher.Invoke(() => AppendXiaomiLog(args.Data));
+                    };
+
+                    proc.BeginOutputReadLine();
+                    proc.BeginErrorReadLine();
+                    proc.WaitForExit();
+                    proc.WaitForExit(); // Drain asynchronous output handlers.
+
+                    bool aborted = _isOperationCancelled;
+                    bool succeeded = !aborted && proc.ExitCode == 0 && failureCount == 0 && okayCount > 0;
+                    int exitCode = proc.ExitCode;
+
+                    Dispatcher.Invoke(() =>
+                    {
+                        if (aborted)
+                        {
+                            AppendXiaomiLog("[-] Xiaomi flash aborted by technician.");
+                        }
+                        else if (succeeded)
+                        {
+                            AppendXiaomiLog($"[+] Xiaomi flash completed successfully ({okayCount} OKAY steps).");
+                            AppendXiaomiLog("[*] Device may reboot automatically. First boot can take several minutes.");
+                        }
+                        else
+                        {
+                            AppendXiaomiLog($"[-] Xiaomi flash FAILED (exit code {exitCode}, {okayCount} OKAY, {failureCount} failure lines).");
+                            AppendXiaomiLog("[!] Do NOT disconnect the phone. Read the errors above before retrying.");
+                        }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Dispatcher.Invoke(() => AppendXiaomiLog($"[!] Xiaomi flash error: {ex.Message}"));
+                }
+                finally
+                {
+                    _activeChildProcess = null;
+                }
+            });
         }
 
         private void OnScanXiaomiPortsClicked(object sender, RoutedEventArgs e) => OnScanPortsClicked(sender, e);
@@ -791,16 +1382,28 @@ namespace BSLabTool.UI
             AppendAutoHubLog("══════════════════════════════════════════════════════════");
             AppendAutoHubLog("🔍 [GOOGLE PIXEL] QUERYING TENSOR / SNAPDRAGON HARDWARE TELEMETRY");
             AppendAutoHubLog("══════════════════════════════════════════════════════════");
-            string res = await ExecuteCliAsync("fastboot.exe", "getvar all");
-            if (string.IsNullOrWhiteSpace(res) || res.Contains("error"))
+
+            string devs = await ExecuteCliAsync("fastboot.exe", "devices");
+            if (!FastbootOutputParser.IsDeviceListed(devs))
             {
                 AppendAutoHubLog("[!] Pixel not detected in Fastboot. Hold Vol- & Power to enter Fastboot.");
+                return;
             }
-            else
+
+            string res = await ExecuteCliAsync("fastboot.exe", "getvar all");
+            if (!FastbootOutputParser.IsCommandSuccessful(res))
             {
-                AppendAutoHubLog(res);
-                AppendAutoHubLog("[+] Google Pixel Fastboot Descriptors Parsed Successfully.");
+                AppendAutoHubLog("[!] Fastboot getvar all failed or returned no parsable data.");
+                AppendAutoHubLog(res.Trim());
+                return;
             }
+
+            AppendAutoHubLog(res);
+            string unlockState = await ExecuteCliAsync("fastboot.exe", "getvar unlocked");
+            string slotState = await ExecuteCliAsync("fastboot.exe", "getvar current-slot");
+            AppendAutoHubLog($"[+] Lock State : {unlockState.Trim()}");
+            AppendAutoHubLog($"[+] Active Slot: {slotState.Trim()}");
+            AppendAutoHubLog("[+] Google Pixel Fastboot Descriptors Parsed Successfully.");
         }
 
         private async void OnPixelResetFrpClicked(object sender, RoutedEventArgs e)
@@ -808,20 +1411,57 @@ namespace BSLabTool.UI
             AppendAutoHubLog("[*] Executing 1-Click Google Pixel FRP & Account Lock Reset...");
             string r1 = await ExecuteCliAsync("fastboot.exe", "erase frp");
             string r2 = await ExecuteCliAsync("fastboot.exe", "erase config");
-            AppendAutoHubLog($"[+] Pixel FRP Partition Wipe: {r1.Trim()} {r2.Trim()}");
-            AppendAutoHubLog("[+] Google Pixel Factory Reset Protection wiped successfully.");
+            bool frpOk = FastbootOutputParser.IsCommandSuccessful(r1);
+            bool configOk = FastbootOutputParser.IsCommandSuccessful(r2);
+
+            AppendAutoHubLog($"[{(frpOk ? "+" : "-")}] erase frp    : {r1.Trim()}");
+            AppendAutoHubLog($"[{(configOk ? "+" : "-")}] erase config : {r2.Trim()}");
+
+            if (frpOk || configOk)
+            {
+                AppendAutoHubLog("[+] FRP/config erase commands accepted by the bootloader.");
+                AppendAutoHubLog("[!] Verify FRP state on the phone after reboot; a locked bootloader may still reject FRP removal.");
+            }
+            else
+            {
+                AppendAutoHubLog("[-] Pixel FRP erase did NOT succeed. No success was claimed.");
+                AppendAutoHubLog("[*] Unlock the bootloader first, or use a full factory image / authorized service procedure.");
+            }
         }
 
         private async void OnPixelUnlockBootloaderClicked(object sender, RoutedEventArgs e)
         {
+            var confirm = MessageBox.Show(
+                "Bootloader unlock will WIPE all user data and factory reset this Pixel.\n\n" +
+                "OEM unlocking must already be enabled in Developer Options. Continue?",
+                "Google Pixel Bootloader Unlock",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
+
             AppendAutoHubLog("[*] Transmitting Google Pixel OEM Bootloader Unlock sequence...");
-            string res = await ExecuteCliAsync("fastboot.exe", "flashing unlock");
-            if (res.Contains("unknown") || res.Contains("error"))
+
+            string current = await ExecuteCliAsync("fastboot.exe", "getvar unlocked");
+            if (FastbootOutputParser.IsUnlockedValue(FastbootOutputParser.GetVarValue(current, "unlocked")))
             {
-                res = await ExecuteCliAsync("fastboot.exe", "oem unlock");
+                AppendAutoHubLog("[+] Bootloader is already unlocked. No unlock command sent.");
+                return;
             }
-            AppendAutoHubLog($"[+] Bootloader Unlock Response: {res.Trim()}");
-            AppendAutoHubLog("[!] Confirm unlock on phone screen using Volume Keys and Power button.");
+
+            string res = await ExecuteCliAsync("fastboot.exe", "flashing unlock");
+            bool accepted = FastbootOutputParser.IsCommandSuccessful(res);
+            AppendAutoHubLog($"[{(accepted ? "+" : "-")}] fastboot flashing unlock: {res.Trim()}");
+
+            if (!accepted)
+            {
+                AppendAutoHubLog("[-] Unlock request was not accepted. No success was claimed.");
+                AppendAutoHubLog("[*] Required: OEM unlocking enabled in Developer Options, USB debugging authorized, and an unlocked carrier.");
+                return;
+            }
+
+            AppendAutoHubLog("[!] Confirm unlock on the phone screen using Volume keys and Power button.");
+            string state = await ExecuteCliAsync("fastboot.exe", "getvar unlocked");
+            AppendAutoHubLog($"[+] Lock State After Request: {state.Trim()}");
         }
 
         private async void OnMotoReadInfoClicked(object sender, RoutedEventArgs e)
