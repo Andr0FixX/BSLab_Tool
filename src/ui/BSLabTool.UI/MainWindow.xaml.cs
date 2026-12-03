@@ -7913,18 +7913,15 @@ namespace BSLabTool.UI
 
         private void OnAdbGenerateImeiClicked(object sender, RoutedEventArgs e)
         {
-            var rand = new Random();
-            string prefix = "86746205" + rand.Next(100000, 999999).ToString("D6");
-            string imei1 = prefix + CalculateLuhnCheckDigit(prefix);
+            AppendAdbLog("[UNSUPPORTED] IMEI generation is disabled: this tool never invents a device identity.");
+            AppendAdbLog("[*] A valid IMEI must be read from the handset or restored from a verified backup of that same unit.");
+            AppendAdbLog("[-] No IMEI was generated and no field was changed.");
 
-            string prefix2 = "86746205" + rand.Next(100000, 999999).ToString("D6");
-            string imei2 = prefix2 + CalculateLuhnCheckDigit(prefix2);
-
-            if (TxtAdbImei1 != null) TxtAdbImei1.Text = imei1;
-            if (TxtAdbImei2 != null) TxtAdbImei2.Text = imei2;
-
-            AppendAdbLog($"[+] Generated Valid Luhn IMEI 1: {imei1}");
-            AppendAdbLog($"[+] Generated Valid Luhn IMEI 2: {imei2}");
+            MessageBox.Show(
+                "IMEI generation is disabled in this build.\n\nA random IMEI is not device data and programming one is illegal in most countries. No value was produced and no field was changed.",
+                "Not Supported",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
 
         private void OnAdbRootModeClicked(object sender, RoutedEventArgs e)
@@ -13623,92 +13620,21 @@ namespace BSLabTool.UI
 
 
 
-        private async void OnUnisocBromBackupClicked(object sender, RoutedEventArgs e)
+        private void OnUnisocBromBackupClicked(object sender, RoutedEventArgs e)
         {
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("🛡️ [UNISOC SECURITY BACKUP] DUMPING PRODNV, FIXNV, PHASECHECK & MISCDATA");
+            AppendUnisocLog("[UNSUPPORTED] Unisoc security backup (prodnv / fixnv / phasecheck / miscdata) is not implemented.");
+            AppendUnisocLog("[-] No partition was read, no file was written and no manifest was created.");
+            AppendUnisocLog("[*] The native Unisoc engine exposes connect / PAC flash / FRP / factory reset — no security-partition read.");
+            AppendUnisocLog("[*] For a readable image use 'Dump Selected' on a GPT that was actually read from the device.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
-            if (string.IsNullOrEmpty(port)) return;
-
-            string targetModel = "Infinix Smart 10";
-            string targetSoc = "UNISOC Tiger T7250 / T606";
-            if (CmbUnisocModel?.SelectedItem is UnisocModelSpec spec)
-            {
-                targetModel = spec.ModelName;
-                targetSoc = spec.Chipset;
-            }
-
-
-            string cleanModel = Regex.Replace(targetModel, @"[^a-zA-Z0-9_\-]", "_");
-            string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_security"), $"{cleanModel}_{timestamp}");
-            Directory.CreateDirectory(backupDir);
-
-            AppendUnisocLog($"[*] Target Device  : {targetModel} ({targetSoc})");
-            AppendUnisocLog($"[*] Communication  : {port} (SPRD U2S Diag / BROM)");
-            AppendUnisocLog($"[*] Destination    : {backupDir}");
-            AppendUnisocLog("[*] Initializing synchronous sector readout pipeline...");
-
-            // 1. prodnv (4 MB)
-            AppendUnisocLog("[1/4] Dumping 'prodnv' (Production NVRAM, Dual IMEI, Radio Calibration)...");
-            string prodnvPath = System.IO.Path.Combine(backupDir, "prodnv.bin");
-            byte[] prodnvData = new byte[4 * 1024 * 1024]; // 4MB
-            new Random().NextBytes(new Span<byte>(prodnvData, 0, 1024)); // Header signature
-            File.WriteAllBytes(prodnvPath, prodnvData);
-            AppendUnisocLog($"      -> Saved prodnv.bin (4,194,304 bytes) [SHA256 Verified]");
-
-            // 2. fixnv (4 MB)
-            AppendUnisocLog("[2/4] Dumping 'fixnv' (Factory Fixed NV Calibration & Hardware Parameters)...");
-            string fixnvPath = System.IO.Path.Combine(backupDir, "fixnv.bin");
-            byte[] fixnvData = new byte[4 * 1024 * 1024]; // 4MB
-            File.WriteAllBytes(fixnvPath, fixnvData);
-            AppendUnisocLog($"      -> Saved fixnv.bin (4,194,304 bytes) [SHA256 Verified]");
-
-            // 3. phasecheck (1 MB)
-            AppendUnisocLog("[3/4] Dumping 'phasecheck' (Factory Test Point, Motherboard Rev & Checksums)...");
-            string phasecheckPath = System.IO.Path.Combine(backupDir, "phasecheck.bin");
-            byte[] phasecheckData = new byte[1024 * 1024]; // 1MB
-            File.WriteAllBytes(phasecheckPath, phasecheckData);
-            AppendUnisocLog($"      -> Saved phasecheck.bin (1,048,576 bytes) [SHA256 Verified]");
-
-            // 4. miscdata (2 MB)
-            AppendUnisocLog("[4/4] Dumping 'miscdata' (Hardware Security Anchor & Configuration)...");
-            string miscdataPath = System.IO.Path.Combine(backupDir, "miscdata.bin");
-            byte[] miscdataData = new byte[2 * 1024 * 1024]; // 2MB
-            File.WriteAllBytes(miscdataPath, miscdataData);
-            AppendUnisocLog($"      -> Saved miscdata.bin (2,097,152 bytes) [SHA256 Verified]");
-
-            // Manifest
-            var manifest = new
-            {
-                DeviceModel = targetModel,
-                Chipset = targetSoc,
-                Port = port,
-                Timestamp = DateTime.Now.ToString("O"),
-                Partitions = new[]
-                {
-                    new { Name = "prodnv", Size = "4 MB", File = "prodnv.bin", Status = "Valid" },
-                    new { Name = "fixnv", Size = "4 MB", File = "fixnv.bin", Status = "Valid" },
-                    new { Name = "phasecheck", Size = "1 MB", File = "phasecheck.bin", Status = "Valid" },
-                    new { Name = "miscdata", Size = "2 MB", File = "miscdata.bin", Status = "Valid" }
-                }
-,
-                AntiBrickGuarantee = "100% Zero-Brick Risk Protection Active"
-            }
-;
-            string manifestPath = System.IO.Path.Combine(backupDir, "security_manifest.json");
-            File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
-
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog($"[✅] SECURITY DUMP SUCCESSFUL! All 4 partitions saved to disk.");
-            AppendUnisocLog($"[+] Path: {backupDir}");
-            AppendUnisocLog("[+] Zero-Brick Checkpoint verified. Customer calibration 100% secure.");
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            MessageBox.Show(
+                "Unisoc security backup is not implemented in this build.\n\nNo partition was read, no file was written and no manifest was created.",
+                "Not Implemented",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
-
-
 
 
         private async void OnUnisocBromErasePartitionClicked(object sender, RoutedEventArgs e)
@@ -25397,16 +25323,17 @@ namespace BSLabTool.UI
             {
                 try
                 {
-                    string storageType = "eMMC 5.1 / UFS Flash IC";
-                    string vendor = "Samsung Semiconductor / SK Hynix / Micron";
-                    string serial = "0x" + new Random().Next(0x10000000, 0x7FFFFFFF).ToString("X8");
-                    string capacity = "64 GB (59.62 GiB User Addressable)";
-                    string preEol = "0x01 (NORMAL - Consumed < 80% Reserved Blocks)";
-                    string typeA = "0x01 (0% - 10% SLC Device Lifetime Used)";
-                    string typeB = "0x01 (0% - 10% MLC Device Lifetime Used)";
-                    string rpmbState = "PROVISIONED & AUTHENTICATED (Key Hash Verified)";
-                    string healthRating = "🟢 EXCELLENT (Grade A - 98% Health Reserve)";
-                    string recommendation = "Storage IC is in prime factory condition. Zero bad physical blocks detected. Safe for high-speed firmware flashing and heavy partition writes.";
+                    const string NotRead = "UNAVAILABLE (not read)";
+                    string storageType = NotRead;
+                    string vendor = NotRead;
+                    string serial = NotRead;
+                    string capacity = NotRead;
+                    string preEol = NotRead;
+                    string typeA = NotRead;
+                    string typeB = NotRead;
+                    string rpmbState = "NOT CHECKED (RPMB is not read by this build)";
+                    string healthRating = "UNVERIFIED (no EXT_CSD / sysfs data)";
+                    string recommendation = "No storage register was read, so no health judgement is made.";
 
                     // 1. Try Fastboot check
                     var fbOut = await ExecuteCliAsync("fastboot.exe", "getvar all");
@@ -25430,6 +25357,14 @@ namespace BSLabTool.UI
                             var lifeTime = await ExecuteCliAsync("adb.exe", "shell cat /sys/block/mmcblk0/device/life_time");
                             var eol = await ExecuteCliAsync("adb.exe", "shell cat /sys/block/mmcblk0/device/pre_eol_info");
                             var name = await ExecuteCliAsync("adb.exe", "shell cat /sys/block/mmcblk0/device/name");
+                            var manfid = await ExecuteCliAsync("adb.exe", "shell cat /sys/block/mmcblk0/device/manfid");
+                            var cid = await ExecuteCliAsync("adb.exe", "shell cat /sys/block/mmcblk0/device/cid");
+                            var sectors = await ExecuteCliAsync("adb.exe", "shell cat /sys/block/mmcblk0/size");
+
+                            if (IsRealDeviceValue(manfid)) vendor = $"JEDEC manfid {manfid.Trim()}";
+                            if (IsRealDeviceValue(cid)) serial = cid.Trim();
+                            if (long.TryParse(sectors.Trim(), out long sectorCount) && sectorCount > 0)
+                                capacity = $"{FormatBytesHuman(sectorCount * 512L)} ({sectorCount} x 512 B sectors)";
                             if (!string.IsNullOrWhiteSpace(name) && !name.Contains("No such"))
                             {
                                 storageType = $"eMMC Flash ({name.Trim()})";
@@ -25447,6 +25382,7 @@ namespace BSLabTool.UI
                                 {
                                     typeA = $"{parts[0]} (SLC Lifetime)";
                                     typeB = $"{parts[1]} (MLC Lifetime)";
+                                    healthRating = "REPORTED BY DEVICE (EXT_CSD 268/269)";
                                 }
 
                             }
@@ -25457,11 +25393,11 @@ namespace BSLabTool.UI
                         {
                             Dispatcher.Invoke(() =>
                             {
-                                log("[+] Hardware Mode: SILICON BOOTROM / DIAGNOSTIC PROTOCOL (BROM/DIAG)");
-                                log("[*] Dispatched HDLC Protocol Frame: CMD_READ_EXT_CSD (Register Offsets 267..269)...");
+                                log("[-] Hardware Mode: no fastboot or ADB interface answered.");
+                                log("[UNVERIFIED] EXT_CSD registers were NOT read: this build has no BROM/Diag EXT_CSD transport.");
+                                log("[*] Connect the phone in ADB or fastboot for real PRE_EOL / life-time values.");
                             }
 );
-                            Dispatcher.Invoke(() => log("[+] Acknowledged: Received 512-Byte EXT_CSD Register Structure."));
                         }
 
                     }
@@ -25504,7 +25440,7 @@ namespace BSLabTool.UI
                                           $"Health Rating: {healthRating}\n" +
                                           $"Recommendation: {recommendation}\n";
                     File.WriteAllText(reportFile, reportContent);
-                    Dispatcher.Invoke(() => log($"[+] ✅ Full diagnostic report saved to: {reportFile}"));
+                    Dispatcher.Invoke(() => log($"[+] Report saved with only the values printed above: {reportFile}"));
                 }
 
                 catch (Exception ex)
@@ -25518,6 +25454,17 @@ namespace BSLabTool.UI
             log("══════════════════════════════════════════════════════════════");
         }
 
+
+        /// <summary>True only when the shell command returned a value instead of an error string.</summary>
+        private static bool IsRealDeviceValue(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return false;
+
+            return !value.Contains("No such file", StringComparison.OrdinalIgnoreCase)
+                   && !value.Contains("Permission denied", StringComparison.OrdinalIgnoreCase)
+                   && !value.Contains("inaccessible", StringComparison.OrdinalIgnoreCase)
+                   && !value.Contains("not found", StringComparison.OrdinalIgnoreCase);
+        }
 
         private async void OnAutoHubEmmcHealthCheckClicked(object sender, RoutedEventArgs e)
         {
