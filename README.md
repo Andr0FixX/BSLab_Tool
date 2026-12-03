@@ -26,23 +26,50 @@ Whether interacting with **MediaTek BROM**, **Qualcomm Sahara/Firehose EDL & Dia
 
 ---
 
+<!-- BEGIN MODULE STATUS (generated from FeatureGate; run: dotnet run --project tools/ModuleStatusGen) -->
+### 🧭 Verified Module Status
+
+Generated from `FeatureGate`, the same registry the app uses to enable or block writes.
+Anything that is not `REAL` or `BETA` cannot change device state, and every reported success must carry evidence.
+
+| Module | Mode | Badge | Device writes | What is actually implemented |
+| :--- | :--- | :--- | :--- | :--- |
+| AI Co-pilot | `REAL` | — | Allowed | Opt-in API client that explains results; it never sends device commands on its own. |
+| Auto Updater | `REAL` | — | Allowed | Update package is verified (Authenticode / checksum) before anything is installed. |
+| Partition Manager | `REAL` | — | Allowed | Flash and erase are read back and compared before success; FRP sector and factory reset need a typed confirmation. |
+| Visual Test Point | `REAL` | — | Allowed | Bundled board diagrams and test-point references; no device I/O. |
+| Workshop POS & Invoicing | `REAL` | — | Allowed | Local ticket and invoice records on this PC; no cloud sync. |
+| Network & Baseband Suite | `BETA` | BETA | Allowed | Device state is queried first; modem operations report what the device answered, never an assumed result. |
+| Universal FRP Wizard | `BETA` | BETA | Allowed | ADB / fastboot / AT steps run on the device; only steps with a device acknowledgement are reported as done. |
+| USB Driver Doctor | `BETA` | BETA | Allowed | Scans Windows for problem devices and missing drivers; installs only what pnputil confirms. |
+| Direct ISP / JTAG Flasher | `LAB` | LAB — NO DEVICE WRITE | Blocked | No ISP transport is implemented: no CID/EXT_CSD read, no dump, no write and no RPMB access. |
+| Live USB Sniffer | `LAB` | LAB — NO DEVICE WRITE | Blocked | Passive device/interface enumeration only; bulk URB capture needs a filter driver and is not enabled. |
+| Samsung Knox Guard / PayJoy | `LAB` | LAB — NO DEVICE WRITE | Blocked | Path A only: ADB property read and read-back verified package removal. Path B is refused until legal sign-off. |
+| Cloud Loader Manager | `SIMULATION` | SIMULATION / TRAINING | Blocked | No backend is configured in this build; nothing is fetched and nothing is written to a device. |
+| Cloud Wallet | `SIMULATION` | SIMULATION / TRAINING | Blocked | No payment provider is configured; balances and top-ups are not real. |
+| Official Firmware Downloader | `SIMULATION` | SIMULATION / TRAINING | Blocked | No vendor server query and no download path; the window is a walkthrough of a planned service. |
+| Virtual Device Simulator | `SIMULATION` | SIMULATION / TRAINING | Blocked | Training simulation: every output is synthetic and never reflects a real device. |
+
+**Totals:** 5 real · 3 beta · 3 lab · 4 simulation · 0 unsupported (15 modules).
+<!-- END MODULE STATUS -->
+
 ## ✨ Key Features
 
 ### ⚡ 1. Direct Native Hardware Protocols
 * **MediaTek BROM Engine**:
-  - Hardware SLA/DAA authentication bypass via direct USB control transfers.
+  - 4-phase BROM handshake checked against the device echo; no SLA/DAA bypass is implemented in this build.
   - Multi-stage Download Agent (DA) handshakes (`DA_SWSEC_AUTO.bin`, `MT6833_DA.bin`).
-  - High-speed NVRAM/NVDATA backup, RPMB partition reading, and factory wipe.
-  - Smart Preloader Matcher analyzing CID, HW-code, and sub-IDs against **853 bundled preloaders**.
+  - High-speed NVRAM/NVDATA backup (`nvram`, `nvdata`, `protect1/2`, `nvcfg`) and factory wipe. RPMB access is not implemented.
+  - Smart Preloader Matcher analyzing CID, HW-code, and sub-IDs against **962 bundled preloader files** (shipped as-is).
 * **Qualcomm EDL & Diag Engine**:
   - Sahara protocol v1/v2 hello packet handshakes and executive command transfers.
   - Firehose XML v1/v2 protocol supporting both UFS (LUN 0-6) and eMMC storage.
   - Native HDLC packet framing with CRC16-CCITT for raw diagnostic COM port access.
   - Dual-SIM NV Item Read/Write and official Qualcomm `.qcn` calibration backup/restore.
-  - Integrated library of **878 validated Firehose programmers**.
+  - **883 bundled Firehose programmer files** (shipped as-is; every transfer is verified against the device, the files are not individually audited).
 * **Samsung Odin Protocol (Loke Engine)**:
   - Native direct USB packet handshakes matching official Samsung download mode.
-  - PIT (Partition Information Table) binary parser, dynamic partition flashing, and Knox-safe recovery.
+  - PIT (Partition Information Table) binary parser and dynamic partition flashing. Knox / KG state is never modified by this build.
 * **Unisoc / Spreadtrum BSL Protocol**:
   - Boot and Stage-1/Stage-2 (FDL1/FDL2) image loading over standard serial/USB channels.
   - Direct PAC firmware extraction and calibration NV backup/restore.
@@ -260,7 +287,7 @@ BSLab_Tool/
 ├── resources/                     # Bundled firmware databases & diagnostic tools
 │   ├── branding/                  # Official cover photos & high-res profile icons
 │   ├── icons/                     # Application multi-resolution icons (.ico / .png)
-│   ├── loaders/                   # 1,700+ Preloaders & Firehose programmers
+│   ├── loaders/                  # Bundled preloaders & Firehose files (not individually validated)
 │   │   ├── mtk/                   # 853 MediaTek hardware preloaders
 │   │   ├── qualcomm/              # 878 Qualcomm Firehose programmers
 │   │   ├── samsung/               # Samsung PIT tables & loaders

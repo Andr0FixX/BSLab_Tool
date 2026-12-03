@@ -10,6 +10,18 @@ namespace BSLabTool.Tests.Native
 {
     public class BSLabBridgeTests
     {
+        private static string RepoRoot()
+        {
+            var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (dir != null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "BSLabTool.sln"))) return dir.FullName;
+                dir = dir.Parent;
+            }
+
+            return @"C:\BSLab_Tool";
+        }
+
         private static bool IsDllAvailable
         {
             get
@@ -71,7 +83,7 @@ namespace BSLabTool.Tests.Native
         {
             Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
 
-            string pitDir = @"C:\BSLab_Tool\resources\loaders\samsung\pit";
+            string pitDir = Path.Combine(RepoRoot(), "resources", "loaders", "samsung", "pit");
             Assert.True(Directory.Exists(pitDir), $"Samsung PIT directory not found: {pitDir}");
 
             var files = Directory.GetFiles(pitDir, "*.pit");

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ModuleStatusGen</AssemblyName>
+    <RootNamespace>BSLab.ModuleStatusGen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The generator compiles the UI's own sources so FeatureGate stays the single source of truth. -->
+    <Compile Include="..\..\src\ui\BSLabTool.UI\Services\FeatureGate.cs" Link="Shared\FeatureGate.cs" />
+    <Compile Include="..\..\src\ui\BSLabTool.UI\Services\ModuleStatusCatalog.cs" Link="Shared\ModuleStatusCatalog.cs" />
+    <Compile Include="..\..\src\ui\BSLabTool.UI\Services\ModuleStatusReport.cs" Link="Shared\ModuleStatusReport.cs" />
+  </ItemGroup>
+
+</Project>

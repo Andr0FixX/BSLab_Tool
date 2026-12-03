@@ -13,8 +13,31 @@ permissions:
   contents: write
 
 jobs:
+  verify:
+    name: Honesty & Build Gate
+    runs-on: windows-latest
+
+    steps:
+      - name: 📥 Check out repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup .NET 8.0 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: 🧾 Validate brand / OTA catalog
+        run: python scripts/validate_catalog.py
+
+      - name: 🛡️ Verify README module status matches FeatureGate
+        run: dotnet run --project tools/ModuleStatusGen/ModuleStatusGen.csproj -c Release -- --check
+
+      - name: 🧱 Build WPF frontend (warnings are errors)
+        run: dotnet build src/ui/BSLabTool.UI/BSLabTool.UI.csproj -c Release --nologo
+
   build:
     name: Build Native Core, UI & Installer
+    needs: verify
     runs-on: windows-latest
 
     steps:
@@ -39,17 +62,14 @@ jobs:
           path-type: inherit
 
       - name: 🔨 Compile Native C++20 Core (BSLabCore.dll)
-        shell: msys2 {0}
+        shell: pwsh
         run: |
-          mkdir -p dist_build
-          g++ -std=c++20 -O2 -shared -DBSLABCORE_EXPORTS \
-            -I src/native/BSLabCore/include \
-            -I src/native/BSLabCore/src \
-            src/native/BSLabCore/src/BSLabCore.cpp \
-            src/native/BSLabCore/src/UniversalUnpackerEngine.cpp \
-            -o dist_build/BSLabCore.dll \
-            -static -lsetupapi -lws2_32
-          ls -lh dist_build/BSLabCore.dll
+          # build_native.ps1 owns the source list; compiling a hand-picked subset here
+          # silently produced a stale DLL before, so the script is the single entry point.
+          ./build_native.ps1 -SkipInstall
+          New-Item -ItemType Directory -Path dist_build -Force | Out-Null
+          Copy-Item "src/native/BSLabCore/build_output/BSLabCore.dll" "dist_build/BSLabCore.dll" -Force
+          Get-Item "dist_build/BSLabCore.dll" | Select-Object Name, Length
 
       - name: 🧪 Execute Native Unit Tests
         shell: msys2 {0}
@@ -72,6 +92,10 @@ jobs:
             -o dist_build/BSLabUpdater.exe \
             -lkernel32 -lshell32 -luser32
           ls -lh dist_build/BSLabUpdater.exe
+
+      - name: 🧪 Run .NET test suite
+        shell: pwsh
+        run: dotnet test tests/BSLabTool.Tests/BSLabTool.Tests.csproj -c Release --nologo --logger "console;verbosity=normal"
 
       - name: 💻 Build .NET 8 WPF Frontend
         shell: pwsh
