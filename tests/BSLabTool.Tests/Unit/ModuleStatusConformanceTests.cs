@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using BSLabTool.UI.Services;
 using FluentAssertions;
 using Xunit;
@@ -36,18 +37,6 @@ namespace BSLabTool.Tests.Unit
             "VirtualDeviceSimulatorWindow.xaml.cs",
             "VisualTestPointWindow.xaml.cs",
             "WorkshopPosBillingWindow.xaml.cs",
-        };
-
-        /// <summary>
-        /// Known uses of <c>new Random()</c> in the UI. Each one is synthetic data in a path
-        /// that reports a result to the technician, so the count must only go down.
-        /// MainWindow.xaml.cs is clean: the fake prodnv dump, random IMEI and fake storage
-        /// serial were removed, so that entry must not come back.
-        /// </summary>
-        private static readonly Dictionary<string, int> RandomMarkerBaseline = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["MainWindow.UatExtensions.cs"] = 1,
-            ["OfficialFirmwareDownloaderWindow.xaml.cs"] = 1,
         };
 
         [Fact]
@@ -138,47 +127,289 @@ namespace BSLabTool.Tests.Unit
                 "delete them (git has the history) instead of keeping .bak_* / .cleaned files");
         }
 
+        /// <summary>
+        /// No UI code may derive a reported value from <c>new Random()</c>: a synthetic number
+        /// presented as device or server data is exactly the failure this suite exists to stop.
+        /// </summary>
         [Fact]
-        public void Fabricated_Payload_Markers_Do_Not_Spread()
+        public void No_Synthetic_Random_Values_In_Ui()
         {
             string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
             Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
 
-            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            foreach (string file in Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories))
-            {
-                if (IsBuildOutput(file)) continue;
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .Where(path => File.ReadAllText(path).Contains("new Random(", StringComparison.Ordinal))
+                .Select(path => Path.GetRelativePath(RepoRoot(), path))
+                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
-                int count = CountOccurrences(File.ReadAllText(file), "new Random(");
-                if (count > 0) counts[Path.GetFileName(file)] = count;
-            }
-
-            foreach (var (file, expected) in RandomMarkerBaseline)
-            {
-                counts.TryGetValue(file, out int actual);
-                actual.Should().Be(
-                    expected,
-                    $"{file} uses synthetic data; new uses must be removed, and paid debt must be " +
-                    "removed from RandomMarkerBaseline in the same commit");
-            }
-
-            var unexpected = counts.Keys.Except(RandomMarkerBaseline.Keys, StringComparer.OrdinalIgnoreCase).ToList();
-            unexpected.Should().BeEmpty(
-                "no UI file may introduce synthetic data into a reported result; " +
-                "remove the marker or document the debt in RandomMarkerBaseline");
+            offenders.Should().BeEmpty(
+                "a reported result must come from the device, the server or real I/O, never from a random generator");
         }
 
-        private static int CountOccurrences(string text, string token)
+        /// <summary>
+        /// No XAML control may ship a pre-filled 15-digit IMEI: a default identity is not device
+        /// data and sits one click away from being written to a handset.
+        /// </summary>
+        [Fact]
+        public void No_Hardcoded_Imei_Defaults_In_Xaml()
         {
-            int count = 0;
-            int index = 0;
-            while ((index = text.IndexOf(token, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += token.Length;
-            }
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
 
-            return count;
+            var imeiDefault = new Regex("Text=\"\\d{15}\"", RegexOptions.IgnoreCase);
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.xaml", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .Where(path => imeiDefault.IsMatch(File.ReadAllText(path)))
+                .Select(path => Path.GetRelativePath(RepoRoot(), path))
+                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "an IMEI must be read from the device, never shipped as a default value");
+        }
+
+        /// <summary>
+        /// No UI code may write a synthetic image payload and present it as a device dump:
+        /// a placeholder .img restores to a brick, so these tokens must not come back.
+        /// </summary>
+        [Fact]
+        public void No_Placeholder_Image_Payloads_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] placeholders =
+            {
+                "BSLAB_PARTITION_IMAGE",
+                "BSLAB_UNISOC_SECURITY",
+                "SPRD_LOADER_HEADER",
+                "PARTITIONS DUMPED SUCCESSFULLY",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => placeholders
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "a dump must be the device's own bytes; placeholder payloads must never be written or logged as success");
+        }
+
+        /// <summary>
+        /// Device status lives in the report that the read-only probe builds. The AI workflow
+        /// executor may dispatch commands and log, but it must never write a status field:
+        /// that is how "Repaired & Verified" appeared without anything being verified.
+        /// </summary>
+        [Fact]
+        public void Ai_Workflow_Never_Writes_Device_Status()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            var statusWrite = new Regex(@"_currentAiReport\.[A-Za-z_]+\s*=(?!=)");
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => File.ReadAllLines(path)
+                    .Select((line, index) => new { Path = path, Line = line, Number = index + 1 })
+                    .Where(entry => statusWrite.IsMatch(entry.Line))
+                    .Select(entry => $"{Path.GetRelativePath(RepoRoot(), entry.Path)}:{entry.Number}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "only the read-only probe may fill AiDiagnosticReport; the AI executor writes commands and logs, not status");
+        }
+
+        /// <summary>
+        /// The Unisoc partition table must come from the device. A baked-in table would make
+        /// every later erase/flash target invented LBAs, so these tokens must not return.
+        /// </summary>
+        [Fact]
+        public void No_Fake_Unisoc_Gpt_Table_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] tokens =
+            {
+                "GenerateUnisocGptPartitionTable",
+                "48 Live Partitions",
+                "Primary GPT Header validated",
+                "SPRD BROM Zero-fill",
+                "erased and verified",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => tokens
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "the GPT table and erase targets must be read from the device, never generated in code");
+        }
+
+        /// <summary>
+        /// Read Info may only show what the device actually reported. These fabricated
+        /// telemetry strings must not come back.
+        /// </summary>
+        [Fact]
+        public void No_Fake_Unisoc_Telemetry_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] tokens =
+            {
+                "Read Info completed with 0 errors",
+                "FDL1 Stage: BootROM verified",
+                "Mali-G57 MP1",
+                "RSA-2048 Signing Anchor",
+                "prodnv Valid",
+                "HDLC 0x7E Framing",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => tokens
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "device telemetry must be read from the device, never printed from constants");
+        }
+
+        /// <summary>
+        /// A BROM session must be reported only when one was actually opened. These
+        /// fabricated handshake / FDL-upload messages must not return.
+        /// </summary>
+        [Fact]
+        public void No_Fake_Unisoc_Brom_Handshake_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] tokens =
+            {
+                "ACK OKAY",
+                "FDL1 payload to SRAM",
+                "uploading FDL2 to DRAM",
+                "Storage and RAM Initialized",
+                "Connecting to Unisoc BootROM",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => tokens
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "a BROM handshake and FDL upload must be real or not claimed at all");
+        }
+
+        /// <summary>
+        /// A wipe may be reported only after a real erase/flash command. These fabricated
+        /// success messages must not return.
+        /// </summary>
+        [Fact]
+        public void No_Fake_Unisoc_Factory_Reset_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] tokens =
+            {
+                "Factory wipe signal acknowledged",
+                "Formatted userdata partition safely",
+                "automated factory reset",
+                "Factory Reset completed cleanly",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => tokens
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "a factory reset may only be claimed after a real erase command ran");
+        }
+
+        /// <summary>
+        /// The PAC panel must list only partitions parsed from a real archive. A template
+        /// plan and zero-filled "extracted" images were pure fiction.
+        /// </summary>
+        [Fact]
+        public void No_Fake_Unisoc_Pac_Plan_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] tokens =
+            {
+                "Standard Unisoc Tiger/SC Template Loaded",
+                "UNPACKING SUCCEEDED",
+                "fileCount = 28",
+                "new byte[Math.Min(part.FileSizeBytes",
+                "PAC Unpacking Complete!",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => tokens
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "the PAC plan must come from the archive, never from a built-in template");
+        }
+
+        /// <summary>
+        /// A partition row may only report PASS on an explicit engine ACK. Matching a
+        /// loose "Successfully"/"PASS" substring in arbitrary log text marked rows PASS
+        /// without any confirmation.
+        /// </summary>
+        [Fact]
+        public void No_Substring_Based_Pac_Pass_Status_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] tokens =
+            {
+                "p.Status = \"PASS\";",
+                "line.Contains(\"Successfully\", StringComparison.OrdinalIgnoreCase)",
+                "line.Contains(\"PASS\", StringComparison.OrdinalIgnoreCase)",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => tokens
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "PASS must come from an explicit engine ACK, not from a substring match");
         }
 
         private static bool IsBuildOutput(string path)

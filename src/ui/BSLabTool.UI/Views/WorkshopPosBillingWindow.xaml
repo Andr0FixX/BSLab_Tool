@@ -177,7 +177,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Margin="4,0,0,0">
                                             <TextBlock Text="IMEI / Serial Number:" FontSize="9.5" Foreground="#94A3B8"/>
-                                            <TextBox x:Name="TxtDeviceImei" Text="354892109847291" Height="28" Background="#111B30" Foreground="#00FFA3" BorderBrush="#334155" FontSize="11" FontFamily="JetBrains Mono, Consolas" Padding="6,4" TextChanged="OnFormInputChanged"/>
+                                            <TextBox x:Name="TxtDeviceImei" Text="" ToolTip="Read from the connected phone — no IMEI is pre-filled" Height="28" Background="#111B30" Foreground="#00FFA3" BorderBrush="#334155" FontSize="11" FontFamily="JetBrains Mono, Consolas" Padding="6,4" TextChanged="OnFormInputChanged"/>
                                         </StackPanel>
                                     </Grid>
 

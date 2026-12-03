@@ -84,6 +84,8 @@ def main():
                 print(f"[-] Failed to establish FDL connection on {port}.", flush=True)
                 sys.exit(1)
             success = engine.fdl_engine.erase_partition(part)
+            if success:
+                print(f"[ERASE OK] {part}", flush=True)
             if reboot:
                 engine.fdl_engine.reboot()
         else: # flash
@@ -105,7 +107,8 @@ def main():
 
             if success and args.erase_userdata and engine.fdl_engine:
                 print("[*] Formatting Userdata partition for fresh start...", flush=True)
-                engine.fdl_engine.erase_partition("userdata")
+                if engine.fdl_engine.erase_partition("userdata"):
+                    print("[ERASE OK] userdata", flush=True)
 
         if success:
             print("══════════════════════════════════════════════════════════════", flush=True)

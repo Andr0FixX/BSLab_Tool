@@ -216,9 +216,13 @@ class UnisocEngine:
 
             if progress_cb: progress_cb(0.4, "Formatting 'persist' partition...")
             ok1 = self.fdl_engine.erase_partition("persist")
+            if ok1:
+                print("[ERASE OK] persist", flush=True)
 
             if progress_cb: progress_cb(0.7, "Formatting 'misc' partition...")
             ok2 = self.fdl_engine.erase_partition("misc")
+            if ok2:
+                print("[ERASE OK] misc", flush=True)
 
             if ok1 or ok2:
                 if progress_cb: progress_cb(1.0, "Reset FRP Done (100%)")
@@ -249,7 +253,8 @@ class UnisocEngine:
 
             for idx, part in enumerate(targets, start=1):
                 if progress_cb: progress_cb(idx / total, f"Formatting {part}...")
-                self.fdl_engine.erase_partition(part)
+                if self.fdl_engine.erase_partition(part):
+                    print(f"[ERASE OK] {part}", flush=True)
 
             if progress_cb: progress_cb(1.0, "Factory Reset Done (100%)")
             self.log("==================================================", "success")
@@ -315,6 +320,7 @@ class UnisocEngine:
                     if not ok:
                         self.log(f"Flashing stopped due to write error on '{p_name}'.", "error")
                         return False
+                    print(f"[FLASH OK] {p_name}", flush=True)
 
             if dual_progress_cb:
                 dual_progress_cb(1.0, 1.0, "Complete", "PAC Flashing 100%!")

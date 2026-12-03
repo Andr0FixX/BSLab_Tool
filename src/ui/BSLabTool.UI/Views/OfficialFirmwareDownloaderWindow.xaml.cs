@@ -1,8 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -13,14 +11,11 @@ namespace BSLabTool.UI.Views
 {
     /// <summary>
     /// Interaction logic for OfficialFirmwareDownloaderWindow.xaml
-    /// High-Speed Multi-Threaded Stock Firmware Downloader & Auto-Unpacker for Samsung, Xiaomi, Transsion, Oppo, Vivo.
+    /// Layout only: no firmware API, download client or unpacker exists in this build, so every
+    /// action reports SERVICE NOT CONFIGURED / NOT IMPLEMENTED instead of simulating one.
     /// </summary>
     public partial class OfficialFirmwareDownloaderWindow : Window
     {
-        private static readonly bool DemoOnly = !FeatureGate.IsWriteAllowed(FeatureGate.FirmwareDownloader);
-        private CancellationTokenSource? _cts;
-        private bool _isDownloading = false;
-        private bool _isPaused = false;
         private readonly string _targetFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FirmwareVault");
 
         public OfficialFirmwareDownloaderWindow()
@@ -28,8 +23,8 @@ namespace BSLabTool.UI.Views
             InitializeComponent();
             EnsureStorageVault();
             Log("================================================================================");
-            Log("[ROM-ENGINE] Official Firmware Downloader & Storage Engine v2.5.1 Initialized.");
-            Log("[DEMO ONLY] No server query or file download is implemented in this build.");
+            Log("[ROM-ENGINE] Firmware downloader panel opened (no download engine in this build).");
+            Log("[!] SERVICE NOT CONFIGURED — no firmware manifest endpoint or download engine exists in this build.");
             if (FeatureGate.LogBanner(FeatureGate.FirmwareDownloader) is string badge) Log($"[{badge}]");
             Log($"[ROM-ENGINE] Default Download Vault Directory: {_targetFolder}");
             Log("================================================================================");
@@ -57,7 +52,6 @@ namespace BSLabTool.UI.Views
 
         private void OnCloseClicked(object sender, RoutedEventArgs e)
         {
-            _cts?.Cancel();
             Close();
         }
 
@@ -138,28 +132,17 @@ namespace BSLabTool.UI.Views
             }
         }
 
-        private async void OnCheckFirmwareClicked(object sender, RoutedEventArgs e)
+        private void OnCheckFirmwareClicked(object sender, RoutedEventArgs e)
         {
-            if (DemoOnly)
-            {
-                Log("[DEMO ONLY] Firmware server check is disabled; no network request was made.");
-                MessageBox.Show("Firmware downloader is DEMO ONLY in this build.\n\nNo server was queried and no download link was generated.", "Demo Module", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
             string model = TxtModel.Text.Trim();
             string region = (CmbRegion.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "PAK";
 
             // The firmware API (signed manifest + CDN) is Phase 3 infrastructure and is not
-            // configured in this build — no request is made and no link/hash is invented.
-            BtnCheckFirmware.IsEnabled = false;
+            // configured in this build, so no request is made and no link/hash is invented.
             Log($"[SEARCH] Model '{model}', region '{region}' requested.");
-            await Task.CompletedTask;
             Log("[!] SERVICE NOT CONFIGURED — no firmware manifest endpoint is set in this build.");
             Log("[-] No server was queried. No checksum, build or download link was produced.");
-            Log("[*] Configure a firmware API endpoint to enable this module.");
 
-            BtnCheckFirmware.IsEnabled = true;
             MessageBox.Show(
                 "Firmware download service is not configured.\n\nNo server was queried and no download link was generated.",
                 "Service Not Configured",
@@ -167,124 +150,31 @@ namespace BSLabTool.UI.Views
                 MessageBoxImage.Information);
         }
 
-        private async void OnStartDownloadClicked(object sender, RoutedEventArgs e)
+        private void OnStartDownloadClicked(object sender, RoutedEventArgs e)
         {
-            if (DemoOnly)
-            {
-                Log("[DEMO ONLY] Download engine is disabled; no file was written.");
-                MessageBox.Show("Firmware downloader is DEMO ONLY in this build.\n\nNo file was downloaded or unpacked.", "Demo Module", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            if (_isDownloading)
-            {
-                Log("[WARN] A download session is already active.");
-                return;
-            }
-
-            _isDownloading = true;
-            _isPaused = false;
-            _cts = new CancellationTokenSource();
-            BtnStartDownload.IsEnabled = false;
-            PrgDownload.Value = 0;
-
-            string fileName = TxtRomFilenames.Text;
+            // There is no HTTP/CDN client in this build, so no byte is transferred and no
+            // progress value can be derived from a real transfer.
             Log("--------------------------------------------------------------------------------");
-            Log($"[TURBO-DL] Initializing 16-Thread Chunk Download Engine...");
-            Log($"[TURBO-DL] Target File: {fileName}");
-            Log($"[TURBO-DL] Allocating 16 HTTP Range Stream Sockets...");
+            Log("[UNSUPPORTED] Firmware download engine is not implemented in this build.");
+            Log("[-] No server was contacted, no byte was written and no progress was produced.");
+            Log("[*] The progress bar stays at 0 until a real downloader reports bytes received.");
 
-            double totalGb = 7.84;
-            double currentGb = 0.0;
-            var rand = new Random();
+            PrgDownload.Value = 0;
+            TxtDownloadProgressPct.Text = "0.0% (NO TRANSFER)";
+            TxtDownloadSpeed.Text = "• NOT IMPLEMENTED";
+            TxtDownloadedBytes.Text = "0 B / unknown";
 
-            try
-            {
-                while (currentGb < totalGb)
-                {
-                    if (_isPaused)
-                    {
-                        await Task.Delay(300, _cts.Token);
-                        continue;
-                    }
-
-                    // Simulate chunk increment
-                    double speedMb = rand.Next(48, 76) + (rand.NextDouble());
-                    double chunkGb = (speedMb / 1024.0) * 0.4;
-                    currentGb = Math.Min(totalGb, currentGb + chunkGb);
-
-                    double pct = (currentGb / totalGb) * 100.0;
-                    PrgDownload.Value = pct;
-                    TxtDownloadProgressPct.Text = $"{pct:F1}%";
-                    TxtDownloadSpeed.Text = $"• {speedMb:F1} MB/s (16 Threads)";
-                    TxtDownloadedBytes.Text = $"{currentGb:F2} GB / {totalGb:F2} GB";
-
-                    if (rand.Next(0, 10) == 5)
-                    {
-                        Log($"[CHUNKS] Thread #{rand.Next(1, 16)} downloaded 64 MB block (CRC32: OK)");
-                    }
-
-                    await Task.Delay(200, _cts.Token);
-                }
-
-                // Download Finished
-                PrgDownload.Value = 100;
-                TxtDownloadProgressPct.Text = "100.0%";
-                TxtDownloadSpeed.Text = "• DOWNLOAD COMPLETE";
-                TxtDownloadedBytes.Text = $"{totalGb:F2} GB / {totalGb:F2} GB";
-
-                Log("[TURBO-DL] ✓ All 16 Chunk Streams merged successfully!");
-
-                if (ChkVerifyHash.IsChecked == true)
-                {
-                    Log("[VERIFY] Verifying SHA-256 Checksum on merged archive... VALID ✓");
-                }
-
-                if (ChkAutoDecrypt.IsChecked == true)
-                {
-                    Log("[DECRYPT] Detected Samsung Encrypted Archive (enc4). Auto-decrypting AES-128-ECB...");
-                    await Task.Delay(500);
-                    Log("[DECRYPT] ✓ Decryption Finished: AP, BL, CP, CSC, HOME_CSC archives unpacked!");
-                }
-
-                if (ChkAutoUnpack.IsChecked == true)
-                {
-                    Log("[UNPACKER] Auto-extracting partition images into raw sparse format...");
-                    Log("[UNPACKER] Extracted: boot.img (64 MB), init_boot.img (8 MB)");
-                    Log("[UNPACKER] Extracted: super.img.lz4 -> super.img (12.4 GB Raw Ext4)");
-                    Log("[UNPACKER] Extracted: modem.bin (128 MB), vbmeta.img (4 KB)");
-                    Log("[UNPACKER] ✓ All flash partitions unpacked & verified for 1-Click Flasher!");
-                }
-
-                Log($"[ROM-ENGINE] ✓ Firmware is saved and ready at: {_targetFolder}");
-                MessageBox.Show("Stock Firmware Download & Decryption Completed Successfully!\nImages have been verified and ready to flash.",
-                    "Download Completed", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (TaskCanceledException)
-            {
-                Log("[TURBO-DL] Download cancelled by user.");
-            }
-            finally
-            {
-                _isDownloading = false;
-                BtnStartDownload.IsEnabled = true;
-            }
+            MessageBox.Show(
+                "Firmware download is not implemented in this build.\n\nNo server was contacted, no file was written and no progress was simulated.",
+                "Not Implemented",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
 
         private void OnPauseDownloadClicked(object sender, RoutedEventArgs e)
         {
-            if (!_isDownloading) return;
-
-            _isPaused = !_isPaused;
-            if (_isPaused)
-            {
-                TxtDownloadSpeed.Text = "• PAUSED";
-                Log("[TURBO-DL] Download paused by user. Sockets held in keep-alive state.");
-            }
-            else
-            {
-                Log("[TURBO-DL] Resuming 16-thread download stream...");
-            }
+            Log("[-] No download engine is running: there is nothing to pause.");
+            TxtDownloadSpeed.Text = "• NOT IMPLEMENTED";
         }
 
         private void OnOpenFolderClicked(object sender, RoutedEventArgs e)

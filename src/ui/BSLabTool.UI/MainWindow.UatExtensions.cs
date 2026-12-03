@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -21,8 +21,7 @@ namespace BSLabTool.UI
         private DispatcherTimer? _uatExecutionTimer;
         private DateTime _uatExecutionStartTime;
         private DispatcherTimer? _uatClockTimer;
-        private long _uatCurrentWorkId = 4198185828;
-        private int _uatJobCounter = 464;
+        private int _uatJobCounter;
 
         /// <summary>
         /// Initializes UAT PRO Telemetry and UI enhancements
@@ -1775,7 +1774,8 @@ namespace BSLabTool.UI
         public void StartUatExecution(string operationTitle, string modelName, string brandLogo = "oppo")
         {
             _uatExecutionStartTime = DateTime.Now;
-            _uatCurrentWorkId = 4198000000 + new Random().Next(100000, 999999);
+            // Session-scoped sequence only: no work-order server exists, so a server-assigned
+            // id cannot be shown and must not be invented.
             _uatJobCounter++;
 
             if (FindName("TxtUatExecutionTitle") is TextBlock txtTitle)
@@ -1784,7 +1784,7 @@ namespace BSLabTool.UI
             }
             if (FindName("TxtUatWorkId") is TextBlock txtWorkId)
             {
-                txtWorkId.Text = $"Operation/WorkID : {_uatCurrentWorkId}";
+                txtWorkId.Text = $"Operation/WorkID : LOCAL-{_uatJobCounter:D4} (this session)";
             }
             if (FindName("TxtUatJobCount") is TextBlock txtCount)
             {
