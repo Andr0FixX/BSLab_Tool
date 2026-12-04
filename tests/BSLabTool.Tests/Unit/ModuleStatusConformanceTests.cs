@@ -412,6 +412,94 @@ namespace BSLabTool.Tests.Unit
                 "PASS must come from an explicit engine ACK, not from a substring match");
         }
 
+        /// <summary>
+        /// The native MTK service layer must fail closed. It used to return true without a
+        /// device session, write zero-filled placeholder NVRAM images, fall back to guessed
+        /// LBA offsets, and treat a bare 4-byte write as a bootloader unlock.
+        /// </summary>
+        [Fact]
+        public void No_Fake_Mtk_Service_Fallbacks_In_Native()
+        {
+            string nativeDir = Path.Combine(RepoRoot(), "src", "native", "BSLabCore", "src");
+            Directory.Exists(nativeDir).Should().BeTrue($"Native sources should exist at {nativeDir}");
+
+            string core = File.ReadAllText(Path.Combine(nativeDir, "BSLabCore.cpp"));
+            string engine = File.ReadAllText(Path.Combine(nativeDir, "MtkServiceEngine.cpp"));
+
+            string[] coreTokens =
+            {
+                "FRP Lock Removed Successfully.",
+                "Mi Account Bypass Completed.",
+                "Factory Reset Completed.",
+                "Backup Completed.",
+                "std::vector<uint8_t> d(65536, 0);",
+                "Executing FRP Partition Wipe Sequence",
+            };
+
+            string[] engineTokens =
+            {
+                "uint8_t unlockCmd[4]",
+                "std::vector<uint8_t> dummy(65536, 0x00);",
+                "Creating direct safe-vault calibration images",
+                "start_lba = 0x00400000;",
+                "Using MTK Standard fallback offset.",
+            };
+
+            var offenders = new List<string>();
+            foreach (string token in coreTokens)
+            {
+                if (core.Contains(token, StringComparison.Ordinal))
+                {
+                    offenders.Add($"BSLabCore.cpp: {token}");
+                }
+            }
+
+            foreach (string token in engineTokens)
+            {
+                if (engine.Contains(token, StringComparison.Ordinal))
+                {
+                    offenders.Add($"MtkServiceEngine.cpp: {token}");
+                }
+            }
+
+            offenders.Should().BeEmpty(
+                "MTK service operations must fail closed instead of faking success");
+        }
+
+        /// <summary>
+        /// The MTK service/META UI must not report a completed wipe, restore or bypass
+        /// that the native layer never confirmed, and AT+CFUN=1 must not count as a
+        /// format acknowledgement.
+        /// </summary>
+        [Fact]
+        public void No_Misleading_Mtk_Service_Status_In_Ui()
+        {
+            string uiDir = Path.Combine(RepoRoot(), UiProjectRelativePath);
+            Directory.Exists(uiDir).Should().BeTrue($"UI project should exist at {uiDir}");
+
+            string[] tokens =
+            {
+                "ARMED & ACTIVE (Exploit Engine Ready)",
+                "Xiaomi Cloud / Mi Account Bypassed!",
+                "Orange state verified",
+                "Screen Locks & User Data cleared safely",
+                "Sector erase command acknowledged for 0x",
+                "new FileInfo(f).Length > 0) ok = true;",
+                "restoreOk = resp.Contains(\"OK\");",
+            };
+
+            var offenders = Directory.EnumerateFiles(uiDir, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !IsBuildOutput(path))
+                .SelectMany(path => tokens
+                    .Where(token => File.ReadAllText(path).Contains(token, StringComparison.Ordinal))
+                    .Select(token => $"{Path.GetRelativePath(RepoRoot(), path)}: {token}"))
+                .OrderBy(entry => entry, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "UI text must not claim a device result the native layer never verified");
+        }
+
         private static bool IsBuildOutput(string path)
         {
             string normalized = path.Replace('\\', '/');
