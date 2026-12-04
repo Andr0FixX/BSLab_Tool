@@ -44,7 +44,7 @@ namespace BSLabTool.UI
 
                 private readonly BSLabLogCallback _logCallback;
         private readonly BSLabProgressCallback _progressCallback;
-        private string _lastNativeResult = string.Empty;
+        private bool _nativeReadUnverified;
 
         private readonly List<GptPartitionModel> _partitions = new();
         private readonly List<GptPartitionModel> _autoHubPartitions = new();
@@ -1867,19 +1867,11 @@ namespace BSLabTool.UI
 
         {
 
-            QcDestructiveService.ObserveNativeLog(message);
-
+            // Only the explicit [UNVERIFIED] marker is consumed. A "[+]" log line is
+            // not evidence that an operation completed, so it decides no status here.
             if (message.Contains("[UNVERIFIED]", StringComparison.Ordinal))
 
-                _lastNativeResult = "UNVERIFIED";
-
-            else if (message.Contains("[-]", StringComparison.Ordinal) || message.Contains("NAK", StringComparison.Ordinal))
-
-                _lastNativeResult = "FAILED";
-
-            else if (message.Contains("[+]", StringComparison.Ordinal))
-
-                _lastNativeResult = "SUCCESS";
+                _nativeReadUnverified = true;
 
             Dispatcher.Invoke(() => AppendLog(message));
 
@@ -3496,7 +3488,7 @@ namespace BSLabTool.UI
 
 
             bool loadedOk = false;
-            _lastNativeResult = string.Empty;
+            _nativeReadUnverified = false;
             try
             {
                 await Task.Run(() =>
@@ -3572,7 +3564,7 @@ namespace BSLabTool.UI
 
             else
             {
-                if (_lastNativeResult == "UNVERIFIED")
+                if (_nativeReadUnverified)
                 {
                     SetMtkProgress(50, "GPT Read Unverified");
                     AppendLog($"[*] GPT read result: UNVERIFIED (command sent, completion ambiguous).");
@@ -3648,12 +3640,6 @@ namespace BSLabTool.UI
                 AppendLog("[*] No read-back was performed, so the lock state is UNVERIFIED — check the FRP screen on the device.");
             }
 
-            else if (qcResult?.Status == QcOperationStatus.Unverified)
-            {
-                SetMtkProgress(50, "FRP Reset Unverified");
-                AppendLog($"[*] FRP Reset result: UNVERIFIED (command sent, completion ambiguous).");
-            }
-
             else
             {
                 SetMtkProgress(0, "FRP Reset Failed");
@@ -3721,12 +3707,6 @@ namespace BSLabTool.UI
                 SetMtkProgress(100, "Factory Reset — Native ACK");
                 AppendLog("[+] Factory reset acknowledged by the controller.");
                 AppendLog("[*] Userdata/FRP are not read back here; the wipe is native-ACK only, not read-back verified.");
-            }
-
-            else if (qcResult?.Status == QcOperationStatus.Unverified)
-            {
-                SetMtkProgress(50, "Factory Reset Unverified");
-                AppendLog($"[*] Factory Reset result: UNVERIFIED (command sent, completion ambiguous).");
             }
 
             else
@@ -4268,14 +4248,8 @@ namespace BSLabTool.UI
 
             if (ok)
             {
-                SetMtkProgress(100, "Partition Flashed Successfully");
-                AppendLog($"[+] Partition '{targetPart.Name}' flash command completed successfully.");
-            }
-            else if (qcResult?.Status == QcOperationStatus.Unverified)
-            {
-                SetMtkProgress(50, "Partition Flash Unverified");
-                AppendLog($"[*] Partition '{targetPart.Name}' flash result: UNVERIFIED (command sent, completion ambiguous).");
-                if (!string.IsNullOrEmpty(err)) AppendLog($"[-] Error: {err}");
+                SetMtkProgress(100, "Partition Flash — native ACK");
+                AppendLog($"[+] Partition '{targetPart.Name}' flash command acknowledged by the controller (no read-back).");
             }
             else
             {
@@ -16820,20 +16794,18 @@ namespace BSLabTool.UI
                     }
 
                     bool ok = qcResult.IsSuccess;
-                    ProgressBarAutoHub.Value = ok ? 100 : (qcResult.Status == QcOperationStatus.Unverified ? 50 : 0);
+                    ProgressBarAutoHub.Value = ok ? 100 : 0;
                     TxtAutoHubProgressPct.Text = $"{ProgressBarAutoHub.Value:0}%";
                     TxtAutoHubProgressStatus.Text = qcResult.Status switch
                     {
-                        QcOperationStatus.Success => "Qualcomm Autopilot Succeeded",
-                        QcOperationStatus.Unverified => "Qualcomm Autopilot Unverified",
+                        QcOperationStatus.Success => "Qualcomm Autopilot — native ACK",
                         QcOperationStatus.Cancelled => "Qualcomm Autopilot Cancelled",
                         _ => "Qualcomm Autopilot Failed"
                     };
                     AppendAutoHubLog("[+] ══════════════════════════════════════════════════════");
                     AppendAutoHubLog(qcResult.Status switch
                     {
-                        QcOperationStatus.Success => "[+] ✅ Native Qualcomm Snapdragon Autopilot Succeeded! FRP Erased & Rebooted.",
-                        QcOperationStatus.Unverified => $"[*] Qualcomm FRP reset on {cleanPort} is UNVERIFIED: command sent, completion ambiguous.",
+                        QcOperationStatus.Success => "[+] [ACK] Qualcomm FRP erase was acknowledged by the controller. Lock state is NOT read back — verify on the device.",
                         QcOperationStatus.Cancelled => $"[*] Qualcomm FRP reset cancelled on {cleanPort}.",
                         _ => $"[-] Qualcomm FRP reset failed on {cleanPort}."
                     });
@@ -17295,7 +17267,9 @@ namespace BSLabTool.UI
                     try
                     {
                         bool ok = BSLabBridge.BSLab_MTK_ResetFRP(cleanPort, daPath, _progressCallback);
-                        AppendAutoHubLog(ok ? "[+] ✅ MTK Native FRP Reset Succeeded!" : "[-] Native MTK Reset executed.");
+                        AppendAutoHubLog(ok
+                            ? "[+] [ACK] MTK FRP erase acknowledged by the controller. Lock state is NOT read back — verify on the device."
+                            : "[-] MTK FRP reset returned no ACK from the device.");
                         executed = true;
                     }
 
@@ -17334,8 +17308,7 @@ namespace BSLabTool.UI
 
                         AppendAutoHubLog(qcResult.Status switch
                         {
-                            QcOperationStatus.Success => "[+] ✅ Qualcomm Native FRP Reset Succeeded! Device rebooting.",
-                            QcOperationStatus.Unverified => "[*] Qualcomm FRP reset is UNVERIFIED: command sent, completion ambiguous.",
+                            QcOperationStatus.Success => "[+] [ACK] Qualcomm FRP erase acknowledged by the controller. Lock state is NOT read back — verify on the device.",
                             QcOperationStatus.Cancelled => "[*] Qualcomm FRP reset cancelled.",
                             _ => "[-] Qualcomm FRP reset failed."
                         });
@@ -17350,30 +17323,29 @@ namespace BSLabTool.UI
 
             if (qcResult != null)
             {
-                ProgressBarAutoHub.Value = qcResult.Status == QcOperationStatus.Success ? 100 :
-                                           qcResult.Status == QcOperationStatus.Unverified ? 50 : 0;
+                ProgressBarAutoHub.Value = qcResult.Status == QcOperationStatus.Success ? 100 : 0;
                 TxtAutoHubProgressPct.Text = $"{ProgressBarAutoHub.Value:0}%";
                 TxtAutoHubProgressStatus.Text = qcResult.Status switch
                 {
-                    QcOperationStatus.Success => "FRP Reset Succeeded (100%)",
-                    QcOperationStatus.Unverified => "FRP Reset Unverified",
+                    QcOperationStatus.Success => "FRP Reset — native ACK",
                     QcOperationStatus.Cancelled => "FRP Reset Cancelled",
                     _ => "FRP Reset Failed"
                 };
                 AppendAutoHubLog(qcResult.Status switch
                 {
-                    QcOperationStatus.Success => "✅ [SUCCESS] FRP Lock bypass commands executed on phone!",
-                    QcOperationStatus.Unverified => "[*] [UNVERIFIED] FRP reset command was sent; device completion was not confirmed.",
+                    QcOperationStatus.Success => "[+] [ACK] Qualcomm FRP erase was acknowledged by the controller; lock state is UNVERIFIED — check the device.",
                     QcOperationStatus.Cancelled => "[*] FRP reset cancelled by destructive operation guard.",
                     _ => "[-] [FAILED] FRP reset did not complete."
                 });
             }
             else if (executed)
             {
-                ProgressBarAutoHub.Value = 100;
-                TxtAutoHubProgressPct.Text = "100%";
-                TxtAutoHubProgressStatus.Text = "FRP Reset Succeeded (100%)";
-                AppendAutoHubLog("✅ [SUCCESS] FRP Lock bypass commands executed on phone!");
+                // A non-Qualcomm path reported that it ran. Running is not evidence, so the
+                // progress bar is not filled and no removal is claimed.
+                ProgressBarAutoHub.Value = 50;
+                TxtAutoHubProgressPct.Text = "50%";
+                TxtAutoHubProgressStatus.Text = "FRP Reset — Result UNVERIFIED";
+                AppendAutoHubLog("[*] FRP reset commands were issued, but no controller ACK or read-back confirmed the result. Check the device's FRP screen.");
             }
 
             else
@@ -17641,8 +17613,7 @@ namespace BSLabTool.UI
 
                         AppendAutoHubLog(qcResult.Status switch
                         {
-                            QcOperationStatus.Success => "[+] ✅ [SUCCESS] Qualcomm Snapdragon Factory Reset Completed! Userdata & Metadata erased.",
-                            QcOperationStatus.Unverified => "[*] [UNVERIFIED] Qualcomm factory reset command was sent; device completion was not confirmed.",
+                            QcOperationStatus.Success => "[+] [ACK] Qualcomm factory reset commands acknowledged by the controller. Userdata/metadata state is NOT read back — verify on the device.",
                             QcOperationStatus.Cancelled => "[*] Qualcomm factory reset cancelled.",
                             _ => "[-] [FAILED] Qualcomm factory reset did not complete."
                         });
@@ -17654,20 +17625,17 @@ namespace BSLabTool.UI
 
             if (qcResult != null)
             {
-                ProgressBarAutoHub.Value = qcResult.Status == QcOperationStatus.Success ? 100 :
-                                           qcResult.Status == QcOperationStatus.Unverified ? 50 : 0;
+                ProgressBarAutoHub.Value = qcResult.Status == QcOperationStatus.Success ? 100 : 0;
                 TxtAutoHubProgressPct.Text = $"{ProgressBarAutoHub.Value:0}%";
                 TxtAutoHubProgressStatus.Text = qcResult.Status switch
                 {
                     QcOperationStatus.Success => "Factory Reset Dispatched",
-                    QcOperationStatus.Unverified => "Factory Reset Unverified",
                     QcOperationStatus.Cancelled => "Factory Reset Cancelled",
                     _ => "Factory Reset Failed"
                 };
                 AppendAutoHubLog(qcResult.Status switch
                 {
-                    QcOperationStatus.Success => "✅ [SUCCESS] Factory reset sequence sent to device.",
-                    QcOperationStatus.Unverified => "[*] [UNVERIFIED] Factory reset command was sent; device completion was not confirmed.",
+                    QcOperationStatus.Success => "[+] [ACK] Factory reset commands acknowledged by the controller; the wipe is not read back.",
                     QcOperationStatus.Cancelled => "[*] Factory reset cancelled by destructive operation guard.",
                     _ => "[-] [FAILED] Factory reset did not complete."
                 });

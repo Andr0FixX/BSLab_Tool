@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using BSLabTool.UI.Native;
 
@@ -9,7 +8,6 @@ namespace BSLabTool.UI.Services
     {
         Success,
         Failed,
-        Unverified,
         Cancelled
     }
 
@@ -55,18 +53,6 @@ namespace BSLabTool.UI.Services
 
     public static class QcDestructiveService
     {
-        private static readonly AsyncLocal<string?> _lastNativeStatus = new();
-
-        internal static void ObserveNativeLog(string message)
-        {
-            if (message.Contains("[UNVERIFIED]", StringComparison.Ordinal))
-                _lastNativeStatus.Value = "UNVERIFIED";
-            else if (message.Contains("[-]", StringComparison.Ordinal) || message.Contains("NAK", StringComparison.Ordinal))
-                _lastNativeStatus.Value = "FAILED";
-            else if (message.Contains("[+]", StringComparison.Ordinal))
-                _lastNativeStatus.Value = "SUCCESS";
-        }
-
         public static QcDestructiveAuthorization? AuthorizeOperation(
             QcDestructiveOperation operation,
             string operationName,
@@ -185,42 +171,32 @@ namespace BSLabTool.UI.Services
 
             return await Task.Run(() =>
             {
-                _lastNativeStatus.Value = null;
-
                 try
                 {
                     bool ok = nativeOperation();
-                    return MapNativeResult(ok, _lastNativeStatus.Value, operationName);
+                    return MapNativeResult(ok, operationName);
                 }
                 catch (Exception ex)
                 {
-                    return MapNativeResult(false, _lastNativeStatus.Value, operationName, ex);
+                    return MapNativeResult(false, operationName, ex);
                 }
             });
         }
 
         internal static QcOperationResult MapNativeResult(
             bool ok,
-            string? lastNativeStatus,
             string operationName,
             Exception? exception = null)
         {
-            // A true native return must not override an explicit failure or
-            // ambiguous completion captured from the native log stream.
-            if (lastNativeStatus == "UNVERIFIED")
-            {
-                return new QcOperationResult(
-                    QcOperationStatus.Unverified,
-                    operationName,
-                    "Command was sent, but device completion was ambiguous.");
-            }
-
-            if (lastNativeStatus == "FAILED")
+            // The native return value is the only evidence. True means the controller
+            // acknowledged the command; false means it did not. Log text is never parsed
+            // for status: a cheerful log line that admits there was no read-back is not proof.
+            if (exception != null)
             {
                 return new QcOperationResult(
                     QcOperationStatus.Failed,
                     operationName,
-                    exception?.Message ?? "Native operation logged a failure.",
+                    exception.Message,
                     exception);
             }
 
@@ -230,8 +206,7 @@ namespace BSLabTool.UI.Services
             return new QcOperationResult(
                 QcOperationStatus.Failed,
                 operationName,
-                exception?.Message ?? "Native operation reported failure.",
-                exception);
+                "Native operation reported no ACK from the device.");
         }
     }
 }
