@@ -227,6 +227,16 @@ $DeployTargets = @(
     (Join-Path $ScriptRoot "dist_new\BSLabCore.dll")
 )
 
+# Every distribution folder that already ships the DLL must ship this build too
+# (dist_release, dist_clean, dist_release_v2.5, BSLab_Tool_v2.5_PRO_dist_new_...),
+# otherwise that folder still carries the old behaviour.
+Get-ChildItem -Path $ScriptRoot -Directory |
+    Where-Object { $_.Name -match 'dist' -and $_.Name -ne 'dist_new' } |
+    ForEach-Object {
+        $shippedDll = Join-Path $_.FullName "BSLabCore.dll"
+        if (Test-Path $shippedDll) { $DeployTargets += $shippedDll }
+    }
+
 Write-Host "`n[*] Deploying BSLabCore.dll to target destinations..." -ForegroundColor Cyan
 
 foreach ($target in $DeployTargets) {
@@ -236,6 +246,25 @@ foreach ($target in $DeployTargets) {
     }
     Copy-Item -Path $OutputDll -Destination $target -Force
     Write-Host "    -> Deployed to: $target" -ForegroundColor Green
+}
+
+# -------------------------------------------------------------
+# Stale Copy Guard
+# -------------------------------------------------------------
+# Any packaged copy that does not match this build would still ship the old behaviour.
+$staleCopies = Get-ChildItem -Path $ScriptRoot -Recurse -Filter "BSLabCore.dll" -File -ErrorAction SilentlyContinue |
+    Where-Object {
+        $_.FullName -notmatch '\\bin\\' -and
+        $_.FullName -notmatch '\\obj\\' -and
+        $_.FullName -notlike "$BuildOutputDir\*"
+    } |
+    Where-Object { (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash -ne $fileHash }
+
+if ($staleCopies) {
+    Write-Host "`n[!] Stale BSLabCore.dll copies still present:" -ForegroundColor Yellow
+    $staleCopies | ForEach-Object { Write-Host "    $($_.FullName)" -ForegroundColor Yellow }
+} else {
+    Write-Host "`n[+] Every packaged BSLabCore.dll copy matches this build." -ForegroundColor Green
 }
 
 Write-Host "`n[+] Native build and deployment completed with 0 errors!" -ForegroundColor Green
