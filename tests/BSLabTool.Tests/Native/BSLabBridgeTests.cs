@@ -173,16 +173,13 @@ namespace BSLabTool.Tests.Native
         }
 
         [Theory]
-        [InlineData(true, null, QcOperationStatus.Success)]
-        [InlineData(false, "UNVERIFIED", QcOperationStatus.Unverified)]
-        [InlineData(false, "FAILED", QcOperationStatus.Failed)]
-        [InlineData(false, null, QcOperationStatus.Failed)]
-        public void QcDestructiveService_MapNativeResult_ReturnsStructuredStatus(
+        [InlineData(true, QcOperationStatus.Success)]
+        [InlineData(false, QcOperationStatus.Failed)]
+        public void QcDestructiveService_MapNativeResult_TrustsOnlyTheNativeReturn(
             bool ok,
-            string? lastNativeStatus,
             QcOperationStatus expected)
         {
-            var result = QcDestructiveService.MapNativeResult(ok, lastNativeStatus, "Qualcomm test operation");
+            var result = QcDestructiveService.MapNativeResult(ok, "Qualcomm test operation");
 
             result.Status.Should().Be(expected);
             result.Operation.Should().Be("Qualcomm test operation");
@@ -201,18 +198,15 @@ namespace BSLabTool.Tests.Native
             QcCriticalPartitionGuard.IsCritical(partition).Should().Be(expected);
         }
 
-        [Theory]
-        [InlineData(true, "FAILED", QcOperationStatus.Failed)]
-        [InlineData(true, "UNVERIFIED", QcOperationStatus.Unverified)]
-        [InlineData(true, "SUCCESS", QcOperationStatus.Success)]
-        [InlineData(false, "FAILED", QcOperationStatus.Failed)]
-        public void QcDestructiveService_MapNativeResult_DoesNotTrustTrueWithFailedLog(
-            bool ok,
-            string? lastNativeStatus,
-            QcOperationStatus expected)
+        [Fact]
+        public void QcDestructiveService_MapNativeResult_ExceptionFailsEvenWithTrueReturn()
         {
-            var result = QcDestructiveService.MapNativeResult(ok, lastNativeStatus, "Qualcomm test operation");
-            result.Status.Should().Be(expected);
+            var boom = new InvalidOperationException("port closed");
+
+            var result = QcDestructiveService.MapNativeResult(true, "Qualcomm test operation", boom);
+
+            result.Status.Should().Be(QcOperationStatus.Failed);
+            result.Exception.Should().BeSameAs(boom);
         }
 
         [Fact]

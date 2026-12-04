@@ -500,6 +500,64 @@ namespace BSLabTool.Tests.Unit
                 "UI text must not claim a device result the native layer never verified");
         }
 
+        /// <summary>
+        /// Qualcomm destructive results used to be classified by scanning native log text
+        /// for "[+]"/"[-]". Only the native return value is evidence, so the scraper must
+        /// not come back.
+        /// </summary>
+        [Fact]
+        public void No_Log_Substring_Status_In_Qc_Destructive_Service()
+        {
+            string service = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "ui", "BSLabTool.UI", "Services", "QcDestructiveService.cs"));
+
+            service.Should().NotContain("ObserveNativeLog");
+            service.Should().NotContain("lastNativeStatus");
+            service.Should().NotContain("[+]");
+            service.Should().NotContain("NAK");
+        }
+
+        /// <summary>
+        /// The Samsung MTP/AT FRP flow may only claim a result after reading the
+        /// provisioning flags back from the device.
+        /// </summary>
+        [Fact]
+        public void Samsung_Frp_Flow_Requires_ReadBack_Before_Success()
+        {
+            string engine = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "ui", "BSLabTool.UI", "Core", "SamsungMtpAtEngine.cs"));
+
+            engine.Should().NotContain("FRP RESET SUCCESSFUL");
+            engine.Should().Contain("ConfirmSettingAsync");
+            engine.Should().Contain("settings get secure");
+            engine.Should().Contain("FRP reset INCOMPLETE");
+        }
+
+        /// <summary>
+        /// A Qualcomm result is a controller ACK, never a verified device state, so the UI
+        /// must not announce an erased FRP or a flashed partition as proven.
+        /// </summary>
+        [Fact]
+        public void No_Misleading_Qc_Service_Status_In_Ui()
+        {
+            string ui = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "ui", "BSLabTool.UI", "MainWindow.xaml.cs"));
+
+            string[] tokens =
+            {
+                "FRP Erased & Rebooted",
+                "[SUCCESS] FRP Lock bypass commands executed",
+                "Qualcomm Autopilot Succeeded",
+                "FRP Reset Succeeded (100%)",
+                "Partition Flashed Successfully",
+            };
+
+            foreach (string token in tokens)
+            {
+                ui.Should().NotContain(token, "Qualcomm results must be reported as an ACK, not as a verified device state");
+            }
+        }
+
         private static bool IsBuildOutput(string path)
         {
             string normalized = path.Replace('\\', '/');
