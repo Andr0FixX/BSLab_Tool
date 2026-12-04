@@ -51,13 +51,21 @@ bool SamsungOdinEngine::PerformHandshake(const std::string& portName) {
 
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
+    // Download-mode devices answer the greeting with a LOKE-style reply, which can take
+    // a moment on a slow port, so the read is retried before the session is declared open.
     uint8_t respBuf[64];
-    size_t readLen = m_serial.Read(respBuf, sizeof(respBuf) - 1, 300);
-    if (readLen > 0) {
-        respBuf[readLen] = '\0';
+    size_t readLen = 0;
+    for (int attempt = 0; attempt < 5 && readLen == 0; ++attempt) {
+        readLen = m_serial.Read(respBuf, sizeof(respBuf) - 1, 300);
     }
 
-    Log(2, "[✓] Odin Protocol Session Initialized on " + portName + ".");
+    if (readLen == 0) {
+        Log(3, "[!] Odin greeting sent to " + portName + " but no reply arrived within 1.5 s; the session is not established.");
+        return false;
+    }
+    respBuf[readLen] = '\0';
+
+    Log(2, "[+] Odin session opened on " + portName + ": greeting sent, " + std::to_string(readLen) + " reply byte(s) received (contents are not validated).");
     return true;
 }
 
@@ -192,7 +200,7 @@ bool SamsungOdinEngine::FlashFirmware(
             }
         }
 
-        Log(2, "[✓] Slot [" + slotName + "] Transferred & Flashed Successfully.");
+        Log(2, "[+] Slot [" + slotName + "] transferred: " + std::to_string(fileSize) + " bytes written to the port (no Odin response was read).");
     }
 
     // Step 4: Finalize & Reboot
@@ -207,11 +215,11 @@ bool SamsungOdinEngine::FlashFirmware(
     }
 
     if (progressCb) {
-        progressCb(100, 100, "COMPLETE", "PASS! All binary threads verified & committed.");
+        progressCb(100, 100, "SLOTS_WRITTEN", "All slot bytes written to the port (device response not read)");
     }
 
     Log(2, "============================================================");
-    Log(2, "  🎉 SAMSUNG ODIN FLASHING COMPLETED SUCCESSFULLY!");
+    Log(2, "  [+] " + std::to_string(validSlots.size()) + " slot(s) written to " + portName + ". No Odin status response was read, so the flash is UNVERIFIED - check the device.");
     Log(2, "============================================================");
     return true;
 }
@@ -303,7 +311,7 @@ bool SamsungOdinEngine::LaunchOfficialOdin(
             &pi)) {
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
-        Log(2, "Official Samsung Odin3 Engine Dispatched Successfully with Pre-Configured Firmware Slots!");
+        Log(2, "[+] Odin3 process started with the configured slots; the flash runs inside that process and is not monitored here.");
         return true;
     } else {
         Log(4, "Failed to launch Odin process (Error: " + std::to_string(GetLastError()) + ")");

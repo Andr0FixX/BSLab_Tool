@@ -187,7 +187,7 @@ bool SamsungModemEngine::ReadDeviceInfo(const std::string& port, SamsungModemInf
     ReadCscStatus(port, outInfo.csc, outInfo.csc);
     ReadKnoxSecurity(port, outInfo.knox_guard, outInfo.knox_warranty, outInfo.frp_status);
 
-    Log(2, "[✓] Samsung Device Info Retrieved Successfully:");
+    Log(2, "[+] Samsung device info parsed from the modem's AT replies:");
     Log(0, "   ● Model       : " + (outInfo.model.empty() ? "N/A" : outInfo.model));
     Log(0, "   ● IMEI/Serial : " + (outInfo.serial_imei.empty() ? "N/A" : outInfo.serial_imei));
     Log(0, "   ● Baseband/AP : " + (outInfo.baseband_ap.empty() ? "N/A" : outInfo.baseband_ap));
@@ -211,8 +211,8 @@ bool SamsungModemEngine::TriggerTestMode(const std::string& port) {
 bool SamsungModemEngine::RebootToDownloadMode(const std::string& port) {
     Log(0, "Requesting Reboot to Download Mode on " + port + "...");
     std::string res = SendAtCommand(port, "AT+REBOOT=2");
-    if (res.find("OK") != std::string::npos || res.find("ERROR") == std::string::npos) {
-        Log(2, "[✓] Download Mode reboot signal dispatched.");
+    if (res.find("OK") != std::string::npos) {
+        Log(2, "[+] [ACK] Download Mode reboot command accepted by the modem. The mode change is NOT read back - check the device screen.");
         return true;
     }
 
@@ -269,8 +269,8 @@ bool SamsungModemEngine::ChangeCsc(const std::string& port, const std::string& t
     std::string res2 = SendAtCommand(port, "AT+PRECON=1," + target);
     Log(0, "  Confirm Response: " + res2);
 
-    if (res1.find("OK") != std::string::npos || res2.find("OK") != std::string::npos || res1.find("ERROR") == std::string::npos) {
-        Log(2, "[✓] CSC successfully reprogrammed to [" + target + "]! Carrier features unlocked.");
+    if (res1.find("OK") != std::string::npos || res2.find("OK") != std::string::npos) {
+        Log(2, "[+] [ACK] CSC pre-configuration to [" + target + "] accepted by the modem. Read the CSC back to confirm; carrier features are not verified.");
         if (rebootAfter) {
             Log(0, "Rebooting device to apply new CSC configuration...");
             SendAtCommand(port, "AT+REBOOT");
@@ -281,7 +281,7 @@ bool SamsungModemEngine::ChangeCsc(const std::string& port, const std::string& t
         SendAtCommand(port, "AT+SVC=1,0");
         std::string res3 = SendAtCommand(port, "AT+PRECON=0," + target);
         if (res3.find("OK") != std::string::npos) {
-            Log(2, "[✓] Fallback CSC write successful to [" + target + "]!");
+            Log(2, "[+] [ACK] Fallback CSC write to [" + target + "] accepted by the modem. Not read back - verify the active CSC.");
             if (rebootAfter) {
                 SendAtCommand(port, "AT+REBOOT");
             }

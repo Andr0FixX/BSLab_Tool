@@ -44,7 +44,7 @@ bool QcSahara::Handshake(WinSerialPort& port, int timeout_ms) {
         return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[+] Qualcomm Snapdragon Hardware Detected! Sahara Protocol v2 Active.");
+    Log(BSLAB_LOG_SUCCESS, "[+] Qualcomm Snapdragon device detected: Sahara HELLO packet and payload received.");
 
     // Send Hello Response
     return SendHelloResponse(port);
@@ -177,15 +177,20 @@ bool QcSahara::UploadProgrammer(
     }
 
     // Complete Sahara mode and branch execution to Firehose in SoC DRAM
-    if (!SendDone(port)) {
-        Log(BSLAB_LOG_WARN, "Notice: Device transitioning to Firehose mode without explicit DONE_RESP.");
+    bool doneConfirmed = SendDone(port);
+    if (!doneConfirmed) {
+        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Sahara DONE_RESP was not received; Firehose execution is not confirmed.");
     }
 
     // Give Snapdragon SoC 200ms to jump into Firehose runtime
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
     port.Purge();
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Firehose Programmer Executing in RAM! Device switched to XML Firehose Protocol.");
+    if (doneConfirmed) {
+        Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Sahara confirmed the programmer upload with DONE_RESP. Firehose XML handshake is NOT verified - the next command must confirm it.");
+    } else {
+        Log(BSLAB_LOG_SUCCESS, "[+] Programmer image was transferred, but no DONE_RESP was received; Firehose execution is UNVERIFIED.");
+    }
     return true;
 }
 

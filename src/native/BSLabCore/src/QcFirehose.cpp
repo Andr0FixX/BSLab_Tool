@@ -36,29 +36,35 @@ bool QcFirehose::SendXmlCommand(WinSerialPort& port, const std::string& xml, std
         return false;
     }
 
-    // Read XML response back from Firehose
+    // Firehose may send <log> packets before the <response> packet, so packets are
+    // collected until an ACK/NAK arrives or the time budget runs out. A reply that
+    // carries neither is not an acknowledgement.
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
     std::vector<uint8_t> buffer(8192);
-    size_t bytesRead = port.Read(buffer, buffer.size() - 1, timeout_ms);
 
-    if (bytesRead == 0) {
-        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose XML response was empty or timed out: " + xml);
-        return false;
+    while (std::chrono::steady_clock::now() < deadline) {
+        size_t bytesRead = port.Read(buffer, buffer.size() - 1, 500);
+        if (bytesRead == 0) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            continue;
+        }
+
+        buffer[bytesRead] = '\0';
+        out_resp.append(reinterpret_cast<const char*>(buffer.data()), bytesRead);
+
+        if (out_resp.find("NAK") != std::string::npos || out_resp.find("false") != std::string::npos) {
+            Log(BSLAB_LOG_WARN, "Firehose returned non-ACK status: " + out_resp);
+            return false;
+        }
+
+        if (out_resp.find("ACK") != std::string::npos || out_resp.find("true") != std::string::npos) {
+            return true;
+        }
     }
 
-    buffer[bytesRead] = '\0';
-    out_resp = reinterpret_cast<const char*>(buffer.data());
-
-    // Check for standard Firehose ACK or NAK
-    if (out_resp.find("ACK") != std::string::npos || out_resp.find("true") != std::string::npos) {
-        return true;
-    }
-
-    if (out_resp.find("NAK") != std::string::npos || out_resp.find("false") != std::string::npos) {
-        Log(BSLAB_LOG_WARN, "Firehose returned non-ACK status: " + out_resp);
-        return false;
-    }
-
-    return true;
+    Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose sent no ACK within " + std::to_string(timeout_ms) +
+                        " ms, so the command is not treated as acknowledged: " + out_resp);
+    return false;
 }
 
 bool QcFirehose::Configure(WinSerialPort& port, QcStorageType storage) {
@@ -384,7 +390,7 @@ bool QcFirehose::FlashPartition(
         return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Flashed " + partition_name + " via Firehose successfully!");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] '" + partition_name + "' flash completed with a Firehose response (no NAK). Partition content is NOT read back.");
     return true;
 }
 
@@ -418,7 +424,7 @@ bool QcFirehose::ErasePartition(
     }
 
     if (ok) {
-        Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Partition '" + partition_name + "' erased successfully!");
+        Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Erase of '" + partition_name + "' accepted by Firehose. Partition state is NOT read back - verify on the device.");
     } else {
         Log(BSLAB_LOG_ERROR, "[-] Failed to erase partition '" + partition_name + "': " + resp);
     }
@@ -473,7 +479,7 @@ bool QcFirehose::FactoryResetSafe(
     }
 
     if (allOk) {
-        Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Qualcomm Snapdragon Factory Reset complete!");
+        Log(BSLAB_LOG_SUCCESS, "[+] [ACK] All factory-reset erase commands were accepted by Firehose. Nothing was read back - verify on the device.");
     } else {
         Log(BSLAB_LOG_ERROR, "[-] Qualcomm Snapdragon Factory Reset did not complete successfully.");
     }

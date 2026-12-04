@@ -73,7 +73,7 @@ bool SpdFdlEngine::LoadFdl(
     // 4. EXEC DATA: Execute FDL in RAM
     Log(0, "Executing " + fdlName + " in target RAM...");
     if (SpdBslProtocol::SendCommand(m_port, SpdBslProtocol::CMD_EXEC_DATA, nullptr, 0, respType, respPayload, 5000)) {
-        Log(2, "[✓] " + fdlName + " Executed Successfully!");
+        Log(2, "[+] [ACK] " + fdlName + " EXEC_DATA accepted by the loader. The loader's runtime state is not read back.");
         std::this_thread::sleep_for(std::chrono::milliseconds(300));
         return true;
     } else {
@@ -113,7 +113,7 @@ bool SpdFdlEngine::ErasePartition(const std::string& partitionName) {
     uint16_t respType = 0;
     std::vector<uint8_t> respPayload;
     if (SpdBslProtocol::SendCommand(m_port, SpdBslProtocol::CMD_ERASE_PARTITION, nameBuf.data(), nameBuf.size(), respType, respPayload, 8000)) {
-        Log(2, "[✓] Partition '" + partitionName + "' Erased Successfully!");
+        Log(2, "[+] [ACK] Erase of '" + partitionName + "' accepted by the loader. Partition content is NOT read back - verify on the device.");
         return true;
     } else {
         Log(4, "[!] Failed to erase partition '" + partitionName + "'.");
@@ -173,7 +173,7 @@ bool SpdFdlEngine::WritePartition(
         return false;
     }
 
-    Log(2, "[✓] Partition '" + partitionName + "' Written Successfully!");
+    Log(2, "[+] [ACK] Write of '" + partitionName + "' accepted by the loader. Contents are NOT read back - verify on the device.");
     return true;
 }
 
