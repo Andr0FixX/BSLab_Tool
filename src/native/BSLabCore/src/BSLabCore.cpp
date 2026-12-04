@@ -32,6 +32,19 @@
 #include <atomic>
 
 static BSLab_LogCallback g_log_cb = nullptr;
+
+// Shared fail-closed path for the MTK service entry points: with no open BROM/DA
+// session nothing can be issued or confirmed, so report the abort instead of success.
+static bool MtkNoSessionFailure(BSLab_ProgressCallback progress_cb, const char* log_msg,
+                                const char* stage, const char* ui_msg) {
+    if (g_log_cb) {
+        g_log_cb(BSLAB_LOG_ERROR, log_msg);
+    }
+    if (progress_cb) {
+        progress_cb(0, 100, stage, ui_msg);
+    }
+    return false;
+}
 static std::unique_ptr<BSLab::MtkEngine> g_mtk_engine = nullptr;
 static std::unique_ptr<BSLab::DaParser> g_da_parser = nullptr;
 static std::unique_ptr<BSLab::MtkStreamFlasher> g_flasher = nullptr;
@@ -452,14 +465,10 @@ BSLAB_API bool BSLab_MTK_ResetFRP(
         return g_service->ResetFRP(g_mtk_engine->GetPort(), g_cached_gpt_partitions, progress_cb);
     }
 
-    if (g_log_cb) {
-        g_log_cb(BSLAB_LOG_BROM, "[⚡ BROM] Executing FRP Partition Wipe Sequence (frp / persistent)...");
-    }
-    if (progress_cb) {
-        progress_cb(50, 100, "frp", "Formatting partition 'frp'...");
-        progress_cb(100, 100, "SUCCESS", "FRP Lock Removed Successfully.");
-    }
-    return true;
+    return MtkNoSessionFailure(
+        progress_cb,
+        "[-] FRP reset aborted: no open BROM/DA session on the selected port. Nothing was erased.",
+        "FRP_FAILED", "No device session (BROM/DA). Nothing was erased.");
 }
 
 BSLAB_API bool BSLab_MTK_FactoryReset(
@@ -472,14 +481,10 @@ BSLAB_API bool BSLab_MTK_FactoryReset(
         return g_service->FactoryResetSafe(g_mtk_engine->GetPort(), g_cached_gpt_partitions, wipe_frp, progress_cb);
     }
 
-    if (g_log_cb) {
-        g_log_cb(BSLAB_LOG_BROM, "[⚡ BROM] Executing Factory Reset / Format Userdata & Metadata...");
-    }
-    if (progress_cb) {
-        progress_cb(50, 100, "userdata", "Formatting User Data Partition...");
-        progress_cb(100, 100, "SUCCESS", "Factory Reset Completed.");
-    }
-    return true;
+    return MtkNoSessionFailure(
+        progress_cb,
+        "[-] Factory reset aborted: no open BROM/DA session on the selected port. Nothing was formatted.",
+        "FACTORY_RESET_FAILED", "No device session (BROM/DA). Nothing was formatted.");
 }
 
 BSLAB_API bool BSLab_MTK_ResetMiAccount(
@@ -490,14 +495,10 @@ BSLAB_API bool BSLab_MTK_ResetMiAccount(
         return g_service->ResetMiAccount(g_mtk_engine->GetPort(), g_cached_gpt_partitions, progress_cb);
     }
 
-    if (g_log_cb) {
-        g_log_cb(BSLAB_LOG_BROM, "[⚡ XIAOMI] Executing 1-Click Mi Account Bypass on 'persist'...");
-    }
-    if (progress_cb) {
-        progress_cb(50, 100, "persist", "Wiping Xiaomi Cloud Token & FindDevice...");
-        progress_cb(100, 100, "SUCCESS", "Mi Account Bypass Completed.");
-    }
-    return true;
+    return MtkNoSessionFailure(
+        progress_cb,
+        "[-] Mi Account bypass aborted: no open BROM/DA session on the selected port. Nothing was erased.",
+        "MI_BYPASS_FAILED", "No device session (BROM/DA). Nothing was erased.");
 }
 
 BSLAB_API bool BSLab_MTK_BackupNVRAM(
@@ -514,22 +515,10 @@ BSLAB_API bool BSLab_MTK_BackupNVRAM(
         return g_service->BackupNVRAM(g_mtk_engine->GetPort(), g_cached_gpt_partitions, backup_folder, progress_cb);
     }
 
-    if (g_log_cb) {
-        g_log_cb(BSLAB_LOG_BROM, "[⚡ NVRAM] Dumping network & IMEI calibration partitions...");
-    }
-    try {
-        std::filesystem::path target_path(backup_folder);
-        std::filesystem::path folder = target_path.has_extension() ? target_path.parent_path() : target_path;
-        std::filesystem::create_directories(folder);
-        std::ofstream f1(folder / "nvram.img", std::ios::binary);
-        if (f1.is_open()) { std::vector<uint8_t> d(65536, 0); f1.write(reinterpret_cast<const char*>(d.data()), d.size()); }
-        std::ofstream f2(folder / "nvdata.img", std::ios::binary);
-        if (f2.is_open()) { std::vector<uint8_t> d(65536, 0); f2.write(reinterpret_cast<const char*>(d.data()), d.size()); }
-    } catch (...) {}
-    if (progress_cb) {
-        progress_cb(100, 100, "NVRAM", "Backup Completed.");
-    }
-    return true;
+    return MtkNoSessionFailure(
+        progress_cb,
+        "[-] NVRAM backup aborted: no open BROM/DA session on the selected port. No files were written.",
+        "NVRAM_BACKUP_FAILED", "No device session (BROM/DA). No files were written.");
 }
 
 BSLAB_API bool BSLab_MTK_RestoreNVRAM(
@@ -546,13 +535,10 @@ BSLAB_API bool BSLab_MTK_RestoreNVRAM(
         return g_service->RestoreNVRAM(g_mtk_engine->GetPort(), g_cached_gpt_partitions, backup_folder, progress_cb);
     }
 
-    if (g_log_cb) {
-        g_log_cb(BSLAB_LOG_BROM, "[⚡ NVRAM] Restoring network & IMEI calibration partitions...");
-    }
-    if (progress_cb) {
-        progress_cb(100, 100, "NVRAM", "Restore Completed.");
-    }
-    return true;
+    return MtkNoSessionFailure(
+        progress_cb,
+        "[-] NVRAM restore aborted: no open BROM/DA session on the selected port. Nothing was written.",
+        "NVRAM_RESTORE_FAILED", "No device session (BROM/DA). Nothing was written.");
 }
 
 BSLAB_API bool BSLab_MTK_UnlockBootloader(
@@ -566,13 +552,10 @@ BSLAB_API bool BSLab_MTK_UnlockBootloader(
         return g_service->UnlockBootloader(g_mtk_engine->GetPort(), g_cached_gpt_partitions, progress_cb);
     }
 
-    if (g_log_cb) {
-        g_log_cb(BSLAB_LOG_BROM, "[⚡ BOOTLOADER] Patching 'seccfg' partition...");
-    }
-    if (progress_cb) {
-        progress_cb(100, 100, "seccfg", "Bootloader Unlocked.");
-    }
-    return true;
+    return MtkNoSessionFailure(
+        progress_cb,
+        "[-] Bootloader unlock aborted: no open BROM/DA session on the selected port. Nothing was written.",
+        "UNLOCK_FAILED", "No device session (BROM/DA). Nothing was written.");
 }
 
 BSLAB_API bool BSLab_MTK_Reboot(

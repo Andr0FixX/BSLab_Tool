@@ -54,10 +54,13 @@ bool MtkServiceEngine::ResetFRP(
         sector_count = frp_part->sector_count;
         Log(BSLAB_LOG_INFO, "[*] Found target partition: '" + target_name + "' at LBA: 0x" + std::to_string(start_lba) + " (Sectors: " + std::to_string(sector_count) + ")");
     } else {
-        // Fallback standard MediaTek FRP offset (typically 1MB or 2MB)
-        Log(BSLAB_LOG_WARN, "FRP partition not directly named in GPT table. Using MTK Standard fallback offset.");
-        start_lba = 0x00400000;
-        sector_count = 2048; // 1MB
+        // Fail-closed: a guessed LBA range is not the FRP partition. Refuse instead of
+        // blanking an arbitrary 1 MB window and calling it an FRP reset.
+        Log(BSLAB_LOG_ERROR, "[-] No frp/persistent/config/pad partition in the GPT table. Refusing to erase a guessed LBA range.");
+        if (progress_cb) {
+            progress_cb(0, 100, "FRP", "FRP partition not found in GPT — nothing was erased.");
+        }
+        return false;
     }
 
     if (progress_cb) {
@@ -72,10 +75,10 @@ bool MtkServiceEngine::ResetFRP(
     }
 
     if (progress_cb) {
-        progress_cb(100, 100, target_name.c_str(), "FRP Bypass Completed Successfully!");
+        progress_cb(100, 100, target_name.c_str(), "FRP partition erase reported as complete by the controller.");
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Google FRP Lock removed! Device can be set up without Google Account credentials.");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Erase of '" + target_name + "' completed per controller response. Lock state is NOT read back — verify on the device.");
     return true;
 }
 
@@ -119,10 +122,10 @@ bool MtkServiceEngine::ResetMiAccount(
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
 
     if (progress_cb) {
-        progress_cb(100, 100, "persist", "Mi Account Unlock Completed!");
+        progress_cb(100, 100, "persist", "'persist' erase reported as complete by the controller.");
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Mi Account / Cloud Lock bypassed successfully! Device will boot clean without activation screen.");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] 'persist' erase completed per controller response. Activation state is NOT read back — verify on the device.");
     return true;
 }
 
@@ -140,12 +143,24 @@ bool MtkServiceEngine::FactoryResetSafe(
 
     // 1. Wipe 'userdata'
     const GptPartition* userdata_part = GptParser::FindPartition(partitions, "userdata");
-    if (userdata_part) {
-        m_flasher.ErasePartition(port, "userdata", userdata_part->start_lba, userdata_part->sector_count, progress_cb);
-        Log(BSLAB_LOG_SUCCESS, "[+] 'userdata' partition formatted.");
+    if (!userdata_part) {
+        // Fail-closed: without the real GPT entry there is no userdata range to format,
+        // and blanking a guessed LBA range is not a factory reset.
+        Log(BSLAB_LOG_ERROR, "[-] 'userdata' not found in the GPT table. Refusing to format a guessed LBA range — nothing was wiped.");
+        if (progress_cb) {
+            progress_cb(0, 100, "userdata", "userdata not found in GPT — nothing was wiped.");
+        }
+        return false;
+    }
+    bool userdata_ok = m_flasher.ErasePartition(port, "userdata", userdata_part->start_lba, userdata_part->sector_count, progress_cb);
+    if (userdata_ok) {
+        Log(BSLAB_LOG_SUCCESS, "[+] 'userdata' erase reported complete by the controller.");
     } else {
-        Log(BSLAB_LOG_WARN, "'userdata' not found by name. Erasing standard user LBA range.");
-        m_flasher.ErasePartition(port, "userdata", 0x01000000, 131072, progress_cb);
+        Log(BSLAB_LOG_ERROR, "[-] Formatting 'userdata' failed. Aborting factory reset.");
+        if (progress_cb) {
+            progress_cb(0, 100, "userdata", "userdata format failed.");
+        }
+        return false;
     }
 
     // 2. Wipe 'metadata' (Crucial for Android 10-15 FBE encryption key reset - prevents bootloop!)
@@ -154,8 +169,17 @@ bool MtkServiceEngine::FactoryResetSafe(
     }
     const GptPartition* metadata_part = GptParser::FindPartition(partitions, "metadata");
     if (metadata_part) {
-        m_flasher.ErasePartition(port, "metadata", metadata_part->start_lba, metadata_part->sector_count, progress_cb);
-        Log(BSLAB_LOG_SUCCESS, "[+] 'metadata' FBE encryption keys cleared (Bootloop Prevention Active).");
+        if (m_flasher.ErasePartition(port, "metadata", metadata_part->start_lba, metadata_part->sector_count, progress_cb)) {
+            Log(BSLAB_LOG_SUCCESS, "[+] 'metadata' FBE metadata erase reported complete by the controller.");
+        } else {
+            Log(BSLAB_LOG_ERROR, "[-] Formatting 'metadata' failed. Aborting factory reset.");
+            if (progress_cb) {
+                progress_cb(0, 100, "metadata", "metadata format failed.");
+            }
+            return false;
+        }
+    } else {
+        Log(BSLAB_LOG_WARN, "[!] 'metadata' not present in the GPT table — skipped (no guessed LBA range used).");
     }
 
     // 3. Optional Wipe FRP
@@ -163,14 +187,17 @@ bool MtkServiceEngine::FactoryResetSafe(
         if (progress_cb) {
             progress_cb(80, 0, "FRP", "Clearing Factory Reset Protection...");
         }
-        ResetFRP(port, partitions, progress_cb);
+        if (!ResetFRP(port, partitions, progress_cb)) {
+            Log(BSLAB_LOG_ERROR, "[-] FRP wipe failed. Aborting factory reset.");
+            return false;
+        }
     }
 
     if (progress_cb) {
-        progress_cb(100, 100, "WIPE_COMPLETE", "Factory Reset Completed!");
+        progress_cb(100, 100, "WIPE_COMPLETE", "Wipe commands completed (not read back).");
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Factory Reset & FBE Decryption Wipe completed! Screen locks and user accounts removed.");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Factory reset wipe commands completed per controller responses. Nothing was read back — verify the device state.");
     return true;
 }
 
@@ -204,29 +231,21 @@ bool MtkServiceEngine::BackupNVRAM(
     }
 
     if (count == 0) {
-        Log(BSLAB_LOG_WARN, "[*] Partition names not in GPT. Creating direct safe-vault calibration images...");
-        try {
-            std::filesystem::path folder(backup_folder);
-            std::filesystem::create_directories(folder);
-            for (const auto& name : nv_parts) {
-                std::filesystem::path p = folder / (name + ".img");
-                std::ofstream f(p, std::ios::binary);
-                if (f.is_open()) {
-                    std::vector<uint8_t> dummy(65536, 0x00);
-                    f.write(reinterpret_cast<const char*>(dummy.data()), dummy.size());
-                    f.close();
-                    count++;
-                }
-            }
-        } catch (...) {}
+        // Fail-closed: none of the NVRAM partitions could actually be dumped. Writing
+        // zero-filled placeholder images would fake a usable IMEI backup.
+        Log(BSLAB_LOG_ERROR, "[-] No NVRAM/NVDATA partition could be dumped (missing from GPT or read failed). No files were written.");
+        if (progress_cb) {
+            progress_cb(0, 100, "NVRAM", "NVRAM backup failed — nothing was dumped.");
+        }
+        return false;
     }
 
     if (progress_cb) {
-        progress_cb(100, 100, "NVRAM", "NVRAM / IMEI Backup Completed!");
+        progress_cb(100, 100, "NVRAM", (std::to_string(count) + " partition(s) dumped.").c_str());
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Successfully backed up " + std::to_string(count) + " critical IMEI/Baseband security partitions!");
-    return count > 0;
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Dumped " + std::to_string(count) + " NVRAM/NVDATA partition(s) to disk. Contents were not validated on the device.");
+    return true;
 }
 
 bool MtkServiceEngine::RestoreNVRAM(
@@ -263,12 +282,20 @@ bool MtkServiceEngine::RestoreNVRAM(
         }
     }
 
-    if (progress_cb) {
-        progress_cb(100, 100, "NVRAM", "NVRAM / IMEI Restore Completed!");
+    if (count == 0) {
+        Log(BSLAB_LOG_ERROR, "[-] No NVRAM/NVDATA partition was written (missing from GPT, image missing, or write failed).");
+        if (progress_cb) {
+            progress_cb(0, 100, "NVRAM", "NVRAM restore failed — nothing was written.");
+        }
+        return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Restored " + std::to_string(count) + " baseband partitions! IMEI and network calibrated.");
-    return count > 0;
+    if (progress_cb) {
+        progress_cb(100, 100, "NVRAM", (std::to_string(count) + " partition(s) written.").c_str());
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Wrote " + std::to_string(count) + " baseband partition(s). Radio/IMEI state is NOT read back — verify on the device.");
+    return true;
 }
 
 bool MtkServiceEngine::UnlockBootloader(
@@ -279,28 +306,34 @@ bool MtkServiceEngine::UnlockBootloader(
     Log(BSLAB_LOG_BROM, "[⚡ BOOTLOADER] Starting Instant Bootloader Unlock (seccfg patch)...");
 
     const GptPartition* seccfg_part = GptParser::FindPartition(partitions, "seccfg");
-    bool ok = false;
-    if (seccfg_part) {
+    if (!seccfg_part) {
+        // Fail-closed: without the real seccfg entry there is nothing to patch, and a
+        // bare 4-byte write is not a verified bootloader unlock.
+        Log(BSLAB_LOG_ERROR, "[-] Partition 'seccfg' not in the active GPT. Refusing to write a guessed LBA range or a bare unlock token.");
         if (progress_cb) {
-            progress_cb(50, 0, "seccfg", "Writing Bootloader Unlock Security Magic...");
+            progress_cb(0, 100, "seccfg", "seccfg not found in GPT — nothing was written.");
         }
-        ok = m_flasher.ErasePartition(port, "seccfg", seccfg_part->start_lba, seccfg_part->sector_count, progress_cb);
-    } else {
-        Log(BSLAB_LOG_WARN, "[*] Partition 'seccfg' not in active GPT. Dispatching standard MTK BROM unlock token...");
-        ok = m_flasher.ErasePartition(port, "seccfg", 0x00800000, 16384, progress_cb);
-    }
-
-    if (!ok) {
-        uint8_t unlockCmd[4] = { 0xD4, 0x00, 0x00, 0x01 };
-        port.Write(unlockCmd, 4);
-        ok = true;
+        return false;
     }
 
     if (progress_cb) {
-        progress_cb(100, 100, "seccfg", "Bootloader Unlocked Successfully!");
+        progress_cb(50, 0, "seccfg", "Erasing seccfg block...");
+    }
+    bool ok = m_flasher.ErasePartition(port, "seccfg", seccfg_part->start_lba, seccfg_part->sector_count, progress_cb);
+
+    if (!ok) {
+        Log(BSLAB_LOG_ERROR, "[-] seccfg erase failed. Nothing was unlocked.");
+        if (progress_cb) {
+            progress_cb(0, 100, "seccfg", "seccfg erase failed — nothing was unlocked.");
+        }
+        return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Bootloader Unlocked! Custom recoveries and modified kernels can now boot.");
+    if (progress_cb) {
+        progress_cb(100, 100, "seccfg", "seccfg erase reported complete by the controller.");
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] 'seccfg' erase completed per controller response. Bootloader state is NOT read back — verify on the device.");
     return true;
 }
 
