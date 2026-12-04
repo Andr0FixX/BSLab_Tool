@@ -247,7 +247,8 @@ bool MtkStreamFlasher::FlashPartitionImage(
 
     if (!writeOk) return false;
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] Flashed " + partition_name + " successfully (" + GptParser::FormatSize(totalBytes) + ") - DA status verified!");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] '" + partition_name + "' flashed (" + GptParser::FormatSize(totalBytes) +
+                          "); DA write-status ACK received. Partition content is NOT read back - verify on the device.");
     return true;
 }
 
@@ -268,7 +269,7 @@ bool MtkStreamFlasher::ReadDaWriteStatus(WinSerialPort& port, const std::string&
         return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[\u2713] " + partition_name + ": DA write status ACK OK (0x00 0x00).");
+    Log(BSLAB_LOG_SUCCESS, "[+] " + partition_name + ": DA write status ACK OK (0x00 0x00).");
     return true;
 }
 
@@ -305,10 +306,10 @@ bool MtkStreamFlasher::ErasePartition(
     }
 
     if (progress_cb) {
-        progress_cb(100, 100, partition_name.c_str(), "Partition Erased Successfully.");
+        progress_cb(100, 100, partition_name.c_str(), "Erase acknowledged by the DA");
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] Partition '" + partition_name + "' formatted successfully!");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] '" + partition_name + "' erase accepted by the DA. Partition state is NOT read back - verify on the device.");
     return true;
 }
 
@@ -362,7 +363,7 @@ bool MtkStreamFlasher::DumpPartitionImage(
     }
 
     outFile.close();
-    Log(BSLAB_LOG_SUCCESS, "[✓] Partition '" + partition_name + "' dumped successfully (" + GptParser::FormatSize(totalBytes) + ")!");
+    Log(BSLAB_LOG_SUCCESS, "[+] Partition '" + partition_name + "' dump complete: " + GptParser::FormatSize(totalBytes) + " read back from the device.");
     return true;
 }
 
@@ -553,7 +554,7 @@ bool MtkStreamFlasher::FlashSparseImage(
         return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] Android Sparse partition '" + partition_name + "' flashed successfully!");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Sparse image '" + partition_name + "' written; DA write-status ACK received for every chunk. Partition content is NOT read back.");
     return true;
 }
 
@@ -658,7 +659,7 @@ bool MtkStreamFlasher::FlashScatterFirmware(
         return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[+] Queued " + std::to_string(downloadQueue.size()) + " verified firmware partitions for high-speed streaming.");
+    Log(BSLAB_LOG_SUCCESS, "[+] Queued " + std::to_string(downloadQueue.size()) + " firmware partition(s) from the scatter file for streaming (indices, not verified images).");
 
     size_t total = downloadQueue.size();
     for (size_t i = 0; i < total; ++i) {
@@ -727,10 +728,10 @@ bool MtkStreamFlasher::FlashScatterFirmware(
     }
 
     if (progress_cb) {
-        progress_cb(100, 100, "FLASH_SUCCESS", "All Firmware Partitions Written and Verified Successfully!");
+        progress_cb(100, 100, "FLASH_ACK", "All firmware partitions were ACKed by the DA (contents not read back)");
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[✓] [SUCCESS] Full Stock Firmware Flashed Successfully (" + std::to_string(total) + " Partitions Written)!");
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] Full stock firmware written: " + std::to_string(total) + " partition(s) ACKed by the DA. Contents are NOT read back - verify on the device.");
     return true;
 }
 

@@ -138,6 +138,19 @@ std::string HuaweiFastboot::GetVar(const std::string& var_name, const std::strin
     return ExecuteCommand("getvar " + var_name, target_serial);
 }
 
+namespace {
+// Fastboot replies to every command with one exact OKAY or FAILED status line.
+bool HasFastbootOkay(const std::string& output) {
+    std::istringstream stream(output);
+    std::string line;
+    while (std::getline(stream, line)) {
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        if (line == "OKAY") return true;
+    }
+    return false;
+}
+} // namespace
+
 bool HuaweiFastboot::ResetFRP(const std::string& target_serial) {
     Log(0, "Executing Huawei 1-Click FRP Reset in Rescue / Fastboot...");
 
@@ -151,24 +164,17 @@ bool HuaweiFastboot::ResetFRP(const std::string& target_serial) {
     // Step 2: Try OEM frp-erase
     Log(0, "[*] Dispatching 'fastboot oem frp-erase'...");
     std::string res1 = ExecuteCommand("oem frp-erase", target_serial);
-    std::string r1Lower = res1;
-    std::transform(r1Lower.begin(), r1Lower.end(), r1Lower.begin(), ::tolower);
-
-    if (res1.find("OKAY") != std::string::npos || r1Lower.find("success") != std::string::npos) {
-        Log(2, "[✓] Huawei FRP Token Erased via OEM command!");
+    if (HasFastbootOkay(res1)) {
+        Log(2, "[+] [ACK] 'oem frp-erase' accepted by the bootloader. FRP state is NOT read back - verify on the device.");
         ExecuteCommand("reboot", target_serial);
-        Log(2, "[✓] Device rebooted into normal Android OS without FRP lock.");
         return true;
     }
 
     // Step 3: Try standard fastboot erase frp
     Log(0, "[*] Trying standard 'fastboot erase frp'...");
     std::string res2 = ExecuteCommand("erase frp", target_serial);
-    std::string r2Lower = res2;
-    std::transform(r2Lower.begin(), r2Lower.end(), r2Lower.begin(), ::tolower);
-
-    if (res2.find("OKAY") != std::string::npos || r2Lower.find("success") != std::string::npos) {
-        Log(2, "[✓] Huawei FRP Partition Wiped Successfully!");
+    if (HasFastbootOkay(res2)) {
+        Log(2, "[+] [ACK] 'erase frp' accepted by the bootloader. Partition content is NOT read back - verify on the device.");
         ExecuteCommand("reboot", target_serial);
         return true;
     }
@@ -176,11 +182,8 @@ bool HuaweiFastboot::ResetFRP(const std::string& target_serial) {
     // Step 4: Try oem frp-unlock
     Log(0, "[*] Trying 'fastboot oem frp-unlock'...");
     std::string res3 = ExecuteCommand("oem frp-unlock", target_serial);
-    std::string r3Lower = res3;
-    std::transform(r3Lower.begin(), r3Lower.end(), r3Lower.begin(), ::tolower);
-
-    if (res3.find("OKAY") != std::string::npos || r3Lower.find("success") != std::string::npos) {
-        Log(2, "[✓] Huawei FRP Lock Bypassed Successfully!");
+    if (HasFastbootOkay(res3)) {
+        Log(2, "[+] [ACK] 'oem frp-unlock' accepted by the bootloader. Bootloader/FRP state is NOT read back - verify on the device.");
         ExecuteCommand("reboot", target_serial);
         return true;
     }

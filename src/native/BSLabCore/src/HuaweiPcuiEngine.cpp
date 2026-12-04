@@ -174,7 +174,7 @@ bool HuaweiPcuiEngine::ReadDeviceInfo(
     out_info.raw_responses = "MODEL: " + out_info.model + " | IMEI: " + out_info.imei +
                             " | BUILD: " + out_info.build_version;
 
-    Log(2, "[✓] Huawei Manufacture Mode Telemetry Acquired: " + out_info.raw_responses);
+    Log(2, "[+] Huawei telemetry parsed from AT responses: " + out_info.raw_responses);
     return true;
 }
 
@@ -191,7 +191,12 @@ bool HuaweiPcuiEngine::RebootToFastboot(const std::string& port) {
         resp = SendAtCommand(targetPort, "AT^REBOOT=1", 2000);
     }
 
-    Log(2, "[+] Reboot command dispatched. Device will enter Fastboot Rescue Mode.");
+    if (resp.find("OK") == std::string::npos) {
+        Log(3, "[Huawei PCUI] Neither reboot command was acknowledged (no OK); the device was not confirmed to reboot.");
+        return false;
+    }
+
+    Log(2, "[+] [ACK] Reboot command accepted by the modem. Entering Rescue Mode is NOT read back - check the device screen.");
     return true;
 }
 

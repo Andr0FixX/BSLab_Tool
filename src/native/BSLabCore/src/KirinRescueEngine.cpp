@@ -320,19 +320,21 @@ bool KirinRescueEngine::BootRescueMode(
 
         // Inter-stage pause
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-        Log(2, "[✓] Stage " + std::to_string(idx + 1) + " (" + stageName + ") injected successfully!");
+        Log(2, "[+] Stage " + std::to_string(idx + 1) + " (" + stageName + ") sent: " +
+               std::to_string(buffer.size()) + " bytes written to " + targetPort +
+               " (no loader ACK was read).");
     }
 
     serial.Close();
 
     Log(2, "==================================================");
-    Log(2, "🎉 KIRIN RESCUE BOOTLOADER INJECTED SUCCESSFULLY!");
+    Log(2, "[+] All " + std::to_string(totalStages) + " loader stage(s) were written to " + targetPort + ".");
+    Log(2, "[-] UNVERIFIED: no loader handshake or read-back was performed, so Rescue Mode is NOT confirmed.");
     Log(2, "==================================================");
-    Log(0, "[*] Phone is now rebooting into Fastboot Rescue Mode...");
-    Log(0, "[*] Screen will turn white showing 'FASTBOOT & RESCUE MODE'.");
+    Log(0, "[*] If the loader was accepted, the phone should show 'FASTBOOT & RESCUE MODE'. Check the screen.");
 
     if (progress_cb) {
-        progress_cb(100, 100, "COMPLETE", "Rescue Mode Active");
+        progress_cb(100, 100, "STAGES_SENT", "Stages written - Rescue Mode unverified");
     }
 
     return true;
