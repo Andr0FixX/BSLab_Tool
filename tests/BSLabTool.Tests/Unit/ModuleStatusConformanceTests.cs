@@ -558,6 +558,61 @@ namespace BSLabTool.Tests.Unit
             }
         }
 
+        /// <summary>
+        /// Huawei, Kirin and the MTK stream flasher only ever see a port write or a
+        /// protocol ACK, never the resulting device state, so their log lines must not
+        /// claim a successful injection, wipe or verified flash.
+        /// </summary>
+        [Fact]
+        public void No_Unverified_Native_Success_Claims()
+        {
+            string nativeDir = Path.Combine(RepoRoot(), "src", "native", "BSLabCore", "src");
+
+            (string File, string Token)[] claims =
+            {
+                ("HuaweiFastboot.cpp", "Device rebooted into normal Android OS without FRP lock."),
+                ("HuaweiFastboot.cpp", "Wiped Successfully"),
+                ("HuaweiFastboot.cpp", "Bypassed Successfully"),
+                ("HuaweiPcuiEngine.cpp", "Device will enter Fastboot Rescue Mode."),
+                ("KirinRescueEngine.cpp", "INJECTED SUCCESSFULLY"),
+                ("KirinRescueEngine.cpp", "injected successfully"),
+                ("MtkStreamFlasher.cpp", "dumped successfully"),
+                ("MtkStreamFlasher.cpp", "flashed successfully"),
+                ("MtkStreamFlasher.cpp", "formatted successfully"),
+                ("MtkStreamFlasher.cpp", "Verified Successfully"),
+                ("MtkStreamFlasher.cpp", "verified firmware partitions"),
+                ("SamsungModemEngine.cpp", "Device Info Retrieved Successfully"),
+                ("SamsungModemEngine.cpp", "Download Mode reboot signal dispatched"),
+                ("SamsungModemEngine.cpp", "CSC successfully reprogrammed"),
+                ("SamsungModemEngine.cpp", "Carrier features unlocked"),
+                ("SamsungModemEngine.cpp", "Fallback CSC write successful"),
+                ("SamsungOdinEngine.cpp", "Transferred & Flashed Successfully"),
+                ("SamsungOdinEngine.cpp", "ODIN FLASHING COMPLETED SUCCESSFULLY"),
+                ("SamsungOdinEngine.cpp", "verified & committed"),
+                ("SamsungOdinEngine.cpp", "Odin3 Engine Dispatched Successfully"),
+                ("SpdFdlEngine.cpp", "Executed Successfully"),
+                ("SpdFdlEngine.cpp", "Erased Successfully"),
+                ("SpdFdlEngine.cpp", "Written Successfully"),
+                ("QcFirehose.cpp", "via Firehose successfully"),
+                ("QcFirehose.cpp", "erased successfully"),
+                ("QcFirehose.cpp", "Factory Reset complete!"),
+                ("QcSahara.cpp", "Firehose Programmer Executing in RAM"),
+            };
+
+            var sources = claims
+                .Select(claim => claim.File)
+                .Distinct()
+                .ToDictionary(file => file, file => File.ReadAllText(Path.Combine(nativeDir, file)));
+
+            var offenders = claims
+                .Where(claim => sources[claim.File].Contains(claim.Token, StringComparison.Ordinal))
+                .Select(claim => $"{claim.File}: {claim.Token}")
+                .ToList();
+
+            offenders.Should().BeEmpty(
+                "a port write or protocol ACK is not proof of the resulting device state");
+        }
+
         private static bool IsBuildOutput(string path)
         {
             string normalized = path.Replace('\\', '/');
