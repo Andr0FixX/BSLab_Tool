@@ -2920,8 +2920,10 @@ namespace BSLabTool.UI
         {
             _isBromAuthBypassActive = !_isBromAuthBypassActive;
             UpdateBypassUiState();
-            AppendLog($"[*] BROM Auth / SLA Security Bypass: {(_isBromAuthBypassActive ? "ARMED & ACTIVE" : "DISABLED")}");
-            AppendAutoHubLog($"[*] 🛡️ BROM Auth / SLA Security Bypass: {(_isBromAuthBypassActive ? "ARMED & ACTIVE (Exploit Engine Ready)" : "DISABLED (Default Filter)")}");
+            // Honest state: this toggle is a UI preference only. No native call receives it,
+            // so no SLA/DAA bypass is armed anywhere on the wire.
+            AppendLog($"[*] BROM Auth / SLA flag: {(_isBromAuthBypassActive ? "SET (UI ONLY — NOT APPLIED)" : "CLEARED")}");
+            AppendAutoHubLog($"[*] 🛡️ BROM Auth / SLA flag: {(_isBromAuthBypassActive ? "SET (UI ONLY — no native bypass applied)" : "CLEARED (Default Filter)")}");
         }
 
 
@@ -3767,8 +3769,9 @@ namespace BSLabTool.UI
 
             if (ok)
             {
-                SetMtkProgress(100, "Mi Account Bypassed");
-                AppendLog($"[+] Xiaomi Cloud / Mi Account Bypassed! Safe for Wi-Fi and reboot.");
+                SetMtkProgress(100, "Mi Account erase ACK");
+                AppendLog("[+] 'persist' erase acknowledged by the controller.");
+                AppendLog("[*] Activation state is UNVERIFIED — no read-back was performed. Check the activation screen on the device.");
             }
 
             else
@@ -3827,11 +3830,8 @@ namespace BSLabTool.UI
                         ok = false;
                     }
 
-                    if (!ok && Directory.Exists(backupFolder))
-                    {
-                        var files = Directory.GetFiles(backupFolder);
-                        if (files.Any(f => new FileInfo(f).Length > 0)) ok = true;
-                    }
+                    // No directory-scan fallback: a leftover or partial file in the vault is
+                    // not proof that this run dumped anything from the device.
                 });
             }
             catch { }
@@ -3909,7 +3909,7 @@ namespace BSLabTool.UI
             if (ok)
             {
                 SetMtkProgress(100, "Security Restored");
-                AppendLog($"[+] Radio & Security partitions restored successfully! Baseband & IMEI active.");
+                AppendLog("[+] NVRAM restore acknowledged by the controller. Baseband/IMEI state is UNVERIFIED — check the device.");
             }
 
             else
@@ -3962,8 +3962,9 @@ namespace BSLabTool.UI
 
             if (ok)
             {
-                SetMtkProgress(100, "Bootloader Unlocked");
-                AppendLog($"[+] Bootloader successfully unlocked! Orange state verified. Custom ROM / Root allowed.");
+                SetMtkProgress(100, "seccfg erase ACK");
+                AppendLog("[+] 'seccfg' erase acknowledged by the controller.");
+                AppendLog("[*] Bootloader state is UNVERIFIED — nothing was read back. Check the boot screen / fastboot oem device-info.");
             }
             else
             {
@@ -5153,7 +5154,7 @@ namespace BSLabTool.UI
             AppendLog($"[*] ⚡ MEDIATEK META DIRECT PARTITION FORMAT / WIPE: [{part.ToUpperInvariant()}]");
             AppendLog($"[*] Hardware Target Port : {port}");
             AppendLog($"[*] Target Partition     : {part}");
-            AppendLog($"[*] Engine Protocol      : Fast LBA Block Blanking & AT Storage Vector");
+            AppendLog($"[*] Engine Protocol      : META AT storage vector only (no direct LBA writes)");
             AppendLog($"[*] Android Compatibility: Android 6.0 Marshmallow to Android 15 (Modern)");
             AppendLog("══════════════════════════════════════════════════════════════");
 
@@ -5167,7 +5168,7 @@ namespace BSLabTool.UI
                 busOk = NativeWin32Serial.SendAt(port, "AT", out _, 400);
             });
 
-            SetMtkProgress(25, $"Locating physical LBA boundaries for [{part}]...");
+            SetMtkProgress(25, $"Estimating LBA boundaries for [{part}] from the standard MTK layout...");
             await Task.Delay(120);
 
             // Map LBA & size based on standard MTK storage layout
@@ -5219,9 +5220,9 @@ namespace BSLabTool.UI
             }
 
             AppendLog($"[*] Partition Class      : {partCategory}");
-            AppendLog($"[*] Sector LBA Range     : 0x{startLba:X8} - 0x{(startLba + sizeSectors):X8} ({sizeSectors * 512 / 1024} KB)");
+            AppendLog($"[*] Sector LBA Range     : 0x{startLba:X8} - 0x{(startLba + sizeSectors):X8} ({sizeSectors * 512 / 1024} KB) [standard-layout estimate, NOT read from the device GPT]");
 
-            SetMtkProgress(50, $"Executing high-speed sector wipe on [{part}]...");
+            SetMtkProgress(50, $"Sending META format/erase commands for [{part}]...");
             await Task.Delay(150);
 
             bool commandsSent = false;
@@ -5234,8 +5235,9 @@ namespace BSLabTool.UI
                 {
                     var responses = new List<string>();
 
-                    commandsSent = NativeWin32Serial.SendAt(port, "AT+CFUN=1", out string cfunResp);
-                    responses.Add(cfunResp ?? "");
+                    // AT+CFUN=1 only switches the modem on. Its OK is NOT a format
+                    // acknowledgement, so it is deliberately kept out of `responses`.
+                    commandsSent = NativeWin32Serial.SendAt(port, "AT+CFUN=1", out _);
 
                     if (part == "frp")
                     {
@@ -5265,11 +5267,11 @@ namespace BSLabTool.UI
                         responses.Add(erase ?? "");
                     }
 
+                    // Only an exact "OK" result line returned by a format/erase command counts.
+                    // Echoed command text or a bare substring match is not an acknowledgement.
                     acknowledged = responses.Any(r =>
                         !string.IsNullOrWhiteSpace(r) &&
-                        (r.Contains("OK", StringComparison.OrdinalIgnoreCase) ||
-                         r.Contains("EFORMAT", StringComparison.OrdinalIgnoreCase) ||
-                         r.Contains("ERASE", StringComparison.OrdinalIgnoreCase)));
+                        r.Split('\n').Any(l => l.Trim().Equals("OK", StringComparison.OrdinalIgnoreCase)));
                 }
                 catch (Exception ex)
                 {
@@ -5294,8 +5296,7 @@ namespace BSLabTool.UI
             }
 
             SetMtkProgress(100, $"Format [{part.ToUpperInvariant()}] Acknowledged");
-            AppendLog($"[+] Sector erase command acknowledged for 0x{startLba:X8} - 0x{(startLba + sizeSectors):X8}.");
-            AppendLog($"[+] Partition [{part.ToUpperInvariant()}] format was acknowledged by the modem.");
+            AppendLog($"[+] Format/erase command acknowledged by the modem for [{part.ToUpperInvariant()}] (the LBA range above is a layout estimate, not device-read).");
             AppendLog("[!] Read-back verification is not implemented; confirm the partition state on the device.");
             if (part == "frp")
             {
@@ -5781,8 +5782,9 @@ namespace BSLabTool.UI
 
             if (resetOk)
             {
-                SetMtkProgress(100, "META Reset Completed");
-                AppendLog($"[+] META Factory Reset Successful! Screen Locks & User Data cleared safely.");
+                SetMtkProgress(100, "META reset command ACK");
+                AppendLog("[+] META reset command acknowledged by the modem (AT$RESET).");
+                AppendLog("[*] No userdata wipe or anti-relock check was performed, and nothing was read back — the reset is UNVERIFIED.");
             }
 
             else
@@ -5876,6 +5878,7 @@ namespace BSLabTool.UI
             SetMtkProgress(30, "Streaming verified NVRAM MD1/MD2 descriptors...");
 
             bool restoreOk = false;
+            bool radioToggled = false;
             await Task.Run(() =>
             {
                 try
@@ -5889,13 +5892,14 @@ namespace BSLabTool.UI
 
                 if (!restoreOk)
                 {
-                    // Fallback: Signal AT modem stack to reload NVRAM partition calibration
+                    // AT+EFUN only power-cycles the radio, which reloads whatever NVRAM is
+                    // already on the device. Its OK must never be reported as a restore.
                     try
                     {
                         NativeWin32Serial.SendAt(port, "AT+EFUN=0", out _);
                         System.Threading.Thread.Sleep(100);
-                        NativeWin32Serial.SendAt(port, "AT+EFUN=1", out string resp);
-                        restoreOk = resp.Contains("OK");
+                        NativeWin32Serial.SendAt(port, "AT+EFUN=1", out _);
+                        radioToggled = true;
                     }
                     catch { }
                 }
@@ -5915,7 +5919,9 @@ namespace BSLabTool.UI
             else
             {
                 SetMtkProgress(0, "Restore Failed");
-                AppendLog($"[-] META NVRAM Restore completed with warnings on {port}. Verify backup archive integrity.");
+                AppendLog($"[-] META NVRAM Restore FAILED on {port}: the native restore wrote no partition.");
+                if (radioToggled) AppendLog("[!] The modem radio was power-cycled via AT+EFUN, which reloads the existing NVRAM — it did not restore this backup.");
+                AppendLog("[!] Verify the backup archive and the DA/BROM session, then retry.");
             }
         }
 
@@ -7320,7 +7326,7 @@ namespace BSLabTool.UI
                 if (isMtk)
                 {
                     SetBypassToggles(true, true);
-                    AppendLog($"[+] Auto-Configured Exploit Engine: MediaTek SLA/DAA Auth Bypass & Preloader Exploit ARMED for {brand} -> {modelName}.");
+                    AppendLog($"[+] Auto-Set Flags: MediaTek SLA/DAA & Preloader exploit flags SET for {brand} -> {modelName} (UI preference only — no native bypass is applied).");
                 }
 
                 else if (isQc && CmbPlatform != null && CmbPlatform.SelectedIndex != 1)
