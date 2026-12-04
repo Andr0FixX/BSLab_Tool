@@ -304,31 +304,79 @@ namespace BSLabTool.UI.Core
                 }
             }
 
+            // Every adb call below is unproven until the device reads back the value it
+            // was supposed to change, so the output is inspected and the settings are
+            // queried again. Nothing is reported as cleared on the strength of a send.
+            var failures = new List<string>();
+
+            async Task ShellAsync(string args, string step)
+            {
+                string output = (await executeCliAsync("adb.exe", "shell " + args) ?? "").Trim();
+                bool errored =
+                    output.StartsWith("error", StringComparison.OrdinalIgnoreCase) ||
+                    output.Contains("Exception", StringComparison.OrdinalIgnoreCase) ||
+                    output.Contains("Permission denial", StringComparison.OrdinalIgnoreCase) ||
+                    output.Contains("does not exist", StringComparison.OrdinalIgnoreCase);
+
+                if (errored)
+                {
+                    log($"[-] {step} failed: {output.Replace('\r', ' ').Replace('\n', ' ')}");
+                    failures.Add(step);
+                }
+            }
+
+            async Task ConfirmSettingAsync(string key, string expected, string step)
+            {
+                string actual = (await executeCliAsync("adb.exe", $"shell settings get secure {key}") ?? "").Trim();
+                if (string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+                {
+                    log($"[+] Verified {step}: secure {key}={actual}");
+                    return;
+                }
+
+                log($"[-] {step} could not be verified: secure {key} reads '{actual}' (expected '{expected}').");
+                failures.Add(step);
+            }
+
             log("[1] Neutralizing Google FRP Setup Lock via Settings Secure Provider...");
-            await executeCliAsync("adb.exe", "shell content insert --uri content://settings/secure --bind name:s:user_setup_complete --bind value:s:1");
-            await executeCliAsync("adb.exe", "shell content insert --uri content://settings/secure --bind name:s:device_provisioned --bind value:s:1");
-            await executeCliAsync("adb.exe", "shell content insert --uri content://settings/secure --bind name:s:secure_frp_mode --bind value:s:0");
+            await ShellAsync("content insert --uri content://settings/secure --bind name:s:user_setup_complete --bind value:s:1", "write user_setup_complete");
+            await ShellAsync("content insert --uri content://settings/secure --bind name:s:device_provisioned --bind value:s:1", "write device_provisioned");
+            await ShellAsync("content insert --uri content://settings/secure --bind name:s:secure_frp_mode --bind value:s:0", "write secure_frp_mode");
 
             log("[2] Deactivating Google & Samsung Setup Wizard packages...");
-            await executeCliAsync("adb.exe", "shell pm disable-user --user 0 com.google.android.setupwizard");
-            await executeCliAsync("adb.exe", "shell pm disable-user --user 0 com.sec.android.app.SecSetupWizard");
+            await ShellAsync("pm disable-user --user 0 com.google.android.setupwizard", "disable Google setup wizard");
+            await ShellAsync("pm disable-user --user 0 com.sec.android.app.SecSetupWizard", "disable Samsung setup wizard");
 
             if (isNewSecurity)
             {
                 log("[3] Applying Knox 3.9+ / One UI 6.x permission overrides...");
-                await executeCliAsync("adb.exe", "shell pm disable-user --user 0 com.sec.android.app.easysetup");
-                await executeCliAsync("adb.exe", "shell settings put secure user_setup_complete 1");
-                await executeCliAsync("adb.exe", "shell settings put global device_provisioned 1");
+                await ShellAsync("pm disable-user --user 0 com.sec.android.app.easysetup", "disable easy setup");
+                await ShellAsync("settings put secure user_setup_complete 1", "put user_setup_complete");
+                await ShellAsync("settings put global device_provisioned 1", "put device_provisioned");
             }
 
-            log("[4] Dispatching Home Launcher Intent to force desktop bypass...");
-            await executeCliAsync("adb.exe", "shell am start -c android.intent.category.HOME -a android.intent.action.MAIN");
+            log("[4] Dispatching Home Launcher Intent...");
+            await ShellAsync("am start -c android.intent.category.HOME -a android.intent.action.MAIN", "start home intent");
 
-            log("[5] Rebooting device to finalize persistent FRP clearance...");
+            log("[5] Reading the FRP provisioning flags back from the device...");
+            await ConfirmSettingAsync("user_setup_complete", "1", "user_setup_complete");
+            await ConfirmSettingAsync("device_provisioned", "1", "device_provisioned");
+            await ConfirmSettingAsync("secure_frp_mode", "0", "secure_frp_mode");
+
+            if (failures.Count > 0)
+            {
+                log("[+] ══════════════════════════════════════════════════");
+                log($"[-] FRP reset INCOMPLETE: {failures.Count} step(s) were rejected or could not be read back ({string.Join(", ", failures)}).");
+                log("[-] Nothing is reported as removed and the device was not rebooted.");
+                log("[+] ══════════════════════════════════════════════════");
+                return false;
+            }
+
+            log("[6] Rebooting device to apply the verified flags...");
             await executeCliAsync("adb.exe", "reboot");
 
             log("[+] ══════════════════════════════════════════════════");
-            log("[+] FRP RESET SUCCESSFUL! Device is rebooting to Home Screen.");
+            log("[+] FRP provisioning flags verified by read-back (user_setup_complete=1, device_provisioned=1, secure_frp_mode=0). The lock screen itself is NOT verified until the device boots.");
             log("[+] ══════════════════════════════════════════════════");
             return true;
         }
