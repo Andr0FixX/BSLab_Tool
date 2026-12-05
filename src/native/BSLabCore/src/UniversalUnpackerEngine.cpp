@@ -15,6 +15,18 @@ namespace BSLab {
 
 namespace {
 
+uint32_t ReadLe32At(const uint8_t* p) {
+    return static_cast<uint32_t>(p[0]) |
+          (static_cast<uint32_t>(p[1]) << 8) |
+          (static_cast<uint32_t>(p[2]) << 16) |
+          (static_cast<uint32_t>(p[3]) << 24);
+}
+
+uint64_t ReadLe64At(const uint8_t* p) {
+    return static_cast<uint64_t>(ReadLe32At(p)) |
+          (static_cast<uint64_t>(ReadLe32At(p + 4)) << 32);
+}
+
 bool ReadVarint(const uint8_t*& ptr, const uint8_t* end, uint64_t& val) {
     val = 0;
     int shift = 0;
@@ -236,8 +248,6 @@ void Sha256Block(uint32_t state[8], const uint8_t* block) {
 // ANDROID DYNAMIC PARTITIONS (liblp metadata used by super.img / lpunpack)
 // =========================================================================
 
-uint32_t ReadLe32At(const uint8_t* p);
-
 // Reads bytes at a given offset of the *expanded* image straight from a sparse container.
 // This lets a sparse file be checked for LP geometry before paying for a full expansion.
 bool SparseExpandedBytesAt(const std::string& sparsePath, uint64_t expandedOffset,
@@ -306,18 +316,6 @@ constexpr uint32_t LP_PARTITION_RESERVED_BYTES = 4096;
 constexpr uint32_t LP_METADATA_GEOMETRY_SIZE   = 4096;
 constexpr uint32_t LP_TARGET_TYPE_LINEAR = 0;
 constexpr uint32_t LP_TARGET_TYPE_ZERO   = 1;
-
-uint32_t ReadLe32At(const uint8_t* p) {
-    return static_cast<uint32_t>(p[0]) |
-          (static_cast<uint32_t>(p[1]) << 8) |
-          (static_cast<uint32_t>(p[2]) << 16) |
-          (static_cast<uint32_t>(p[3]) << 24);
-}
-
-uint64_t ReadLe64At(const uint8_t* p) {
-    return static_cast<uint64_t>(ReadLe32At(p)) |
-          (static_cast<uint64_t>(ReadLe32At(p + 4)) << 32);
-}
 
 struct LpTableDesc {
     uint32_t offset = 0;
@@ -667,8 +665,7 @@ bool UniversalUnpackerEngine::ExtractSuperImageFromRaw(
     std::vector<ExtractedPartitionInfo>& outFiles,
     std::function<void(float, const std::string&)> progressCb
 ) {
-    outFiles.clear();
-
+    // outDir and outFiles are prepared by UnpackSuperImage; this only fills outFiles.
     std::ifstream in(superPath, std::ios::binary);
     if (!in.is_open()) return false;
 
@@ -725,25 +722,21 @@ bool UniversalUnpackerEngine::ExtractSuperImageFromRaw(
     std::vector<uint8_t> ioBuffer(1024 * 1024);
     std::vector<uint8_t> zeroBuffer(1024 * 1024, 0);
 
+    // A failed extraction never leaves a partial result list behind.
+    auto abortExtraction = [&outFiles]() {
+        outFiles.clear();
+        return false;
+    };
+
     for (size_t i = 0; i < metadata.partitions.size(); ++i) {
         const LpPartition& part = metadata.partitions[i];
 
-        if (s_abortRequested) {
-            outFiles.clear();
-            return false;
-        }
-
-        if (!IsSafePartitionName(part.name)) {
-            outFiles.clear();
-            return false;
-        }
+        if (s_abortRequested) return abortExtraction();
+        if (!IsSafePartitionName(part.name)) return abortExtraction();
 
         std::string outPath = (std::filesystem::path(outDir) / (part.name + ".img")).string();
         std::ofstream out(outPath, std::ios::binary | std::ios::trunc);
-        if (!out.is_open()) {
-            outFiles.clear();
-            return false;
-        }
+        if (!out.is_open()) return abortExtraction();
 
         bool ok = true;
         uint64_t written = 0;
@@ -796,8 +789,7 @@ bool UniversalUnpackerEngine::ExtractSuperImageFromRaw(
         if (!ok || !out.good() || s_abortRequested || written != part.size) {
             std::error_code ec;
             std::filesystem::remove(outPath, ec);
-            outFiles.clear();
-            return false;
+            return abortExtraction();
         }
 
         ExtractedPartitionInfo info;
