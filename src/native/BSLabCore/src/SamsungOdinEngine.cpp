@@ -132,8 +132,15 @@ bool SamsungOdinEngine::FlashFirmware(
 
         std::vector<SamsungNativePitEntry> pitEntries;
         std::string pitErr;
+        bool anyInferred = false;
         if (SamsungPitReader::ParsePitFile(slots.pit_path, pitEntries, pitErr)) {
-            Log(2, "[PIT] " + std::to_string(pitEntries.size()) + " Partitions Verified in PIT Table.");
+            for (const auto& pe : pitEntries) anyInferred = anyInferred || pe.inferred;
+            if (anyInferred) {
+                Log(3, "[PIT] " + std::to_string(pitEntries.size()) +
+                       " partition names read from a string scan; PIT geometry NOT verified.");
+            } else {
+                Log(2, "[PIT] " + std::to_string(pitEntries.size()) + " Partitions Verified in PIT Table.");
+            }
         } else {
             Log(3, "[PIT] PIT Parse notice: " + pitErr);
         }

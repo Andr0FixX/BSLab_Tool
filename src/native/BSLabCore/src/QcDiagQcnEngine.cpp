@@ -3,6 +3,7 @@
 
 #include <fstream>
 #include <sstream>
+#include <iomanip>
 #include <chrono>
 #include <thread>
 #include <cstring>
@@ -444,11 +445,22 @@ bool QcDiagQcnEngine::SendDiagCmd(const uint8_t* reqPayload, size_t reqLen,
     uint16_t calcCrc = CalculateCrc16(unescaped.data(), bodyLen);
 
     if (recvCrc != calcCrc) {
-        m_lastError = "CRC16 checksum mismatch in Diag packet.";
-        // Some modems respond with non-standard checksums, still return body if command matches
+        // A corrupted frame is not evidence of anything the modem said.
+        m_lastError = "CRC16 checksum mismatch in Diag packet; response rejected.";
+        return false;
     }
 
     outRespBody.assign(unescaped.begin(), unescaped.begin() + bodyLen);
+
+    // A real Diag response echoes the request command code in its first byte.
+    if (outRespBody.empty() || outRespBody[0] != reqPayload[0]) {
+        std::ostringstream ss;
+        ss << "Diag response does not echo command 0x" << std::hex << static_cast<int>(reqPayload[0])
+           << " (received 0x" << (outRespBody.empty() ? 0 : static_cast<int>(outRespBody[0])) << ").";
+        m_lastError = ss.str();
+        return false;
+    }
+
     return true;
 }
 
@@ -467,12 +479,18 @@ bool QcDiagQcnEngine::SendSPC(const std::string& spcCode, bool* outUnlocked) {
         return false;
     }
 
-    if (!resp.empty() && resp[0] == CMD_DIAG_SPC) {
-        bool unlocked = (resp.size() > 1 && resp[1] == 0x01);
-        if (outUnlocked) *outUnlocked = unlocked;
-        return true;
+    // The SPC response carries a status byte after the echoed command: 0x00 = accepted.
+    if (resp.size() < 2) {
+        m_lastError = "SPC response carried no status byte.";
+        return false;
     }
-    return false;
+
+    bool unlocked = (resp[1] == 0x00);
+    if (outUnlocked) *outUnlocked = unlocked;
+    if (!unlocked) {
+        m_lastError = "SPC was rejected by the modem (status byte not 0x00).";
+    }
+    return unlocked;
 }
 
 bool QcDiagQcnEngine::ReadNvItem(uint16_t itemId, std::vector<uint8_t>& outData128) {
@@ -487,16 +505,29 @@ bool QcDiagQcnEngine::ReadNvItem(uint16_t itemId, std::vector<uint8_t>& outData1
         return false;
     }
 
-    if (resp.size() >= 3 && resp[0] == CMD_DIAG_NV_READ) {
-        // resp[1..2] is item id, payload follows
-        size_t payloadLen = resp.size() - 3;
-        outData128.assign(resp.begin() + 3, resp.end());
-        if (outData128.size() < 128) {
-            outData128.resize(128, 0);
-        }
-        return true;
+    if (resp.size() < 3) {
+        m_lastError = "NV read response too short to carry an item id.";
+        return false;
     }
-    return false;
+
+    // resp[1..2] must be the item id we asked for, otherwise this is a reply to something else.
+    uint16_t echoId = static_cast<uint16_t>(resp[1] | (resp[2] << 8));
+    if (echoId != itemId) {
+        m_lastError = "NV read response is for item " + std::to_string(echoId) +
+                      ", not " + std::to_string(itemId) + ".";
+        return false;
+    }
+
+    // Only the bytes the modem actually returned: zero-padding a short read invents NV data.
+    constexpr size_t kPayloadLen = 128;
+    if (resp.size() < 3 + kPayloadLen) {
+        m_lastError = "NV read for item " + std::to_string(itemId) + " returned " +
+                      std::to_string(resp.size() - 3) + " of 128 bytes; value not trusted.";
+        return false;
+    }
+
+    outData128.assign(resp.begin() + 3, resp.begin() + 3 + kPayloadLen);
+    return true;
 }
 
 bool QcDiagQcnEngine::WriteNvItem(uint16_t itemId, const uint8_t* data128) {
@@ -512,7 +543,26 @@ bool QcDiagQcnEngine::WriteNvItem(uint16_t itemId, const uint8_t* data128) {
         return false;
     }
 
-    return (!resp.empty() && resp[0] == CMD_DIAG_NV_WRITE);
+    if (resp.size() < 3) {
+        m_lastError = "NV write response too short to carry an item id.";
+        return false;
+    }
+
+    uint16_t echoId = static_cast<uint16_t>(resp[1] | (resp[2] << 8));
+    if (echoId != itemId) {
+        m_lastError = "NV write acknowledgement is for item " + std::to_string(echoId) +
+                      ", not " + std::to_string(itemId) + ".";
+        return false;
+    }
+
+    // When the modem reports a status byte it must be 0x00 (accepted).
+    if (resp.size() >= 4 && resp[3] != 0x00) {
+        m_lastError = "NV write for item " + std::to_string(itemId) + " was rejected (status 0x" +
+                      std::to_string(resp[3]) + ").";
+        return false;
+    }
+
+    return true;
 }
 
 bool QcDiagQcnEngine::ReadImei(std::string& outImei1, std::string& outImei2) {
@@ -534,15 +584,27 @@ bool QcDiagQcnEngine::ReadImei(std::string& outImei1, std::string& outImei2) {
 
 bool QcDiagQcnEngine::WriteImei(const std::string& imei1, const std::string& imei2) {
     std::vector<uint8_t> bcd1, bcd2;
-    if (!EncodeImeiQcBcd(imei1, bcd1)) {
+    std::string full1, full2, note;
+
+    if (!ValidateImei(imei1, full1, note)) {
+        m_lastError = "Invalid IMEI 1: " + note;
+        return false;
+    }
+    if (!EncodeImeiQcBcd(full1, bcd1)) {
         m_lastError = "Invalid IMEI 1";
         return false;
     }
 
     bool hasImei2 = !imei2.empty();
-    if (hasImei2 && !EncodeImeiQcBcd(imei2, bcd2)) {
-        m_lastError = "Invalid IMEI 2";
-        return false;
+    if (hasImei2) {
+        if (!ValidateImei(imei2, full2, note)) {
+            m_lastError = "Invalid IMEI 2: " + note;
+            return false;
+        }
+        if (!EncodeImeiQcBcd(full2, bcd2)) {
+            m_lastError = "Invalid IMEI 2";
+            return false;
+        }
     }
 
     // Unlock SPC before writing
@@ -564,6 +626,13 @@ bool QcDiagQcnEngine::WriteImei(const std::string& imei1, const std::string& ime
         }
     }
 
+    // Read back NV 550/650: the write is only confirmed when the device returns the new value.
+    std::string readBack1, readBack2;
+    if (!ReadImei(readBack1, readBack2) || readBack1 != full1 || (hasImei2 && readBack2 != full2)) {
+        m_lastError = "IMEI write was not confirmed by device read-back.";
+        return false;
+    }
+
     return true;
 }
 
@@ -576,6 +645,11 @@ bool QcDiagQcnEngine::RestoreQcn(const std::string& qcnPath,
     std::string err;
     if (!ParseQcnFile(qcnPath, records, err)) {
         m_lastError = "Failed to parse QCN: " + err;
+        return false;
+    }
+
+    if (records.empty()) {
+        m_lastError = "QCN contains no NV items; nothing was restored.";
         return false;
     }
 
@@ -607,9 +681,12 @@ bool QcDiagQcnEngine::RestoreQcn(const std::string& qcnPath,
             std::memcpy(rec.data.data(), bcd2.data(), 9);
         }
 
-        if (WriteNvItem(rec.itemId, rec.data.data())) {
-            written++;
+        if (!WriteNvItem(rec.itemId, rec.data.data())) {
+            m_lastError = "NV item " + std::to_string(rec.itemId) + " was not acknowledged; restore stopped at " +
+                          std::to_string(written) + "/" + std::to_string(total) + " items.";
+            return false;
         }
+        written++;
 
         if (progressCb && (i % 5 == 0 || i == total - 1)) {
             float pct = static_cast<float>(i + 1) / static_cast<float>(total);
@@ -621,7 +698,8 @@ bool QcDiagQcnEngine::RestoreQcn(const std::string& qcnPath,
 
     // Reset phone modem calibration
     RebootPhone();
-    return (written > 0);
+    // A partial restore is not a successful restore.
+    return (total > 0 && written == total);
 }
 
 bool QcDiagQcnEngine::BackupQcn(const std::string& outQcnPath,
@@ -651,12 +729,15 @@ bool QcDiagQcnEngine::BackupQcn(const std::string& outQcnPath,
 
         uint16_t id = targetIds[i];
         std::vector<uint8_t> data;
-        if (ReadNvItem(id, data) && !data.empty()) {
-            QcnNvRecord rec;
-            rec.itemId = id;
-            rec.data = std::move(data);
-            records.push_back(std::move(rec));
+        if (!ReadNvItem(id, data) || data.empty()) {
+            m_lastError = "NV item " + std::to_string(id) + " could not be read; backup not written.";
+            return false;
         }
+
+        QcnNvRecord rec;
+        rec.itemId = id;
+        rec.data = std::move(data);
+        records.push_back(std::move(rec));
 
         if (progressCb && (i % 3 == 0 || i == total - 1)) {
             float pct = static_cast<float>(i + 1) / static_cast<float>(total);
@@ -664,6 +745,11 @@ bool QcDiagQcnEngine::BackupQcn(const std::string& outQcnPath,
                                  std::to_string(i + 1) + "/" + std::to_string(total) + ")";
             progressCb(pct, status);
         }
+    }
+
+    if (records.empty()) {
+        m_lastError = "No NV items were read; QCN file not written.";
+        return false;
     }
 
     return CreateQcnFile(outQcnPath, records);

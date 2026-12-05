@@ -20,6 +20,9 @@ struct SamsungNativePitEntry {
     uint32_t block_count{0};
     double size_mb{0.0};
     std::string filesystem;
+    // True when the entry came from the name-only string scan: the name was found in the
+    // file, but there is no trustworthy geometry (offsets, sizes, ids) behind it.
+    bool inferred{false};
 };
 
 class SamsungPitReader {

@@ -73,6 +73,8 @@ bool SamsungPitReader::ParsePitBytes(
             auto fallback = ParsePitStringsFallback(data, length);
             if (!fallback.empty()) {
                 outEntries = std::move(fallback);
+                outError = "PIT magic not recognised (0x" + std::to_string(magic) +
+                           "); partition names come from a string scan and carry no geometry.";
                 return true;
             }
             std::ostringstream ss;
@@ -158,6 +160,10 @@ bool SamsungPitReader::ParsePitBytes(
 
     if (outEntries.empty()) {
         outEntries = ParsePitStringsFallback(data, length);
+        if (!outEntries.empty()) {
+            outError = "No structured PIT entry could be parsed; partition names come from a "
+                       "string scan and carry no geometry.";
+        }
     }
 
     return !outEntries.empty();
@@ -199,25 +205,19 @@ std::vector<SamsungNativePitEntry> SamsungPitReader::ParsePitStringsFallback(con
         "PARAM", "PERSISTENT", "MISC", "MODEM", "SUPER", "DTBO", "VBMETA"
     };
 
-    uint32_t idx = 1;
     for (const char* part : knownParts) {
         size_t pLen = std::strlen(part);
         for (size_t i = 0; i + pLen <= length; ++i) {
             if (std::memcmp(data + i, part, pLen) == 0) {
+                // Only the name is real here; offsets and sizes are left at zero instead of
+                // inventing a layout that a flash could then act on.
                 SamsungNativePitEntry entry;
-                entry.binary_type = 0;
-                entry.device_type = 2; // eMMC/UFS
-                entry.partition_id = idx;
-                entry.partition_type = 0;
                 entry.partition_name = part;
                 entry.flash_filename = DefaultImageName(part);
-                entry.block_start = idx * 0x8000;
-                entry.block_count = 0x10000; // 32MB default chunk
-                entry.size_mb = (static_cast<double>(entry.block_count) * 512.0) / (1024.0 * 1024.0);
-                entry.filesystem = "EXT4 / Raw";
+                entry.filesystem = "Unknown (name scan only)";
+                entry.inferred = true;
 
                 list.push_back(entry);
-                idx++;
                 break;
             }
         }
@@ -242,7 +242,8 @@ std::string SamsungPitReader::ToJson(const std::vector<SamsungNativePitEntry>& e
         ss << "\"block_start\":" << e.block_start << ",";
         ss << "\"block_count\":" << e.block_count << ",";
         ss << "\"size_mb\":" << std::fixed << std::setprecision(2) << e.size_mb << ",";
-        ss << "\"filesystem\":\"" << e.filesystem << "\"";
+        ss << "\"filesystem\":\"" << e.filesystem << "\",";
+        ss << "\"inferred\":" << (e.inferred ? "true" : "false");
         ss << "}";
     }
     ss << "]";

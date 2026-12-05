@@ -6,8 +6,39 @@
 #include <iomanip>
 #include <algorithm>
 #include <cstring>
+#include <cctype>
 
 namespace BSLab {
+
+// fastboot prints one verdict line per transfer, e.g. "OKAY [  0.005s]" or
+// "FAILED (remote: ...)". A loose substring search also matches a filename, a
+// serial or an error sentence, so the verdict is read line by line instead.
+static bool FastbootOutputConfirmed(const std::string& rawOutput) {
+    bool sawOkay = false;
+    size_t pos = 0;
+
+    while (pos < rawOutput.size()) {
+        size_t end = rawOutput.find('\n', pos);
+        std::string line = rawOutput.substr(
+            pos, end == std::string::npos ? std::string::npos : end - pos);
+        pos = (end == std::string::npos) ? rawOutput.size() : end + 1;
+
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) {
+            line.pop_back();
+        }
+        size_t start = line.find_first_not_of(" \t");
+        line = (start == std::string::npos) ? std::string() : line.substr(start);
+
+        std::string upper;
+        upper.reserve(line.size());
+        for (char c : line) upper.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
+
+        if (upper.rfind("FAIL", 0) == 0) return false;
+        if (upper.rfind("OKAY", 0) == 0) sawOkay = true;
+    }
+
+    return sawOkay;
+}
 
 static const std::unordered_set<std::string> g_protected_partitions = {
     "userdata", "data", "metadata", "cache",
@@ -465,11 +496,14 @@ PartitionInspectionResult PartitionDoctorEngine::InspectPartition(const std::str
             res.description = "Valid filesystem / binary signature detected (" + std::string(MagicTypeToString(detected)) + ").";
             res.recommendation = "Header appears valid.";
         } else {
-            res.status = "UNKNOWN_OR_RAW";
-            res.healthy = true; // May be proprietary data
-            res.safe_to_flash = true;
-            res.description = "Raw or proprietary partition data.";
-            res.recommendation = "Review if device boots normally.";
+            // No known signature: the content may be valid proprietary data, but this
+            // inspection has no evidence either way, so no health verdict is claimed.
+            res.status = "UNVERIFIED_UNKNOWN";
+            res.healthy = false;
+            res.safe_to_flash = false;
+            res.description = "No recognised signature in partition '" + partition_name +
+                              "'; content could not be verified.";
+            res.recommendation = "Confirm the partition contents with a dump before flashing.";
         }
     }
 
@@ -678,6 +712,16 @@ DiagnosticReport PartitionDoctorEngine::AnalyzeInspections(
     for (const auto& diag : inspections) {
         if (diag.status == "PROTECTED") continue;
 
+        if (diag.status == "UNVERIFIED_UNKNOWN") {
+            report.anomalies.push_back({
+                diag.partition_name,
+                "UNRECOGNIZED_SIGNATURE",
+                "INFO",
+                diag.description
+            });
+            continue;
+        }
+
         if (diag.healthy) {
             report.healthy_partitions.push_back(diag.partition_name);
         } else {
@@ -717,6 +761,9 @@ DiagnosticReport PartitionDoctorEngine::AnalyzeInspections(
 
     if (!report.corrupted_partitions.empty()) {
         report.overall_health = "SURGICAL_FIXABLE";
+    } else if (report.healthy_partitions.empty() && !report.anomalies.empty()) {
+        // Nothing was verified, so nothing healthy can be claimed.
+        report.overall_health = "INCONCLUSIVE";
     }
 
     return report;
@@ -771,7 +818,6 @@ std::string PartitionDoctorEngine::DiagnosticReportToJson(const DiagnosticReport
     ss << "  \"overall_health\": \"" << report.overall_health << "\",\n";
     ss << "  \"total_anomalies\": " << report.anomalies.size() << ",\n";
     ss << "  \"userdata_status\": \"" << report.userdata_status << "\",\n";
-    ss << "  \"zero_data_loss_guaranteed\": true,\n";
 
     // corrupted_partitions
     ss << "  \"corrupted_partitions\": [";
@@ -1068,10 +1114,7 @@ bool PartitionDoctorEngine::SurgicalFlashFastboot(
 
     out_log = rawOutput;
 
-    std::string lowerOut = rawOutput;
-    std::transform(lowerOut.begin(), lowerOut.end(), lowerOut.begin(), ::tolower);
-
-    if (exitCode == 0 && lowerOut.find("okay") != std::string::npos) {
+    if (exitCode == 0 && FastbootOutputConfirmed(rawOutput)) {
         return true;
     }
 

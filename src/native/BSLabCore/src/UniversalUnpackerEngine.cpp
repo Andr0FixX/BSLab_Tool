@@ -47,6 +47,9 @@ struct RawPartition {
     std::vector<RawOperation> operations;
 };
 
+// update_engine operation type for OP_ZERO.
+constexpr uint32_t kOpZero = 6;
+
 RawExtent ParseExtentMsg(const uint8_t* data, size_t length) {
     RawExtent ext;
     const uint8_t* ptr = data;
@@ -230,22 +233,18 @@ bool UniversalUnpackerEngine::UnsparseImage(
 
     uint32_t magic = *reinterpret_cast<uint32_t*>(&header[0]);
     if (magic != SPARSE_HEADER_MAGIC) {
-        // Not sparse, copy flat file
-        in.seekg(0, std::ios::beg);
-        std::vector<uint8_t> buffer(4 * 1024 * 1024); // 4MB buffer
-        while (in && !s_abortRequested) {
-            in.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
-            std::streamsize bytes = in.gcount();
-            if (bytes <= 0) break;
-            out.write(reinterpret_cast<const char*>(buffer.data()), bytes);
-        }
-        return true;
+        // Copying a flat file is not a sparse conversion, so this refuses rather than
+        // reporting a conversion that never happened.
+        return false;
     }
 
     uint16_t fileHdrSz   = *reinterpret_cast<uint16_t*>(&header[6]);
     uint16_t chunkHdrSz  = *reinterpret_cast<uint16_t*>(&header[8]);
     uint32_t blkSz       = *reinterpret_cast<uint32_t*>(&header[10]);
+    uint32_t totalBlks   = *reinterpret_cast<uint32_t*>(&header[14]);
     uint32_t totalChunks = *reinterpret_cast<uint32_t*>(&header[18]);
+
+    if (blkSz == 0 || chunkHdrSz < 12) return false;
 
     if (fileHdrSz > 28) {
         in.seekg(fileHdrSz - 28, std::ios::cur);
@@ -253,11 +252,15 @@ bool UniversalUnpackerEngine::UnsparseImage(
 
     std::vector<uint8_t> ioBuffer(4 * 1024 * 1024);
     std::vector<uint8_t> zeroBuffer(1024 * 1024, 0);
+    bool truncated = false;
 
     for (uint32_t i = 0; i < totalChunks && !s_abortRequested; ++i) {
         uint8_t chunkHdr[12] = { 0 };
         in.read(reinterpret_cast<char*>(chunkHdr), sizeof(chunkHdr));
-        if (in.gcount() < 12) break;
+        if (in.gcount() < 12) {
+            truncated = true;
+            break;
+        }
 
         uint16_t chunkType = *reinterpret_cast<uint16_t*>(&chunkHdr[0]);
         uint32_t chunkSz   = *reinterpret_cast<uint32_t*>(&chunkHdr[4]); // in blocks
@@ -275,8 +278,15 @@ bool UniversalUnpackerEngine::UnsparseImage(
                 size_t toRead = static_cast<size_t>(std::min<uint64_t>(remaining, ioBuffer.size()));
                 in.read(reinterpret_cast<char*>(ioBuffer.data()), toRead);
                 std::streamsize readBytes = in.gcount();
-                if (readBytes <= 0) break;
+                if (readBytes <= 0) {
+                    truncated = true;
+                    break;
+                }
                 out.write(reinterpret_cast<const char*>(ioBuffer.data()), readBytes);
+                if (!out.good()) {
+                    truncated = true;
+                    break;
+                }
                 remaining -= readBytes;
             }
         } else if (chunkType == CHUNK_TYPE_FILL) {
@@ -306,7 +316,17 @@ bool UniversalUnpackerEngine::UnsparseImage(
     }
 
     out.flush();
-    return !s_abortRequested;
+    out.close();
+
+    if (s_abortRequested || truncated) return false;
+
+    // Read-back check: the raw image must hold exactly the block count the header promised.
+    std::error_code ec;
+    uint64_t expectedSize = static_cast<uint64_t>(totalBlks) * blkSz;
+    uint64_t actualSize = static_cast<uint64_t>(std::filesystem::file_size(outRawPath, ec));
+    if (ec || actualSize != expectedSize) return false;
+
+    return true;
 }
 
 bool UniversalUnpackerEngine::UnpackSuperImage(
@@ -317,93 +337,16 @@ bool UniversalUnpackerEngine::UnpackSuperImage(
 ) {
     s_abortRequested = false;
     outFiles.clear();
-    std::filesystem::create_directories(outDir);
+    (void)superPath;
+    (void)outDir;
+    (void)progressCb;
 
-    std::string workingSuper = superPath;
-    bool wasUnsparsed = false;
-
-    if (IsSparseImage(superPath)) {
-        std::string rawSuperPath = (std::filesystem::path(outDir) / "super_raw.img").string();
-        if (progressCb) progressCb(0.05f, "Decompressing sparse super.img container...");
-        if (!UnsparseImage(superPath, rawSuperPath, progressCb)) {
-            return false;
-        }
-        workingSuper = rawSuperPath;
-        wasUnsparsed = true;
-    }
-
-    std::ifstream f(workingSuper, std::ios::binary);
-    if (!f.is_open()) return false;
-
-    f.seekg(0, std::ios::end);
-    uint64_t fileSize = static_cast<uint64_t>(f.tellg());
-    f.seekg(0, std::ios::beg);
-
-    // Standard Android Dynamic Partitions
-    const std::vector<std::string> knownParts = {
-        "system", "vendor", "product", "system_ext", "odm", "system_dlkm", "vendor_dlkm"
-    };
-
-    uint64_t offset = 1048576; // Start after LP geometry header
-    std::vector<uint8_t> ioBuf(2 * 1024 * 1024);
-
-    for (size_t i = 0; i < knownParts.size() && offset < fileSize && !s_abortRequested; ++i) {
-        const std::string& pName = knownParts[i];
-        std::string outPath = (std::filesystem::path(outDir) / (pName + ".img")).string();
-
-        f.seekg(offset, std::ios::beg);
-        uint8_t sample[4096] = { 0 };
-        f.read(reinterpret_cast<char*>(sample), sizeof(sample));
-        
-        bool allZero = true;
-        for (int b = 0; b < 4096; ++b) {
-            if (sample[b] != 0) { allZero = false; break; }
-        }
-
-        if (allZero) {
-            offset += 1048576;
-            continue;
-        }
-
-        uint64_t extentSize = std::min<uint64_t>(1073741824ULL, fileSize - offset); // 1GB chunk max
-        std::ofstream partF(outPath, std::ios::binary);
-        if (partF.is_open()) {
-            partF.write(reinterpret_cast<const char*>(sample), sizeof(sample));
-            uint64_t copied = sizeof(sample);
-
-            while (copied < extentSize && !s_abortRequested) {
-                size_t toRead = static_cast<size_t>(std::min<uint64_t>(extentSize - copied, ioBuf.size()));
-                f.read(reinterpret_cast<char*>(ioBuf.data()), toRead);
-                std::streamsize n = f.gcount();
-                if (n <= 0) break;
-                partF.write(reinterpret_cast<const char*>(ioBuf.data()), n);
-                copied += n;
-            }
-            partF.close();
-
-            ExtractedPartitionInfo info;
-            info.name = pName + ".img";
-            info.path = outPath;
-            info.size = copied;
-            outFiles.push_back(std::move(info));
-        }
-
-        offset += extentSize;
-        if (progressCb) {
-            float pct = static_cast<float>(offset) / static_cast<float>(fileSize);
-            progressCb(std::min(1.0f, pct), "Extracted " + pName + ".img");
-        }
-    }
-
-    f.close();
-
-    // Clean up temporary raw super if created
-    if (wasUnsparsed && std::filesystem::exists(workingSuper)) {
-        std::error_code ec;
-        std::filesystem::remove(workingSuper, ec);
-    }
-
-    return !outFiles.empty();
+    // Splitting super.img needs the LP metadata tables (partition names, extent lists and
+    // logical block sizes). The previous version walked fixed 1 GiB windows and labelled the
+    // bytes "system.img", "vendor.img" and so on, which produced plausibly named files that
+    // were not the real partitions. Until the metadata parser exists this refuses instead of
+    // writing guessed images, because a guessed output can be flashed and brick a device.
+    return false;
 }
 
 bool UniversalUnpackerEngine::InspectPayloadBin(
@@ -523,6 +466,10 @@ bool UniversalUnpackerEngine::UnpackPayloadBin(
     uint64_t manifestSize = 0;
     for (int i = 0; i < 8; ++i) manifestSize = (manifestSize << 8) | mBytes[i];
 
+    if (manifestSize == 0 || manifestSize > 100 * 1024 * 1024) {
+        return false;
+    }
+
     uint32_t metadataSigSize = 0;
     if (version >= 2) {
         uint8_t sBytes[4];
@@ -583,12 +530,16 @@ bool UniversalUnpackerEngine::UnpackPayloadBin(
 
     size_t total = selected.size();
     std::vector<uint8_t> chunkBuf;
+    bool failed = false;
 
     for (size_t i = 0; i < total && !s_abortRequested; ++i) {
         const auto& part = selected[i];
         std::string outPath = (std::filesystem::path(outDir) / (part.name + ".img")).string();
         std::ofstream outF(outPath, std::ios::binary);
-        if (!outF.is_open()) continue;
+        if (!outF.is_open()) {
+            failed = true;
+            break;
+        }
 
         for (const auto& op : part.operations) {
             if (s_abortRequested) break;
@@ -597,6 +548,10 @@ bool UniversalUnpackerEngine::UnpackPayloadBin(
                 f.seekg(dataStartOffset + op.data_offset, std::ios::beg);
                 if (chunkBuf.size() < op.data_length) chunkBuf.resize(op.data_length);
                 f.read(reinterpret_cast<char*>(chunkBuf.data()), op.data_length);
+                if (static_cast<uint64_t>(f.gcount()) != op.data_length) {
+                    failed = true;
+                    break;
+                }
             }
 
             for (const auto& ext : op.extents) {
@@ -604,7 +559,7 @@ bool UniversalUnpackerEngine::UnpackPayloadBin(
                 uint64_t writeBytes = ext.num_blocks * blockSize;
                 outF.seekp(writeOffset, std::ios::beg);
 
-                if (op.type == 6) { // OP_ZERO
+                if (op.type == kOpZero) {
                     std::vector<uint8_t> zeros(65536, 0);
                     uint64_t rem = writeBytes;
                     while (rem > 0) {
@@ -621,6 +576,10 @@ bool UniversalUnpackerEngine::UnpackPayloadBin(
             }
         }
         outF.close();
+        if (!outF.good()) {
+            failed = true;
+            break;
+        }
 
         ExtractedPartitionInfo info;
         info.name = part.name + ".img";
@@ -632,6 +591,12 @@ bool UniversalUnpackerEngine::UnpackPayloadBin(
             float pct = static_cast<float>(i + 1) / static_cast<float>(total);
             progressCb(pct, "Extracted " + part.name + ".img");
         }
+    }
+
+    if (failed || s_abortRequested) {
+        // Do not hand back partially written images as extracted partitions.
+        outFiles.clear();
+        return false;
     }
 
     return !outFiles.empty();
@@ -713,6 +678,7 @@ bool UniversalUnpackerEngine::UnpackHuaweiUpdateApp(
 
     size_t total = entries.size();
     std::vector<uint8_t> buffer(1024 * 1024); // 1MB buffer
+    bool failed = false;
 
     for (size_t i = 0; i < total && !s_abortRequested; ++i) {
         const auto& e = entries[i];
@@ -725,29 +691,46 @@ bool UniversalUnpackerEngine::UnpackHuaweiUpdateApp(
         f.seekg(e.offset, std::ios::beg);
 
         std::ofstream outF(outPath, std::ios::binary);
-        if (outF.is_open()) {
-            uint32_t remaining = e.size;
-            while (remaining > 0 && !s_abortRequested) {
-                size_t toRead = std::min<size_t>(remaining, buffer.size());
-                f.read(reinterpret_cast<char*>(buffer.data()), toRead);
-                std::streamsize n = f.gcount();
-                if (n <= 0) break;
-                outF.write(reinterpret_cast<const char*>(buffer.data()), n);
-                remaining -= static_cast<uint32_t>(n);
-            }
-            outF.close();
-
-            ExtractedPartitionInfo info;
-            info.name = filename;
-            info.path = outPath;
-            info.size = e.size;
-            outFiles.push_back(std::move(info));
+        if (!outF.is_open()) {
+            failed = true;
+            break;
         }
+
+        uint64_t copied = 0;
+        uint32_t remaining = e.size;
+        while (remaining > 0 && !s_abortRequested) {
+            size_t toRead = std::min<size_t>(remaining, buffer.size());
+            f.read(reinterpret_cast<char*>(buffer.data()), toRead);
+            std::streamsize n = f.gcount();
+            if (n <= 0) break;
+            outF.write(reinterpret_cast<const char*>(buffer.data()), n);
+            if (!outF.good()) break;
+            copied += static_cast<uint64_t>(n);
+            remaining -= static_cast<uint32_t>(n);
+        }
+        outF.close();
+
+        // The header size is a claim; only the bytes actually copied are evidence.
+        if (copied != e.size || !outF.good()) {
+            failed = true;
+            break;
+        }
+
+        ExtractedPartitionInfo info;
+        info.name = filename;
+        info.path = outPath;
+        info.size = copied;
+        outFiles.push_back(std::move(info));
 
         if (progressCb) {
             float pct = static_cast<float>(i + 1) / static_cast<float>(total);
             progressCb(pct, "Extracted " + filename);
         }
+    }
+
+    if (failed || s_abortRequested) {
+        outFiles.clear();
+        return false;
     }
 
     return !outFiles.empty();

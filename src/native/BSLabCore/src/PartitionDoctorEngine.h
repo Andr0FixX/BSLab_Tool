@@ -82,7 +82,7 @@ struct ElfHeaderInfo {
 
 struct PartitionInspectionResult {
     std::string partition_name;
-    std::string status; // "HEALTHY", "PROTECTED", "EMPTY_OR_WIPED", "MISMATCH_CORRUPTED", "DETECTED_NON_EMPTY", "UNKNOWN_OR_RAW"
+    std::string status; // "HEALTHY", "PROTECTED", "EMPTY_OR_WIPED", "MISMATCH_CORRUPTED", "DETECTED_NON_EMPTY", "UNVERIFIED_UNKNOWN"
     bool healthy = false;
     MagicType detected_type = MagicType::UNKNOWN;
     std::vector<MagicType> expected_types;
@@ -121,8 +121,9 @@ struct DiagnosticReport {
     std::vector<AnomalyItem> anomalies;
     std::vector<SurgicalStep> surgical_repair_steps;
     std::vector<std::string> instant_commands;
-    std::string userdata_status = "100% PROTECTED & UNTOUCHED";
-    bool zero_data_loss_guaranteed = true;
+    // Only filled from evidence: a report never claims userdata is intact when no
+    // userdata partition was inspected.
+    std::string userdata_status = "UNKNOWN (not inspected)";
 };
 
 class PartitionDoctorEngine {

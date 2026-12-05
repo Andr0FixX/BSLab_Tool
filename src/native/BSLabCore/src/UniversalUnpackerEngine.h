@@ -57,7 +57,9 @@ public:
         std::function<void(float, const std::string&)> progressCb = nullptr
     );
 
-    // Unpacks dynamic partitions from Android super.img (lpunpack)
+    // Dynamic-partition extraction from super.img is not implemented: it needs the LP
+    // metadata tables, so this refuses (returns false, no files) instead of writing
+    // guessed images from fixed offsets.
     static bool UnpackSuperImage(
         const std::string& superPath,
         const std::string& outDir,
