@@ -43,6 +43,11 @@ public:
     static constexpr uint16_t CHUNK_TYPE_DONT_CARE  = 0xCAC3;
     static constexpr uint16_t CHUNK_TYPE_CRC32      = 0xCAC4;
 
+    // CRC32 (IEEE, as used by liblp metadata tables) and SHA-256 (liblp geometry checksum).
+    // Public so the metadata checksum handling can be tested directly.
+    static uint32_t Crc32(const uint8_t* data, size_t length);
+    static std::vector<uint8_t> Sha256(const uint8_t* data, size_t length);
+
     // Detects container type by reading file signature
     static FirmwareContainerType IdentifyFileType(const std::string& filePath);
     static const char* FirmwareTypeToString(FirmwareContainerType type);
@@ -57,9 +62,8 @@ public:
         std::function<void(float, const std::string&)> progressCb = nullptr
     );
 
-    // Dynamic-partition extraction from super.img is not implemented: it needs the LP
-    // metadata tables, so this refuses (returns false, no files) instead of writing
-    // guessed images from fixed offsets.
+    // Unpacks dynamic partitions from Android super.img by reading the liblp geometry and
+    // metadata tables (partition names, extent lists); no fixed offsets are assumed.
     static bool UnpackSuperImage(
         const std::string& superPath,
         const std::string& outDir,

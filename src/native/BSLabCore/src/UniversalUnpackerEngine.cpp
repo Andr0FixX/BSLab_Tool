@@ -161,6 +161,226 @@ RawPartition ParsePartitionMsg(const uint8_t* data, size_t length) {
     return p;
 }
 
+// =========================================================================
+// CRC32 / SHA-256 FOR THE liblp METADATA CHECKSUMS
+// =========================================================================
+
+struct Crc32Table {
+    uint32_t values[256];
+    Crc32Table() {
+        for (uint32_t i = 0; i < 256; ++i) {
+            uint32_t c = i;
+            for (int bit = 0; bit < 8; ++bit) {
+                c = (c & 1) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
+            }
+            values[i] = c;
+        }
+    }
+};
+
+inline uint32_t Rotr32(uint32_t value, int bits) {
+    return (value >> bits) | (value << (32 - bits));
+}
+
+void Sha256Block(uint32_t state[8], const uint8_t* block) {
+    static const uint32_t kRound[64] = {
+        0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u, 0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,
+        0xd807aa98u, 0x12835b01u, 0x243185beu, 0x550c7dc3u, 0x72be5d74u, 0x80deb1feu, 0x9bdc06a7u, 0xc19bf174u,
+        0xe49b69c1u, 0xefbe4786u, 0x0fc19dc6u, 0x240ca1ccu, 0x2de92c6fu, 0x4a7484aau, 0x5cb0a9dcu, 0x76f988dau,
+        0x983e5152u, 0xa831c66du, 0xb00327c8u, 0xbf597fc7u, 0xc6e00bf3u, 0xd5a79147u, 0x06ca6351u, 0x14292967u,
+        0x27b70a85u, 0x2e1b2138u, 0x4d2c6dfcu, 0x53380d13u, 0x650a7354u, 0x766a0abbu, 0x81c2c92eu, 0x92722c85u,
+        0xa2bfe8a1u, 0xa81a664bu, 0xc24b8b70u, 0xc76c51a3u, 0xd192e819u, 0xd6990624u, 0xf40e3585u, 0x106aa070u,
+        0x19a4c116u, 0x1e376c08u, 0x2748774cu, 0x34b0bcb5u, 0x391c0cb3u, 0x4ed8aa4au, 0x5b9cca4fu, 0x682e6ff3u,
+        0x748f82eeu, 0x78a5636fu, 0x84c87814u, 0x8cc70208u, 0x90befffau, 0xa4506cebu, 0xbef9a3f7u, 0xc67178f2u
+    };
+
+    uint32_t w[64];
+    for (int i = 0; i < 16; ++i) {
+        w[i] = (static_cast<uint32_t>(block[i * 4]) << 24) |
+               (static_cast<uint32_t>(block[i * 4 + 1]) << 16) |
+               (static_cast<uint32_t>(block[i * 4 + 2]) << 8) |
+                static_cast<uint32_t>(block[i * 4 + 3]);
+    }
+    for (int i = 16; i < 64; ++i) {
+        uint32_t s0 = Rotr32(w[i - 15], 7) ^ Rotr32(w[i - 15], 18) ^ (w[i - 15] >> 3);
+        uint32_t s1 = Rotr32(w[i - 2], 17) ^ Rotr32(w[i - 2], 19) ^ (w[i - 2] >> 10);
+        w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+    }
+
+    uint32_t a = state[0], b = state[1], c = state[2], d = state[3];
+    uint32_t e = state[4], f = state[5], g = state[6], h = state[7];
+
+    for (int i = 0; i < 64; ++i) {
+        uint32_t s1 = Rotr32(e, 6) ^ Rotr32(e, 11) ^ Rotr32(e, 25);
+        uint32_t ch = (e & f) ^ (~e & g);
+        uint32_t temp1 = h + s1 + ch + kRound[i] + w[i];
+        uint32_t s0 = Rotr32(a, 2) ^ Rotr32(a, 13) ^ Rotr32(a, 22);
+        uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+        uint32_t temp2 = s0 + maj;
+
+        h = g;
+        g = f;
+        f = e;
+        e = d + temp1;
+        d = c;
+        c = b;
+        b = a;
+        a = temp1 + temp2;
+    }
+
+    state[0] += a; state[1] += b; state[2] += c; state[3] += d;
+    state[4] += e; state[5] += f; state[6] += g; state[7] += h;
+}
+
+// =========================================================================
+// ANDROID DYNAMIC PARTITIONS (liblp metadata used by super.img / lpunpack)
+// =========================================================================
+
+constexpr uint32_t LP_GEOMETRY_MAGIC = 0x616C4467; // "gDla"
+constexpr uint32_t LP_HEADER_MAGIC   = 0x414C5030; // "0PLA"
+constexpr uint32_t LP_PARTITION_RESERVED_BYTES = 4096;
+constexpr uint32_t LP_METADATA_GEOMETRY_SIZE   = 4096;
+constexpr uint32_t LP_TARGET_TYPE_LINEAR = 0;
+constexpr uint32_t LP_TARGET_TYPE_ZERO   = 1;
+
+uint32_t ReadLe32At(const uint8_t* p) {
+    return static_cast<uint32_t>(p[0]) |
+          (static_cast<uint32_t>(p[1]) << 8) |
+          (static_cast<uint32_t>(p[2]) << 16) |
+          (static_cast<uint32_t>(p[3]) << 24);
+}
+
+uint64_t ReadLe64At(const uint8_t* p) {
+    return static_cast<uint64_t>(ReadLe32At(p)) |
+          (static_cast<uint64_t>(ReadLe32At(p + 4)) << 32);
+}
+
+struct LpTableDesc {
+    uint32_t offset = 0;
+    uint32_t numEntries = 0;
+    uint32_t entrySize = 0;
+};
+
+struct LpExtent {
+    uint64_t numSectors = 0;
+    uint32_t targetType = 0;
+    uint64_t targetData = 0;
+    uint32_t targetSource = 0;
+};
+
+struct LpPartition {
+    std::string name;
+    uint32_t firstExtent = 0;
+    uint32_t numExtents = 0;
+    uint64_t size = 0;
+};
+
+struct LpMetadata {
+    uint32_t blockDeviceCount = 0;
+    std::vector<LpPartition> partitions;
+    std::vector<LpExtent> extents;
+};
+
+// A partition name comes from the image, so it is checked before it is used as a file name.
+bool IsSafePartitionName(const std::string& name) {
+    if (name.empty() || name.size() > 36) return false;
+    if (name.find("..") != std::string::npos) return false;
+    for (char c : name) {
+        if (c == '/' || c == '\\' || c == ':' || c == '*' || c == '?' ||
+            c == '"' || c == '<' || c == '>' || c == '|') {
+            return false;
+        }
+        if (static_cast<unsigned char>(c) < 0x20) return false;
+    }
+    return true;
+}
+
+// Parses one metadata slot. Every table offset/length is range-checked against the slot
+// size, so a damaged header makes the whole parse fail instead of reading past the buffer.
+bool ParseLpMetadata(const std::vector<uint8_t>& meta, LpMetadata& out) {
+    out = LpMetadata();
+    if (meta.size() < 80) return false;
+
+    const uint8_t* p = meta.data();
+    if (ReadLe32At(p) != LP_HEADER_MAGIC) return false;
+
+    uint16_t majorVersion = static_cast<uint16_t>(p[4] | (p[5] << 8));
+    if (majorVersion != 1) return false;
+
+    uint32_t headerSize = ReadLe32At(p + 8);
+    uint32_t tablesSize = ReadLe32At(p + 16);
+    if (headerSize < 80 || headerSize > meta.size()) return false;
+    if (tablesSize > meta.size() - headerSize) return false;
+
+    LpTableDesc partitions{ ReadLe32At(p + 24), ReadLe32At(p + 28), ReadLe32At(p + 32) };
+    LpTableDesc extents{ ReadLe32At(p + 36), ReadLe32At(p + 40), ReadLe32At(p + 44) };
+    LpTableDesc blockDevices{ ReadLe32At(p + 60), ReadLe32At(p + 64), ReadLe32At(p + 68) };
+
+    auto tableFits = [tablesSize](const LpTableDesc& table, uint32_t minEntrySize) {
+        if (table.numEntries == 0) return true;
+        if (table.entrySize < minEntrySize) return false;
+        uint64_t end = static_cast<uint64_t>(table.offset) +
+                       static_cast<uint64_t>(table.numEntries) * table.entrySize;
+        return end <= tablesSize;
+    };
+
+    if (!tableFits(partitions, 52) || !tableFits(extents, 24) || !tableFits(blockDevices, 64)) {
+        return false;
+    }
+
+    const uint8_t* tables = p + headerSize;
+
+    // Header and table checksums: a corrupted metadata block must never be extracted from.
+    std::vector<uint8_t> headerForHash(p, p + headerSize);
+    std::fill(headerForHash.begin() + 12, headerForHash.begin() + 16, 0);
+    if (UniversalUnpackerEngine::Crc32(headerForHash.data(), headerForHash.size()) != ReadLe32At(p + 12)) {
+        return false;
+    }
+    if (UniversalUnpackerEngine::Crc32(tables, tablesSize) != ReadLe32At(p + 20)) {
+        return false;
+    }
+
+    for (uint32_t i = 0; i < partitions.numEntries; ++i) {
+        const uint8_t* entry = tables + partitions.offset + static_cast<size_t>(i) * partitions.entrySize;
+
+        char rawName[37] = { 0 };
+        std::memcpy(rawName, entry, 36);
+
+        LpPartition part;
+        part.name = rawName;
+        part.firstExtent = ReadLe32At(entry + 36);
+        part.numExtents = ReadLe32At(entry + 40);
+
+        if (part.name.empty()) continue;
+        if (static_cast<uint64_t>(part.firstExtent) + part.numExtents > extents.numEntries) {
+            return false;
+        }
+        if (part.numExtents == 0) continue;
+
+        out.partitions.push_back(std::move(part));
+    }
+
+    for (uint32_t i = 0; i < extents.numEntries; ++i) {
+        const uint8_t* entry = tables + extents.offset + static_cast<size_t>(i) * extents.entrySize;
+
+        LpExtent extent;
+        extent.numSectors = ReadLe64At(entry);
+        extent.targetType = ReadLe32At(entry + 8);
+        extent.targetData = ReadLe64At(entry + 12);
+        extent.targetSource = ReadLe32At(entry + 20);
+        out.extents.push_back(extent);
+    }
+
+    for (auto& part : out.partitions) {
+        for (uint32_t e = 0; e < part.numExtents; ++e) {
+            part.size += out.extents[part.firstExtent + e].numSectors * 512ULL;
+        }
+    }
+
+    out.blockDeviceCount = blockDevices.numEntries;
+    return !out.partitions.empty();
+}
+
 } // anonymous namespace
 
 // =========================================================================
@@ -337,16 +557,152 @@ bool UniversalUnpackerEngine::UnpackSuperImage(
 ) {
     s_abortRequested = false;
     outFiles.clear();
-    (void)superPath;
-    (void)outDir;
-    (void)progressCb;
+    std::filesystem::create_directories(outDir);
 
-    // Splitting super.img needs the LP metadata tables (partition names, extent lists and
-    // logical block sizes). The previous version walked fixed 1 GiB windows and labelled the
-    // bytes "system.img", "vendor.img" and so on, which produced plausibly named files that
-    // were not the real partitions. Until the metadata parser exists this refuses instead of
-    // writing guessed images, because a guessed output can be flashed and brick a device.
-    return false;
+    std::ifstream in(superPath, std::ios::binary);
+    if (!in.is_open()) return false;
+
+    // Geometry lives in the second 4 KiB block: magic, sizes and the slot layout.
+    uint8_t geometry[LP_METADATA_GEOMETRY_SIZE] = { 0 };
+    in.seekg(LP_PARTITION_RESERVED_BYTES, std::ios::beg);
+    in.read(reinterpret_cast<char*>(geometry), sizeof(geometry));
+    if (in.gcount() < static_cast<std::streamsize>(sizeof(geometry))) return false;
+    if (ReadLe32At(geometry) != LP_GEOMETRY_MAGIC) return false;
+
+    // The geometry checksum is a SHA-256 over the structure with its checksum field zeroed.
+    uint32_t geometryStructSize = ReadLe32At(geometry + 4);
+    if (geometryStructSize < 52 || geometryStructSize > LP_METADATA_GEOMETRY_SIZE) return false;
+
+    std::vector<uint8_t> geometryForHash(geometry, geometry + geometryStructSize);
+    std::fill(geometryForHash.begin() + 8, geometryForHash.begin() + 40, 0);
+    if (Sha256(geometryForHash.data(), geometryForHash.size()) !=
+        std::vector<uint8_t>(geometry + 8, geometry + 40)) {
+        return false;
+    }
+
+    uint32_t metadataMaxSize = ReadLe32At(geometry + 40);
+    uint32_t metadataSlotCount = ReadLe32At(geometry + 44);
+    uint32_t logicalBlockSize = ReadLe32At(geometry + 48);
+
+    if (metadataMaxSize == 0 || metadataMaxSize > 16u * 1024 * 1024) return false;
+    if (metadataSlotCount == 0 || logicalBlockSize == 0 || logicalBlockSize % 512 != 0) return false;
+
+    // Primary slot first; the backup slot only when the primary is not usable.
+    LpMetadata metadata;
+    bool parsed = false;
+    for (uint32_t slot = 0; slot < metadataSlotCount && !parsed; ++slot) {
+        std::vector<uint8_t> slotData(metadataMaxSize);
+        std::streamoff slotOffset = static_cast<std::streamoff>(LP_PARTITION_RESERVED_BYTES) +
+                                    LP_METADATA_GEOMETRY_SIZE +
+                                    static_cast<std::streamoff>(slot) * metadataMaxSize;
+        in.clear();
+        in.seekg(slotOffset, std::ios::beg);
+        in.read(reinterpret_cast<char*>(slotData.data()), slotData.size());
+        if (in.gcount() < static_cast<std::streamsize>(slotData.size())) break;
+        parsed = ParseLpMetadata(slotData, metadata);
+    }
+
+    if (!parsed) return false;
+
+    // super.img holds a single block device; a multi-device layout cannot be mapped onto one file.
+    if (metadata.blockDeviceCount != 1) return false;
+
+    in.clear();
+    in.seekg(0, std::ios::end);
+    uint64_t fileSize = static_cast<uint64_t>(in.tellg());
+    if (fileSize == 0) return false;
+
+    std::vector<uint8_t> ioBuffer(1024 * 1024);
+    std::vector<uint8_t> zeroBuffer(1024 * 1024, 0);
+
+    for (size_t i = 0; i < metadata.partitions.size(); ++i) {
+        const LpPartition& part = metadata.partitions[i];
+
+        if (s_abortRequested) {
+            outFiles.clear();
+            return false;
+        }
+
+        if (!IsSafePartitionName(part.name)) {
+            outFiles.clear();
+            return false;
+        }
+
+        std::string outPath = (std::filesystem::path(outDir) / (part.name + ".img")).string();
+        std::ofstream out(outPath, std::ios::binary | std::ios::trunc);
+        if (!out.is_open()) {
+            outFiles.clear();
+            return false;
+        }
+
+        bool ok = true;
+        uint64_t written = 0;
+
+        for (uint32_t e = 0; e < part.numExtents && ok; ++e) {
+            const LpExtent& extent = metadata.extents[part.firstExtent + e];
+            uint64_t bytes = extent.numSectors * 512ULL;
+
+            if (bytes == 0) continue;
+
+            if (extent.targetType == LP_TARGET_TYPE_ZERO) {
+                uint64_t remaining = bytes;
+                while (remaining > 0) {
+                    size_t chunk = static_cast<size_t>(std::min<uint64_t>(remaining, zeroBuffer.size()));
+                    out.write(reinterpret_cast<const char*>(zeroBuffer.data()), chunk);
+                    if (!out.good()) { ok = false; break; }
+                    remaining -= chunk;
+                }
+            } else if (extent.targetType == LP_TARGET_TYPE_LINEAR && extent.targetSource == 0) {
+                uint64_t offset = extent.targetData * 512ULL;
+                if (offset > fileSize || bytes > fileSize - offset) { ok = false; break; }
+
+                in.clear();
+                in.seekg(static_cast<std::streamoff>(offset), std::ios::beg);
+
+                uint64_t remaining = bytes;
+                while (remaining > 0 && !s_abortRequested) {
+                    size_t chunk = static_cast<size_t>(std::min<uint64_t>(remaining, ioBuffer.size()));
+                    in.read(reinterpret_cast<char*>(ioBuffer.data()), chunk);
+                    std::streamsize n = in.gcount();
+                    if (n <= 0) break;
+                    out.write(reinterpret_cast<const char*>(ioBuffer.data()), n);
+                    if (!out.good()) break;
+                    remaining -= static_cast<uint64_t>(n);
+                }
+
+                if (remaining != 0) { ok = false; break; }
+            } else {
+                // Unknown target type or a second block device: no guessing.
+                ok = false;
+                break;
+            }
+
+            written += bytes;
+        }
+
+        out.close();
+
+        // The image must hold exactly the size its extents declare.
+        if (!ok || !out.good() || s_abortRequested || written != part.size) {
+            std::error_code ec;
+            std::filesystem::remove(outPath, ec);
+            outFiles.clear();
+            return false;
+        }
+
+        ExtractedPartitionInfo info;
+        info.name = part.name + ".img";
+        info.path = outPath;
+        info.size = written;
+        outFiles.push_back(std::move(info));
+
+        if (progressCb) {
+            float pct = static_cast<float>(i + 1) / static_cast<float>(metadata.partitions.size());
+            progressCb(pct, "Extracted " + part.name + ".img");
+        }
+    }
+
+    return !outFiles.empty();
 }
 
 bool UniversalUnpackerEngine::InspectPayloadBin(
@@ -734,6 +1090,50 @@ bool UniversalUnpackerEngine::UnpackHuaweiUpdateApp(
     }
 
     return !outFiles.empty();
+}
+
+uint32_t UniversalUnpackerEngine::Crc32(const uint8_t* data, size_t length) {
+    static const Crc32Table table;
+    uint32_t crc = 0xFFFFFFFFu;
+    for (size_t i = 0; i < length; ++i) {
+        crc = table.values[(crc ^ data[i]) & 0xFF] ^ (crc >> 8);
+    }
+    return crc ^ 0xFFFFFFFFu;
+}
+
+std::vector<uint8_t> UniversalUnpackerEngine::Sha256(const uint8_t* data, size_t length) {
+    uint32_t state[8] = {
+        0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au,
+        0x510e527fu, 0x9b05688cu, 0x1f83d9abu, 0x5be0cd19u
+    };
+
+    size_t offset = 0;
+    for (; offset + 64 <= length; offset += 64) {
+        Sha256Block(state, data + offset);
+    }
+
+    uint8_t tail[128] = { 0 };
+    size_t remaining = length - offset;
+    if (remaining > 0) std::memcpy(tail, data + offset, remaining);
+    tail[remaining] = 0x80;
+
+    size_t tailSize = (remaining + 1 + 8 <= 64) ? 64 : 128;
+    uint64_t bitLength = static_cast<uint64_t>(length) * 8;
+    for (int i = 0; i < 8; ++i) {
+        tail[tailSize - 1 - i] = static_cast<uint8_t>((bitLength >> (8 * i)) & 0xFF);
+    }
+
+    Sha256Block(state, tail);
+    if (tailSize == 128) Sha256Block(state, tail + 64);
+
+    std::vector<uint8_t> digest(32);
+    for (int i = 0; i < 8; ++i) {
+        digest[i * 4] = static_cast<uint8_t>((state[i] >> 24) & 0xFF);
+        digest[i * 4 + 1] = static_cast<uint8_t>((state[i] >> 16) & 0xFF);
+        digest[i * 4 + 2] = static_cast<uint8_t>((state[i] >> 8) & 0xFF);
+        digest[i * 4 + 3] = static_cast<uint8_t>(state[i] & 0xFF);
+    }
+    return digest;
 }
 
 void UniversalUnpackerEngine::Abort() {

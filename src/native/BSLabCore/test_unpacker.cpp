@@ -195,6 +195,190 @@ int main() {
         std::cout << "PASSED (C-ABI interfaces verified)\n";
     }
 
+    // ----------------------------------------------------
+    // TEST 5: super.img LP metadata partition extraction
+    // ----------------------------------------------------
+    std::cout << "[*] Test 5: Testing super.img LP metadata extraction... ";
+    {
+        std::string testSuper = "test_super.img";
+        std::string outDir = "test_super_extracted";
+
+        const uint32_t kMetaMax = 65536;
+        const uint32_t kHeaderSize = 256;
+        const uint64_t kSystemSectors = 8;
+        const uint64_t kVendorSectors = 8;
+        const uint64_t kSystemSector = 2048;   // 1 MiB into the image
+        const uint64_t kVendorSector = 4096;   // 2 MiB into the image
+
+        std::vector<uint8_t> img(static_cast<size_t>((kVendorSector + kVendorSectors) * 512), 0);
+
+        auto wr32 = [&img](size_t off, uint32_t v) {
+            img[off] = static_cast<uint8_t>(v & 0xFF);
+            img[off + 1] = static_cast<uint8_t>((v >> 8) & 0xFF);
+            img[off + 2] = static_cast<uint8_t>((v >> 16) & 0xFF);
+            img[off + 3] = static_cast<uint8_t>((v >> 24) & 0xFF);
+        };
+        auto wr64 = [&img](size_t off, uint64_t v) {
+            for (int b = 0; b < 8; ++b) {
+                img[off + b] = static_cast<uint8_t>((v >> (8 * b)) & 0xFF);
+            }
+        };
+
+        // Geometry block at 4096
+        wr32(4096 + 0, 0x616C4467);
+        wr32(4096 + 4, 52);
+        wr32(4096 + 40, kMetaMax);
+        wr32(4096 + 44, 2);           // two metadata slots (primary + backup)
+        wr32(4096 + 48, 4096);        // logical block size
+
+        // Primary metadata slot at 8192
+        const size_t m = 8192;
+        const uint32_t tablesSize = 2 * 52 + 2 * 24 + 64;
+        wr32(m + 0, 0x414C5030);
+        img[m + 4] = 1;               // major version 1
+        img[m + 5] = 0;
+        wr32(m + 8, kHeaderSize);
+        wr32(m + 16, tablesSize);
+        wr32(m + 24, 0);              // partitions: offset
+        wr32(m + 28, 2);              // partitions: count
+        wr32(m + 32, 52);             // partitions: entry size
+        wr32(m + 36, 104);            // extents: offset
+        wr32(m + 40, 2);              // extents: count
+        wr32(m + 44, 24);             // extents: entry size
+        wr32(m + 60, 152);            // block devices: offset
+        wr32(m + 64, 1);              // block devices: count
+        wr32(m + 68, 64);             // block devices: entry size
+
+        const size_t tables = m + kHeaderSize;
+        std::memcpy(&img[tables + 0], "system", 6);
+        wr32(tables + 36, 0);
+        wr32(tables + 40, 1);
+        std::memcpy(&img[tables + 52], "vendor", 6);
+        wr32(tables + 52 + 36, 1);
+        wr32(tables + 52 + 40, 1);
+
+        const size_t extents = tables + 104;
+        wr64(extents + 0, kSystemSectors);
+        wr32(extents + 8, 0);         // linear target
+        wr64(extents + 12, kSystemSector);
+        wr32(extents + 20, 0);
+        wr64(extents + 24, kVendorSectors);
+        wr32(extents + 32, 0);
+        wr64(extents + 36, kVendorSector);
+        wr32(extents + 44, 0);
+
+        wr64(tables + 152 + 16, img.size()); // block device size
+
+        // Tables checksum first (it is part of the header bytes), then the header checksum.
+        std::vector<uint8_t> tableBytes(img.begin() + static_cast<std::ptrdiff_t>(tables),
+                                        img.begin() + static_cast<std::ptrdiff_t>(tables + tablesSize));
+        wr32(m + 20, BSLab::UniversalUnpackerEngine::Crc32(tableBytes.data(), tableBytes.size()));
+
+        std::vector<uint8_t> headerBytes(img.begin() + static_cast<std::ptrdiff_t>(m),
+                                         img.begin() + static_cast<std::ptrdiff_t>(m + kHeaderSize));
+        std::fill(headerBytes.begin() + 12, headerBytes.begin() + 16, 0);
+        wr32(m + 12, BSLab::UniversalUnpackerEngine::Crc32(headerBytes.data(), headerBytes.size()));
+
+        // Geometry checksum is SHA-256 over the struct with its checksum field zeroed.
+        std::vector<uint8_t> geometryBytes(img.begin() + 4096, img.begin() + 4096 + 52);
+        std::fill(geometryBytes.begin() + 8, geometryBytes.begin() + 40, 0);
+        auto geometryHash = BSLab::UniversalUnpackerEngine::Sha256(geometryBytes.data(), geometryBytes.size());
+        for (size_t i = 0; i < geometryHash.size(); ++i) img[4096 + 8 + i] = geometryHash[i];
+
+        for (uint64_t i = 0; i < kSystemSectors * 512; ++i) img[static_cast<size_t>(kSystemSector * 512 + i)] = 0xAA;
+        for (uint64_t i = 0; i < kVendorSectors * 512; ++i) img[static_cast<size_t>(kVendorSector * 512 + i)] = 0xBB;
+
+        std::ofstream sf(testSuper, std::ios::binary);
+        sf.write(reinterpret_cast<const char*>(img.data()), static_cast<std::streamsize>(img.size()));
+        sf.close();
+
+        std::vector<BSLab::ExtractedPartitionInfo> files;
+        bool ok = BSLab::UniversalUnpackerEngine::UnpackSuperImage(testSuper, outDir, files);
+        assert(ok);
+        assert(files.size() == 2);
+        assert(files[0].name == "system.img" && files[0].size == kSystemSectors * 512);
+        assert(files[1].name == "vendor.img" && files[1].size == kVendorSectors * 512);
+
+        std::ifstream sysIn((std::filesystem::path(outDir) / "system.img").string(), std::ios::binary);
+        std::vector<uint8_t> sysBytes(kSystemSectors * 512);
+        sysIn.read(reinterpret_cast<char*>(sysBytes.data()), static_cast<std::streamsize>(sysBytes.size()));
+        sysIn.close();
+        for (uint8_t b : sysBytes) assert(b == 0xAA);
+
+        std::ifstream venIn((std::filesystem::path(outDir) / "vendor.img").string(), std::ios::binary);
+        std::vector<uint8_t> venBytes(kVendorSectors * 512);
+        venIn.read(reinterpret_cast<char*>(venBytes.data()), static_cast<std::streamsize>(venBytes.size()));
+        venIn.close();
+        for (uint8_t b : venBytes) assert(b == 0xBB);
+
+        // A single flipped byte in the metadata tables must be caught by the tables checksum.
+        std::vector<uint8_t> corruptedTables = img;
+        corruptedTables[tables + 5] ^= 0xFF;
+        {
+            std::ofstream bad("test_super_corrupt.img", std::ios::binary);
+            bad.write(reinterpret_cast<const char*>(corruptedTables.data()),
+                      static_cast<std::streamsize>(corruptedTables.size()));
+            bad.close();
+        }
+        {
+            std::vector<BSLab::ExtractedPartitionInfo> none;
+            bool badOk = BSLab::UniversalUnpackerEngine::UnpackSuperImage("test_super_corrupt.img", "test_super_corrupt_out", none);
+            assert(!badOk);
+            assert(none.empty());
+            std::filesystem::remove_all("test_super_corrupt_out");
+            std::filesystem::remove("test_super_corrupt.img");
+        }
+
+        // Corrupting the geometry checksum must be caught as well.
+        std::vector<uint8_t> badGeometry = img;
+        badGeometry[4096 + 8] ^= 0xFF;
+        {
+            std::ofstream bad("test_geometry_corrupt.img", std::ios::binary);
+            bad.write(reinterpret_cast<const char*>(badGeometry.data()),
+                      static_cast<std::streamsize>(badGeometry.size()));
+            bad.close();
+        }
+        {
+            std::vector<BSLab::ExtractedPartitionInfo> none;
+            bool badOk = BSLab::UniversalUnpackerEngine::UnpackSuperImage("test_geometry_corrupt.img", "test_geometry_corrupt_out", none);
+            assert(!badOk);
+            assert(none.empty());
+            std::filesystem::remove_all("test_geometry_corrupt_out");
+            std::filesystem::remove("test_geometry_corrupt.img");
+        }
+
+        std::filesystem::remove(testSuper);
+        std::filesystem::remove_all(outDir);
+        std::cout << "PASSED (system.img and vendor.img read from LP extents; corrupt metadata rejected)\n";
+    }
+
+    // ----------------------------------------------------
+    // TEST 6: liblp checksum primitives against published vectors
+    // ----------------------------------------------------
+    std::cout << "[*] Test 6: Testing SHA-256 and CRC32 against published vectors... ";
+    {
+        const uint8_t expectedEmptySha[32] = {
+            0xE3, 0xB0, 0xC4, 0x42, 0x98, 0xFC, 0x1C, 0x14, 0x9A, 0xFB, 0xF4, 0xC8, 0x99, 0x6F, 0xB9, 0x24,
+            0x27, 0xAE, 0x41, 0xE4, 0x64, 0x9B, 0x93, 0x4C, 0xA4, 0x95, 0x99, 0x1B, 0x78, 0x52, 0xB8, 0x55
+        };
+        const uint8_t expectedAbcSha[32] = {
+            0xBA, 0x78, 0x16, 0xBF, 0x8F, 0x01, 0xCF, 0xEA, 0x41, 0x41, 0x40, 0xDE, 0x5D, 0xAE, 0x22, 0x23,
+            0xB0, 0x03, 0x61, 0xA3, 0x96, 0x17, 0x7A, 0x9C, 0xB4, 0x10, 0xFF, 0x61, 0xF2, 0x00, 0x15, 0xAD
+        };
+
+        std::vector<uint8_t> emptySha = BSLab::UniversalUnpackerEngine::Sha256(nullptr, 0);
+        assert(emptySha == std::vector<uint8_t>(expectedEmptySha, expectedEmptySha + 32));
+
+        const uint8_t abc[3] = { 'a', 'b', 'c' };
+        std::vector<uint8_t> abcSha = BSLab::UniversalUnpackerEngine::Sha256(abc, 3);
+        assert(abcSha == std::vector<uint8_t>(expectedAbcSha, expectedAbcSha + 32));
+
+        const uint8_t check[] = { '1', '2', '3', '4', '5', '6', '7', '8', '9' };
+        assert(BSLab::UniversalUnpackerEngine::Crc32(check, sizeof(check)) == 0xCBF43926u);
+
+        std::cout << "PASSED (SHA-256 and CRC32 match published test vectors)\n";
+    }
+
     std::cout << "\n====================================================\n";
     std::cout << " ✅ ALL UNIVERSAL UNPACKER TESTS PASSED (0 ERRORS)\n";
     std::cout << "====================================================\n";

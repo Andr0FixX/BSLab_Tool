@@ -716,12 +716,12 @@ namespace BSLabTool.Tests.Unit
         }
 
         /// <summary>
-        /// super.img partitions live where the LP metadata says they live. Walking fixed
-        /// 1 GiB windows produced files with real partition names but the wrong bytes, so
-        /// the extractor must refuse instead of guessing.
+        /// super.img partitions are located by the liblp geometry and metadata tables. The
+        /// old fixed 1 GiB windows produced real partition names over the wrong bytes, so
+        /// they must stay gone and every table access must be range-checked.
         /// </summary>
         [Fact]
-        public void Unpacker_Must_Not_Guess_Super_Partition_Offsets()
+        public void Unpacker_Reads_Super_Lp_Metadata_Instead_Of_Guessing_Offsets()
         {
             string source = File.ReadAllText(Path.Combine(
                 RepoRoot(), "src", "native", "BSLabCore", "src", "UniversalUnpackerEngine.cpp"));
@@ -729,7 +729,15 @@ namespace BSLabTool.Tests.Unit
             source.Should().NotContain("offset = 1048576");
             source.Should().NotContain("1073741824ULL");
             source.Should().NotContain("super_raw.img");
-            source.Should().Contain("return false;");
+            source.Should().Contain("LP_GEOMETRY_MAGIC");
+            source.Should().Contain("LP_HEADER_MAGIC");
+            source.Should().Contain("tableFits(partitions, 52)");
+            source.Should().Contain("Sha256(geometryForHash.data(), geometryForHash.size())");
+            source.Should().Contain("Crc32(headerForHash.data(), headerForHash.size())");
+            source.Should().Contain("Crc32(tables, tablesSize)");
+            source.Should().Contain("blockDeviceCount != 1");
+            source.Should().Contain("IsSafePartitionName(part.name)");
+            source.Should().Contain("written != part.size");
         }
 
         /// <summary>
