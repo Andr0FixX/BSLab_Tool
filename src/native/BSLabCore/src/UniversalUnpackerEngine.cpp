@@ -15,6 +15,11 @@ namespace BSLab {
 
 namespace {
 
+uint16_t ReadLe16At(const uint8_t* p) {
+    return static_cast<uint16_t>(p[0]) |
+          (static_cast<uint16_t>(p[1]) << 8);
+}
+
 uint32_t ReadLe32At(const uint8_t* p) {
     return static_cast<uint32_t>(p[0]) |
           (static_cast<uint32_t>(p[1]) << 8) |
@@ -513,18 +518,18 @@ bool UniversalUnpackerEngine::UnsparseImage(
     in.read(reinterpret_cast<char*>(header), sizeof(header));
     if (in.gcount() < 28) return false;
 
-    uint32_t magic = *reinterpret_cast<uint32_t*>(&header[0]);
+    uint32_t magic = ReadLe32At(header);
     if (magic != SPARSE_HEADER_MAGIC) {
         // Copying a flat file is not a sparse conversion, so this refuses rather than
         // reporting a conversion that never happened.
         return false;
     }
 
-    uint16_t fileHdrSz   = *reinterpret_cast<uint16_t*>(&header[6]);
-    uint16_t chunkHdrSz  = *reinterpret_cast<uint16_t*>(&header[8]);
-    uint32_t blkSz       = *reinterpret_cast<uint32_t*>(&header[10]);
-    uint32_t totalBlks   = *reinterpret_cast<uint32_t*>(&header[14]);
-    uint32_t totalChunks = *reinterpret_cast<uint32_t*>(&header[18]);
+    uint16_t fileHdrSz   = ReadLe16At(header + 6);
+    uint16_t chunkHdrSz  = ReadLe16At(header + 8);
+    uint32_t blkSz       = ReadLe32At(header + 10);
+    uint32_t totalBlks   = ReadLe32At(header + 14);
+    uint32_t totalChunks = ReadLe32At(header + 18);
 
     if (blkSz == 0 || chunkHdrSz < 12) return false;
 
@@ -544,9 +549,8 @@ bool UniversalUnpackerEngine::UnsparseImage(
             break;
         }
 
-        uint16_t chunkType = *reinterpret_cast<uint16_t*>(&chunkHdr[0]);
-        uint32_t chunkSz   = *reinterpret_cast<uint32_t*>(&chunkHdr[4]); // in blocks
-        uint32_t totalSz   = *reinterpret_cast<uint32_t*>(&chunkHdr[8]);
+        uint16_t chunkType = ReadLe16At(chunkHdr);
+        uint32_t chunkSz   = ReadLe32At(chunkHdr + 4); // in blocks
 
         if (chunkHdrSz > 12) {
             in.seekg(chunkHdrSz - 12, std::ios::cur);
