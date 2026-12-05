@@ -99,6 +99,14 @@ public:
     static void Abort();
 
 private:
+    // Extracts the logical partitions of an already-raw super image.
+    static bool ExtractSuperImageFromRaw(
+        const std::string& superPath,
+        const std::string& outDir,
+        std::vector<ExtractedPartitionInfo>& outFiles,
+        std::function<void(float, const std::string&)> progressCb
+    );
+
     static inline std::atomic<bool> s_abortRequested{false};
 };
 

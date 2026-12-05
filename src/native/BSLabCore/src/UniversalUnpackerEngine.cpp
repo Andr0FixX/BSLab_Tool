@@ -236,6 +236,70 @@ void Sha256Block(uint32_t state[8], const uint8_t* block) {
 // ANDROID DYNAMIC PARTITIONS (liblp metadata used by super.img / lpunpack)
 // =========================================================================
 
+uint32_t ReadLe32At(const uint8_t* p);
+
+// Reads bytes at a given offset of the *expanded* image straight from a sparse container.
+// This lets a sparse file be checked for LP geometry before paying for a full expansion.
+bool SparseExpandedBytesAt(const std::string& sparsePath, uint64_t expandedOffset,
+                           uint8_t* out, size_t length) {
+    std::ifstream in(sparsePath, std::ios::binary);
+    if (!in.is_open() || !out || length == 0) return false;
+
+    uint8_t header[28] = { 0 };
+    in.read(reinterpret_cast<char*>(header), sizeof(header));
+    if (in.gcount() < static_cast<std::streamsize>(sizeof(header))) return false;
+    if (ReadLe32At(header) != UniversalUnpackerEngine::SPARSE_HEADER_MAGIC) return false;
+
+    uint16_t fileHdrSz = static_cast<uint16_t>(header[6] | (header[7] << 8));
+    uint16_t chunkHdrSz = static_cast<uint16_t>(header[8] | (header[9] << 8));
+    uint32_t blkSz = ReadLe32At(header + 10);
+    uint32_t totalChunks = ReadLe32At(header + 18);
+
+    if (blkSz == 0 || chunkHdrSz < 12) return false;
+
+    if (fileHdrSz > sizeof(header)) {
+        in.clear();
+        in.seekg(fileHdrSz, std::ios::beg);
+    }
+
+    uint64_t expandedPos = 0;
+
+    for (uint32_t i = 0; i < totalChunks; ++i) {
+        std::streamoff chunkStart = static_cast<std::streamoff>(in.tellg());
+
+        uint8_t chunk[12] = { 0 };
+        in.read(reinterpret_cast<char*>(chunk), sizeof(chunk));
+        if (in.gcount() < static_cast<std::streamsize>(sizeof(chunk))) return false;
+
+        uint16_t type = static_cast<uint16_t>(chunk[0] | (chunk[1] << 8));
+        uint32_t chunkBlocks = ReadLe32At(chunk + 4);
+        uint32_t totalSz = ReadLe32At(chunk + 8);
+        uint64_t dataBytes = static_cast<uint64_t>(chunkBlocks) * blkSz;
+
+        if (type == UniversalUnpackerEngine::CHUNK_TYPE_RAW) {
+            if (expandedOffset >= expandedPos && expandedOffset + length <= expandedPos + dataBytes) {
+                in.clear();
+                in.seekg(chunkStart + chunkHdrSz + static_cast<std::streamoff>(expandedOffset - expandedPos),
+                         std::ios::beg);
+                in.read(reinterpret_cast<char*>(out), static_cast<std::streamsize>(length));
+                return in.gcount() == static_cast<std::streamsize>(length);
+            }
+        } else if (expandedOffset >= expandedPos && expandedOffset < expandedPos + dataBytes) {
+            // A FILL / DONT_CARE chunk covers the offset: it cannot hold LP geometry.
+            return false;
+        }
+
+        expandedPos += dataBytes;
+
+        in.clear();
+        in.seekg(chunkStart + (totalSz > 0 ? static_cast<std::streamoff>(totalSz)
+                                          : static_cast<std::streamoff>(chunkHdrSz)),
+                 std::ios::beg);
+    }
+
+    return false;
+}
+
 constexpr uint32_t LP_GEOMETRY_MAGIC = 0x616C4467; // "gDla"
 constexpr uint32_t LP_HEADER_MAGIC   = 0x414C5030; // "0PLA"
 constexpr uint32_t LP_PARTITION_RESERVED_BYTES = 4096;
@@ -558,6 +622,52 @@ bool UniversalUnpackerEngine::UnpackSuperImage(
     s_abortRequested = false;
     outFiles.clear();
     std::filesystem::create_directories(outDir);
+
+    std::string workingPath = superPath;
+    std::string tempRawPath;
+    bool createdTemp = false;
+
+    if (IsSparseImage(superPath)) {
+        // Only expand when the expanded image really starts with LP geometry.
+        uint8_t geometryMagic[4] = { 0 };
+        if (!SparseExpandedBytesAt(superPath, LP_PARTITION_RESERVED_BYTES,
+                                   geometryMagic, sizeof(geometryMagic))) {
+            return false;
+        }
+        if (ReadLe32At(geometryMagic) != LP_GEOMETRY_MAGIC) return false;
+
+        tempRawPath = (std::filesystem::path(outDir) / "_bslab_super_sparse_raw.img").string();
+        if (progressCb) progressCb(0.02f, "Expanding sparse super.img to a temporary raw image...");
+
+        if (!UnsparseImage(superPath, tempRawPath, progressCb)) {
+            std::error_code ec;
+            std::filesystem::remove(tempRawPath, ec);
+            return false;
+        }
+
+        workingPath = tempRawPath;
+        createdTemp = true;
+    }
+
+    bool extracted = ExtractSuperImageFromRaw(workingPath, outDir, outFiles, progressCb);
+
+    // The expanded copy is scratch space only; it never outlives this call.
+    if (createdTemp) {
+        std::error_code ec;
+        std::filesystem::remove(workingPath, ec);
+    }
+
+    if (!extracted) outFiles.clear();
+    return extracted;
+}
+
+bool UniversalUnpackerEngine::ExtractSuperImageFromRaw(
+    const std::string& superPath,
+    const std::string& outDir,
+    std::vector<ExtractedPartitionInfo>& outFiles,
+    std::function<void(float, const std::string&)> progressCb
+) {
+    outFiles.clear();
 
     std::ifstream in(superPath, std::ios::binary);
     if (!in.is_open()) return false;

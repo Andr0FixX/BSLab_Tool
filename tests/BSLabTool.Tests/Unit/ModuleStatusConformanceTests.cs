@@ -738,6 +738,26 @@ namespace BSLabTool.Tests.Unit
             source.Should().Contain("blockDeviceCount != 1");
             source.Should().Contain("IsSafePartitionName(part.name)");
             source.Should().Contain("written != part.size");
+            // A sparse super.img is expanded first, and the scratch raw image never survives.
+            source.Should().Contain("SparseExpandedBytesAt");
+            source.Should().Contain("_bslab_super_sparse_raw.img");
+            source.Should().Contain("std::filesystem::remove(workingPath, ec);");
+        }
+
+        /// <summary>
+        /// The UI's "Unpack Sparse" button must route super images to the liblp extractor instead
+        /// of writing a single flat raw file.
+        /// </summary>
+        [Fact]
+        public void Ui_Unpack_Sparse_Routes_Super_Images_To_The_Extractor()
+        {
+            string ui = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "ui", "BSLabTool.UI", "MainWindow.xaml.cs"));
+
+            ui.Should().Contain("BSLab_Unpacker_IdentifyType(srcFile");
+            ui.Should().Contain("BSLab_Unpacker_UnpackSuper(");
+            ui.Should().Contain("_super_unpacked");
+            ui.Should().Contain("isRawSuper");
         }
 
         /// <summary>

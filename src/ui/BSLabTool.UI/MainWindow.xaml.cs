@@ -25642,6 +25642,71 @@ namespace BSLabTool.UI
             {
                 try
                 {
+                    // A super image (raw or sparse) holds logical partitions: extract them instead of
+                    // writing one flat raw file.
+                    var typeNameBuf = new System.Text.StringBuilder(128);
+                    int typeId = BSLabBridge.BSLab_Unpacker_IdentifyType(srcFile, typeNameBuf, typeNameBuf.Capacity);
+                    bool isRawSuper = typeId == 3;        // ANDROID_SUPER
+                    bool isSparseContainer = typeId == 2; // ANDROID_SPARSE
+
+                    if (isRawSuper || isSparseContainer)
+                    {
+                        string superOutDir = Path.Combine(
+                            Path.GetDirectoryName(srcFile) ?? AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"),
+                            Path.GetFileNameWithoutExtension(srcFile) + "_super_unpacked");
+
+                        var superJson = new System.Text.StringBuilder(65536);
+                        int superFileCount = 0;
+
+                        Dispatcher.Invoke(() => AppendAutoHubLog("[*] super.img layout detected - extracting logical partitions..."));
+
+                        bool superOk = BSLabBridge.BSLab_Unpacker_UnpackSuper(
+                            srcFile, superOutDir, superJson, superJson.Capacity, out superFileCount,
+                            (overall, file, part, status) =>
+                            {
+                                Dispatcher.Invoke(() =>
+                                {
+                                    ProgressBarAutoHub.Value = overall;
+                                    TxtAutoHubProgressStatus.Text = status;
+                                });
+                            });
+
+                        if (superOk && superFileCount > 0)
+                        {
+                            Dispatcher.Invoke(() =>
+                            {
+                                ProgressBarAutoHub.Value = 100;
+                                TxtAutoHubProgressStatus.Text = "Super Unpack Complete";
+                                AppendAutoHubLog($"[+] ✅ Super image unpacked: {superFileCount} partition image(s)");
+                                AppendAutoHubLog($"[+] Output Folder: {superOutDir}");
+                                try
+                                {
+                                    foreach (var imgFile in Directory.GetFiles(superOutDir))
+                                    {
+                                        AppendAutoHubLog($"    • {Path.GetFileName(imgFile)} ({new FileInfo(imgFile).Length / (1024 * 1024)} MB)");
+                                    }
+                                }
+                                catch (Exception listEx)
+                                {
+                                    AppendAutoHubLog($"[-] Could not list output folder: {listEx.Message}");
+                                }
+                            });
+                            return;
+                        }
+
+                        if (isRawSuper)
+                        {
+                            Dispatcher.Invoke(() =>
+                            {
+                                AppendAutoHubLog("[-] super.img extraction failed: LP metadata invalid or unsupported layout.");
+                                AppendAutoHubLog("[-] Nothing was written; the source file was left untouched.");
+                            });
+                            return;
+                        }
+
+                        Dispatcher.Invoke(() => AppendAutoHubLog("[*] Not a super image - falling back to plain sparse expansion."));
+                    }
+
                     bool ok = BSLabBridge.BSLab_Unpacker_UnsparseImage(srcFile, destFile, (overall, file, part, status) =>
                     {
                         Dispatcher.Invoke(() =>

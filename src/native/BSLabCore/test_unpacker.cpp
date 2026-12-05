@@ -8,6 +8,15 @@
 #include "UniversalUnpackerEngine.h"
 #include "../include/BSLabCore.h"
 
+static void PutLe16(std::vector<uint8_t>& b, size_t off, uint16_t v) {
+    b[off] = static_cast<uint8_t>(v & 0xFF);
+    b[off + 1] = static_cast<uint8_t>((v >> 8) & 0xFF);
+}
+
+static void PutLe32(std::vector<uint8_t>& b, size_t off, uint32_t v) {
+    for (int i = 0; i < 4; ++i) b[off + i] = static_cast<uint8_t>((v >> (8 * i)) & 0xFF);
+}
+
 int main() {
     std::cout << "====================================================\n";
     std::cout << "   BSLabCore Native Unit Test: Universal Unpacker   \n";
@@ -347,9 +356,60 @@ int main() {
             std::filesystem::remove("test_geometry_corrupt.img");
         }
 
+        // A sparse super.img is expanded to a temporary raw image, extracted, then cleaned up.
+        {
+            const uint32_t blkSz = 4096;
+            uint32_t totalBlks = static_cast<uint32_t>((img.size() + blkSz - 1) / blkSz);
+
+            std::vector<uint8_t> sparse(28, 0);
+            PutLe32(sparse, 0, 0xED26FF3A);
+            PutLe16(sparse, 4, 1);           // major version
+            PutLe16(sparse, 6, 28);          // file header size
+            PutLe16(sparse, 8, 12);          // chunk header size
+            PutLe32(sparse, 10, blkSz);
+            PutLe32(sparse, 14, totalBlks);
+            PutLe32(sparse, 18, 1);          // single RAW chunk
+
+            std::vector<uint8_t> chunk(12, 0);
+            PutLe16(chunk, 0, 0xCAC1);       // CHUNK_TYPE_RAW
+            PutLe32(chunk, 4, totalBlks);
+            PutLe32(chunk, 8, 12 + totalBlks * blkSz);
+            sparse.insert(sparse.end(), chunk.begin(), chunk.end());
+
+            std::vector<uint8_t> padded(img);
+            padded.resize(static_cast<size_t>(totalBlks) * blkSz, 0);
+            sparse.insert(sparse.end(), padded.begin(), padded.end());
+
+            {
+                std::ofstream sp("test_super_sparse.img", std::ios::binary);
+                sp.write(reinterpret_cast<const char*>(sparse.data()),
+                         static_cast<std::streamsize>(sparse.size()));
+            }
+
+            std::vector<BSLab::ExtractedPartitionInfo> sparseFiles;
+            bool sparseOk = BSLab::UniversalUnpackerEngine::UnpackSuperImage(
+                "test_super_sparse.img", "test_super_sparse_out", sparseFiles);
+            assert(sparseOk);
+            assert(sparseFiles.size() == 2);
+
+            std::string sparseSystem = (std::filesystem::path("test_super_sparse_out") / "system.img").string();
+            std::ifstream spSys(sparseSystem, std::ios::binary);
+            std::vector<uint8_t> spBytes(4096);
+            spSys.read(reinterpret_cast<char*>(spBytes.data()), 4096);
+            spSys.close();
+            for (uint8_t b : spBytes) assert(b == 0xAA);
+
+            // Also make sure the scratch raw expansion was deleted.
+            assert(!std::filesystem::exists(
+                std::filesystem::path("test_super_sparse_out") / "_bslab_super_sparse_raw.img"));
+
+            std::filesystem::remove("test_super_sparse.img");
+            std::filesystem::remove_all("test_super_sparse_out");
+        }
+
         std::filesystem::remove(testSuper);
         std::filesystem::remove_all(outDir);
-        std::cout << "PASSED (system.img and vendor.img read from LP extents; corrupt metadata rejected)\n";
+        std::cout << "PASSED (system.img and vendor.img read from LP extents; sparse super expanded and cleaned; corrupt metadata rejected)\n";
     }
 
     // ----------------------------------------------------
