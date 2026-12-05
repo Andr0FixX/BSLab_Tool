@@ -577,6 +577,13 @@ bool UniversalUnpackerEngine::UnsparseImage(
                 streamDesync = true;
                 break;
             }
+        } else if (chunkType == CHUNK_TYPE_FILL || chunkType == CHUNK_TYPE_CRC32) {
+            // Both store exactly one 4-byte value after the chunk header.
+            if (static_cast<uint64_t>(totalSz) != static_cast<uint64_t>(chunkHdrSz) + 4 &&
+                totalSz != 4) {
+                streamDesync = true;
+                break;
+            }
         }
 
         if (chunkType == CHUNK_TYPE_RAW) {
