@@ -540,7 +540,7 @@ bool UniversalUnpackerEngine::UnsparseImage(
     std::vector<uint8_t> ioBuffer(4 * 1024 * 1024);
     std::vector<uint8_t> zeroBuffer(1024 * 1024, 0);
     bool truncated = false;
-    bool streamDesync = false;
+    bool malformedChunk = false;
 
     for (uint32_t i = 0; i < totalChunks && !s_abortRequested; ++i) {
         uint8_t chunkHdr[12] = { 0 };
@@ -560,30 +560,26 @@ bool UniversalUnpackerEngine::UnsparseImage(
 
         uint64_t dataBytes = static_cast<uint64_t>(chunkSz) * blkSz;
 
-        // total_sz is the number of file bytes the chunk occupies, so it has to agree with
-        // the payload this loop will consume. Anything else means the next chunk would be
-        // read from the wrong offset, which would silently produce a corrupt raw image.
+        // Bytes this chunk stores after its header: RAW keeps its blocks, FILL and CRC32 keep
+        // one 4-byte value, DONT_CARE keeps nothing. An unknown type stores an amount this
+        // loop cannot consume, so it is rejected rather than left to shift the stream.
+        uint64_t payloadBytes = 0;
         if (chunkType == CHUNK_TYPE_RAW) {
-            // libsparse counts the chunk header, some writers store the payload length only.
-            uint64_t totalWithHeader = static_cast<uint64_t>(chunkHdrSz) + dataBytes;
-            if (static_cast<uint64_t>(totalSz) != totalWithHeader &&
-                static_cast<uint64_t>(totalSz) != dataBytes) {
-                streamDesync = true;
-                break;
-            }
-        } else if (chunkType == CHUNK_TYPE_DONT_CARE) {
-            // No payload is stored for don't-care blocks; the zeros are synthesised here.
-            if (totalSz != 0 && static_cast<uint64_t>(totalSz) != chunkHdrSz) {
-                streamDesync = true;
-                break;
-            }
+            payloadBytes = dataBytes;
         } else if (chunkType == CHUNK_TYPE_FILL || chunkType == CHUNK_TYPE_CRC32) {
-            // Both store exactly one 4-byte value after the chunk header.
-            if (static_cast<uint64_t>(totalSz) != static_cast<uint64_t>(chunkHdrSz) + 4 &&
-                totalSz != 4) {
-                streamDesync = true;
-                break;
-            }
+            payloadBytes = 4;
+        } else if (chunkType != CHUNK_TYPE_DONT_CARE) {
+            malformedChunk = true;
+            break;
+        }
+
+        // total_sz is the file space the chunk occupies: libsparse counts the chunk header,
+        // some writers store the payload length only. Any other value would leave the next
+        // chunk read at the wrong offset, so the unsparse fails instead of desyncing.
+        if (static_cast<uint64_t>(totalSz) != static_cast<uint64_t>(chunkHdrSz) + payloadBytes &&
+            static_cast<uint64_t>(totalSz) != payloadBytes) {
+            malformedChunk = true;
+            break;
         }
 
         if (chunkType == CHUNK_TYPE_RAW) {
@@ -632,7 +628,7 @@ bool UniversalUnpackerEngine::UnsparseImage(
     out.flush();
     out.close();
 
-    if (s_abortRequested || truncated || streamDesync) return false;
+    if (s_abortRequested || truncated || malformedChunk) return false;
 
     // Read-back check: the raw image must hold exactly the block count the header promised.
     std::error_code ec;
