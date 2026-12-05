@@ -12,6 +12,45 @@ namespace BSLab {
 
 namespace {
 std::atomic<bool> g_qc_abort_flag{false};
+
+// A Firehose verdict is carried by the <response value="ACK|NAK" .../> attribute, not
+// by a bare word: a genuine ACK also contains rawmode="false", so matching a loose
+// "false" (or "true") mixes up success and failure in both directions.
+bool ResponseIsNak(const std::string& text) {
+    return text.find("value=\"NAK\"") != std::string::npos ||
+           text.find("value='NAK'") != std::string::npos;
+}
+
+bool ResponseIsAck(const std::string& text) {
+    return text.find("value=\"ACK\"") != std::string::npos ||
+           text.find("value='ACK'") != std::string::npos;
+}
+
+enum class FirehoseVerdict { Ack, Nak, Timeout };
+
+// Firehose may send <log> packets before the <response> packet, so packets are collected
+// until an ACK/NAK arrives or the time budget runs out; a reply that carries neither is
+// not an acknowledgement.
+FirehoseVerdict AwaitResponse(WinSerialPort& port, int timeout_ms, std::string& out_text) {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+    std::vector<uint8_t> buffer(8192);
+
+    while (std::chrono::steady_clock::now() < deadline) {
+        size_t bytesRead = port.Read(buffer, buffer.size() - 1, 500);
+        if (bytesRead == 0) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            continue;
+        }
+
+        buffer[bytesRead] = '\0';
+        out_text.append(reinterpret_cast<const char*>(buffer.data()), bytesRead);
+
+        if (ResponseIsNak(out_text)) return FirehoseVerdict::Nak;
+        if (ResponseIsAck(out_text)) return FirehoseVerdict::Ack;
+    }
+
+    return FirehoseVerdict::Timeout;
+}
 }
 
 void QcRequestAbort() { g_qc_abort_flag.store(true); }
@@ -36,30 +75,14 @@ bool QcFirehose::SendXmlCommand(WinSerialPort& port, const std::string& xml, std
         return false;
     }
 
-    // Firehose may send <log> packets before the <response> packet, so packets are
-    // collected until an ACK/NAK arrives or the time budget runs out. A reply that
-    // carries neither is not an acknowledgement.
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
-    std::vector<uint8_t> buffer(8192);
+    FirehoseVerdict verdict = AwaitResponse(port, timeout_ms, out_resp);
+    if (verdict == FirehoseVerdict::Ack) {
+        return true;
+    }
 
-    while (std::chrono::steady_clock::now() < deadline) {
-        size_t bytesRead = port.Read(buffer, buffer.size() - 1, 500);
-        if (bytesRead == 0) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(20));
-            continue;
-        }
-
-        buffer[bytesRead] = '\0';
-        out_resp.append(reinterpret_cast<const char*>(buffer.data()), bytesRead);
-
-        if (out_resp.find("NAK") != std::string::npos || out_resp.find("false") != std::string::npos) {
-            Log(BSLAB_LOG_WARN, "Firehose returned non-ACK status: " + out_resp);
-            return false;
-        }
-
-        if (out_resp.find("ACK") != std::string::npos || out_resp.find("true") != std::string::npos) {
-            return true;
-        }
+    if (verdict == FirehoseVerdict::Nak) {
+        Log(BSLAB_LOG_WARN, "Firehose returned non-ACK status: " + out_resp);
+        return false;
     }
 
     Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose sent no ACK within " + std::to_string(timeout_ms) +
@@ -240,7 +263,7 @@ bool QcFirehose::ReadPartition(
     if (tailBytes > 0) {
         tail[tailBytes] = '\0';
         std::string tailText = reinterpret_cast<const char*>(tail.data());
-        if (tailText.find("NAK") != std::string::npos || tailText.find("false") != std::string::npos) {
+        if (ResponseIsNak(tailText)) {
             Log(BSLAB_LOG_ERROR, "[-] Device reported a read error for '" + partition_name + "': " + tailText);
             ok = false;
         }
@@ -374,23 +397,23 @@ bool QcFirehose::FlashPartition(
     CloseHandle(hMapping);
     CloseHandle(hFile);
 
-    // Require a non-empty Firehose completion response and reject an explicit
-    // NAK/false, without requiring one vendor-specific ACK spelling.
-    std::vector<uint8_t> finalResp(8192, 0);
-    size_t finalBytes = port.Read(finalResp, finalResp.size() - 1, 5000);
-    if (finalBytes == 0) {
-        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose did not acknowledge completion of " + partition_name + ".");
-        return false;
-    }
+    // Completion is only confirmed by a Firehose <response value="ACK"/>; a log-only
+    // tail or any other reply leaves the flash unverified.
+    std::string finalText;
+    FirehoseVerdict verdict = AwaitResponse(port, 5000, finalText);
 
-    finalResp[finalBytes] = '\0';
-    std::string finalText = reinterpret_cast<const char*>(finalResp.data());
-    if (finalText.find("NAK") != std::string::npos || finalText.find("false") != std::string::npos) {
+    if (verdict == FirehoseVerdict::Nak) {
         Log(BSLAB_LOG_ERROR, "[-] Firehose rejected flash of " + partition_name + ": " + finalText);
         return false;
     }
 
-    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] '" + partition_name + "' flash completed with a Firehose response (no NAK). Partition content is NOT read back.");
+    if (verdict != FirehoseVerdict::Ack) {
+        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose sent no ACK for the flash of " + partition_name +
+                            "; the write is not confirmed: " + finalText);
+        return false;
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] '" + partition_name + "' flash completed with a Firehose ACK. Partition content is NOT read back.");
     return true;
 }
 

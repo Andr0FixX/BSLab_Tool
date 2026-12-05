@@ -298,10 +298,19 @@ bool MtkStreamFlasher::ErasePartition(
         return false;
     }
 
-    // Await DA status ACK
+    // Await DA status ACK: only a 0x00 0x00 pair means the erase was accepted, so a
+    // single non-zero status byte is a failure the same way it is for a write.
     std::vector<uint8_t> ack;
-    if (port.Read(ack, 2, 2000) != 2 || (ack[0] != 0 && ack[1] != 0)) {
-        Log(BSLAB_LOG_ERROR, "Device returned format error for " + partition_name);
+    if (port.Read(ack, 2, 2000) != 2) {
+        Log(BSLAB_LOG_ERROR, "[-] No DA erase status ACK for " + partition_name + " within 2 s; the erase is unverified.");
+        return false;
+    }
+
+    if (ack[0] != 0 || ack[1] != 0) {
+        std::stringstream ss;
+        ss << "[-] DA rejected the erase of " << partition_name << " (status 0x" << std::hex << std::uppercase
+           << static_cast<int>(ack[0]) << " 0x" << static_cast<int>(ack[1]) << std::dec << ").";
+        Log(BSLAB_LOG_ERROR, ss.str());
         return false;
     }
 

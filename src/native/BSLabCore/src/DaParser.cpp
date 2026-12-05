@@ -333,13 +333,19 @@ bool DaParser::SendDaStage1(WinSerialPort& port, const DaSection& da1, BSLab_Pro
 
     if (port.Write(hdr, 12) != 12) return false;
 
-    // Check device acknowledgment (0x00 = OK, or 0x00 0x00 = OK)
+    // A DA header ACK is either a bare 0x00 0x00 status pair or the 0xD7 opcode echo
+    // followed by a single 0x00 status byte. Both bytes are required and neither may
+    // be non-zero, so a partial status such as {0x00, 0x01} is a rejection.
     std::vector<uint8_t> ack;
     size_t ack_len = port.Read(ack, 2, 1000);
-    if (ack_len == 0 || (ack[0] != 0 && ack[0] != 0xD7)) {
+    bool ack_ok = ack_len == 2 &&
+                  ((ack[0] == 0x00 && ack[1] == 0x00) || (ack[0] == 0xD7 && ack[1] == 0x00));
+    if (!ack_ok) {
         std::stringstream ss;
-        ss << "Handshake error: Device rejected DA Stage 1 Header parameters (ACK length: " << ack_len
-           << ", Status code: 0x" << std::hex << std::uppercase << (ack_len > 0 ? (int)ack[0] : -1) << ").";
+        ss << "Handshake error: Device rejected DA Stage 1 Header parameters (ACK length: " << ack_len;
+        if (ack_len >= 1) ss << ", status: 0x" << std::hex << std::uppercase << static_cast<int>(ack[0]);
+        if (ack_len >= 2) ss << " 0x" << std::hex << std::uppercase << static_cast<int>(ack[1]);
+        ss << std::dec << ").";
         Log(BSLAB_LOG_ERROR, ss.str());
         return false;
     }
@@ -407,17 +413,22 @@ bool DaParser::JumpDa(WinSerialPort& port, uint32_t entry_addr) {
 
     if (port.Write(addr_buf, 4) != 4) return false;
 
-    // Read Jump Acknowledgment
+    // Read Jump Acknowledgment: only a 0x00 0x00 status pair confirms the branch, and
+    // control is still handed over when it is missing so the next stage can try.
     std::vector<uint8_t> ack;
-    if (port.Read(ack, 2, 1000) != 2 || (ack[0] != 0 && ack[1] != 0)) {
-        Log(BSLAB_LOG_WARN, "DA Jump ACK returned non-zero status. Preloader passing control to DA...");
-    }
+    bool jump_ack_ok = port.Read(ack, 2, 1000) == 2 && ack[0] == 0 && ack[1] == 0;
 
     // Give DA 50ms to initialize clocks and secondary serial engine
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     port.Purge();
 
-    Log(BSLAB_LOG_SUCCESS, "[+] CPU execution branched to Download Agent entry point (0x" + std::to_string(entry_addr) + ")!");
+    if (jump_ack_ok) {
+        Log(BSLAB_LOG_SUCCESS, "[+] [ACK] CPU execution branched to Download Agent entry point (0x" +
+                               std::to_string(entry_addr) + ").");
+    } else {
+        Log(BSLAB_LOG_WARN, "[UNVERIFIED] Jump to DA entry (0x" + std::to_string(entry_addr) +
+                            ") was sent but no 0x00 0x00 ACK was read; DA entry is not confirmed.");
+    }
     return true;
 }
 

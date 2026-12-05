@@ -139,13 +139,15 @@ std::string HuaweiFastboot::GetVar(const std::string& var_name, const std::strin
 }
 
 namespace {
-// Fastboot replies to every command with one exact OKAY or FAILED status line.
+// Fastboot replies to every command with an OKAY or FAILED status line; fastboot.exe
+// prints OKAY with its own timing, as in "OKAY [  0.005s]".
 bool HasFastbootOkay(const std::string& output) {
     std::istringstream stream(output);
     std::string line;
     while (std::getline(stream, line)) {
         while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
-        if (line == "OKAY") return true;
+        if (line.compare(0, 4, "OKAY") != 0) continue;
+        if (line.size() == 4 || line[4] == ' ' || line[4] == '[' || line[4] == '\t') return true;
     }
     return false;
 }
@@ -194,7 +196,7 @@ bool HuaweiFastboot::ResetFRP(const std::string& target_serial) {
 
 bool HuaweiFastboot::Reboot(const std::string& target_serial) {
     std::string res = ExecuteCommand("reboot", target_serial);
-    return res.find("OKAY") != std::string::npos;
+    return HasFastbootOkay(res);
 }
 
 } // namespace BSLab

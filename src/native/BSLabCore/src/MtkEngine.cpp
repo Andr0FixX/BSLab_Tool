@@ -113,11 +113,12 @@ bool MtkEngine::SendCmd16(MtkCmd cmd, uint16_t& out_val) {
 
     out_val = (static_cast<uint16_t>(resp[0]) << 8) | resp[1];
 
-    // Read trailing status (typically 0x0000 = OK)
+    // Every acknowledged command is followed by a two-byte status. A non-zero byte is a
+    // rejection and an unread status is not a success.
     std::vector<uint8_t> status;
-    m_port.Read(status, 2, 100);
+    if (m_port.Read(status, 2, 100) != 2) return false;
 
-    return true;
+    return status[0] == 0 && status[1] == 0;
 }
 
 bool MtkEngine::GetChipInfo(MtkChipInfo& out_info) {
