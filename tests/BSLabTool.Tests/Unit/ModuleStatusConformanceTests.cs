@@ -613,6 +613,73 @@ namespace BSLabTool.Tests.Unit
                 "a port write or protocol ACK is not proof of the resulting device state");
         }
 
+        /// <summary>
+        /// A DA status pair is only successful when both bytes are 0x00, so the erase check
+        /// must reject a partial status like {0x00, 0x01} instead of ANDing the bytes.
+        /// </summary>
+        [Fact]
+        public void Mtk_Erase_Ack_Rejects_Any_NonZero_Status_Byte()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "MtkStreamFlasher.cpp"));
+
+            source.Should().NotContain("ack[0] != 0 && ack[1] != 0");
+            source.Should().Contain("ack[0] != 0 || ack[1] != 0");
+        }
+
+        /// <summary>
+        /// Every protocol ACK pair must require both status bytes to be zero; a check that
+        /// ANDs the two bytes lets a partial status such as {0x00, 0x01} through.
+        /// </summary>
+        [Fact]
+        public void Native_Ack_Pairs_Require_Both_Status_Bytes_To_Be_Zero()
+        {
+            string da = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "DaParser.cpp"));
+
+            da.Should().NotContain("ack[0] != 0 && ack[1] != 0");
+            da.Should().NotContain("ack[0] != 0 && ack[0] != 0xD7");
+            da.Should().Contain("ack[0] == 0x00 && ack[1] == 0x00");
+            da.Should().Contain("ack[0] == 0 && ack[1] == 0");
+
+            string mtk = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "MtkEngine.cpp"));
+
+            mtk.Should().Contain("return status[0] == 0 && status[1] == 0;");
+        }
+
+        /// <summary>
+        /// A genuine Firehose ACK contains rawmode="false", so a loose "false" match would
+        /// turn success into failure; the value attribute has to be matched explicitly and
+        /// the flash completion check must require an ACK instead of just any reply.
+        /// </summary>
+        [Fact]
+        public void Firehose_Ack_Matching_Uses_The_Value_Attribute()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "QcFirehose.cpp"));
+
+            source.Should().Contain("find(\"value=\\\"ACK\\\"\")");
+            source.Should().Contain("find(\"value=\\\"NAK\\\"\")");
+            source.Should().NotContain("find(\"false\")");
+            source.Should().NotContain("find(\"true\")");
+            source.Should().Contain("if (verdict != FirehoseVerdict::Ack)");
+        }
+
+        /// <summary>
+        /// fastboot.exe prints its verdict with a timing suffix ("OKAY [  0.005s]"), so an
+        /// exact equality check would reject every real success.
+        /// </summary>
+        [Fact]
+        public void Fastboot_Okay_Matcher_Accepts_Timing_Suffix()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "HuaweiFastboot.cpp"));
+
+            source.Should().Contain("line.compare(0, 4, \"OKAY\")");
+            source.Should().NotContain("if (line == \"OKAY\") return true;");
+        }
+
         private static bool IsBuildOutput(string path)
         {
             string normalized = path.Replace('\\', '/');
