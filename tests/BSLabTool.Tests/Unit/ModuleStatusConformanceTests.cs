@@ -680,6 +680,142 @@ namespace BSLabTool.Tests.Unit
             source.Should().NotContain("if (line == \"OKAY\") return true;");
         }
 
+        /// <summary>
+        /// A Diag reply is only evidence when the frame CRC matches, the command code is
+        /// echoed and an NV reply names the item that was asked for; a short NV read must
+        /// fail instead of being zero-padded into an invented value.
+        /// </summary>
+        [Fact]
+        public void Diag_Requires_Crc_Echo_And_Item_Id_Before_Success()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "QcDiagQcnEngine.cpp"));
+
+            source.Should().NotContain("still return body if command matches");
+            source.Should().Contain("recvCrc != calcCrc");
+            source.Should().Contain("Diag response does not echo command");
+            source.Should().Contain("echoId != itemId");
+            source.Should().NotContain("outData128.resize(128, 0)");
+            source.Should().Contain("IMEI write was not confirmed by device read-back");
+            source.Should().Contain("return (total > 0 && written == total);");
+        }
+
+        /// <summary>
+        /// A QCN backup that could not read an NV item, or read nothing at all, must not be
+        /// saved and reported as a backup.
+        /// </summary>
+        [Fact]
+        public void Diag_Backup_Refuses_Unread_Items()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "QcDiagQcnEngine.cpp"));
+
+            source.Should().Contain("could not be read; backup not written.");
+            source.Should().Contain("No NV items were read; QCN file not written.");
+            source.Should().NotContain("return (written > 0);");
+        }
+
+        /// <summary>
+        /// super.img partitions live where the LP metadata says they live. Walking fixed
+        /// 1 GiB windows produced files with real partition names but the wrong bytes, so
+        /// the extractor must refuse instead of guessing.
+        /// </summary>
+        [Fact]
+        public void Unpacker_Must_Not_Guess_Super_Partition_Offsets()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "UniversalUnpackerEngine.cpp"));
+
+            source.Should().NotContain("offset = 1048576");
+            source.Should().NotContain("1073741824ULL");
+            source.Should().NotContain("super_raw.img");
+            source.Should().Contain("return false;");
+        }
+
+        /// <summary>
+        /// Sparse expansion only succeeds for a real sparse header and only when the raw
+        /// output holds the block count the header promised.
+        /// </summary>
+        [Fact]
+        public void Unsparse_Verifies_Magic_And_Expanded_Size()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "UniversalUnpackerEngine.cpp"));
+
+            source.Should().NotContain("// Not sparse, copy flat file");
+            source.Should().Contain("actualSize != expectedSize");
+            source.Should().Contain("truncated = true");
+        }
+
+        /// <summary>
+        /// Payload and UPDATE.APP extraction must verify what was actually read and written;
+        /// silently skipping an unopenable output is not a successful extraction.
+        /// </summary>
+        [Fact]
+        public void Payload_And_Huawei_Extraction_Verify_Byte_Counts()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "UniversalUnpackerEngine.cpp"));
+
+            source.Should().NotContain("if (!outF.is_open()) continue;");
+            source.Should().Contain("f.gcount()) != op.data_length");
+            source.Should().Contain("copied != e.size");
+            source.Should().Contain("outFiles.clear();");
+        }
+
+        /// <summary>
+        /// fastboot.exe reports "OKAY [ 0.005s]" / "FAILED (...)" per line, so the flash
+        /// verdict has to come from the line prefix, not from any "okay" substring.
+        /// </summary>
+        [Fact]
+        public void PartitionDoctor_Fastboot_Verdict_Is_Line_Based()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "PartitionDoctorEngine.cpp"));
+
+            source.Should().NotContain("lowerOut.find(\"okay\")");
+            source.Should().Contain("static bool FastbootOutputConfirmed");
+            source.Should().Contain("if (upper.rfind(\"FAIL\", 0) == 0) return false;");
+            source.Should().Contain("FastbootOutputConfirmed(rawOutput)");
+        }
+
+        /// <summary>
+        /// An inspection that recognises no signature makes no health claim, and the report
+        /// no longer asserts a zero-data-loss guarantee it never verified.
+        /// </summary>
+        [Fact]
+        public void PartitionDoctor_Claims_No_Unverified_Health_Or_DataLoss_Guarantee()
+        {
+            string source = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "PartitionDoctorEngine.cpp"));
+
+            source.Should().NotContain("zero_data_loss_guaranteed");
+            source.Should().NotContain("UNKNOWN_OR_RAW");
+            source.Should().Contain("UNVERIFIED_UNKNOWN");
+            source.Should().Contain("INCONCLUSIVE");
+        }
+
+        /// <summary>
+        /// When a PIT only yields names from a string scan, the entries must say so and carry
+        /// no invented offsets or sizes.
+        /// </summary>
+        [Fact]
+        public void Pit_Name_Scan_Entries_Are_Marked_Inferred()
+        {
+            string pit = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "SamsungPitReader.cpp"));
+
+            pit.Should().Contain("entry.inferred = true;");
+            pit.Should().Contain("\\\"inferred\\\"");
+            pit.Should().NotContain("entry.block_start = idx * 0x8000");
+            pit.Should().NotContain("0x10000; // 32MB default chunk");
+
+            string odin = File.ReadAllText(Path.Combine(
+                RepoRoot(), "src", "native", "BSLabCore", "src", "SamsungOdinEngine.cpp"));
+
+            odin.Should().Contain("PIT geometry NOT verified");
+        }
+
         private static bool IsBuildOutput(string path)
         {
             string normalized = path.Replace('\\', '/');
