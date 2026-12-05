@@ -540,6 +540,7 @@ bool UniversalUnpackerEngine::UnsparseImage(
     std::vector<uint8_t> ioBuffer(4 * 1024 * 1024);
     std::vector<uint8_t> zeroBuffer(1024 * 1024, 0);
     bool truncated = false;
+    bool streamDesync = false;
 
     for (uint32_t i = 0; i < totalChunks && !s_abortRequested; ++i) {
         uint8_t chunkHdr[12] = { 0 };
@@ -551,12 +552,32 @@ bool UniversalUnpackerEngine::UnsparseImage(
 
         uint16_t chunkType = ReadLe16At(chunkHdr);
         uint32_t chunkSz   = ReadLe32At(chunkHdr + 4); // in blocks
+        uint32_t totalSz   = ReadLe32At(chunkHdr + 8);
 
         if (chunkHdrSz > 12) {
             in.seekg(chunkHdrSz - 12, std::ios::cur);
         }
 
         uint64_t dataBytes = static_cast<uint64_t>(chunkSz) * blkSz;
+
+        // total_sz is the number of file bytes the chunk occupies, so it has to agree with
+        // the payload this loop will consume. Anything else means the next chunk would be
+        // read from the wrong offset, which would silently produce a corrupt raw image.
+        if (chunkType == CHUNK_TYPE_RAW) {
+            // libsparse counts the chunk header, some writers store the payload length only.
+            uint64_t totalWithHeader = static_cast<uint64_t>(chunkHdrSz) + dataBytes;
+            if (static_cast<uint64_t>(totalSz) != totalWithHeader &&
+                static_cast<uint64_t>(totalSz) != dataBytes) {
+                streamDesync = true;
+                break;
+            }
+        } else if (chunkType == CHUNK_TYPE_DONT_CARE) {
+            // No payload is stored for don't-care blocks; the zeros are synthesised here.
+            if (totalSz != 0 && static_cast<uint64_t>(totalSz) != chunkHdrSz) {
+                streamDesync = true;
+                break;
+            }
+        }
 
         if (chunkType == CHUNK_TYPE_RAW) {
             uint64_t remaining = dataBytes;
@@ -604,7 +625,7 @@ bool UniversalUnpackerEngine::UnsparseImage(
     out.flush();
     out.close();
 
-    if (s_abortRequested || truncated) return false;
+    if (s_abortRequested || truncated || streamDesync) return false;
 
     // Read-back check: the raw image must hold exactly the block count the header promised.
     std::error_code ec;
