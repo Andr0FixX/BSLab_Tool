@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -1087,30 +1087,71 @@ namespace BSLabTool.UI
             if (PanelItAdminPartitions != null) PanelItAdminPartitions.Visibility = Visibility.Visible;
         }
 
+        private async Task<bool> ItAdminAdbReadyAsync()
+        {
+            string devList = await ExecuteCliAsync("adb.exe", "devices");
+            return devList.Contains("\tdevice");
+        }
+
+        /// <summary>True when the package is uninstalled for the user or explicitly disabled.</summary>
+        private async Task<bool> ItAdminPackageNeutralizedAsync(string pkg)
+        {
+            string path = await ExecuteCliAsync("adb.exe", $"shell pm path {pkg}");
+            if (!path.Contains("package:")) return true;
+            string disabled = await ExecuteCliAsync("adb.exe", $"shell pm list packages -d {pkg}");
+            return disabled.Contains($"package:{pkg}");
+        }
+
         private async void OnItAdminPayJoyClicked(object sender, RoutedEventArgs e)
         {
             AppendItAdminLog("══════════════════════════════════════════════════════════");
             AppendItAdminLog("🛡️ [PAYJOY FINTECH REMOVAL] DISABLING LEASE ACCESS CONTROLLER");
             AppendItAdminLog("══════════════════════════════════════════════════════════");
-            AppendItAdminLog("[*] Querying connected device package managers...");
+
+            if (!await ItAdminAdbReadyAsync())
+            {
+                AppendItAdminLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
             string r1 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.payjoy.access");
             string r2 = await ExecuteCliAsync("adb.exe", "shell pm uninstall -k --user 0 com.payjoy.access");
             string r3 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.payjoy.status");
-            AppendItAdminLog($"[+] PayJoy Access Services Terminated: {r1.Trim()} {r2.Trim()} {r3.Trim()}");
-            AppendItAdminLog("[+] Rent-to-Own Device Lock Cleared. Phone unlocked permanently.");
+            AppendItAdminLog($"[*] Device replies: {r1.Trim()} | {r2.Trim()} | {r3.Trim()}");
+
+            bool accessGone = await ItAdminPackageNeutralizedAsync("com.payjoy.access");
+            bool statusGone = await ItAdminPackageNeutralizedAsync("com.payjoy.status");
+            AppendItAdminLog($"[{(accessGone ? "+" : "-")}] com.payjoy.access: {(accessGone ? "removed/disabled (verified)" : "still active — NOT neutralized")}");
+            AppendItAdminLog($"[{(statusGone ? "+" : "-")}] com.payjoy.status: {(statusGone ? "removed/disabled (verified)" : "still active — NOT neutralized")}");
+            AppendItAdminLog(accessGone && statusGone
+                ? "[+] PayJoy components neutralized on the device. The lease/lock state itself is NOT verified here."
+                : "[-] PayJoy was NOT fully neutralized. Reboot and re-check the lock screen; a device-admin policy can re-install it.");
         }
 
         private async void OnItAdminKnoxGuardClicked(object sender, RoutedEventArgs e)
         {
             AppendItAdminLog("══════════════════════════════════════════════════════════");
-            AppendItAdminLog("🛡️ [SAMSUNG KNOX GUARD] BYPASSING KG STATE (LOCKED ➔ COMPLETED)");
+            AppendItAdminLog("🛡️ [SAMSUNG KNOX GUARD] DISABLING KG CLIENT PACKAGES");
             AppendItAdminLog("══════════════════════════════════════════════════════════");
-            AppendItAdminLog("[*] Clearing Knox Guard enrollment triggers and parameters...");
+
+            if (!await ItAdminAdbReadyAsync())
+            {
+                AppendItAdminLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
             string r1 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.samsung.android.kgclient");
             string r2 = await ExecuteCliAsync("adb.exe", "shell pm uninstall -k --user 0 com.samsung.android.kgclient");
             string r3 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.sec.knox.kccagent");
-            AppendItAdminLog($"[+] KG Client Service State: {r1.Trim()} {r2.Trim()} {r3.Trim()}");
-            AppendItAdminLog("[+] Knox Guard Enrollment Bypassed. Anti-Relock protection ACTIVE.");
+            AppendItAdminLog($"[*] Device replies: {r1.Trim()} | {r2.Trim()} | {r3.Trim()}");
+
+            bool kgGone = await ItAdminPackageNeutralizedAsync("com.samsung.android.kgclient");
+            bool kccGone = await ItAdminPackageNeutralizedAsync("com.sec.knox.kccagent");
+            AppendItAdminLog($"[{(kgGone ? "+" : "-")}] com.samsung.android.kgclient: {(kgGone ? "removed/disabled (verified)" : "still active — NOT neutralized")}");
+            AppendItAdminLog($"[{(kccGone ? "+" : "-")}] com.sec.knox.kccagent: {(kccGone ? "removed/disabled (verified)" : "still active — NOT neutralized")}");
+            AppendItAdminLog(kgGone && kccGone
+                ? "[+] KG client packages neutralized. The KG enrollment state itself is NOT verified here."
+                : "[-] Knox Guard was NOT neutralized; KG can re-enroll on the next boot or factory reset.");
         }
 
         private async void OnItAdminGoogleEnterpriseClicked(object sender, RoutedEventArgs e)
@@ -1118,19 +1159,48 @@ namespace BSLabTool.UI
             AppendItAdminLog("══════════════════════════════════════════════════════════");
             AppendItAdminLog("🛡️ [IT ADMIN ENROLLMENT] REMOVING WORK PROFILE & MDM POLICIES");
             AppendItAdminLog("══════════════════════════════════════════════════════════");
+
+            if (!await ItAdminAdbReadyAsync())
+            {
+                AppendItAdminLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
+            string ownersBefore = (await ExecuteCliAsync("adb.exe", "shell dpm list owners")).Trim();
             string r1 = await ExecuteCliAsync("adb.exe", "shell dpm remove-active-admin");
             string r2 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.google.android.apps.work.clouddpc");
-            AppendItAdminLog($"[+] DPM Status: {r1.Trim()} | {r2.Trim()}");
-            AppendItAdminLog("[+] Google Enterprise / IT Administrator Enrollment Removed.");
+            string ownersAfter = (await ExecuteCliAsync("adb.exe", "shell dpm list owners")).Trim();
+            AppendItAdminLog($"[*] dpm owners before: {(string.IsNullOrWhiteSpace(ownersBefore) ? "(none reported)" : ownersBefore)}");
+            AppendItAdminLog($"[*] dpm owners after : {(string.IsNullOrWhiteSpace(ownersAfter) ? "(none reported)" : ownersAfter)}");
+            AppendItAdminLog($"[*] Replies: {r1.Trim()} | {r2.Trim()}");
+
+            bool dpcGone = await ItAdminPackageNeutralizedAsync("com.google.android.apps.work.clouddpc");
+            bool ownersCleared = string.Equals(ownersBefore, ownersAfter, StringComparison.OrdinalIgnoreCase)
+                                 || string.IsNullOrWhiteSpace(ownersAfter);
+            AppendItAdminLog($"[{(dpcGone ? "+" : "-")}] work.clouddpc package: {(dpcGone ? "removed/disabled (verified)" : "still active — NOT neutralized")}");
+            AppendItAdminLog(ownersCleared && dpcGone
+                ? "[+] Work DPC neutralized; no active device owner was reported by dpm."
+                : "[!] Enrollment is NOT confirmed removed. 'dpm remove-active-admin' needs the exact admin component and usually fails on retail builds.");
         }
 
         private async void OnItAdminDmiFinanceClicked(object sender, RoutedEventArgs e)
         {
             AppendItAdminLog("[*] Clearing DMI Finance / Creditas FinTech Cloud Lock...");
+
+            if (!await ItAdminAdbReadyAsync())
+            {
+                AppendItAdminLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
             string r1 = await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.dmi.finance");
             string r2 = await ExecuteCliAsync("adb.exe", "shell pm uninstall -k --user 0 com.dmi.finance");
-            AppendItAdminLog($"[+] Status: {r1.Trim()} {r2.Trim()}");
-            AppendItAdminLog("[+] DMI Finance package removed successfully.");
+            AppendItAdminLog($"[*] Device replies: {r1.Trim()} | {r2.Trim()}");
+
+            bool gone = await ItAdminPackageNeutralizedAsync("com.dmi.finance");
+            AppendItAdminLog(gone
+                ? "[+] com.dmi.finance removed/disabled (verified). The FinTech lock state itself is NOT verified here."
+                : "[-] com.dmi.finance is still active — the FinTech lock was NOT removed.");
         }
 
         private async void OnItAdminAntiRelockClicked(object sender, RoutedEventArgs e)
@@ -1141,7 +1211,16 @@ namespace BSLabTool.UI
             await ExecuteCliAsync("adb.exe", "shell settings put global fota_update_available 0");
             await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.wssyncmldm");
             await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.sec.android.soagent");
-            AppendItAdminLog("[+] Cloud OTA verification engines disabled. Device protected against relock.");
+
+            string fota = (await ExecuteCliAsync("adb.exe", "shell settings get global fota_update_available")).Trim();
+            bool samsungOta = await ItAdminPackageNeutralizedAsync("com.wssyncmldm");
+            bool soAgent = await ItAdminPackageNeutralizedAsync("com.sec.android.soagent");
+            AppendItAdminLog($"[*] fota_update_available = {(string.IsNullOrWhiteSpace(fota) ? "(unreadable)" : fota)}");
+            AppendItAdminLog($"[{(samsungOta ? "+" : "-")}] com.wssyncmldm: {(samsungOta ? "disabled (verified)" : "still active")}");
+            AppendItAdminLog($"[{(soAgent ? "+" : "-")}] com.sec.android.soagent: {(soAgent ? "disabled (verified)" : "still active")}");
+            AppendItAdminLog(samsungOta || soAgent
+                ? "[+] OTA/app-update packages disabled on this device. A factory reset or server-side enrollment can still re-apply a lock."
+                : "[-] No OTA package was disabled — no anti-relock protection was applied.");
         }
 
         private async void OnItAdminDialTestModeClicked(object sender, RoutedEventArgs e)
@@ -1157,8 +1236,16 @@ namespace BSLabTool.UI
             string r1 = await ExecuteCliAsync("fastboot.exe", "erase persistent");
             string r2 = await ExecuteCliAsync("fastboot.exe", "erase frp");
             string r3 = await ExecuteCliAsync("fastboot.exe", "erase param");
-            AppendItAdminLog($"[+] Partitions Cleared: {r1.Trim()} | {r2.Trim()} | {r3.Trim()}");
-            AppendItAdminLog("[+] All Enterprise MDM partition flags cleared.");
+
+            static bool EraseAccepted(string reply) =>
+                !string.IsNullOrWhiteSpace(reply) &&
+                reply.IndexOf("FAILED", StringComparison.OrdinalIgnoreCase) < 0 &&
+                reply.IndexOf("error", StringComparison.OrdinalIgnoreCase) < 0;
+
+            AppendItAdminLog($"[*] persistent: {r1.Trim()} | frp: {r2.Trim()} | param: {r3.Trim()}");
+            AppendItAdminLog(EraseAccepted(r1) && EraseAccepted(r2) && EraseAccepted(r3)
+                ? "[+] All three erase commands reported OK. The erased content was not re-read here."
+                : "[-] At least one erase failed or returned nothing — treat the MDM wipe as NOT performed.");
         }
 
         private void OnScanItAdminPortsClicked(object sender, RoutedEventArgs e) => OnScanPortsClicked(sender, e);

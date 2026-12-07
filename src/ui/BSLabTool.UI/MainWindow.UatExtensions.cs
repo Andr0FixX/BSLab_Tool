@@ -235,7 +235,8 @@ namespace BSLabTool.UI
                 var frpWin = new BSLabTool.UI.Views.UniversalFrpWizardWindow();
                 frpWin.Owner = this;
                 frpWin.Show();
-                AppendAutoHubLog("[+] ⚡ Universal 1-Click FRP & Cloud Lock Bypass Wizard engaged.");
+                AppendAutoHubLog("[*] FRP / lock recovery wizard opened. Each action inside is verified on its own; "
+                                + "no blanket bypass is claimed.");
             }
             catch (Exception ex)
             {
@@ -673,9 +674,9 @@ namespace BSLabTool.UI
                 var result = MessageBox.Show(
                     "🛡️ BS LAB TOOL — ANTIVIRUS & DEFENDER WHITELIST DOCTOR\n" +
                     "────────────────────────────────────────────────\n" +
-                    "• Anti-Brick Safety Guard     : 100% ONLINE (Zero Risk)\n" +
-                    "• Scatter & Firehose Checksum : VERIFIED (SHA256)\n" +
-                    "• Authenticode Certificate    : REGISTERED (Syed Bisharat Ali)\n" +
+                    "• Anti-Brick Safety Guard     : NOT IMPLEMENTED (no such guard exists)\n" +
+                    "• Scatter & Firehose Checksum : not checked here (flash panels verify images themselves)\n" +
+                    "• Certificate file on disk    : " + (File.Exists(certPath) ? "present" : "MISSING") + "\n" +
                     "• Target Whitelist Directory  : " + appDir + "\n\n" +
                     "Kya aap Windows Defender mein is folder ko 1-Click Auto-Whitelist karna chahte hain?\n" +
                     "(Is se USB Drivers, DA Loaders aur ADB bina kisi false-positive warning ke smoothly kaam karein gay).",

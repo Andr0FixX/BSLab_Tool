@@ -39,9 +39,9 @@ Anything that is not `REAL` or `BETA` cannot change device state, and every repo
 | Partition Manager | `REAL` | — | Allowed | Flash and erase are read back and compared before success; FRP sector and factory reset need a typed confirmation. |
 | Visual Test Point | `REAL` | — | Allowed | Bundled board diagrams and test-point references; no device I/O. |
 | Workshop POS & Invoicing | `REAL` | — | Allowed | Local ticket and invoice records on this PC; no cloud sync. |
-| Network & Baseband Suite | `BETA` | BETA | Allowed | Device state is queried first; modem operations report what the device answered, never an assumed result. |
+| Network & Baseband Suite | `BETA` | BETA | Allowed | Device state is queried first; IMEI is written through Qualcomm Diag NV 550/650 and confirmed by read-back. |
 | Universal FRP Wizard | `BETA` | BETA | Allowed | ADB / fastboot / AT steps run on the device; only steps with a device acknowledgement are reported as done. |
-| USB Driver Doctor | `BETA` | BETA | Allowed | Scans Windows for problem devices and missing drivers; installs only what pnputil confirms. |
+| USB Driver Doctor | `BETA` | BETA | Allowed | Scans Windows, installs only what pnputil confirms, removes ghost ports and restarts USB hubs. |
 | Direct ISP / JTAG Flasher | `LAB` | LAB — NO DEVICE WRITE | Blocked | No ISP transport is implemented: no CID/EXT_CSD read, no dump, no write and no RPMB access. |
 | Live USB Sniffer | `LAB` | LAB — NO DEVICE WRITE | Blocked | Passive device/interface enumeration only; bulk URB capture needs a filter driver and is not enabled. |
 | Samsung Knox Guard / PayJoy | `LAB` | LAB — NO DEVICE WRITE | Blocked | Path A only: ADB property read and read-back verified package removal. Path B is refused until legal sign-off. |

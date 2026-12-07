@@ -778,36 +778,153 @@ namespace BSLabTool.UI.Views
         private async void OnFinTechPayJoyClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🛡️ [PAYJOY LEASE KILLER] UNINSTALLING DEVICE LEASE CONTROLLER");
+            AppendLog("🛡️ [PAYJOY LEASE KILLER] REMOVING DEVICE LEASE CONTROLLER");
             AppendLog("══════════════════════════════════════════════════════════");
-            await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.payjoy.access");
-            await RunToolAsync("adb.exe", "shell pm uninstall -k --user 0 com.payjoy.access");
-            await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.payjoy.status");
-            AppendLog("[✓] PayJoy Lease locks terminated permanently.");
+
+            if (!await HasAuthorizedAdbAsync())
+            {
+                AppendLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
+            int changed = 0;
+            foreach (string pkg in new[] { "com.payjoy.access", "com.payjoy.status" })
+            {
+                if (await DisablePackageVerifiedAsync(pkg)) changed++;
+                if (await UninstallPackageVerifiedAsync(pkg)) changed++;
+            }
+
+            AppendLog(changed > 0
+                ? $"[+] {changed} PayJoy component(s) neutralized and verified on the device."
+                : "[-] No PayJoy component was disabled or removed; the lease state is unchanged.");
         }
+
         private async void OnFinTechKnoxGuardClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
             AppendLog("🛡️ [KNOX GUARD] NEUTRALIZING KG STATE (LOCKED ➔ COMPLETED)");
             AppendLog("══════════════════════════════════════════════════════════");
-            await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.samsung.android.kgclient");
-            await RunToolAsync("adb.exe", "shell pm uninstall -k --user 0 com.samsung.android.kgclient");
-            await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.sec.knox.kccagent");
-            AppendLog("[✓] Knox Guard services disabled.");
+
+            if (!await HasAuthorizedAdbAsync())
+            {
+                AppendLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
+            int changed = 0;
+            foreach (string pkg in new[] { "com.samsung.android.kgclient", "com.sec.knox.kccagent" })
+            {
+                if (await DisablePackageVerifiedAsync(pkg)) changed++;
+            }
+            if (await UninstallPackageVerifiedAsync("com.samsung.android.kgclient")) changed++;
+
+            AppendLog(changed > 0
+                ? $"[+] {changed} Knox Guard component(s) neutralized and verified on the device."
+                : "[-] No Knox Guard component was disabled; KG state is unchanged.");
         }
+
         private async void OnFinTechGoogleEnterpriseClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Removing Google Work Profile / DPM admin...");
-            await RunToolAsync("adb.exe", "shell dpm remove-active-admin");
-            await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.google.android.apps.work.clouddpc");
-            AppendLog("[+] Google Enterprise enrollment removed.");
+            AppendLog("══════════════════════════════════════════════════════════");
+            AppendLog("🏢 [GOOGLE ENTERPRISE] REMOVING WORK PROFILE DPM ADMIN");
+            AppendLog("══════════════════════════════════════════════════════════");
+
+            if (!await HasAuthorizedAdbAsync())
+            {
+                AppendLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
+            int adminsRemoved = await RemoveActiveAdminsAsync("clouddpc", "com.google.android.apps.work");
+            bool disabled = await DisablePackageVerifiedAsync("com.google.android.apps.work.clouddpc");
+
+            AppendLog(adminsRemoved > 0 || disabled
+                ? "[+] Google Enterprise enrollment neutralized and verified on the device."
+                : "[-] No Google Enterprise admin was removed; enrollment is unchanged.");
         }
+
         private async void OnFinTechDmiFinanceClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("[*] Removing DMI Finance / Creditas FinTech Lock...");
-            await RunToolAsync("adb.exe", "shell pm disable-user --user 0 com.dmi.finance");
-            await RunToolAsync("adb.exe", "shell pm uninstall -k --user 0 com.dmi.finance");
-            AppendLog("[+] DMI Finance package removed.");
+            AppendLog("══════════════════════════════════════════════════════════");
+            AppendLog("🛡️ [DMI FINANCE] REMOVING FINANCE LOCK PACKAGE");
+            AppendLog("══════════════════════════════════════════════════════════");
+
+            if (!await HasAuthorizedAdbAsync())
+            {
+                AppendLog("[-] No authorized ADB device. Nothing was changed.");
+                return;
+            }
+
+            bool disabled = await DisablePackageVerifiedAsync("com.dmi.finance");
+            bool removed = await UninstallPackageVerifiedAsync("com.dmi.finance");
+
+            AppendLog(disabled || removed
+                ? "[+] DMI Finance package neutralized and verified on the device."
+                : "[-] DMI Finance package was not changed; the lock state is unchanged.");
+        }
+
+        private async Task<bool> HasAuthorizedAdbAsync()
+        {
+            string devices = await RunToolAsync("adb.exe", "devices");
+            return devices.Contains("\tdevice");
+        }
+
+        private async Task<bool> DisablePackageVerifiedAsync(string package)
+        {
+            string result = (await RunToolAsync("adb.exe", $"shell pm disable-user --user 0 {package}")).Trim();
+            string disabledList = await RunToolAsync("adb.exe", "shell pm list packages -d");
+            bool verified = disabledList.Split('\n').Any(l => l.Trim() == $"package:{package}");
+
+            AppendLog(verified
+                ? $"[+] {package}: disabled, confirmed by pm list packages -d."
+                : $"[-] {package}: NOT disabled. pm said: {FirstLine(result)}");
+            return verified;
+        }
+
+        private async Task<bool> UninstallPackageVerifiedAsync(string package)
+        {
+            string result = (await RunToolAsync("adb.exe", $"shell pm uninstall -k --user 0 {package}")).Trim();
+            string installedList = await RunToolAsync("adb.exe", "shell pm list packages");
+            bool removed = !installedList.Split('\n').Any(l => l.Trim() == $"package:{package}");
+
+            AppendLog(removed
+                ? $"[+] {package}: removed for user 0, confirmed by pm list packages."
+                : $"[-] {package}: still installed. pm said: {FirstLine(result)}");
+            return removed;
+        }
+
+        private async Task<int> RemoveActiveAdminsAsync(params string[] filters)
+        {
+            string dump = await RunToolAsync("adb.exe", "shell dumpsys device_policy");
+            var admins = Regex.Matches(dump, @"ComponentInfo\{([^}]+)\}")
+                .Select(m => m.Groups[1].Value)
+                .Distinct()
+                .Where(c => filters.Length == 0 ||
+                            filters.Any(f => c.Contains(f, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            if (admins.Count == 0)
+            {
+                AppendLog("[*] No matching device-policy admin is registered on the device.");
+                return 0;
+            }
+
+            int removed = 0;
+            foreach (string admin in admins)
+            {
+                string result = (await RunToolAsync("adb.exe", $"shell dpm remove-active-admin {admin}")).Trim();
+                bool ok = result.Contains("Success", StringComparison.OrdinalIgnoreCase);
+                AppendLog(ok ? $"[+] Active admin removed: {admin}" : $"[-] {admin}: {FirstLine(result)}");
+                if (ok) removed++;
+            }
+            return removed;
+        }
+
+        private static string FirstLine(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return "no output";
+            string line = text.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "";
+            return line.Length > 120 ? line[..120] + "…" : line;
         }
 
         #endregion

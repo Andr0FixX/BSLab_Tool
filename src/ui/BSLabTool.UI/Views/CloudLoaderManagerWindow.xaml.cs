@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -89,13 +89,12 @@ namespace BSLabTool.UI.Views
 
         private async void OnDownloadAllClicked(object sender, RoutedEventArgs e)
         {
-            string[] packages = { "MTK_DAS", "QC_FIREHOSE", "UNISOC_LOADERS", "TESTPOINT_PACK", "SAMSUNG_PIT" };
-            foreach (var pkg in packages)
-            {
-                await DownloadPackageAsync(pkg);
-                await Task.Delay(300);
-            }
-            AppendLog("[✓] ALL CLOUD PACKAGES DOWNLOADED & SYNCHRONIZED SUCCESSFULLY!");
+            // No package host exists in this build. Looping here could only paint fake progress,
+            // so the real state is reported instead of a fabricated full sync.
+            AppendLog("[!] SERVICE NOT CONFIGURED — no cloud package host is set.");
+            AppendLog("[-] 0 of 5 packages were downloaded; nothing was written to disk.");
+            AppendLog("[*] Add real loader files to the local folders listed above; they are used directly.");
+            await Task.CompletedTask;
         }
 
         private async Task DownloadPackageAsync(string packageTag)
@@ -139,43 +138,22 @@ namespace BSLabTool.UI.Views
                 _ => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "loaders")
             };
 
-            Directory.CreateDirectory(targetDir);
+            // There is no manifest, host or payload for this package in this build. A progress
+            // animation and a "[PASS]" checksum here would both be invented, so neither happens.
+            AppendLog("──────────────────────────────────────────────────────────");
+            AppendLog($"[!] SERVICE NOT CONFIGURED — cannot download '{name}'.");
+            AppendLog($"[-] Catalog lists {totalMb} MB; 0 bytes were transferred, so no SHA-256 exists to verify.");
+            AppendLog($"[-] Nothing was written to {targetDir}.");
+            AppendLog("[*] Drop real loader files into that folder yourself; local files are used directly.");
 
-            try
-            {
-                AppendLog("──────────────────────────────────────────────────────────");
-                AppendLog($"[*] Initiating Cloud Download: {name} ({totalMb} MB)...");
-                AppendLog($"[*] Destination: {targetDir}");
+            if (TxtDownloadTaskTitle != null) TxtDownloadTaskTitle.Text = $"Not downloaded: {name} (no package host)";
+            if (PbDownload != null) PbDownload.Value = 0;
+            if (TxtDownloadPercent != null) TxtDownloadPercent.Text = "0%";
+            if (TxtDownloadBytes != null) TxtDownloadBytes.Text = $"0 MB / {totalMb} MB";
+            if (TxtDownloadSpeed != null) TxtDownloadSpeed.Text = "Speed: n/a — nothing transferred";
 
-                if (TxtDownloadTaskTitle != null) TxtDownloadTaskTitle.Text = $"Downloading: {name}";
-
-                // Simulate progressive chunk download with realistic speeds
-                for (int pct = 0; pct <= 100; pct += 5)
-                {
-                    double currentMb = (totalMb * pct) / 100.0;
-                    double speed = 12.4 + (pct % 7) * 1.1;
-
-                    Dispatcher.Invoke(() =>
-                    {
-                        if (PbDownload != null) PbDownload.Value = pct;
-                        if (TxtDownloadPercent != null) TxtDownloadPercent.Text = $"{pct}%";
-                        if (TxtDownloadBytes != null) TxtDownloadBytes.Text = $"{currentMb:F1} MB / {totalMb} MB";
-                        if (TxtDownloadSpeed != null) TxtDownloadSpeed.Text = $"Speed: {speed:F1} MB/s";
-                    });
-
-                    await Task.Delay(40);
-                }
-
-                AppendLog($"[+] Download Complete: {name} (100%)");
-                AppendLog($"[*] Verifying SHA-256 payload integrity checksum... [PASS]");
-                AppendLog($"[✓] Synchronized into {Path.GetFileName(targetDir)}! Dynamic loader registry re-armed.");
-
-                if (TxtDownloadTaskTitle != null) TxtDownloadTaskTitle.Text = $"Finished: {name} (Verified)";
-            }
-            finally
-            {
-                _isDownloading = false;
-            }
+            _isDownloading = false;
+            await Task.CompletedTask;
         }
 
         #endregion

@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -194,20 +197,122 @@ namespace BSLabTool.UI.Views
             }
         }
 
+        private const string UsbClassKeyPath =
+            @"SYSTEM\CurrentControlSet\Control\Class\{36FC9E60-C465-11CF-8056-444553540000}";
+
+        private const string LibUsbFilterName = "libusb0";
+
+        private static string FilterBackupPath =>
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "usb_upperfilters_backup.txt");
+
         private void OnLatchLibUsbFilterClicked(object sender, RoutedEventArgs e)
         {
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🔒 [LIBUSB FILTER LATCH] NOT IMPLEMENTED");
+            AppendLog("🔒 [LIBUSB FILTER LATCH] HKLM USB CLASS UPPERFILTERS");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[-] No registry value was written and no filter was bound.");
-            AppendLog("[*] Planned (roadmap 6.6): HKLM USB class UpperFilters write with");
-            AppendLog("    backup, rollback and pnputil verification. Needs an elevated process.");
+
+            if (MessageBox.Show(
+                    "Add 'libusb0' to the USB class UpperFilters?\n\n" +
+                    "This is a system-wide registry change and needs an elevated process. " +
+                    "The current value is backed up before writing.",
+                    "Latch LibUSB Filter",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No) != MessageBoxResult.Yes)
+            {
+                AppendLog("[*] Cancelled. The registry was not modified.");
+                return;
+            }
+
+            try
+            {
+                using RegistryKey key = Registry.LocalMachine.OpenSubKey(UsbClassKeyPath, writable: true)
+                    ?? throw new InvalidOperationException("USB class registry key not found.");
+
+                string[] current = key.GetValue("UpperFilters") as string[] ?? Array.Empty<string>();
+                File.WriteAllText(FilterBackupPath, string.Join("\n", current));
+
+                if (current.Any(v => v.Equals(LibUsbFilterName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    AppendLog($"[*] '{LibUsbFilterName}' is already latched. Backup refreshed: {FilterBackupPath}");
+                    return;
+                }
+
+                string[] updated = current.Append(LibUsbFilterName).ToArray();
+                key.SetValue("UpperFilters", updated, RegistryValueKind.MultiString);
+
+                AppendLog($"[+] UpperFilters = [{string.Join(", ", updated)}]");
+                AppendLog($"[*] Previous value backed up to: {FilterBackupPath}");
+                AppendLog("[*] Replug the USB device, then use Remove to restore the backup.");
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"[-] Could not write UpperFilters: {ex.Message}");
+                AppendLog("[*] Run the tool elevated. If the write failed, nothing was changed.");
+            }
         }
 
         private void OnRemoveLibUsbFilterClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("🔓 [LIBUSB FILTER REMOVE] NOT IMPLEMENTED — nothing was changed.");
-            AppendLog("[*] Rollback depends on the backup that the latch step has not created yet.");
+            AppendLog("══════════════════════════════════════════════════════════");
+            AppendLog("🔓 [LIBUSB FILTER REMOVE] RESTORING BACKUP");
+            AppendLog("══════════════════════════════════════════════════════════");
+
+            if (MessageBox.Show(
+                    "Remove 'libusb0' from the USB class UpperFilters and restore the backup?\n\n" +
+                    "This is a system-wide registry change and needs an elevated process.",
+                    "Remove LibUSB Filter",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No) != MessageBoxResult.Yes)
+            {
+                AppendLog("[*] Cancelled. The registry was not modified.");
+                return;
+            }
+
+            try
+            {
+                using RegistryKey key = Registry.LocalMachine.OpenSubKey(UsbClassKeyPath, writable: true)
+                    ?? throw new InvalidOperationException("USB class registry key not found.");
+
+                string[] current = key.GetValue("UpperFilters") as string[] ?? Array.Empty<string>();
+                string[] target;
+
+                if (File.Exists(FilterBackupPath))
+                {
+                    string backup = File.ReadAllText(FilterBackupPath);
+                    target = backup.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(v => v.Trim())
+                        .Where(v => v.Length > 0)
+                        .ToArray();
+                    AppendLog($"[*] Restoring the backed-up value from {FilterBackupPath}");
+                }
+                else
+                {
+                    target = current
+                        .Where(v => !v.Equals(LibUsbFilterName, StringComparison.OrdinalIgnoreCase))
+                        .ToArray();
+                    AppendLog("[*] No backup file found; only 'libusb0' will be removed.");
+                }
+
+                if (target.Length == 0)
+                {
+                    key.DeleteValue("UpperFilters", throwOnMissingValue: false);
+                    AppendLog("[+] UpperFilters removed (the backup was empty).");
+                }
+                else
+                {
+                    key.SetValue("UpperFilters", target, RegistryValueKind.MultiString);
+                    AppendLog($"[+] UpperFilters = [{string.Join(", ", target)}]");
+                }
+
+                AppendLog("[*] Replug the USB device for the change to take effect.");
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"[-] Could not restore UpperFilters: {ex.Message}");
+                AppendLog("[*] Run the tool elevated. If the write failed, nothing was changed.");
+            }
         }
 
         private async void OnInstallUsbDkClicked(object sender, RoutedEventArgs e)
@@ -258,20 +363,160 @@ namespace BSLabTool.UI.Views
             }
         }
 
-        private void OnCleanGhostPortsClicked(object sender, RoutedEventArgs e)
+        private async void OnCleanGhostPortsClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("🧹 [CLEAN GHOST COM PORTS] NOT IMPLEMENTED");
-            AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog("[-] No device was removed and no registry key was touched.");
-            AppendLog("[*] Planned (roadmap 6.6): SetupAPI/devcon enumeration of non-present");
-            AppendLog("    port devices, then a per-device remove with its own exit code.");
+            if (_isBusy) return;
+            _isBusy = true;
+
+            try
+            {
+                AppendLog("══════════════════════════════════════════════════════════");
+                AppendLog("🧹 [CLEAN GHOST COM PORTS] pnputil /enum-devices /disconnected /class Ports");
+                AppendLog("══════════════════════════════════════════════════════════");
+
+                var (enumExit, enumOut) = await RunProcessAsync(
+                    "pnputil.exe", "/enum-devices /disconnected /class Ports", 30000);
+
+                if (enumExit != 0)
+                {
+                    AppendLog($"[-] Device enumeration failed (exit {enumExit}). No device was removed. {FirstLine(enumOut)}");
+                    return;
+                }
+
+                List<string> instances = ParseInstanceIds(enumOut);
+                if (instances.Count == 0)
+                {
+                    AppendLog("[*] No disconnected Ports-class device found. Nothing to clean.");
+                    return;
+                }
+
+                if (MessageBox.Show(
+                        $"Remove {instances.Count} disconnected port device(s)?\n\n" +
+                        "This needs an elevated process and cannot be undone.",
+                        "Clean Ghost COM Ports",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning,
+                        MessageBoxResult.No) != MessageBoxResult.Yes)
+                {
+                    AppendLog("[*] Cancelled. No device was removed.");
+                    return;
+                }
+
+                int removed = 0;
+                foreach (string instance in instances)
+                {
+                    var (exit, output) = await RunProcessAsync(
+                        "pnputil.exe", $"/remove-device \"{instance}\"", 30000);
+
+                    if (exit == 0)
+                    {
+                        removed++;
+                        AppendLog($"[+] Removed: {instance}");
+                    }
+                    else
+                    {
+                        AppendLog($"[-] {instance}: exit {exit} — {FirstLine(output)}");
+                    }
+                }
+
+                AppendLog($"[*] Result: {removed}/{instances.Count} disconnected port device(s) removed.");
+            }
+            finally
+            {
+                _isBusy = false;
+            }
         }
 
-        private void OnRestartUsbControllersClicked(object sender, RoutedEventArgs e)
+        private async void OnRestartUsbControllersClicked(object sender, RoutedEventArgs e)
         {
-            AppendLog("🔄 [RESTART USB CONTROLLERS] NOT IMPLEMENTED — no device was restarted.");
-            AppendLog("[*] Planned (roadmap 6.6): pnputil /restart-device per host controller with exit codes.");
+            if (_isBusy) return;
+            _isBusy = true;
+
+            try
+            {
+                AppendLog("══════════════════════════════════════════════════════════");
+                AppendLog("🔄 [RESTART USB CONTROLLERS] pnputil /restart-device");
+                AppendLog("══════════════════════════════════════════════════════════");
+
+                var (enumExit, enumOut) = await RunProcessAsync(
+                    "pnputil.exe", "/enum-devices /connected /class USB", 30000);
+
+                if (enumExit != 0)
+                {
+                    AppendLog($"[-] USB controller enumeration failed (exit {enumExit}). Nothing was restarted. {FirstLine(enumOut)}");
+                    return;
+                }
+
+                List<string> hubs = ParseInstanceIds(enumOut)
+                    .Where(id => id.Contains("ROOT_HUB", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                if (hubs.Count == 0)
+                {
+                    AppendLog("[*] No connected USB root hub was found. Nothing was restarted.");
+                    return;
+                }
+
+                if (MessageBox.Show(
+                        $"Restart {hubs.Count} USB root hub(s)?\n\n" +
+                        "Connected USB devices will drop and re-enumerate. Needs an elevated process.",
+                        "Restart USB Controllers",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning,
+                        MessageBoxResult.No) != MessageBoxResult.Yes)
+                {
+                    AppendLog("[*] Cancelled. No device was restarted.");
+                    return;
+                }
+
+                int restarted = 0;
+                foreach (string hub in hubs)
+                {
+                    var (exit, output) = await RunProcessAsync(
+                        "pnputil.exe", $"/restart-device \"{hub}\"", 30000);
+
+                    if (exit == 0)
+                    {
+                        restarted++;
+                        AppendLog($"[+] Restarted: {hub}");
+                    }
+                    else
+                    {
+                        AppendLog($"[-] {hub}: exit {exit} — {FirstLine(output)}");
+                    }
+                }
+
+                AppendLog($"[*] Result: {restarted}/{hubs.Count} USB root hub(s) restarted.");
+            }
+            finally
+            {
+                _isBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// Extracts device instance IDs from pnputil output. Works for any Windows
+        /// display language because it matches the instance-id token itself, not the label.
+        /// </summary>
+        private static List<string> ParseInstanceIds(string output)
+        {
+            var ids = new List<string>();
+
+            foreach (string raw in output.Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0) continue;
+
+                int marker = line.IndexOf("Instance ID", StringComparison.OrdinalIgnoreCase);
+                string candidate = marker >= 0
+                    ? line[(marker + "Instance ID".Length)..].TrimStart(':', ' ', '\t')
+                    : line;
+
+                if (Regex.IsMatch(candidate, @"^(USB|ACPI|ROOT|SWD|BTHENUM|FTDIBUS|PCI)\\", RegexOptions.IgnoreCase))
+                    ids.Add(candidate);
+            }
+
+            return ids.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
         #endregion

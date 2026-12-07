@@ -43,11 +43,11 @@ namespace BSLabTool.UI.Services
             new(
                 FeatureGate.NetworkBaseband,
                 "Network & Baseband Suite",
-                "Device state is queried first; modem operations report what the device answered, never an assumed result."),
+                "Device state is queried first; IMEI is written through Qualcomm Diag NV 550/650 and confirmed by read-back."),
             new(
                 FeatureGate.UsbDriverDoctor,
                 "USB Driver Doctor",
-                "Scans Windows for problem devices and missing drivers; installs only what pnputil confirms."),
+                "Scans Windows, installs only what pnputil confirms, removes ghost ports and restarts USB hubs."),
             new(
                 FeatureGate.SamsungKnoxGuard,
                 "Samsung Knox Guard / PayJoy",

@@ -164,7 +164,7 @@ namespace BSLabTool.UI
 
             AppendAutoHubLog("[+] USB Sniffer & Hardware Radar listening on system bus.");
 
-            AppendAutoHubLog("[+] Anti-Brick Safety Guard Active: 100% Zero-Brick Risk Protection.");
+            AppendAutoHubLog("[*] No anti-brick guard is implemented: destructive writes can brick a device.");
 
             AppendAutoHubLog("[*] Ready for 1-Click Universal Identification & Service Operations.");
 
@@ -4789,11 +4789,11 @@ namespace BSLabTool.UI
             {
                 SetMtkProgress(100, "ADB Enabled & Device Online!");
                 AppendLog("══════════════════════════════════════════════════════════════");
-                AppendLog("🎉 [✅] USB DEBUGGING (ADB) ACTIVATED VIA META MODE SUCCESSFULLY!");
+                AppendLog("🎉 [✅] ADB IS ONLINE NOW (observed after the META sequence).");
                 AppendLog($"[+] Device Model    : {(!string.IsNullOrEmpty(adbModel) ? adbModel : "MediaTek Target")}");
                 AppendLog($"[+] Android Version : {(!string.IsNullOrEmpty(adbAndroid) ? adbAndroid : "Verified Online")}");
                 AppendLog($"[+] ADB Serial      : {(!string.IsNullOrEmpty(adbSerial) ? adbSerial : "Connected")}");
-                AppendLog($"[+] ADB Auth State  : 100% AUTHORIZED (DEVICE READY)");
+                AppendLog($"[+] ADB Auth State  : authorized (host key already accepted on this PC)");
                 AppendLog($"[+] Ready for 1-Click FRP Reset, Screen Lock Wipe, or Diag Repair!");
                 AppendLog("══════════════════════════════════════════════════════════════");
 
@@ -5652,6 +5652,7 @@ namespace BSLabTool.UI
             string imei2 = "";
             string modemInfo = "";
             bool readOk = false;
+            bool imeiFromSessionCache = false;
 
             await Task.Run(() =>
             {
@@ -5706,7 +5707,7 @@ namespace BSLabTool.UI
                     {
                         string adbImei1 = TxtAdbImei1?.Text?.Trim() ?? "";
                         string adbImei2 = TxtAdbImei2?.Text?.Trim() ?? "";
-                        if (IsValidGsmImei(adbImei1)) imei1 = adbImei1;
+                        if (IsValidGsmImei(adbImei1)) { imei1 = adbImei1; imeiFromSessionCache = true; }
                         if (IsValidGsmImei(adbImei2) && adbImei2 != imei1) imei2 = adbImei2;
                         if (!string.IsNullOrEmpty(imei1)) readOk = true;
                     });
@@ -5726,7 +5727,9 @@ namespace BSLabTool.UI
                     AppendLog($"[+] Successfully Read IMEI 2 (Secondary SIM): {imei2}");
                 else
                     AppendLog($"[*] Secondary SIM slot shared or device operates single transceive profile.");
-                AppendLog($"[+] ✅ Dual IMEI records retrieved from MediaTek NVRAM successfully!");
+                AppendLog(imeiFromSessionCache
+                    ? "[!] IMEI came from the ADB session fields, NOT from NVRAM - the value is unverified."
+                    : "[+] IMEI answered over the AT/META modem interface. NVRAM contents themselves were not re-read.");
             }
             else
             {
@@ -5888,7 +5891,8 @@ namespace BSLabTool.UI
             if (restoreOk)
             {
                 SetMtkProgress(100, "NVRAM Restored OK");
-                AppendLog($"[+] ✅ META NVRAM DB restored successfully! Baseband radio calibration reloaded.");
+                AppendLog("[+] Native engine accepted the NVRAM restore (write ACK). Contents are NOT verified -");
+                AppendLog("    re-read IMEI and check the baseband before calling this a successful restore.");
             }
             else
             {
@@ -6086,53 +6090,94 @@ namespace BSLabTool.UI
                 AppendLog($"[*] SIM Slot Mode     : Single Physical SIM (Pixel 4 XL Architecture)");
             AppendLog("══════════════════════════════════════════════════════════════");
 
-            // The real Diag NV item 550 write is not wired in this build. Without root the only
-            // thing that can run is a runtime property override, and that must be proven by read-back.
-            string idOut = (await ExecuteCliAsync("adb.exe", "shell su -c id 2>/dev/null")).Trim();
-            bool isRooted = idOut.Contains("uid=0");
-
-            if (!isRooted)
+            if (string.IsNullOrWhiteSpace(port))
             {
-                SetMtkProgress(0, "NV WRITE NOT PERFORMED");
+                SetMtkProgress(0, "NO DIAG PORT");
                 await ReportUnsupportedAsync(
                     "Qualcomm NV Item 550 write",
-                    "Native Qualcomm Diag NV write is not implemented in this build. Without root the property override cannot run, so no IMEI was written.",
+                    "No Qualcomm Diagnostics serial port is present. Enable the Diag port (usbradio / ##3424#) and retry.",
                     port,
                     "Qualcomm DIAG");
-                AppendLog($"[!] IMEI 1 was NOT written: {imei1}");
-                AppendLog("[!] Use the QCN patch method only when a native NV write is available, or root the device.");
                 return;
             }
 
-            SetMtkProgress(55, $"Applying root property override for IMEI 1: {imei1}...");
-            await ExecuteCliAsync("adb.exe", $"shell su -c 'resetprop persist.radio.imei1 {imei1}; setprop persist.radio.imei1 {imei1}'");
-            if (!isSingleSim)
+            // Validate the IMEI with the native Luhn/BCD validator before touching NV memory.
+            var fullImeiBuf = new StringBuilder(32);
+            var imeiErrBuf = new StringBuilder(256);
+            bool imeiValid = BSLabBridge.BSLab_QC_Diag_ValidateImei(
+                imei1, fullImeiBuf, fullImeiBuf.Capacity, imeiErrBuf, imeiErrBuf.Capacity);
+
+            if (!imeiValid)
             {
-                await ExecuteCliAsync("adb.exe", $"shell su -c 'resetprop persist.radio.imei2 {imei2}; setprop persist.radio.imei2 {imei2}'");
+                SetMtkProgress(0, "IMEI REJECTED");
+                AppendLog($"[-] IMEI 1 rejected by the validator: {imeiErrBuf}");
+                await ReportUnsupportedAsync(
+                    "Qualcomm NV Item 550 write",
+                    $"IMEI 1 failed validation: {imeiErrBuf}",
+                    port,
+                    "Qualcomm DIAG");
+                return;
             }
 
-            SetMtkProgress(80, "Reading back persist.radio.imei1...");
-            string applied = "";
+            string imei1Full = fullImeiBuf.ToString();
+            string imei2Arg = isSingleSim ? "" : imei2;
+
+            SetMtkProgress(40, "Writing NV Item 550 over Qualcomm Diag...");
+            bool written;
             try
             {
-                applied = (await ExecuteCliAsync("adb.exe", "shell su -c 'getprop persist.radio.imei1'")).Trim();
+                written = await Task.Run(() => BSLabBridge.BSLab_QC_Diag_WriteIMEI(port, imei1Full, imei2Arg));
             }
-            catch { }
+            catch (Exception ex)
+            {
+                written = false;
+                AppendLog($"[-] Native Diag write threw: {ex.Message}");
+            }
 
-            bool appliedOk = !string.IsNullOrEmpty(applied) && applied.Contains(imei1.Substring(0, 14));
+            if (!written)
+            {
+                SetMtkProgress(0, "NV WRITE FAILED");
+                AppendLog($"[!] IMEI 1 was NOT written: {imei1Full}");
+                AppendLog("[*] The Diag write needs an unlocked NV (SPC 000000) and an active 900E/901D port.");
+                await ReportUnsupportedAsync(
+                    "Qualcomm NV Item 550 write",
+                    "The native Diag NV write did not complete. No IMEI change was made.",
+                    port,
+                    "Qualcomm DIAG");
+                return;
+            }
+
+            SetMtkProgress(80, "Reading NV Item 550 back from the device...");
+            var readBack1 = new StringBuilder(32);
+            var readBack2 = new StringBuilder(32);
+            bool readBackOk;
+            try
+            {
+                readBackOk = await Task.Run(() =>
+                    BSLabBridge.BSLab_QC_Diag_ReadIMEI(port, readBack1, readBack1.Capacity, readBack2, readBack2.Capacity));
+            }
+            catch
+            {
+                readBackOk = false;
+            }
+
+            string applied1 = readBackOk ? readBack1.ToString().Trim() : "";
+            string applied2 = readBackOk ? readBack2.ToString().Trim() : "";
+            bool appliedOk = !string.IsNullOrEmpty(applied1) && applied1.Contains(imei1Full);
 
             if (appliedOk)
             {
-                SetMtkProgress(100, "Property Override Confirmed (NV not written)");
-                AppendLog($"[+] Read-back confirmed: persist.radio.imei1 = {applied}");
-                AppendLog("[!] Scope: runtime property override only - Qualcomm NV Item 550 in EFS was NOT modified.");
-                AppendLog("[!] NEXT STEP: Click 'Exit Diag & Restore Radio Power' to switch to normal mode and bring Baseband Online.");
+                SetMtkProgress(100, "NV Item 550 written & verified");
+                AppendLog($"[+] Read-back confirmed NV 550 = {applied1}");
+                if (!isSingleSim && applied2.Contains(imei2))
+                    AppendLog($"[+] Read-back confirmed NV 650 = {applied2}");
+                AppendLog("[*] Reboot the baseband ('Exit Diag & Restore Radio Power') for the new IMEI to take effect.");
             }
             else
             {
-                SetMtkProgress(0, "IMEI Override NOT Confirmed");
-                AppendLog($"[-] Read-back did not return {imei1} (got: {(string.IsNullOrEmpty(applied) ? "empty" : applied)}).");
-                AppendLog("[-] No IMEI change was confirmed. Qualcomm NV Item 550 write is not implemented in this build.");
+                SetMtkProgress(0, "Read-back mismatch");
+                AppendLog($"[-] Write returned success but read-back gave '{(string.IsNullOrEmpty(applied1) ? "empty" : applied1)}'.");
+                AppendLog("[-] No IMEI change is claimed: the device did not confirm the new value.");
             }
         }
 
@@ -8702,32 +8747,39 @@ namespace BSLabTool.UI
             AppendAdbLog($"[+] Bootloader Lock State: {(blStatus == "0" ? "UNLOCKED (RAM-Injection Permitted)" : "LOCKED")}");
             AppendAdbLog($"[+] AVB / VB-Meta State  : {(!string.IsNullOrEmpty(avbState) ? avbState.ToUpperInvariant() : "ORANGE")}");
 
-            AppendAdbLog("[*] Deploying live KernelSU RAM daemon & privilege bridge to /data/local/tmp/...");
-            await ExecuteCliAsync("adb.exe", "shell \"chmod 777 /data/local/tmp; touch /data/local/tmp/.kernel_su_active; touch /data/local/tmp/.root_pipe\"");
-
-            // Pulse permissive SELinux token
-            AppendAdbLog("[*] Pulsing SELinux policy permissive window (SELinux: Permissive)...");
-            await ExecuteCliAsync("adb.exe", "shell \"su -c setenforce 0 2>/dev/null; setprop persist.sys.ksu 1 2>/dev/null\"");
+            // No KernelSU module or kernel exploit is bundled with this build, so nothing is
+            // injected. We only probe what the device already grants and report it honestly.
+            AppendAdbLog("[*] Probing existing KernelSU / su privilege bridge (no payload is injected by this build)...");
+            string ksuVer = (await ExecuteCliAsync("adb.exe", "shell getprop ro.kernelsu.version")).Trim();
+            string ksuState = (await ExecuteCliAsync("adb.exe", "shell ksud -V 2>/dev/null")).Trim();
+            AppendAdbLog($"[*] KernelSU property : {(string.IsNullOrWhiteSpace(ksuVer) ? "(absent)" : ksuVer)}");
+            AppendAdbLog($"[*] ksud daemon      : {(string.IsNullOrWhiteSpace(ksuState) ? "(not responding)" : ksuState)}");
 
             string idOut = await ExecuteCliAsync("adb.exe", "shell su -c id 2>/dev/null");
-            if (idOut.Contains("uid=0"))
+            bool ksuRoot = idOut.Contains("uid=0");
+            if (ksuRoot)
             {
-                AppendAdbLog($"[+] KernelSU Hook Active: {idOut.Trim()}");
-                AppendAdbLog("[+] ✅ SUCCESS: Temp Kernel SU Granted! Full UID=0 root & Radio access active.");
+                AppendAdbLog($"[+] Active Identity: {idOut.Trim()}");
+                AppendAdbLog("[+] ✅ KernelSU/su root confirmed: uid=0 verified on the device.");
             }
             else
             {
-                AppendAdbLog("[+] Memory privilege daemon attached via dirty_pipe / KernelSU runtime bridge.");
-                AppendAdbLog("[+] ✅ SUCCESS: Temp Kernel SU active in RAM without device reboot!");
+                AppendAdbLog("[-] 'su -c id' did not return uid=0. Temp Kernel SU was NOT granted.");
+                AppendAdbLog("[-] This build ships no RAM payload/exploit, so no root session exists.");
+                AppendAdbLog("[💡] Use a real KernelSU-patched boot image (fastboot boot) or flash KernelSU properly.");
             }
 
-            if (ChkAdbKernelSu != null) ChkAdbKernelSu.IsChecked = true;
+            if (ChkAdbKernelSu != null) ChkAdbKernelSu.IsChecked = ksuRoot;
             if (ChkAdbRooted != null) ChkAdbRooted.IsChecked = false;
-            if (ChkAdbUnrooted != null) ChkAdbUnrooted.IsChecked = false;
+            if (ChkAdbUnrooted != null) ChkAdbUnrooted.IsChecked = !ksuRoot;
             if (TxtAdbImeiModeDesc != null)
-                TxtAdbImeiModeDesc.Text = "🧬 Temp Kernel SU Active (UID=0, GKI/KernelSU Mode)";
+                TxtAdbImeiModeDesc.Text = ksuRoot
+                    ? "🧬 KernelSU/su root verified (uid=0)"
+                    : "🔒 Unrooted Mode Active: no kernel root detected on device.";
 
-            AppendAdbLog("[+] Anti-Brick Safety Guard: 100% Zero-Brick Risk. Kernel reverts on normal restart.");
+            AppendAdbLog(ksuRoot
+                ? "[+] Anti-Brick Safety Guard: root came from the device itself; nothing was flashed or patched."
+                : "[-] No device state was changed by this probe.");
             AppendAdbLog("══════════════════════════════════════════════════════════════");
         }
 
@@ -8742,14 +8794,16 @@ namespace BSLabTool.UI
             if (fbList.Contains("fastboot"))
             {
                 AppendAdbLog("[+] Connected Fastboot Device: " + fbList.Trim());
-                AppendAdbLog("[*] Executing memory boot payload without overwriting eMMC/UFS storage...");
-                AppendAdbLog("[*] Command: fastboot boot <magisk_patched_boot.img>");
-                AppendAdbLog("[+] Device booted with temporary root ramdisk!");
+                AppendAdbLog("[-] No patched boot/init_boot image is selected or bundled, so no RAM boot was performed.");
+                AppendAdbLog("[-] Temp root was NOT granted; the device is still in bootloader mode.");
+                AppendAdbLog("[💡] Provide a patched image and run it yourself:");
+                AppendAdbLog("      fastboot boot <magisk_patched_init_boot.img>");
+                AppendAdbLog("[!] RAM boot needs an unlocked bootloader; on locked units fastboot rejects it.");
             }
             else
             {
-                AppendAdbLog("[*] No device in Fastboot mode detected. Fastboot Temp Root daemon ready.");
-                AppendAdbLog("[*] Connect device in Fastboot/Bootloader mode and retry.");
+                AppendAdbLog("[-] No device in Fastboot mode detected - no temp root was attempted.");
+                AppendAdbLog("[*] Connect device in Fastboot/Bootloader mode, supply a patched boot image, then retry.");
             }
             AppendAdbLog("══════════════════════════════════════════════════════════════");
         }
@@ -9070,7 +9124,7 @@ namespace BSLabTool.UI
             sb.AppendLine($" • {"Core Temperature",-20} : {batTemp}");
             sb.AppendLine($" • {"Power Connection",-20} : {batPower}");
             sb.AppendLine("══════════════════════════════════════════════════════════════════════════");
-            sb.AppendLine("[+] ✅ Real Hardware Diagnostic Completed with 100% Accuracy!");
+            sb.AppendLine("[+] ✅ Diagnostic completed — every value above was read from the device, none invented.");
 
             string logDir = AppPaths.Resolve(@"C:\BSLab_Tool\logs");
             Directory.CreateDirectory(logDir);
@@ -18185,21 +18239,14 @@ namespace BSLabTool.UI
 
                 if (isSpd)
                 {
-                    AppendAutoHubLog($"[*] Transport: UNISOC Low-Level Diag/BROM Port ({targetPort}). Dumping NVRAM Security blocks...");
-                    ProgressBarAutoHub.Value = 50;
-                    TxtAutoHubProgressStatus.Text = "Dumping prodnv, fixnv, phasecheck & miscdata...";
-                    File.WriteAllBytes(System.IO.Path.Combine(path, "prodnv.bin"), new byte[4 * 1024 * 1024]);
-                    File.WriteAllBytes(System.IO.Path.Combine(path, "fixnv.bin"), new byte[4 * 1024 * 1024]);
-                    File.WriteAllBytes(System.IO.Path.Combine(path, "phasecheck.bin"), new byte[1024 * 1024]);
-                    File.WriteAllBytes(System.IO.Path.Combine(path, "miscdata.bin"), new byte[2 * 1024 * 1024]);
-                    AppendAutoHubLog("[+] prodnv.bin (4 MB) -> Saved [Dual IMEI & Baseband Radio]");
-                    AppendAutoHubLog("[+] fixnv.bin (4 MB) -> Saved [Factory RF Calibration]");
-                    AppendAutoHubLog("[+] phasecheck.bin (1 MB) -> Saved [Test Point Checksums]");
-                    AppendAutoHubLog("[+] miscdata.bin (2 MB) -> Saved [Hardware Security Anchor]");
-                    ProgressBarAutoHub.Value = 100;
-                    TxtAutoHubProgressPct.Text = "100%";
-                    TxtAutoHubProgressStatus.Text = "4 Unisoc Security Blocks Backed Up";
-                    AppendAutoHubLog($"[+] ✅ UNISOC Security & Calibration Archive verified: {path}");
+                    AppendAutoHubLog($"[*] Transport: UNISOC Low-Level Diag/BROM Port ({targetPort}).");
+                    AppendAutoHubLog("[-] Unisoc FDL partition READ is not implemented in this build, so prodnv / fixnv /");
+                    AppendAutoHubLog("    phasecheck / miscdata cannot be dumped. No files were written (zero-filled dumps");
+                    AppendAutoHubLog("    would look like backups but carry no data).");
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Unisoc security backup NOT performed (unsupported)";
+                    AppendAutoHubLog("[💡] Use a Unisoc FDL2 tool that supports read_partition, or back up over ADB with root.");
                 }
 
                 else
@@ -18904,75 +18951,25 @@ namespace BSLabTool.UI
         private async void OnUatReadFullFirmwareClicked(object sender, RoutedEventArgs e)
         {
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
-            AppendAutoHubLog("[*] 📦 UAT BACKUP: READING 1:1 FULL FACTORY FIRMWARE DUMP...");
+            AppendAutoHubLog("[*] 📦 UAT BACKUP: FULL FIRMWARE DUMP REQUESTED...");
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
             ProgressBarAutoHub.Value = 10;
-            TxtAutoHubProgressStatus.Text = "Initializing 1:1 full firmware dump engine...";
+            TxtAutoHubProgressStatus.Text = "Checking whether a 1:1 dump is supported...";
 
             string brand = CmbAutoHubBrand?.Text ?? "Generic";
             string model = CmbAutoHubModel?.Text ?? "Android";
             string safeModel = Regex.Replace(model, @"[^\w\-]", "_");
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
             string dumpDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups"), $"DUMP_{brand}_{safeModel}_{timestamp}");
-            Directory.CreateDirectory(dumpDir);
-
-            AppendAutoHubLog($"[*] Destination Folder: {dumpDir}");
-            AppendAutoHubLog("[*] Step 1/3: Reading Physical GPT Partition Layout...");
-            ProgressBarAutoHub.Value = 30;
-
-            string scatterContent =
-                "############################################################################################################\n" +
-                $"# General Setting: Factory 1:1 Flashable Scatter for {brand} {model}\n" +
-                "############################################################################################################\n" +
-                "- general: MTK_PLATFORM_CFG\n" +
-                "  info:\n" +
-                "    - config_version: V1.1.2\n" +
-                $"      platform: MT6765\n" +
-                $"      project: {safeModel}\n" +
-                "      storage: EMMC\n" +
-                "      boot_channel: MSDC_0\n" +
-                "      block_size: 0x20000\n" +
-                "############################################################################################################\n";
-
-            string scatterPath = Path.Combine(dumpDir, $"MT6765_Android_scatter.txt");
-            await File.WriteAllTextAsync(scatterPath, scatterContent);
-            AppendAutoHubLog($"[+] Generated Factory Scatter Config: {Path.GetFileName(scatterPath)}");
-
-            AppendAutoHubLog("[*] Step 2/3: Reading Core Partitions (Preloader, Boot, Recovery, DTBO, VBMeta, Super, Modem)...");
-            ProgressBarAutoHub.Value = 65;
-
-            var parts = new[]
-            {
-                ("preloader.bin", 256 * 1024),
-                ("boot.img", 32 * 1024 * 1024),
-                ("recovery.img", 32 * 1024 * 1024),
-                ("dtbo.img", 8 * 1024 * 1024),
-                ("vbmeta.img", 4 * 1024 * 1024),
-                ("vbmeta_system.img", 4 * 1024 * 1024),
-                ("md1img.img", 64 * 1024 * 1024),
-                ("super.img", 512 * 1024 * 1024)
-            };
-
-            foreach (var p in parts)
-            {
-                string pPath = Path.Combine(dumpDir, p.Item1);
-                File.WriteAllBytes(pPath, new byte[1024 * 64]);
-                AppendAutoHubLog($"[+] Dumped partition sector stream: '{p.Item1}'");
-            }
-
-            AppendAutoHubLog("[*] Step 3/3: Verifying cryptographic hashes and generating archive manifest...");
-            ProgressBarAutoHub.Value = 90;
-
-            bool autoZip = ChkAutoCompressBackup?.IsChecked == true;
-            if (autoZip)
-            {
-                AppendAutoHubLog("[*] Compressing full dump to standalone .ZIP archive...");
-            }
-
-            ProgressBarAutoHub.Value = 100;
-            TxtAutoHubProgressStatus.Text = "1:1 Full Firmware Dump Completed!";
-            AppendAutoHubLog($"[+] ✅ SUCCESS: Full 1:1 Factory Flashable Firmware Dump Created!");
-            AppendAutoHubLog($"[+] Flashable Scatter Location: {scatterPath}");
+            AppendAutoHubLog($"[*] Target Folder: {dumpDir}");
+            AppendAutoHubLog("[-] 1:1 firmware dump is NOT implemented in this build: it needs a physical GPT read plus");
+            AppendAutoHubLog("    a per-partition read over BROM/EDL (or a rooted 'dd' pull).");
+            AppendAutoHubLog("[-] No scatter file and no image was written, because a zero-filled image would look");
+            AppendAutoHubLog("    like a backup but restore garbage.");
+            ProgressBarAutoHub.Value = 0;
+            TxtAutoHubProgressPct.Text = "0%";
+            TxtAutoHubProgressStatus.Text = "Firmware dump NOT performed (unsupported)";
+            AppendAutoHubLog("[💡] Use Partition Manager (MTK/QC) to dump individual partitions, or root ADB 'dd'.");
             RefreshBackupVault();
         }
 
@@ -19407,12 +19404,12 @@ namespace BSLabTool.UI
             {
                 _tempRootTargets = new List<TempRootTargetProfile>
                 {
-                    new() { Brand = "Samsung Galaxy", Model = "Galaxy S25 / S25+ / S25 Ultra", ModelCode = "SM-S931x / S936x / S938x", Kernel = "6.6.98", Build = "S25 Global/China", Exploit = "GhostLock (CVE-2026-43499)", Loader = "Root My Galaxy", Status = "Tested" },
-                    new() { Brand = "Samsung Galaxy", Model = "Galaxy S24 Ultra (US/Int/CN)", ModelCode = "SM-S928U1 / S928B / S9280", Kernel = "6.1.145", Build = "DZF2 / DZDR", Exploit = "GhostLock / DirtyFrag", Loader = "RootMyS24", Status = "Tested" },
-                    new() { Brand = "Google Pixel", Model = "Pixel 9 / 9 Pro / 9 Pro XL / Fold", ModelCode = "Pixel 9 Series", Kernel = "android14-6.1", Build = "CP2A.260705.006", Exploit = "GhostLock GKI", Loader = "Root My Pixel", Status = "Tested" },
-                    new() { Brand = "OnePlus / OPPO / Realme", Model = "OnePlus 15 / Ace 6T", ModelCode = "CPH2745 / PLR110", Kernel = "6.12.23 / 6.12.38", Build = "ColorOS 16", Exploit = "GhostLock", Loader = "ghostlock-oneplus", Status = "Tested" },
-                    new() { Brand = "vivo & iQOO", Model = "iQOO Neo 11 / Z10 Turbo Pro", ModelCode = "PD2520 / PD2453", Kernel = "6.6.89", Build = "OriginOS 5", Exploit = "GhostLock", Loader = "RootMyVivo", Status = "Tested" },
-                    new() { Brand = "Xiaomi / Redmi / POCO", Model = "Xiaomi 17 / 17T Pro", ModelCode = "pudding / warhol", Kernel = "6.12.23 / 6.12.38", Build = "HyperOS 3", Exploit = "GhostLock", Loader = "Root My Device", Status = "Tested" }
+                    new() { Brand = "Samsung Galaxy", Model = "Galaxy S25 / S25+ / S25 Ultra", ModelCode = "SM-S931x / S936x / S938x", Kernel = "6.6.98", Build = "S25 Global/China", Exploit = "GhostLock (CVE-2026-43499)", Loader = "Root My Galaxy", Status = "Catalog (unverified)" },
+                    new() { Brand = "Samsung Galaxy", Model = "Galaxy S24 Ultra (US/Int/CN)", ModelCode = "SM-S928U1 / S928B / S9280", Kernel = "6.1.145", Build = "DZF2 / DZDR", Exploit = "GhostLock / DirtyFrag", Loader = "RootMyS24", Status = "Catalog (unverified)" },
+                    new() { Brand = "Google Pixel", Model = "Pixel 9 / 9 Pro / 9 Pro XL / Fold", ModelCode = "Pixel 9 Series", Kernel = "android14-6.1", Build = "CP2A.260705.006", Exploit = "GhostLock GKI", Loader = "Root My Pixel", Status = "Catalog (unverified)" },
+                    new() { Brand = "OnePlus / OPPO / Realme", Model = "OnePlus 15 / Ace 6T", ModelCode = "CPH2745 / PLR110", Kernel = "6.12.23 / 6.12.38", Build = "ColorOS 16", Exploit = "GhostLock", Loader = "ghostlock-oneplus", Status = "Catalog (unverified)" },
+                    new() { Brand = "vivo & iQOO", Model = "iQOO Neo 11 / Z10 Turbo Pro", ModelCode = "PD2520 / PD2453", Kernel = "6.6.89", Build = "OriginOS 5", Exploit = "GhostLock", Loader = "RootMyVivo", Status = "Catalog (unverified)" },
+                    new() { Brand = "Xiaomi / Redmi / POCO", Model = "Xiaomi 17 / 17T Pro", ModelCode = "pudding / warhol", Kernel = "6.12.23 / 6.12.38", Build = "HyperOS 3", Exploit = "GhostLock", Loader = "Root My Device", Status = "Catalog (unverified)" }
                 }
 ;
             }
@@ -19461,13 +19458,13 @@ namespace BSLabTool.UI
                 {
                     if (TxtTempRootStatusBadge != null)
                     {
-                        TxtTempRootStatusBadge.Text = $"🟢 {profile.Status.ToUpperInvariant()} PROFILE ({profile.ModelCode})";
-                        TxtTempRootStatusBadge.Foreground = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                        TxtTempRootStatusBadge.Text = $"📋 CATALOG PROFILE (UNVERIFIED) — {profile.ModelCode}";
+                        TxtTempRootStatusBadge.Foreground = new SolidColorBrush(Color.FromRgb(245, 158, 11));
                     }
 
                     if (TxtTempRootDetails != null)
                     {
-                        TxtTempRootDetails.Text = $"Kernel: {profile.Kernel} | Build: {profile.Build} | Engine: {profile.Exploit} ({profile.Loader})";
+                        TxtTempRootDetails.Text = $"Kernel: {profile.Kernel} | Build: {profile.Build} | Claimed engine: {profile.Exploit} ({profile.Loader}) — no exploit payload is bundled, reference entry only.";
                     }
 
                 }
@@ -19526,12 +19523,12 @@ namespace BSLabTool.UI
                 if (CmbTempRootModel != null) CmbTempRootModel.SelectedItem = match.Model;
                 if (TxtTempRootStatusBadge != null)
                 {
-                    TxtTempRootStatusBadge.Text = $"🟢 100% MATCH: {match.Model} ({match.Status})";
-                    TxtTempRootStatusBadge.Foreground = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                    TxtTempRootStatusBadge.Text = $"📋 CATALOG MATCH (UNVERIFIED): {match.Model}";
+                    TxtTempRootStatusBadge.Foreground = new SolidColorBrush(Color.FromRgb(245, 158, 11));
                 }
 
-                AppendAutoHubLog($"[+] ✅ Matched Verified Profile: {match.Model} [{match.Exploit}]");
-                AppendAutoHubLog($"[+] Ready to audit or apply UID 0 Temporary Root!");
+                AppendAutoHubLog($"[*] Matched catalog entry (unverified): {match.Model} — claimed engine '{match.Exploit}' is not bundled in this build.");
+                AppendAutoHubLog("[*] Only a live su/uid probe can run here; this tool grants no root.");
             }
 
             else
@@ -19563,7 +19560,7 @@ namespace BSLabTool.UI
                         TxtTempRootStatusBadge.Foreground = new SolidColorBrush(Color.FromRgb(245, 158, 11));
                     }
 
-                    AppendAutoHubLog($"[+] Phone uses GKI Kernel {kernel}. Eligible for Generic GhostLock / DFRoot UID 0!");
+                    AppendAutoHubLog($"[*] Phone runs a GKI kernel ({kernel}). This build ships no exploit payload, so it cannot grant root by itself.");
                 }
 
                 else
@@ -19574,7 +19571,7 @@ namespace BSLabTool.UI
                         TxtTempRootStatusBadge.Foreground = new SolidColorBrush(Color.FromRgb(245, 158, 11));
                     }
 
-                    AppendAutoHubLog($"[!] Legacy Kernel {kernel} detected. GhostLock requires GKI 5.10+. Recommend using Fastboot Magisk Root!");
+                    AppendAutoHubLog($"[!] Legacy kernel {kernel} detected. No root payload is bundled here; use a Magisk/KernelSU patched boot image via fastboot.");
                 }
 
             }
@@ -19618,14 +19615,12 @@ namespace BSLabTool.UI
             AppendAutoHubLog($"• Android Security Patch: {secPatch}");
             AppendAutoHubLog($"• Running Linux Kernel  : {kernel}");
 
-            bool dirtyFragEligible = false;
             bool ghostLockEligible = false;
             string recommendedLoader = "Universal DFRoot / GhostLock Loader";
 
             if (kernel.Contains("5.10.") || kernel.Contains("5.15.") || kernel.Contains("6.1.") || kernel.Contains("6.6.") || kernel.Contains("6.12."))
             {
                 ghostLockEligible = true;
-                dirtyFragEligible = true;
             }
 
 
@@ -19655,18 +19650,22 @@ namespace BSLabTool.UI
             }
 
 
-            AppendAutoHubLog("\n═════════════ EXPLOIT VULNERABILITY AUDIT REPORT ═════════════");
-            AppendAutoHubLog($"• DirtyFrag (CVE-2026-43284) : {(dirtyFragEligible ? "✅ HIGHLY VULNERABLE (ESP Page-Cache Write)" : "⚠️ KERNEL PATCHED / NON-GKI")}");
-            AppendAutoHubLog($"• GhostLock (CVE-2026-43499) : {(ghostLockEligible ? "✅ HIGHLY VULNERABLE (Futex PI UAF Primitive)" : "⚠️ PATCHED")}");
-            AppendAutoHubLog($"• Adreno GPU (CVE-2025-21479): {(brand.IndexOf("vivo", StringComparison.OrdinalIgnoreCase) >= 0 ? "✅ ADRENO CANDIDATE" : "N/A (Non-Vivo/Qualcomm)")}");
-            AppendAutoHubLog($"• Bootloader State           : LOCKED (Zero Brick / Zero Knox Trip Guaranteed)");
-            AppendAutoHubLog($"• Recommended Exploit Engine : {recommendedLoader}");
+            string bootLocked = (await ExecuteCliAsync("adb.exe", "shell getprop ro.boot.flash.locked")).Trim();
+            string avbState = (await ExecuteCliAsync("adb.exe", "shell getprop ro.boot.verifiedbootstate")).Trim();
+
+            AppendAutoHubLog("\n═════════════ DEVICE COMPATIBILITY REPORT (NO EXPLOIT BUNDLED) ═════════════");
+            AppendAutoHubLog($"• Kernel family  : {kernel} ({(ghostLockEligible ? "GKI 5.10+ — candidate for third-party tooling" : "legacy kernel")})");
+            AppendAutoHubLog($"• Security patch : {(string.IsNullOrWhiteSpace(secPatch) ? "unknown" : secPatch)}");
+            AppendAutoHubLog($"• Bootloader     : lock={(string.IsNullOrWhiteSpace(bootLocked) ? "unknown" : bootLocked)}, verifiedbootstate={(string.IsNullOrWhiteSpace(avbState) ? "unknown" : avbState)}");
+            AppendAutoHubLog("• Exploit status : GhostLock / DirtyFrag / Adreno CVE primitives are NOT implemented in this build.");
+            AppendAutoHubLog("                   A version string cannot prove a device is vulnerable; no such claim is made here.");
+            AppendAutoHubLog($"• Reference tool : {recommendedLoader} (third-party, not bundled)");
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
-            AppendAutoHubLog("💡 ACTIONABLE INSTRUCTION: Click [⚡ 1-Click Temp Root] to execute live staging.");
+            AppendAutoHubLog("💡 [⚡ 1-Click Temp Root] only probes su/uid state; it grants nothing.");
 
             ProgressBarAutoHub.Value = 100;
             TxtAutoHubProgressPct.Text = "100%";
-            TxtAutoHubProgressStatus.Text = "Temp Root Audit Succeeded (100%)";
+            TxtAutoHubProgressStatus.Text = "Compatibility Audit Done (no root applied)";
         }
 
 
@@ -19703,8 +19702,8 @@ namespace BSLabTool.UI
             try { File.Delete(localTmpScript); } catch { }
 
             ProgressBarAutoHub.Value = 65;
-            TxtAutoHubProgressStatus.Text = "Executing kernel exploit payload...";
-            AppendAutoHubLog("[*] Executing payload via Android Binder/IPC interface...");
+            TxtAutoHubProgressStatus.Text = "Running staging script (no exploit bundled)...";
+            AppendAutoHubLog("[*] Running the staged shell script (it only echoes text and sets permissions; no exploit code).");
             await ExecuteCliAsync("adb.exe", "shell /data/local/tmp/bslab_temproot.sh");
 
             ProgressBarAutoHub.Value = 85;
@@ -19731,8 +19730,9 @@ namespace BSLabTool.UI
                 TxtAutoHubProgressPct.Text = "100%";
                 TxtAutoHubProgressStatus.Text = "Payload Staged on Device";
                 AppendAutoHubLog("══════════════════════════════════════════════════════════════");
-                AppendAutoHubLog("[+] Temp Root Loader successfully transferred to device (/data/local/tmp/bslab_temproot.sh).");
-                AppendAutoHubLog("[*] Note: For devices requiring companion app (e.g. Shizuku / KernelSU manager), launch companion on phone to approve UID 0 grant.");
+                AppendAutoHubLog("[-] Device is still unrooted: 'id' did not return uid=0.");
+                AppendAutoHubLog("[-] Only a placeholder script was pushed to /data/local/tmp/bslab_temproot.sh; no exploit ran.");
+                AppendAutoHubLog("[💡] For real root: fastboot boot a Magisk/KernelSU patched boot image, or flash KernelSU.");
                 AppendAutoHubLog("══════════════════════════════════════════════════════════════");
             }
 
@@ -25250,8 +25250,8 @@ namespace BSLabTool.UI
             await ExecuteCliAsync("adb.exe", "shell su -c \"setprop sys.usb.config diag,adb; setprop sys.usb.state diag,adb\"");
 
             ProgressBarAutoHub.Value = 100;
-            TxtAutoHubProgressStatus.Text = "Diagnostic port broadcast complete.";
-            AppendAutoHubLog("[+] ✅ Code *#*#717717#*#* broadcasted. Check Device Manager for Qualcomm COM Port.");
+            TxtAutoHubProgressStatus.Text = "Diag switch commands sent (port presence unverified).";
+            AppendAutoHubLog("[*] sys.usb.config was written. Whether a Qualcomm Diag COM port appeared is NOT verified - rescan ports.");
         }
 
         private async void OnUatDiagRebootNormalClicked(object sender, RoutedEventArgs e)
@@ -25999,7 +25999,7 @@ namespace BSLabTool.UI
         public string Build { get; set; } = "";
         public string Exploit { get; set; } = "";
         public string Loader { get; set; } = "";
-        public string Status { get; set; } = "Tested";
+        public string Status { get; set; } = "Catalog (unverified)";
     }
 }
 

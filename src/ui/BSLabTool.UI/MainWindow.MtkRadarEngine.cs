@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -568,8 +568,8 @@ namespace BSLabTool.UI
                     AppendAutoHubLog("══════════════════════════════════════════════════════════");
                     AppendAutoHubLog($"[+] 🔒 BROM WATCHDOG HALTED & LOCKED on {port}!");
                     AppendAutoHubLog($"[+] Target Hardware Identified : {chipName}");
-                    AppendAutoHubLog($"[+] Primary DA Container        : MTK_DA_V6.bin (ARM64 Modern Architecture)");
-                    AppendAutoHubLog($"[+] Anti-Brick Safety Guard   : 100% Zero-Brick Risk Protection ACTIVE.");
+                    AppendAutoHubLog($"[*] DA container          : not loaded yet — load a DA before any write operation.");
+                    AppendAutoHubLog($"[*] Safety note           : no anti-brick guard exists; a wrong image can brick the device.");
                     AppendAutoHubLog("══════════════════════════════════════════════════════════");
 
                     Dispatcher.Invoke(() =>
