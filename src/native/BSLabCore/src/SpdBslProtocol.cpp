@@ -47,9 +47,58 @@ std::vector<uint8_t> SpdBslProtocol::UnescapePayload(const uint8_t* data, size_t
     return out;
 }
 
-std::vector<uint8_t> SpdBslProtocol::FramePacket(uint16_t cmdType, const uint8_t* payload, size_t payloadLen) {
+uint16_t SpdBslProtocol::Crc16(const uint8_t* data, size_t len) {
+    uint16_t crc = 0x0000;
+    for (size_t i = 0; i < len; ++i) {
+        crc ^= static_cast<uint16_t>(data[i]) << 8;
+        for (int bit = 0; bit < 8; ++bit) {
+            if (crc & 0x8000) {
+                crc = static_cast<uint16_t>((crc << 1) ^ 0x1021);
+            } else {
+                crc = static_cast<uint16_t>(crc << 1);
+            }
+        }
+    }
+    return crc;
+}
+
+uint16_t SpdBslProtocol::Checksum(const uint8_t* data, size_t len) {
+    uint32_t sum = 0;
+    size_t i = 0;
+    for (; i + 1 < len; i += 2) {
+        sum += static_cast<uint32_t>(data[i]) | (static_cast<uint32_t>(data[i + 1]) << 8);
+    }
+    if (i < len) {
+        sum += data[i];
+    }
+    while (sum >> 16) {
+        sum = (sum & 0xFFFFu) + (sum >> 16);
+    }
+
+    uint16_t result = static_cast<uint16_t>(~sum & 0xFFFFu);
+    if (len & 1u) {
+        // Odd-length payloads are compared with the checksum bytes swapped.
+        result = static_cast<uint16_t>((result >> 8) | (result << 8));
+    }
+    return result;
+}
+
+std::vector<uint8_t> SpdBslProtocol::FramePacket(
+    uint16_t cmdType,
+    const uint8_t* payload,
+    size_t payloadLen,
+    FrameCheck check
+) {
+    if (payloadLen > MAX_PAYLOAD_BYTES) {
+        // Cannot be represented in the 16-bit length field; refuse to truncate.
+        return {};
+    }
+    if (!payload && payloadLen > 0) {
+        return {};
+    }
+
     std::vector<uint8_t> raw;
-    raw.reserve(4 + payloadLen);
+    raw.reserve(6 + payloadLen);
     // 2 bytes cmdType (Big Endian)
     raw.push_back(static_cast<uint8_t>((cmdType >> 8) & 0xFF));
     raw.push_back(static_cast<uint8_t>(cmdType & 0xFF));
@@ -61,6 +110,14 @@ std::vector<uint8_t> SpdBslProtocol::FramePacket(uint16_t cmdType, const uint8_t
         raw.insert(raw.end(), payload, payload + payloadLen);
     }
 
+    const uint16_t trailer = (check == FrameCheck::Crc16)
+        ? Crc16(raw.data(), raw.size())
+        : Checksum(raw.data(), raw.size());
+
+    // 2 bytes integrity trailer (Big Endian), computed over header + payload
+    raw.push_back(static_cast<uint8_t>((trailer >> 8) & 0xFF));
+    raw.push_back(static_cast<uint8_t>(trailer & 0xFF));
+
     std::vector<uint8_t> escaped = EscapePayload(raw.data(), raw.size());
 
     std::vector<uint8_t> framed;
@@ -69,6 +126,91 @@ std::vector<uint8_t> SpdBslProtocol::FramePacket(uint16_t cmdType, const uint8_t
     framed.insert(framed.end(), escaped.begin(), escaped.end());
     framed.push_back(FRAME_DELIMITER);
     return framed;
+}
+
+bool SpdBslProtocol::Transact(
+    WinSerialPort& port,
+    uint16_t cmdType,
+    const uint8_t* payload,
+    size_t payloadLen,
+    uint16_t& outRespType,
+    std::vector<uint8_t>& outRespPayload,
+    uint32_t timeoutMs,
+    FrameCheck check
+) {
+    outRespType = 0;
+    outRespPayload.clear();
+
+    if (!port.IsOpen()) return false;
+
+    std::vector<uint8_t> packet = FramePacket(cmdType, payload, payloadLen, check);
+    if (packet.empty()) return false;
+
+    port.Purge();
+    size_t written = port.Write(packet.data(), packet.size());
+    if (written != packet.size()) return false;
+
+    const auto startTime = std::chrono::steady_clock::now();
+    std::vector<uint8_t> buf;
+    bool inFrame = false;
+
+    while (true) {
+        const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - startTime).count();
+        if (elapsed > static_cast<long long>(timeoutMs)) return false;
+
+        uint8_t b = 0;
+        if (!port.ReadByte(b, 50)) continue;
+
+        if (b == FRAME_DELIMITER) {
+            if (!inFrame) {
+                inFrame = true;
+                buf.clear();
+                continue;
+            }
+            inFrame = false;
+
+            // A frame needs at least type[2] + len[2] + check[2].
+            if (buf.size() < 6) {
+                // Empty/stray delimiter (line noise); keep waiting for a real frame.
+                buf.clear();
+                continue;
+            }
+
+            std::vector<uint8_t> raw = UnescapePayload(buf.data(), buf.size());
+            buf.clear();
+
+            if (raw.size() < 6) return false;
+
+            const uint16_t type = (static_cast<uint16_t>(raw[0]) << 8) | static_cast<uint16_t>(raw[1]);
+            const uint16_t declaredLen = (static_cast<uint16_t>(raw[2]) << 8) | static_cast<uint16_t>(raw[3]);
+            const size_t expectedSize = 4 + static_cast<size_t>(declaredLen) + 2;
+
+            // Strict: the frame must carry exactly the bytes its header declares.
+            if (raw.size() != expectedSize) return false;
+
+            const uint16_t receivedCheck = (static_cast<uint16_t>(raw[raw.size() - 2]) << 8) |
+                                            static_cast<uint16_t>(raw[raw.size() - 1]);
+            const uint16_t calculatedCheck = (check == FrameCheck::Crc16)
+                ? Crc16(raw.data(), raw.size() - 2)
+                : Checksum(raw.data(), raw.size() - 2);
+
+            if (receivedCheck != calculatedCheck) return false;
+
+            outRespType = type;
+            outRespPayload.assign(raw.begin() + 4, raw.begin() + 4 + declaredLen);
+            return true;
+        }
+
+        if (inFrame) {
+            buf.push_back(b);
+            // Guard against a stuck stream without a closing delimiter.
+            if (buf.size() > (MAX_PAYLOAD_BYTES + 16)) {
+                inFrame = false;
+                buf.clear();
+            }
+        }
+    }
 }
 
 bool SpdBslProtocol::SendCommand(
@@ -80,54 +222,10 @@ bool SpdBslProtocol::SendCommand(
     std::vector<uint8_t>& outRespPayload,
     uint32_t timeoutMs
 ) {
-    outRespType = 0;
-    outRespPayload.clear();
-
-    if (!port.IsOpen()) return false;
-
-    std::vector<uint8_t> packet = FramePacket(cmdType, payload, payloadLen);
-    port.Purge();
-
-    size_t written = port.Write(packet.data(), packet.size());
-    if (written != packet.size()) return false;
-
-    auto startTime = std::chrono::steady_clock::now();
-    std::vector<uint8_t> buf;
-    buf.reserve(4096);
-    bool inFrame = false;
-
-    while (true) {
-        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now() - startTime).count();
-        if (elapsed > timeoutMs) break;
-
-        uint8_t b = 0;
-        if (port.ReadByte(b, 50)) {
-            if (b == FRAME_DELIMITER) {
-                if (inFrame && buf.size() >= 4) {
-                    std::vector<uint8_t> unescaped = UnescapePayload(buf.data(), buf.size());
-                    if (unescaped.size() >= 4) {
-                        outRespType = (static_cast<uint16_t>(unescaped[0]) << 8) | static_cast<uint16_t>(unescaped[1]);
-                        uint16_t respLen = (static_cast<uint16_t>(unescaped[2]) << 8) | static_cast<uint16_t>(unescaped[3]);
-                        if (unescaped.size() >= 4 + respLen) {
-                            outRespPayload.assign(unescaped.begin() + 4, unescaped.begin() + 4 + respLen);
-                        } else {
-                            outRespPayload.assign(unescaped.begin() + 4, unescaped.end());
-                        }
-                        return (outRespType == REP_ACK);
-                    }
-                    buf.clear();
-                } else {
-                    inFrame = true;
-                    buf.clear();
-                }
-            } else if (inFrame) {
-                buf.push_back(b);
-            }
-        }
+    if (!Transact(port, cmdType, payload, payloadLen, outRespType, outRespPayload, timeoutMs, FrameCheck::Crc16)) {
+        return false;
     }
-
-    return false;
+    return outRespType == REP_ACK;
 }
 
 bool SpdBslProtocol::SyncDevice(WinSerialPort& port, int attempts) {

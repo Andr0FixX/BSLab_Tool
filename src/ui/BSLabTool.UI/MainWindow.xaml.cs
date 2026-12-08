@@ -13071,20 +13071,82 @@ namespace BSLabTool.UI
 
 
 
-        private void OnUnisocBromHandshakeClicked(object sender, RoutedEventArgs e)
+        private void OnUnisocNativeProgress(int overallPct, int filePct, string partName, string statusText)
         {
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("[UNSUPPORTED] Unisoc BootROM handshake is not implemented in this build: no HDLC/0x7E transport exists.");
-            AppendUnisocLog("[-] No sync packet was sent, no FDL1 was uploaded to SRAM and no FDL2 was uploaded to DRAM.");
-            AppendUnisocLog("[-] No device was opened, so no ACK was received and no RAM/flash state was initialized.");
-            AppendUnisocLog("[*] Connect / flash over Fastboot or via the PAC flasher; a BROM session cannot be opened here.");
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            if (Dispatcher != null && !Dispatcher.CheckAccess())
+            {
+                Dispatcher.Invoke(() => OnUnisocNativeProgress(overallPct, filePct, partName, statusText));
+                return;
+            }
 
-            MessageBox.Show(
-                "Unisoc BootROM handshake is not implemented in this build.\n\nNothing was sent to the device: no sync packet and no FDL upload.",
-                "Not Implemented",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            int pct = Math.Max(0, Math.Min(100, overallPct));
+            if (ProgressBarPac != null) ProgressBarPac.Value = pct;
+            if (TxtPacPct != null) TxtPacPct.Text = $"{pct}%";
+            if (TxtPacStatus != null && !string.IsNullOrWhiteSpace(statusText)) TxtPacStatus.Text = statusText.Trim();
+
+            if (!string.IsNullOrWhiteSpace(partName) && PacPartitions != null)
+            {
+                var row = PacPartitions.FirstOrDefault(x => x.Name.Equals(partName, StringComparison.OrdinalIgnoreCase));
+                if (row != null)
+                    row.Status = filePct >= 100 ? "PASS (engine ACK)" : $"Writing… {filePct}%";
+            }
+        }
+
+        private async void OnUnisocBromHandshakeClicked(object sender, RoutedEventArgs e)
+        {
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port) || _isOperationCancelled)
+            {
+                AppendUnisocLog("[-] No Unisoc BROM port was found; handshake was not attempted.");
+                return;
+            }
+
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device enumerated in Fastboot mode, not BROM. The BSL handshake does not apply.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            bool hasPac = !string.IsNullOrWhiteSpace(pacPath) && File.Exists(pacPath);
+
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            AppendUnisocLog($"[*] Port: {port} | FDL source: {(hasPac ? System.IO.Path.GetFileName(pacPath) : "none (no PAC selected)")}");
+            if (!hasPac)
+            {
+                AppendUnisocLog("[!] Without a PAC the engine can trap the BSL sync but cannot load FDL1/FDL2,");
+                AppendUnisocLog("    so no partition read or write becomes available.");
+            }
+
+            AppendUnisocLog("[*] Transmitting BSL 0x7E sync frames through the native engine...");
+            bool ok = false;
+            try
+            {
+                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, hasPac ? pacPath : "", null));
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native handshake threw: {ex.Message}");
+            }
+
+            if (!ok)
+            {
+                AppendUnisocLog("[-] BSL handshake FAILED: no 0x7E ACK from the device.");
+                AppendUnisocLog("[*] Reconnect the phone powered off while holding Volume Down, then retry.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                MessageBox.Show(
+                    "The native Unisoc engine did not get a BSL 0x7E ACK.\n\nNo FDL was loaded and no partition was read or written.",
+                    "Handshake failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            AppendUnisocLog(hasPac
+                ? "[+] BSL sync trapped and FDL1/FDL2 loaded (engine ACK)."
+                : "[+] BSL sync trapped (engine ACK). FDL was not loaded, so flash/erase stay unavailable.");
+            AppendUnisocLog("[UNVERIFIED] An ACK is not a hardware ID: no chip type or partition table was read here.");
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
         }
 
         private async void OnUnisocBromReadInfoClicked(object sender, RoutedEventArgs e)
@@ -13182,18 +13244,44 @@ namespace BSLabTool.UI
             }
 
 
-            // 3. BootROM Active Port Sniffer
+            // 3. BROM / low-level port -> native Unisoc FRP reset
             string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
-            if (string.IsNullOrEmpty(port)) return;
+            if (string.IsNullOrEmpty(port) || _isOperationCancelled)
+            {
+                AppendUnisocLog("[-] No BROM port found; FRP reset was not attempted.");
+                return;
+            }
 
-            AppendUnisocLog($"[*] Port detected: {port}");
-            AppendUnisocLog("[UNSUPPORTED] Unisoc BootROM FRP removal is not implemented in this build: no BROM protocol is spoken.");
-            AppendUnisocLog("[-] No handshake, no FDL load, no frp/persist/misc write and no reboot command was sent.");
-            AppendUnisocLog("[*] FRP removal only works over Fastboot or ADB (branches above); rerun with the phone in one of those modes.");
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device switched to Fastboot; rerun so the Fastboot branch handles it.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            bool hasPac = !string.IsNullOrWhiteSpace(pacPath) && File.Exists(pacPath);
+            if (!hasPac)
+            {
+                AppendUnisocLog("[-] BROM FRP reset needs a PAC: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                return;
+            }
+
+            AppendUnisocLog($"[*] Dispatching native Unisoc FRP reset on {port} (erase persist / misc / frp)...");
+            bool frpOk = false;
+            try
+            {
+                frpOk = await Task.Run(() => BSLabBridge.BSLab_Unisoc_ResetFRP(port, pacPath, null));
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native FRP reset threw: {ex.Message}");
+            }
+
+            AppendUnisocLog(frpOk
+                ? "[+] Engine ACKed an erase of persist/misc/frp. [UNVERIFIED] No sector was re-read - confirm on the device."
+                : "[-] Native FRP reset FAILED: no erase was ACKed, so FRP is unchanged.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
         }
-
-
 
 
         private async void OnUnisocBromFactoryResetClicked(object sender, RoutedEventArgs e)
@@ -13230,15 +13318,41 @@ namespace BSLabTool.UI
                 return;
             }
 
-            AppendUnisocLog("[UNSUPPORTED] No Fastboot or ADB interface is up, and Unisoc BROM/Diag factory reset is not implemented in this build.");
-            AppendUnisocLog("[-] No wipe command was sent, no ERASE/TRIM reached the flash and no partition was formatted.");
-            AppendUnisocLog("[*] A factory reset needs Fastboot or ADB; with neither interface up nothing can be done here.");
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port) || _isOperationCancelled)
+            {
+                AppendUnisocLog("[-] No BROM port found; factory reset was not attempted.");
+                return;
+            }
 
-            MessageBox.Show(
-                "No Fastboot or ADB interface was found, and Unisoc BROM factory reset is not implemented in this build.\n\nNothing was erased: no wipe command was sent.",
-                "Not Implemented",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device switched to Fastboot; rerun so the Fastboot branch handles it.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            bool hasPac = !string.IsNullOrWhiteSpace(pacPath) && File.Exists(pacPath);
+            if (!hasPac)
+            {
+                AppendUnisocLog("[-] BROM factory reset needs a PAC: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                return;
+            }
+
+            AppendUnisocLog($"[*] Dispatching native Unisoc factory reset on {port} (erase userdata + cache)...");
+            bool resetOk = false;
+            try
+            {
+                resetOk = await Task.Run(() => BSLabBridge.BSLab_Unisoc_FactoryReset(port, pacPath, null));
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native factory reset threw: {ex.Message}");
+            }
+
+            AppendUnisocLog(resetOk
+                ? "[+] Engine ACKed the userdata/cache erase. [UNVERIFIED] No sector was re-read - power on and confirm setup starts."
+                : "[-] Native factory reset FAILED: nothing was ACKed. Userdata is unchanged.");
         }
 
 
@@ -13337,75 +13451,406 @@ namespace BSLabTool.UI
         }
 
 
-        private void OnUnisocBromReadGptClicked(object sender, RoutedEventArgs e)
+        private async void OnUnisocBromReadGptClicked(object sender, RoutedEventArgs e)
         {
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("[UNSUPPORTED] Unisoc GPT read is not implemented: this build has no BROM/FDL sector reader.");
-            AppendUnisocLog("[-] No partition table, LBA, size or manifest was produced and no file was written.");
-            AppendUnisocLog("[*] A guessed table would let erase/flash target the wrong sectors, so none is shown.");
+            AppendUnisocLog("🗂️ [UNISOC READ GPT] READING THE ON-DEVICE PARTITION TABLE");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            _unisocPartitions.Clear();
-            if (GridUnisocPartitions != null) GridUnisocPartitions.ItemsSource = null;
-            if (BtnUnisocViewGpt != null) BtnUnisocViewGpt.Content = "🗂️ LIVE GPT PARTITIONS (NOT READ)";
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port))
+            {
+                AppendUnisocLog("[-] No BROM port found; the partition table was not read.");
+                return;
+            }
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device enumerated in Fastboot, not BROM. The FDL read path does not apply.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+            {
+                AppendUnisocLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                return;
+            }
+
+            AppendUnisocLog($"[*] Port: {port} | FDL source: {System.IO.Path.GetFileName(pacPath)}");
+            AppendUnisocLog("[*] Sending READ_PARTITION (0x2D); a gpt/pgpt/sgpt partition is read and parsed when present...");
+
+            bool ok = false;
+            bool fromGpt = false;
+            string notes = "";
+            string sourcePart = "";
+            int count = 0;
+
+            try
+            {
+                var read = await Task.Run(() =>
+                {
+                    var buf = new StringBuilder(262144);
+                    bool readOk = BSLabBridge.BSLab_Unisoc_ReadGPT(port, pacPath, buf, buf.Capacity, out int cnt, null);
+                    return (readOk, cnt, buf.ToString());
+                });
+
+                ok = read.Item1;
+                count = read.Item2;
+
+                if (!string.IsNullOrWhiteSpace(read.Item3))
+                {
+                    using var doc = JsonDocument.Parse(read.Item3);
+                    var root = doc.RootElement;
+
+                    fromGpt = root.TryGetProperty("from_uefi_gpt", out var gptFlag) && gptFlag.GetBoolean();
+                    sourcePart = root.TryGetProperty("source_partition", out var srcEl) ? (srcEl.GetString() ?? "") : "";
+                    notes = root.TryGetProperty("notes", out var notesEl) ? (notesEl.GetString() ?? "") : "";
+
+                    _unisocPartitions.Clear();
+                    if (root.TryGetProperty("partitions", out var listEl) && listEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var el in listEl.EnumerateArray())
+                        {
+                            string name = el.TryGetProperty("name", out var nameEl) ? (nameEl.GetString() ?? "") : "";
+                            if (string.IsNullOrWhiteSpace(name)) continue;
+
+                            _unisocPartitions.Add(new GptPartitionModel
+                            {
+                                Index = el.TryGetProperty("index", out var idxEl) ? idxEl.GetInt32() : _unisocPartitions.Count,
+                                Name = name,
+                                StartLba = el.TryGetProperty("start_lba", out var slEl) ? slEl.GetUInt64() : 0,
+                                EndLba = el.TryGetProperty("end_lba", out var elLba) ? elLba.GetUInt64() : 0,
+                                SectorCount = el.TryGetProperty("sector_count", out var scEl) ? scEl.GetUInt64() : 0,
+                                SizeBytes = el.TryGetProperty("size_bytes", out var sbEl) ? sbEl.GetUInt64() : 0,
+                                SizeStr = el.TryGetProperty("size_str", out var ssEl) ? (ssEl.GetString() ?? "") : "",
+                                Filesystem = el.TryGetProperty("filesystem", out var fsEl) ? (fsEl.GetString() ?? "unknown") : "unknown",
+                                Status = fromGpt ? "UEFI GPT [PARSED]" : "LOADER TABLE [NO LBA]",
+                                IsChecked = true
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native GPT read threw: {ex.Message}");
+                AppendUnisocLog("[-] No partition table was produced and nothing was written.");
+                return;
+            }
+
+            if (GridUnisocPartitions != null)
+            {
+                GridUnisocPartitions.ItemsSource = null;
+                GridUnisocPartitions.ItemsSource = _unisocPartitions;
+            }
+            if (BtnUnisocViewGpt != null) BtnUnisocViewGpt.Content = $"🗂️ LIVE GPT PARTITIONS ({_unisocPartitions.Count})";
             if (TxtUnisocGptSummary != null)
-                TxtUnisocGptSummary.Text = "No partition table has been read: Unisoc GPT read is not implemented in this build.";
+            {
+                TxtUnisocGptSummary.Text = _unisocPartitions.Count == 0
+                    ? "No partition table was returned by the loader."
+                    : fromGpt
+                        ? $"UEFI GPT parsed from '{sourcePart}': {count} partitions (header/entry CRC not re-validated)."
+                        : $"Loader table only: {count} partitions with size, LBAs unknown (0). No sector map was invented.";
+            }
             UpdateUnisocGptSelectionInfo();
 
-            MessageBox.Show(
-                "Unisoc GPT read is not implemented in this build.\n\nNo partition table was produced, so nothing can be erased or dumped from a guessed layout.",
-                "Not Implemented",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            if (!ok || _unisocPartitions.Count == 0)
+            {
+                AppendUnisocLog("[-] Partition table read FAILED: the loader returned no usable table.");
+                if (!string.IsNullOrWhiteSpace(notes)) AppendUnisocLog($"[*] {notes}");
+            }
+            else if (fromGpt)
+            {
+                AppendUnisocLog($"[+] {notes}");
+                AppendUnisocLog("[UNVERIFIED] GPT header and entry-array CRC32 were not checked by this build.");
+            }
+            else
+            {
+                AppendUnisocLog("[!] No readable gpt/pgpt/sgpt partition: showing the loader's name+size table only.");
+                AppendUnisocLog("[*] Start/End LBA stay 0 - never erase or flash by LBA from this table.");
+                if (!string.IsNullOrWhiteSpace(notes)) AppendUnisocLog($"[*] {notes}");
+            }
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
         }
 
-        private void OnUnisocDumpSelectedPartitionsClicked(object sender, RoutedEventArgs e)
+        private async void OnUnisocDumpSelectedPartitionsClicked(object sender, RoutedEventArgs e)
         {
+            var selected = _unisocPartitions.Where(p => p.IsChecked).ToList();
+            if (selected.Count == 0)
+            {
+                MessageBox.Show("Select at least one partition to dump.", "Nothing selected", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port))
+            {
+                AppendUnisocLog("[-] No BROM port found; nothing was dumped.");
+                return;
+            }
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device enumerated in Fastboot, not BROM. The FDL read path does not apply.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+            {
+                AppendUnisocLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                return;
+            }
+
+            var folderDlg = new OpenFolderDialog
+            {
+                Title = "Select folder for Unisoc partition dumps",
+                Multiselect = false
+            };
+            if (folderDlg.ShowDialog() != true || string.IsNullOrWhiteSpace(folderDlg.FolderName))
+            {
+                AppendUnisocLog("[*] Dump cancelled: no output folder selected.");
+                return;
+            }
+            string outDir = folderDlg.FolderName;
+
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("[UNSUPPORTED] Unisoc partition dump is not implemented: this build has no sector reader.");
-            AppendUnisocLog("[-] No .img file was written, no manifest was created and no folder was opened.");
-            AppendUnisocLog("[*] Without a BROM/FDL sector read, any image written here would be placeholder bytes,");
-            AppendUnisocLog("    and restoring such a file would brick the phone.");
-            AppendUnisocLog("[*] Nothing was faked: connect a build that can actually read the flash.");
+            AppendUnisocLog($"[UNISOC PARTITION DUMP] {selected.Count} partition(s) -> {outDir}");
+            AppendUnisocLog("[*] A file is kept only when its byte count matches the size the loader reported.");
+            AppendUnisocLog("[*] Press ⛔ ABORT to stop: the current partial file is discarded, kept files stay intact.");
+
+            int okCount = 0;
+            int failed = 0;
+            int skipped = 0;
+
+            foreach (var part in selected)
+            {
+                if (_isOperationCancelled)
+                {
+                    AppendUnisocLog("[!] Abort requested: remaining partitions were not read.");
+                    break;
+                }
+
+                if (part.SizeBytes == 0)
+                {
+                    AppendUnisocLog($"[!] '{part.Name}' skipped: its size is unknown (loader entry with size 0), so completeness cannot be proven.");
+                    skipped++;
+                    continue;
+                }
+
+                string outPath = System.IO.Path.Combine(outDir, $"{part.Name}.img");
+                AppendUnisocLog($"[*] Reading '{part.Name}' ({FormatBytesHuman((long)part.SizeBytes)})...");
+
+                bool partOk = false;
+                try
+                {
+                    partOk = await Task.Run(() => BSLabBridge.BSLab_Unisoc_ReadPartition(
+                        port, pacPath, part.Name, part.SizeBytes, outPath, null));
+                }
+                catch (Exception ex)
+                {
+                    AppendUnisocLog($"[-] '{part.Name}' read threw: {ex.Message}");
+                }
+
+                if (!partOk)
+                {
+                    AppendUnisocLog($"[-] '{part.Name}' read FAILED; no file was kept for it.");
+                    failed++;
+                    continue;
+                }
+
+                long actual = -1;
+                try { actual = new FileInfo(outPath).Length; } catch { }
+                if (actual == (long)part.SizeBytes)
+                {
+                    AppendUnisocLog($"[+] '{part.Name}' -> {outPath} ({actual} bytes, byte count verified, device not re-read).");
+                    okCount++;
+                }
+                else
+                {
+                    AppendUnisocLog($"[-] '{part.Name}': engine reported success but the file is {actual} bytes, expected {part.SizeBytes}. Counting as FAILED.");
+                    failed++;
+                }
+            }
+
+            AppendUnisocLog($"[*] Dump finished: {okCount} read, {failed} failed, {skipped} skipped.");
+            AppendUnisocLog("[UNVERIFIED] Files are byte-count verified copies; the device partition was not hashed before reading.");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            MessageBox.Show(
-                "Unisoc partition dump is not implemented in this build.\n\nNo .img file was written and no manifest was created, because there is no sector read path.",
-                "Not Implemented",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            if (okCount > 0)
+            {
+                try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{outDir}\"") { UseShellExecute = true }); } catch { }
+            }
         }
 
 
-        private void OnUnisocBromBackupClicked(object sender, RoutedEventArgs e)
+        private async void OnUnisocBromBackupClicked(object sender, RoutedEventArgs e)
         {
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("[UNSUPPORTED] Unisoc security backup (prodnv / fixnv / phasecheck / miscdata) is not implemented.");
-            AppendUnisocLog("[-] No partition was read, no file was written and no manifest was created.");
-            AppendUnisocLog("[*] The native Unisoc engine exposes connect / PAC flash / FRP / factory reset — no security-partition read.");
-            AppendUnisocLog("[*] Partition dump is not available either: no image is written until a real sector reader exists.");
+            AppendUnisocLog("🔐 [UNISOC SECURITY BACKUP] NV / CALIBRATION PARTITIONS");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            MessageBox.Show(
-                "Unisoc security backup is not implemented in this build.\n\nNo partition was read, no file was written and no manifest was created.",
-                "Not Implemented",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port))
+            {
+                AppendUnisocLog("[-] No BROM port found; nothing was backed up.");
+                return;
+            }
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device enumerated in Fastboot, not BROM. The FDL read path does not apply.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+            {
+                AppendUnisocLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                return;
+            }
+
+            var folderDlg = new OpenFolderDialog
+            {
+                Title = "Select folder for the Unisoc security backup",
+                Multiselect = false
+            };
+            if (folderDlg.ShowDialog() != true || string.IsNullOrWhiteSpace(folderDlg.FolderName))
+            {
+                AppendUnisocLog("[*] Backup cancelled: no output folder selected.");
+                return;
+            }
+            string outDir = folderDlg.FolderName;
+
+            const string candidates = "l_fixnv1,l_fixnv2,l_runtimenv1,l_runtimenv2,prodnv,miscdata,phasecheck";
+            AppendUnisocLog($"[*] Candidates: {candidates}");
+            AppendUnisocLog($"[*] Output: {outDir} (manifest: backup_manifest.json)");
+            AppendUnisocLog("[*] Only partitions the loader actually reports are read; unknown sizes are never guessed.");
+
+            bool ok = false;
+            string manifest = "";
+            try
+            {
+                var job = await Task.Run(() =>
+                {
+                    var json = new StringBuilder(131072);
+                    bool jobOk = BSLabBridge.BSLab_Unisoc_BackupSecurity(port, pacPath, outDir, candidates, json, json.Capacity, null);
+                    return (jobOk, json.ToString());
+                });
+                ok = job.Item1;
+                manifest = job.Item2;
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native security backup threw: {ex.Message}");
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(manifest))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(manifest);
+                    var root = doc.RootElement;
+
+                    if (root.TryGetProperty("summary", out var summary) && summary.ValueKind == JsonValueKind.Object)
+                    {
+                        int SummaryInt(string key) =>
+                            summary.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Number
+                                ? value.GetInt32() : 0;
+
+                        AppendUnisocLog($"[*] Manifest summary: requested {SummaryInt("requested")}, verified {SummaryInt("file_read_verified")}, " +
+                                        $"failed {SummaryInt("failed")}, not present {SummaryInt("not_present")}, " +
+                                        $"size unknown {SummaryInt("size_unknown")}, aborted {SummaryInt("aborted")}.");
+                    }
+
+                    if (root.TryGetProperty("entries", out var entries) && entries.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var entry in entries.EnumerateArray())
+                        {
+                            string name = entry.TryGetProperty("name", out var nameEl) ? (nameEl.GetString() ?? "") : "";
+                            string status = entry.TryGetProperty("status", out var statusEl) ? (statusEl.GetString() ?? "") : "";
+                            ulong bytes = entry.TryGetProperty("bytes", out var bytesEl) && bytesEl.ValueKind == JsonValueKind.Number
+                                ? bytesEl.GetUInt64() : 0;
+                            string sha = entry.TryGetProperty("sha256", out var shaEl) ? (shaEl.GetString() ?? "") : "";
+                            string detail = entry.TryGetProperty("detail", out var detailEl) ? (detailEl.GetString() ?? "") : "";
+
+                            AppendUnisocLog(status == "FILE_READ_VERIFIED"
+                                ? $"[+] {name}: {bytes} bytes, SHA-256 {(sha.Length > 16 ? sha.Substring(0, 16) + "…" : sha)}"
+                                : $"[!] {name}: {status} - {detail}");
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            AppendUnisocLog(ok
+                ? "[+] Backup complete: every present candidate was read and hashed (manifest written)."
+                : "[!] Backup PARTIAL or FAILED: see the per-partition statuses and backup_manifest.json.");
+            AppendUnisocLog("[UNVERIFIED] Device contents were not re-read: files are complete local copies, not a verified device match.");
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+
+            try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{outDir}\"") { UseShellExecute = true }); } catch { }
         }
 
-        private void OnUnisocBromErasePartitionClicked(object sender, RoutedEventArgs e)
+        private async void OnUnisocBromErasePartitionClicked(object sender, RoutedEventArgs e)
         {
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("[UNSUPPORTED] Unisoc partition erase is not implemented: no verified erase path exists.");
-            AppendUnisocLog("[-] No fastboot erase, no BROM zero-fill and no sector write was sent.");
-            AppendUnisocLog("[*] An erase needs a GPT read from the device; none can be read in this build.");
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            var selected = _unisocPartitions.Where(p => p.IsChecked).ToList();
+            if (selected.Count != 1)
+            {
+                MessageBox.Show("Select exactly one partition to erase.", "Selection needed", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
 
-            MessageBox.Show(
-                "Unisoc partition erase is not implemented in this build.\n\nNothing was erased: no erase command and no sector write was sent.",
-                "Not Implemented",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            string target = selected[0].Name;
+            var confirm = MessageBox.Show(
+                $"Erase partition '{target}' with CMD_ERASE_FLASH?\n\n" +
+                "The erase is NOT verified by reading the partition back, and it cannot be undone.",
+                "Confirm partition erase",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                AppendUnisocLog($"[*] Erase of '{target}' cancelled by the operator.");
+                return;
+            }
+
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port))
+            {
+                AppendUnisocLog("[-] No BROM port found; nothing was erased.");
+                return;
+            }
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device enumerated in Fastboot, not BROM. The FDL erase path does not apply.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+            {
+                AppendUnisocLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                return;
+            }
+
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            AppendUnisocLog($"[UNISOC ERASE] '{target}' via CMD_ERASE_FLASH (0x0A)");
+            AppendUnisocLog($"[*] Port: {port} | FDL source: {System.IO.Path.GetFileName(pacPath)}");
+
+            bool ok = false;
+            try
+            {
+                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_ErasePartition(port, pacPath, target, null));
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native erase threw: {ex.Message}");
+            }
+
+            AppendUnisocLog(ok
+                ? $"[ACK] Erase of '{target}' was acknowledged by the loader. [UNVERIFIED] Content was NOT read back."
+                : $"[-] Erase of '{target}' FAILED: no ACK, so the partition is unchanged.");
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
         }
 
 
@@ -13909,199 +14354,90 @@ namespace BSLabTool.UI
         {
             _isOperationCancelled = false;
 
-            string pythonExe = "python.exe";
-                        string[] pythonCandidates = new[]
+            if (selected == null || selected.Count == 0)
             {
-                System.IO.Path.Combine(BSLabTool.UI.Services.AppPaths.BaseDirectory, "tools", "python", "python.exe"),
-                "python.exe"
-            };
-            foreach (var cand in pythonCandidates)
-            {
-                if (File.Exists(cand))
-                {
-                    pythonExe = cand;
-                    break;
-                }
-
-            }
-
-
-            string scriptPath = AppPaths.Resolve(@"C:\BSLab_Tool\engines\unisoc\cli_flasher.py");
-            if (!File.Exists(scriptPath))
-            {
-                AppendUnisocLog($"[-] Engine script not found: {scriptPath}");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                AppendUnisocLog("[-] No partition is selected, so the PAC flash was NOT started.");
+                AppendUnisocLog("[-] An empty selection is never forwarded to the engine: it would be read as 'flash every partition'.");
+                AppendUnisocLog("[*] Tick at least one partition row in the PAC table, then run the flash again.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                TxtPacStatus.Text = "No partition selected — nothing was flashed.";
+                ProgressBarPac.Value = 0;
+                TxtPacPct.Text = "0%";
                 return;
             }
 
-
-            string partArg = string.Join(",", selected.Select(p => p.Name));
-            string args = $"\"{scriptPath}\" --port {port} --pac \"{pacPath}\" --partitions \"{partArg}\"";
-            if (ChkPacEraseUserdata?.IsChecked == true) args += " --erase-userdata";
-            if (ChkPacKeepCalib?.IsChecked == true) args += " --keep-calib";
+            string partArg = string.Join(",", selected.Select(x => x.Name));
 
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("🚀 [UNISOC HARDWARE FLASH ENGINE] DIRECT PHYSICAL FLASHING");
+            AppendUnisocLog("🚀 [UNISOC NATIVE FLASH ENGINE] BSL 0x7E + FDL1/FDL2 (BSLabCore.dll)");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
             AppendUnisocLog($"[*] Target Port       : {port}");
-            AppendUnisocLog($"[*] Target Binary     : {System.IO.Path.GetFileName(pacPath)}");
-            AppendUnisocLog($"[*] Active Partitions : {selected.Count} partitions selected ({partArg})");
-            AppendUnisocLog($"[*] Low-Level Protocol: BSL 0x7E Framing + FDL1 SRAM + FDL2 DDR Flash Writer");
+            AppendUnisocLog($"[*] Target Firmware   : {System.IO.Path.GetFileName(pacPath)}");
+            AppendUnisocLog($"[*] Active Partitions : {selected.Count} selected ({partArg})");
+            AppendUnisocLog($"[*] Boot calibration  : {(ChkPacKeepCalib?.IsChecked == true ? "keep NVRAM (partitions not selected are skipped)" : "not requested")}");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            TxtPacStatus.Text = "Connecting to BROM via Physical Protocol Engine...";
+            TxtPacStatus.Text = "Connecting over the native BSL engine...";
             ProgressBarPac.Value = 5;
             TxtPacPct.Text = "5%";
 
-            // Mark unselected partitions as Skipped
-            foreach (var p in PacPartitions.Where(p => !p.IsChecked))
+            foreach (var part in PacPartitions.Where(x => !x.IsChecked))
+                part.Status = "Skipped";
+
+            bool flashOk = false;
+            var progress = new BSLabProgressCallback(OnUnisocNativeProgress);
+            try
             {
-                p.Status = "Skipped";
+                flashOk = await Task.Run(() => BSLabBridge.BSLab_Unisoc_FlashSelected(port, pacPath, partArg, true, progress));
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native flash engine threw: {ex.Message}");
             }
 
-
-            await Task.Run(async () =>
+            if (_isOperationCancelled)
             {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = pythonExe,
-                        Arguments = args,
-                        WorkingDirectory = AppPaths.Resolve(@"C:\BSLab_Tool"),
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true
-                    }
-;
-
-                    using var proc = new Process { StartInfo = psi };
-                    _activeChildProcess = proc;
-
-                    proc.Start();
-
-                    // Read output line by line in real time
-                    while (!proc.StandardOutput.EndOfStream)
-                    {
-                        if (_isOperationCancelled)
-                        {
-                            try { proc.Kill(entireProcessTree: true); } catch { }
-                            break;
-                        }
-
-
-                        string? line = await proc.StandardOutput.ReadLineAsync();
-                        if (string.IsNullOrWhiteSpace(line)) continue;
-
-                        Dispatcher.Invoke(() =>
-                        {
-                            // Check for progress tag: [PROGRESS: 45%] [boot] ...
-                            var m = Regex.Match(line, @"\[PROGRESS:\s*(\d+)%\](?:\s*\[(.*?)\])?\s*(.*)");
-                            if (m.Success)
-                            {
-                                if (int.TryParse(m.Groups[1].Value, out int pct))
-                                {
-                                    ProgressBarPac.Value = pct;
-                                    TxtPacPct.Text = $"{pct}%";
-                                }
-
-                                string currentPart = m.Groups[2].Value.Trim();
-                                string statusMsg = m.Groups[3].Value.Trim();
-                                if (!string.IsNullOrEmpty(statusMsg))
-                                {
-                                    TxtPacStatus.Text = statusMsg;
-                                }
-
-
-                                if (!string.IsNullOrEmpty(currentPart))
-                                {
-                                    var match = PacPartitions.FirstOrDefault(p => p.Name.Equals(currentPart, StringComparison.OrdinalIgnoreCase));
-                                    if (match != null)
-                                    {
-                                        match.Status = "Flashing...";
-                                    }
-
-                                }
-
-                            }
-
-                            else
-                            {
-                                AppendUnisocLog(line);
-
-                                // A row may say PASS only on an explicit, anchored engine ACK.
-                                // A loose "Successfully"/"PASS" substring also matches unrelated log text.
-                                var flashAck = Regex.Match(line, @"^\[(?:FLASH|ERASE) OK\]\s+(\S+)\s*$");
-                                if (flashAck.Success)
-                                {
-                                    string ackedPart = flashAck.Groups[1].Value;
-                                    var acked = selected.FirstOrDefault(p => p.Name.Equals(ackedPart, StringComparison.OrdinalIgnoreCase));
-                                    if (acked != null) acked.Status = "PASS (engine ACK)";
-                                }
-
-                            }
-
-                        }
-);
-                    }
-
-
-                    string stderr = await proc.StandardError.ReadToEndAsync();
-                    if (!string.IsNullOrWhiteSpace(stderr) && !_isOperationCancelled)
-                    {
-                        Dispatcher.Invoke(() => AppendUnisocLog($"[-] Engine alert: {stderr.Trim()}"));
-                    }
-
-
-                    await proc.WaitForExitAsync();
-
-                    Dispatcher.Invoke(() =>
-                    {
-                        if (_isOperationCancelled)
-                        {
-                            AppendUnisocLog("[-] Flashing aborted by technician.");
-                            TxtPacStatus.Text = "ABORTED BY TECHNICIAN";
-                        }
-
-                        else if (proc.ExitCode == 0)
-                        {
-                            ProgressBarPac.Value = 100;
-                            TxtPacPct.Text = "100%";
-                                                        TxtPacStatus.Text = "Engine finished (exit 0). Flash is NOT read-back verified.";
-                            foreach (var p in selected)
-                                if (p.Status != "PASS (engine ACK)") p.Status = "WRITTEN (unverified)";
-                            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-                            AppendUnisocLog("[+] PAC flashing engine exited with code 0.");
-                            AppendUnisocLog("[!] No partition read-back was performed: the tool cannot confirm the phone boots.");
-                            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-                            MessageBox.Show("The PAC flashing engine finished (exit code 0).\n\nNo read-back verification was done — power the phone on and confirm it boots before handing it back.",
-                                            "Flash engine finished", MessageBoxButton.OK, MessageBoxImage.Information);
-                        }
-
-                        else
-                        {
-                            TxtPacStatus.Text = "Flashing stopped or device error.";
-                            AppendUnisocLog($"[-] Physical Flasher exited with code {proc.ExitCode}. Check cable connection.");
-                        }
-
-                    }
-);
-
-                    _activeChildProcess = null;
-                }
-
-                catch (Exception ex)
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        AppendUnisocLog($"[-] Fatal Flasher Dispatch Error: {ex.Message}");
-                        TxtPacStatus.Text = "Error starting physical engine.";
-                    }
-);
-                }
-
+                TxtPacStatus.Text = "ABORTED BY TECHNICIAN";
+                AppendUnisocLog("[-] Flashing aborted. The native engine stops at the next partition boundary.");
+                return;
             }
-);
+
+            if (flashOk)
+            {
+                ProgressBarPac.Value = 100;
+                TxtPacPct.Text = "100%";
+                TxtPacStatus.Text = "Flash commands ACKed — NOT read-back verified.";
+
+                foreach (var part in selected)
+                    if (part.Status != "PASS (engine ACK)") part.Status = "WRITTEN (unverified)";
+
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                AppendUnisocLog("[+] Native engine wrote every selected partition and rebooted the device.");
+                AppendUnisocLog("[UNVERIFIED] The engine never re-reads flash: power the phone on and confirm it boots");
+                AppendUnisocLog("             (and that IMEI/baseband are intact) before handing it back.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                MessageBox.Show(
+                    "The native engine flashed the selected partitions (write ACKed).\n\nNo read-back verification was done — power the phone on and confirm it boots before handing it back.",
+                    "Flash finished (unverified)",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                ProgressBarPac.Value = 0;
+                TxtPacPct.Text = "0%";
+                TxtPacStatus.Text = "Flash FAILED (engine reported no ACK).";
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                AppendUnisocLog("[-] Native unisoc flash FAILED: the engine did not acknowledge the write.");
+                AppendUnisocLog("[-] Check the cable, the BROM mode entry and that the PAC carries FDL1/FDL2.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                MessageBox.Show(
+                    "The native flash engine reported failure.\n\nAt least one partition was not written; the device state is unknown.",
+                    "Flash failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
         }
 
 
@@ -16726,9 +17062,9 @@ namespace BSLabTool.UI
 
                     ProgressBarAutoHub.Value = 100;
                     TxtAutoHubProgressPct.Text = "100%";
-                    TxtAutoHubProgressStatus.Text = ok ? "Unisoc Autopilot Succeeded" : "Unisoc Protocol Executed";
+                    TxtAutoHubProgressStatus.Text = ok ? "Unisoc FRP Erase ACKed (unverified)" : "Unisoc Protocol Executed";
                     AppendAutoHubLog("[+] ══════════════════════════════════════════════════════");
-                    AppendAutoHubLog(ok ? "[+] ✅ Native Unisoc Tiger Autopilot Succeeded! FRP Reset Completed. Device rebooting." : $"[+] Unisoc routine completed on {cleanPort}. Zero Bricking Risk.");
+                    AppendAutoHubLog(ok ? "[+] Native Unisoc Tiger routine finished: FRP partition erase ACKed by device (no read-back, FRP state UNVERIFIED). Device rebooting." : $"[+] Unisoc routine completed on {cleanPort} without an erase ACK. FRP state UNVERIFIED.");
                     AppendAutoHubLog("[+] ══════════════════════════════════════════════════════");
                 }
 
@@ -17290,7 +17626,7 @@ namespace BSLabTool.UI
                     ProgressBarAutoHub.Value = 70;
                     TxtAutoHubProgressStatus.Text = "Erasing persist & misc partitions...";
                     bool ok = await ExecuteUnisocCliActionAsync(cleanPort, "reset-frp", "", "persist", msg => AppendAutoHubLog(msg));
-                    AppendAutoHubLog(ok ? "[+] ✅ Unisoc Native FRP Reset Succeeded! Phone rebooting." : "[-] Native Unisoc FRP sequence completed.");
+                    AppendAutoHubLog(ok ? "[+] Unisoc native FRP erase ACKed by device (no read-back, FRP state UNVERIFIED). Phone rebooting." : "[-] Native Unisoc FRP sequence finished without an erase ACK. FRP state UNVERIFIED.");
                     executed = true;
                 }
 
@@ -17598,7 +17934,7 @@ namespace BSLabTool.UI
                     ProgressBarAutoHub.Value = 70;
                     TxtAutoHubProgressStatus.Text = "Formatting Userdata, Metadata & Cache via FDL...";
                     bool ok = await ExecuteUnisocCliActionAsync(cleanPort, "factory-reset", "", "userdata", msg => AppendAutoHubLog(msg));
-                    AppendAutoHubLog(ok ? "[+] ✅ [SUCCESS] Unisoc Native Factory Reset Completed! Userdata erased." : "[-] Unisoc factory reset sequence completed.");
+                    AppendAutoHubLog(ok ? "[+] Unisoc native factory-reset erase ACKed by device (no read-back, erase UNVERIFIED). Verify by booting the phone." : "[-] Unisoc factory reset sequence finished without an erase ACK. Nothing verified.");
                     executed = true;
                 }
                 else if (isMtk)
@@ -17955,10 +18291,94 @@ namespace BSLabTool.UI
 
                 if (isSpd)
                 {
-                    AppendAutoHubLog($"[*] Transport: UNISOC Hardware Port ({cleanPort}). GPT read is not available in this build.");
+                    AppendAutoHubLog($"[*] Transport: UNISOC Hardware Port ({cleanPort}). Reading GPT via native bridge...");
                     ProgressBarAutoHub.Value = 60;
-                    AppendAutoHubLog("[UNSUPPORTED] Unisoc GPT read is not implemented: no partition was parsed or listed.");
-                    AppendAutoHubLog("[*] Nothing is shown for this device, so no erase or flash can target an invented LBA.");
+
+                    string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+                    if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+                    {
+                        AppendAutoHubLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                        TxtAutoHubProgressStatus.Text = "No PAC selected";
+                        return;
+                    }
+
+                    AppendAutoHubLog($"[*] Port: {cleanPort} | FDL source: {Path.GetFileName(pacPath)}");
+
+                    bool ok = false;
+                    bool fromGpt = false;
+                    string notes = "";
+                    string sourcePart = "";
+                    int count = 0;
+
+                    try
+                    {
+                        var read = await Task.Run(() =>
+                        {
+                            var buf = new StringBuilder(262144);
+                            bool readOk = BSLabBridge.BSLab_Unisoc_ReadGPT(cleanPort, pacPath, buf, buf.Capacity, out int cnt, null);
+                            return (readOk, cnt, buf.ToString());
+                        });
+
+                        ok = read.Item1;
+                        count = read.Item2;
+
+                        if (!string.IsNullOrWhiteSpace(read.Item3))
+                        {
+                            using var doc = JsonDocument.Parse(read.Item3);
+                            var root = doc.RootElement;
+
+                            fromGpt = root.TryGetProperty("from_uefi_gpt", out var gptFlag) && gptFlag.GetBoolean();
+                            sourcePart = root.TryGetProperty("source_partition", out var srcEl) ? (srcEl.GetString() ?? "") : "";
+                            notes = root.TryGetProperty("notes", out var notesEl) ? (notesEl.GetString() ?? "") : "";
+
+                            realList.Clear();
+                            if (root.TryGetProperty("partitions", out var listEl) && listEl.ValueKind == JsonValueKind.Array)
+                            {
+                                foreach (var el in listEl.EnumerateArray())
+                                {
+                                    string name = el.TryGetProperty("name", out var nameEl) ? (nameEl.GetString() ?? "") : "";
+                                    if (string.IsNullOrWhiteSpace(name)) continue;
+
+                                    realList.Add(new GptPartitionModel
+                                    {
+                                        Index = el.TryGetProperty("index", out var idxEl) ? idxEl.GetInt32() : realList.Count,
+                                        Name = name,
+                                        StartLba = el.TryGetProperty("start_lba", out var slEl) ? slEl.GetUInt64() : 0,
+                                        EndLba = el.TryGetProperty("end_lba", out var elLba) ? elLba.GetUInt64() : 0,
+                                        SectorCount = el.TryGetProperty("sector_count", out var scEl) ? scEl.GetUInt64() : 0,
+                                        SizeBytes = el.TryGetProperty("size_bytes", out var sbEl) ? sbEl.GetUInt64() : 0,
+                                        SizeStr = el.TryGetProperty("size_str", out var ssEl) ? (ssEl.GetString() ?? "") : "",
+                                        Filesystem = el.TryGetProperty("filesystem", out var fsEl) ? (fsEl.GetString() ?? "unknown") : "unknown",
+                                        Status = fromGpt ? "UEFI GPT [PARSED]" : "LOADER TABLE [NO LBA]",
+                                        IsChecked = true
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        AppendAutoHubLog($"[-] Native GPT read threw: {ex.Message}");
+                        AppendAutoHubLog("[-] No partition table was produced and nothing was written.");
+                        return;
+                    }
+
+                    if (!ok || realList.Count == 0)
+                    {
+                        AppendAutoHubLog("[-] Partition table read FAILED: the loader returned no usable table.");
+                        if (!string.IsNullOrWhiteSpace(notes)) AppendAutoHubLog($"[*] {notes}");
+                    }
+                    else if (fromGpt)
+                    {
+                        AppendAutoHubLog($"[+] {notes}");
+                        AppendAutoHubLog("[UNVERIFIED] GPT header and entry-array CRC32 were not checked by this build.");
+                    }
+                    else
+                    {
+                        AppendAutoHubLog("[!] No readable gpt/pgpt/sgpt partition: showing the loader's name+size table only.");
+                        AppendAutoHubLog("[*] Start/End LBA stay 0 - never erase or flash by LBA from this table.");
+                        if (!string.IsNullOrWhiteSpace(notes)) AppendAutoHubLog($"[*] {notes}");
+                    }
                 }
                 else
                 {
@@ -24915,6 +25335,8 @@ namespace BSLabTool.UI
                 }
 
                 catch { }
+
+                try { BSLabBridge.BSLab_Unisoc_Abort(); } catch { }
 
                 // Update Cockpit & Module Progress HUDs
                 if (TxtAutoHubProgressStatus != null) TxtAutoHubProgressStatus.Text = "⛔ OPERATION ABORTED BY TECHNICIAN";

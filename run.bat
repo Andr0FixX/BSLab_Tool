@@ -4,7 +4,7 @@ cd /d "%~dp0"
 echo ========================================================
 echo         Launching BS Lab Tool v2.0 PRO
 echo ========================================================
-python main.py
+dotnet run --project src\ui\BSLabTool.UI\BSLabTool.UI.csproj
 if %ERRORLEVEL% NEQ 0 (
     echo.
     echo Something went wrong while running the application.

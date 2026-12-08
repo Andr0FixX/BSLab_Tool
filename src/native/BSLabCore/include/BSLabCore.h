@@ -495,6 +495,59 @@ BSLAB_API bool BSLab_Unisoc_Reboot(
  */
 BSLAB_API void BSLab_Unisoc_Abort(void);
 
+/**
+ * Reads one Unisoc partition into a local file through the FDL read path.
+ * size_bytes must come from the device table or PAC; the read only succeeds when
+ * exactly that many bytes arrived and the loader acknowledged READ_END.
+ */
+BSLAB_API bool BSLab_Unisoc_ReadPartition(
+    const char* port_name,
+    const char* pac_path,
+    const char* partition_name,
+    uint64_t size_bytes,
+    const wchar_t* out_path,
+    BSLab_ProgressCallback progress_cb
+);
+
+/**
+ * Reads the Unisoc partition table as JSON.
+ * "from_uefi_gpt" is true only when an on-device UEFI GPT was parsed; otherwise the
+ * entries are the loader's name+size list with LBA 0 (no sector map is invented).
+ */
+BSLAB_API bool BSLab_Unisoc_ReadGPT(
+    const char* port_name,
+    const char* pac_path,
+    char* out_json_buffer,
+    int max_buffer_len,
+    int* out_count,
+    BSLab_ProgressCallback progress_cb
+);
+
+/**
+ * Backs up NV / calibration partitions (empty CSV = built-in candidate list) into out_dir
+ * and writes backup_manifest.json with byte counts and SHA-256 hashes.
+ * Also returns the manifest JSON in out_manifest_json when a buffer is supplied.
+ */
+BSLAB_API bool BSLab_Unisoc_BackupSecurity(
+    const char* port_name,
+    const char* pac_path,
+    const wchar_t* out_dir,
+    const char* partitions_csv,
+    char* out_manifest_json,
+    int max_buffer_len,
+    BSLab_ProgressCallback progress_cb
+);
+
+/**
+ * Erases one Unisoc partition (CMD_ERASE_FLASH). ACK-only: content is not read back.
+ */
+BSLAB_API bool BSLab_Unisoc_ErasePartition(
+    const char* port_name,
+    const char* pac_path,
+    const char* partition_name,
+    BSLab_ProgressCallback progress_cb
+);
+
 // ============================================================================
 // PHASE 5: HUAWEI / HISILICON KIRIN RESCUE & MANUFACTURE MODE ENGINE
 // ============================================================================

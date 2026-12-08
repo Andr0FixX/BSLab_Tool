@@ -429,7 +429,7 @@ namespace BSLabTool.UI.Native
         public static extern bool BSLab_Unisoc_Connect(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string pacPath,
-            BSLabProgressCallback progressCb
+            BSLabProgressCallback? progressCb
         );
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -443,10 +443,20 @@ namespace BSLabTool.UI.Native
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Unisoc_FlashSelected(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string pacPath,
+            [MarshalAs(UnmanagedType.LPStr)] string partitionsCsv,
+            [MarshalAs(UnmanagedType.I1)] bool rebootAfter,
+            BSLabProgressCallback progressCb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool BSLab_Unisoc_ResetFRP(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string pacPath,
-            BSLabProgressCallback progressCb
+            BSLabProgressCallback? progressCb
         );
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -454,7 +464,7 @@ namespace BSLabTool.UI.Native
         public static extern bool BSLab_Unisoc_FactoryReset(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string pacPath,
-            BSLabProgressCallback progressCb
+            BSLabProgressCallback? progressCb
         );
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -465,6 +475,49 @@ namespace BSLabTool.UI.Native
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         public static extern void BSLab_Unisoc_Abort();
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Unisoc_ReadPartition(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string pacPath,
+            [MarshalAs(UnmanagedType.LPStr)] string partitionName,
+            ulong sizeBytes,
+            [MarshalAs(UnmanagedType.LPWStr)] string outPath,
+            BSLabProgressCallback? progressCb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Unisoc_ReadGPT(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string pacPath,
+            [Out] StringBuilder outJsonBuffer,
+            int maxBufferLen,
+            out int outPartitionCount,
+            BSLabProgressCallback? progressCb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Unisoc_BackupSecurity(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string pacPath,
+            [MarshalAs(UnmanagedType.LPWStr)] string outDir,
+            [MarshalAs(UnmanagedType.LPStr)] string partitionsCsv,
+            [Out] StringBuilder outManifestJson,
+            int maxBufferLen,
+            BSLabProgressCallback? progressCb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Unisoc_ErasePartition(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string pacPath,
+            [MarshalAs(UnmanagedType.LPStr)] string partitionName,
+            BSLabProgressCallback? progressCb
+        );
 
         // ====================================================================
         // PHASE 5: HUAWEI / HISILICON KIRIN RESCUE & MANUFACTURE MODE ENGINE

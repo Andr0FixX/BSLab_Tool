@@ -4,6 +4,7 @@
 #include <vector>
 #include <atomic>
 #include <mutex>
+#include <memory>
 #include <functional>
 #include "WinSerialPort.h"
 #include "SpdBslProtocol.h"
@@ -18,10 +19,40 @@ struct UnisocPortInfo {
     std::string hwid;
 };
 
+/** One partition as reported by the Unisoc read path. */
+struct UnisocPartitionInfo {
+    int index = 0;
+    std::string name;
+    uint64_t start_lba = 0;   // 0 when the loader exposed no LBA map
+    uint64_t end_lba = 0;
+    uint64_t sector_count = 0;
+    uint64_t size_bytes = 0;
+    std::string size_str;
+    std::string filesystem;
+    bool is_slot_a = false;
+    bool is_slot_b = false;
+};
+
+/**
+ * Result of a Unisoc partition-table read.
+ * from_uefi_gpt is true only when a real GPT header + entry array was parsed;
+ * otherwise the entries come from the loader's name+size table and carry no LBA.
+ */
+struct UnisocGptResult {
+    bool from_uefi_gpt = false;
+    std::string source_partition;
+    uint32_t sector_size = 512;
+    std::vector<UnisocPartitionInfo> partitions;
+    std::string notes;
+};
+
 class UnisocEngine {
 public:
     using LogCallback = std::function<void(int level, const std::string& msg)>;
     using ProgressCallback = std::function<void(int overall_pct, int file_pct, const char* part_name, const char* status_text)>;
+
+    // Default NV / calibration partitions attempted by BackupSecurity.
+    static const std::vector<std::string>& DefaultSecurityPartitions();
 
     explicit UnisocEngine(LogCallback logger = nullptr);
     ~UnisocEngine();
@@ -53,6 +84,18 @@ public:
     );
 
     /**
+     * Flashes only the comma-separated partition names (empty string = every
+     * downloadable, non-FDL partition). Names are matched case-insensitively.
+     */
+    bool FlashSelected(
+        const std::string& portName,
+        const std::string& pacPath,
+        const std::string& partitionsCsv,
+        bool rebootAfter = true,
+        ProgressCallback progressCb = nullptr
+    );
+
+    /**
      * 1-Click FRP Unlock for Unisoc devices (erases persist / misc).
      */
     bool ResetFRP(
@@ -71,6 +114,58 @@ public:
     );
 
     /**
+     * Erases one partition through the FDL erase command (ACK-only, not read back).
+     */
+    bool ErasePartition(
+        const std::string& portName,
+        const std::string& pacPath,
+        const std::string& partitionName,
+        ProgressCallback progressCb = nullptr
+    );
+
+    /**
+     * Streams one partition into outFilePath.
+     * expectedSize must come from the caller (device table / PAC); the read is
+     * only accepted when exactly that many bytes arrived and READ_END was ACKed.
+     */
+    bool ReadPartition(
+        const std::string& portName,
+        const std::string& pacPath,
+        const std::string& partitionName,
+        uint64_t expectedSize,
+        const std::string& outFilePath,
+        ProgressCallback progressCb = nullptr
+    );
+
+    /**
+     * Reads the partition table.
+     * When a gpt/pgpt/sgpt partition is readable its UEFI GPT is parsed
+     * (from_uefi_gpt = true, real LBAs). Otherwise the loader's name+size table
+     * is returned with from_uefi_gpt = false and every LBA left at 0 - no LBA
+     * is ever invented.
+     */
+    bool ReadGPT(
+        const std::string& portName,
+        const std::string& pacPath,
+        UnisocGptResult& outResult,
+        ProgressCallback progressCb = nullptr
+    );
+
+    /**
+     * Backs up the NV / calibration partitions (or the caller's CSV list) into
+     * outDir and writes backup_manifest.json with byte counts and SHA-256.
+     * Files are re-read from disk for hashing; device contents are not re-read.
+     */
+    bool BackupSecurity(
+        const std::string& portName,
+        const std::string& pacPath,
+        const std::string& outDir,
+        const std::string& partitionsCsv,
+        std::string& outManifestJson,
+        ProgressCallback progressCb = nullptr
+    );
+
+    /**
      * Reboots device to system.
      */
     bool Reboot(const std::string& portName);
@@ -83,7 +178,21 @@ public:
 private:
     void Log(int level, const std::string& msg);
 
+    // Builds an FDL engine on the live port with the trailer mode the current
+    // session expects (CRC16 in BROM, checksum once FDL1 is executing) and this
+    // engine's abort flag attached.
+    std::unique_ptr<SpdFdlEngine> CreateFdl();
+
+    // Reuses the live FDL session when one is already open (multi-partition
+    // reads keep one session instead of re-trapping BROM), otherwise connects.
+    bool EnsureSession(
+        const std::string& portName,
+        const std::string& pacPath,
+        ProgressCallback progressCb
+    );
+
     std::atomic<bool> m_abortRequested{false};
+    std::atomic<bool> m_fdlActive{false};
     std::mutex m_mutex;
     WinSerialPort m_serial;
     LogCallback m_logger;

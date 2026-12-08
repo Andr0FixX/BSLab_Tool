@@ -1060,6 +1060,22 @@ BSLAB_API bool BSLab_Unisoc_FlashFirmware(
     return g_unisoc_engine->FlashFirmware(port_name, pac_path, reboot_after, progress_cb);
 }
 
+BSLAB_API bool BSLab_Unisoc_FlashSelected(
+    const char* port_name,
+    const char* pac_path,
+    const char* partitions_csv,
+    bool reboot_after,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!port_name || !*port_name || !pac_path || !*pac_path) return false;
+    if (!g_unisoc_engine) {
+        g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
+            if (log_cb) log_cb(lvl, msg.c_str());
+        });
+    }
+    return g_unisoc_engine->FlashSelected(port_name, pac_path, partitions_csv ? partitions_csv : "", reboot_after, progress_cb);
+}
+
 BSLAB_API bool BSLab_Unisoc_ResetFRP(
     const char* port_name,
     const char* pac_path,
@@ -1104,6 +1120,153 @@ BSLAB_API void BSLab_Unisoc_Abort(void) {
     if (g_unisoc_engine) {
         g_unisoc_engine->Abort();
     }
+}
+
+// UTF-8 conversion for the wide-character path arguments of the Unisoc exports.
+static std::string UnisocWideToUtf8(const wchar_t* value) {
+    if (!value) return std::string();
+    const int length = WideCharToMultiByte(CP_UTF8, 0, value, -1, nullptr, 0, nullptr, nullptr);
+    if (length <= 1) return std::string();
+    std::string out(static_cast<size_t>(length), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, value, -1, out.data(), length, nullptr, nullptr);
+    out.resize(static_cast<size_t>(length - 1));
+    return out;
+}
+
+// Copies JSON into the caller buffer without ever overflowing it; callers see a
+// truncated document rather than memory corruption, and the boolean result still
+// reflects what the native operation actually did.
+static void UnisocCopyJson(char* out_json_buffer, int max_buffer_len, const std::string& json) {
+    if (!out_json_buffer || max_buffer_len <= 0) return;
+    std::string clipped = json;
+    if (static_cast<int>(clipped.length()) >= max_buffer_len) {
+        clipped = clipped.substr(0, static_cast<size_t>(max_buffer_len - 1));
+    }
+    std::memcpy(out_json_buffer, clipped.c_str(), clipped.length());
+    out_json_buffer[clipped.length()] = '\0';
+}
+
+BSLAB_API bool BSLab_Unisoc_ReadPartition(
+    const char* port_name,
+    const char* pac_path,
+    const char* partition_name,
+    uint64_t size_bytes,
+    const wchar_t* out_path,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!port_name || !*port_name || !partition_name || !*partition_name || !out_path) return false;
+
+    const std::string outPath = UnisocWideToUtf8(out_path);
+    if (outPath.empty()) {
+        if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "Unisoc read refused: output path is empty.");
+        return false;
+    }
+
+    if (!g_unisoc_engine) {
+        g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
+            if (log_cb) log_cb(lvl, msg.c_str());
+        });
+    }
+    return g_unisoc_engine->ReadPartition(
+        port_name, pac_path ? pac_path : "", partition_name, size_bytes, outPath, progress_cb);
+}
+
+BSLAB_API bool BSLab_Unisoc_ReadGPT(
+    const char* port_name,
+    const char* pac_path,
+    char* out_json_buffer,
+    int max_buffer_len,
+    int* out_count,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!port_name || !*port_name || !out_json_buffer || max_buffer_len <= 0) return false;
+
+    if (!g_unisoc_engine) {
+        g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
+            if (log_cb) log_cb(lvl, msg.c_str());
+        });
+    }
+
+    BSLab::UnisocGptResult result;
+    const bool ok = g_unisoc_engine->ReadGPT(port_name, pac_path ? pac_path : "", result, progress_cb);
+    if (out_count) *out_count = static_cast<int>(result.partitions.size());
+
+    std::ostringstream ss;
+    ss << "{\"from_uefi_gpt\":" << (result.from_uefi_gpt ? "true" : "false")
+       << ",\"source_partition\":\"" << result.source_partition << "\""
+       << ",\"sector_size\":" << result.sector_size
+       << ",\"partition_count\":" << result.partitions.size()
+       << ",\"notes\":\"" << result.notes << "\""
+       << ",\"partitions\":[";
+
+    for (size_t i = 0; i < result.partitions.size(); ++i) {
+        const auto& p = result.partitions[i];
+        if (i > 0) ss << ",";
+        ss << "{\"index\":" << p.index
+           << ",\"name\":\"" << p.name << "\""
+           << ",\"start_lba\":" << p.start_lba
+           << ",\"end_lba\":" << p.end_lba
+           << ",\"sector_count\":" << p.sector_count
+           << ",\"size_bytes\":" << p.size_bytes
+           << ",\"size_str\":\"" << p.size_str << "\""
+           << ",\"filesystem\":\"" << p.filesystem << "\""
+           << ",\"is_slot_a\":" << (p.is_slot_a ? "true" : "false")
+           << ",\"is_slot_b\":" << (p.is_slot_b ? "true" : "false")
+           << "}";
+    }
+    ss << "]}";
+
+    UnisocCopyJson(out_json_buffer, max_buffer_len, ss.str());
+    return ok;
+}
+
+BSLAB_API bool BSLab_Unisoc_BackupSecurity(
+    const char* port_name,
+    const char* pac_path,
+    const wchar_t* out_dir,
+    const char* partitions_csv,
+    char* out_manifest_json,
+    int max_buffer_len,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!port_name || !*port_name || !out_dir) return false;
+
+    const std::string outDir = UnisocWideToUtf8(out_dir);
+    if (outDir.empty()) {
+        if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "Unisoc backup refused: output directory is empty.");
+        return false;
+    }
+
+    if (!g_unisoc_engine) {
+        g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
+            if (log_cb) log_cb(lvl, msg.c_str());
+        });
+    }
+
+    std::string manifest;
+    const bool ok = g_unisoc_engine->BackupSecurity(
+        port_name, pac_path ? pac_path : "", outDir,
+        partitions_csv ? partitions_csv : "", manifest, progress_cb);
+
+    UnisocCopyJson(out_manifest_json, max_buffer_len, manifest);
+    return ok;
+}
+
+BSLAB_API bool BSLab_Unisoc_ErasePartition(
+    const char* port_name,
+    const char* pac_path,
+    const char* partition_name,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!port_name || !*port_name || !partition_name || !*partition_name) return false;
+
+    if (!g_unisoc_engine) {
+        g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
+            if (log_cb) log_cb(lvl, msg.c_str());
+        });
+    }
+    return g_unisoc_engine->ErasePartition(
+        port_name, pac_path ? pac_path : "", partition_name, progress_cb);
 }
 
 // ============================================================================
