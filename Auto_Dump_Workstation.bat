@@ -15,7 +15,7 @@ echo.
 echo ======================================================================
 echo.
 
-python "C:\BSLab_Tool\scripts\auto_temp_root_dump.py"
+python "C:\BSLab_Tool\legacy\python\scripts\auto_temp_root_dump.py"
 
 echo.
 pause
