@@ -36,7 +36,7 @@ namespace BSLabTool.UI
                 args.SetObserved();
             };
 
-            // Layer 4: Supabase Auth & 7-Day Offline Lease Engine
+            // Layer 4: Supabase Auth & offline lease engine
             bool allowLaunch = false;
             var offlineStatus = LocalLicenseManager.ValidateOfflineStatus();
 
@@ -44,7 +44,7 @@ namespace BSLabTool.UI
             {
                 allowLaunch = true;
 
-                // Silently auto-renew 7-day lease if connected to internet
+                // Silently auto-renew the offline lease if connected to internet
                 _ = Task.Run(async () =>
                 {
                     await Task.Delay(2000);

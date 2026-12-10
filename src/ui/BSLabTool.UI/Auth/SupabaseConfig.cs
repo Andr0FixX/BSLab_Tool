@@ -15,7 +15,7 @@ namespace BSLabTool.UI.Auth
         public string SupabaseAnonKey { get; set; } = "";
 
         [JsonPropertyName("offline_grace_days")]
-        public int OfflineGraceDays { get; set; } = 7;
+        public int OfflineGraceDays { get; set; } = 30;
 
         [JsonPropertyName("enable_hwid_binding")]
         public bool EnableHwidBinding { get; set; } = true;

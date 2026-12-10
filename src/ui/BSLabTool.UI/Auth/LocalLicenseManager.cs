@@ -38,7 +38,7 @@ namespace BSLabTool.UI.Auth
                 }
                 if (Status == LicenseValidationStatus.OfflineExpired)
                 {
-                    return "⚠️ 7-Day Offline Grace Period Expired. Internet check-in required.";
+                    return "⚠️ 30-Day Offline Grace Period Expired. Internet check-in required.";
                 }
                 if (Status == LicenseValidationStatus.HwidMismatch)
                 {
@@ -73,7 +73,7 @@ namespace BSLabTool.UI.Auth
         public DateTime LastOnlineVerificationUtc { get; set; } = DateTime.UtcNow;
 
         [JsonPropertyName("lease_expires_utc")]
-        public DateTime LeaseExpiresUtc { get; set; } = DateTime.UtcNow.AddDays(7);
+        public DateTime LeaseExpiresUtc { get; set; } = DateTime.UtcNow.AddDays(30);
 
         [JsonPropertyName("subscription_tier")]
         public string SubscriptionTier { get; set; } = "PRO ENTERPRISE";
@@ -86,7 +86,7 @@ namespace BSLabTool.UI.Auth
     }
 
     /// <summary>
-    /// Manages DPAPI-encrypted local credential and offline 7-day validation leases.
+    /// Manages DPAPI-encrypted local credential and offline grace leases.
     /// </summary>
     public static class LocalLicenseManager
     {
@@ -180,10 +180,21 @@ namespace BSLabTool.UI.Auth
         }
 
         /// <summary>
+        /// Computes the effective lease expiry: the later of the signed lease and
+        /// the configured grace period measured from the last online check-in.
+        /// </summary>
+        private static DateTime GetEffectiveLeaseExpiry(LocalLicense lic)
+        {
+            int graceDays = Math.Max(1, SupabaseConfig.Current.OfflineGraceDays);
+            DateTime configuredExpiry = lic.LastOnlineVerificationUtc.AddDays(graceDays);
+            return lic.LeaseExpiresUtc > configuredExpiry ? lic.LeaseExpiresUtc : configuredExpiry;
+        }
+
+        /// <summary>
         /// Validates offline lease rules:
         /// 1. HWID binding must match current machine
         /// 2. System time must not be wound back
-        /// 3. Current time must be within 7-day grace window
+        /// 3. Current time must be within the configured offline grace window
         /// </summary>
         public static OfflineValidationResult ValidateOfflineStatus()
         {
@@ -224,20 +235,21 @@ namespace BSLabTool.UI.Auth
                 };
             }
 
-            // 3. 7-Day Expiry Verification
-            if (nowUtc > lic.LeaseExpiresUtc)
+            // 3. Offline grace verification (configured grace from last online check-in)
+            DateTime effectiveExpiry = GetEffectiveLeaseExpiry(lic);
+            if (nowUtc > effectiveExpiry)
             {
                 return new OfflineValidationResult
                 {
                     Status = LicenseValidationStatus.OfflineExpired,
                     IsAllowedToProceed = false,
                     License = lic,
-                    Message = "7-Day Offline Grace Period has expired. Please connect to the internet for automatic re-validation."
+                    Message = $"Offline grace period ({SupabaseConfig.Current.OfflineGraceDays} days) has expired. Please connect to the internet for automatic re-validation."
                 };
             }
 
             // Successfully valid offline lease!
-            TimeSpan remaining = lic.LeaseExpiresUtc - nowUtc;
+            TimeSpan remaining = effectiveExpiry - nowUtc;
             return new OfflineValidationResult
             {
                 Status = LicenseValidationStatus.ValidOffline,

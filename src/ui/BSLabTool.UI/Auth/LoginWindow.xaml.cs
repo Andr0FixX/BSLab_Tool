@@ -40,13 +40,14 @@ namespace BSLabTool.UI.Auth
             TxtConfigAnonKey.Text = cfg.SupabaseAnonKey;
             TxtConfigDays.Text = cfg.OfflineGraceDays.ToString();
 
-            // 3. Inspect Local License & 7-Day Offline Lease Status
+            // 3. Inspect local license and offline lease status
             CheckLocalLicenseStatus();
         }
 
         private void CheckLocalLicenseStatus()
         {
             var offlineStatus = LocalLicenseManager.ValidateOfflineStatus();
+            string graceLabel = $"{SupabaseConfig.Current.OfflineGraceDays}-Day";
 
             if (offlineStatus.License != null && !string.IsNullOrEmpty(offlineStatus.License.Email))
             {
@@ -60,7 +61,7 @@ namespace BSLabTool.UI.Auth
                 BorderOfflineBanner.Background = new SolidColorBrush(Color.FromRgb(0x14, 0x2B, 0x28));
                 BorderOfflineBanner.BorderBrush = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
 
-                TxtOfflineHeader.Text = "7-Day Offline License Active";
+                TxtOfflineHeader.Text = $"{graceLabel} Offline License Active";
                 TxtOfflineHeader.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
 
                 int days = offlineStatus.RemainingTime.Days;
@@ -73,9 +74,9 @@ namespace BSLabTool.UI.Auth
                 BorderOfflineBanner.Background = new SolidColorBrush(Color.FromRgb(0x3B, 0x18, 0x1E));
                 BorderOfflineBanner.BorderBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
 
-                TxtOfflineHeader.Text = "⚠️ 7-Day Offline Grace Period Expired";
+                TxtOfflineHeader.Text = $"⚠️ {graceLabel} Offline Grace Period Expired";
                 TxtOfflineHeader.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
-                TxtOfflineRemaining.Text = "7 days have passed since last online validation. Please connect to internet to sign in.";
+                TxtOfflineRemaining.Text = $"{SupabaseConfig.Current.OfflineGraceDays} days have passed since last online validation. Please connect to internet to sign in.";
             }
             else if (offlineStatus.Status == LicenseValidationStatus.HwidMismatch)
             {

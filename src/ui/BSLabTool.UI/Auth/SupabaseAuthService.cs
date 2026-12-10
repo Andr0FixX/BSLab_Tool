@@ -20,7 +20,7 @@ namespace BSLabTool.UI.Auth
 
     /// <summary>
     /// Connects to Supabase GoTrue Auth REST endpoints with HWID hardware binding
-    /// and offline 7-day lease synchronization.
+    /// and offline grace lease synchronization.
     /// </summary>
     public class SupabaseAuthService
     {
@@ -119,7 +119,7 @@ namespace BSLabTool.UI.Auth
                     }
                 }
 
-                // Issue and securely store 7-Day Local Offline Lease
+                // Issue and securely store the local offline lease
                 var license = new LocalLicense
                 {
                     UserId = userId,
@@ -148,7 +148,7 @@ namespace BSLabTool.UI.Auth
             }
             catch (Exception ex)
             {
-                // Network failure: Attempt transparent offline 7-day lease validation
+                // Network failure: attempt transparent offline lease validation
                 var offlineCheck = LocalLicenseManager.ValidateOfflineStatus();
                 if (offlineCheck.IsAllowedToProceed && offlineCheck.License != null)
                 {
@@ -168,7 +168,7 @@ namespace BSLabTool.UI.Auth
                 return new AuthResponse
                 {
                     Success = false,
-                    Message = $"Connection failed and no valid 7-day offline lease found ({ex.Message}). Please connect to the internet."
+                    Message = $"Connection failed and no valid 30-day offline lease found ({ex.Message}). Please connect to the internet."
                 };
             }
         }
@@ -310,7 +310,7 @@ namespace BSLabTool.UI.Auth
         }
 
         /// <summary>
-        /// Automatic background renewal of the 7-day lease when connected to the internet.
+        /// Automatic background renewal of the offline lease when connected to the internet.
         /// </summary>
         public async Task<bool> TryAutoRenewLeaseAsync()
         {
@@ -330,7 +330,7 @@ namespace BSLabTool.UI.Auth
                 var res = await _httpClient.SendAsync(request);
                 if (res.IsSuccessStatusCode)
                 {
-                    // Extend 7-day lease
+                    // Extend the offline lease
                     lic.LastOnlineVerificationUtc = DateTime.UtcNow;
                     lic.LeaseExpiresUtc = DateTime.UtcNow.AddDays(config.OfflineGraceDays);
                     LocalLicenseManager.SaveLicense(lic);

@@ -218,7 +218,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- Offline Mode Status Banner (Shows if local 7-day lease exists) -->
+                    <!-- Offline mode status banner (shown when a local grace lease exists) -->
                     <Border x:Name="BorderOfflineBanner" Visibility="Collapsed" Background="#142B28" BorderBrush="#10B981" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -228,7 +228,7 @@
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="●" Foreground="#10B981" FontSize="12" Margin="0,0,6,0"/>
-                                    <TextBlock x:Name="TxtOfflineHeader" Text="7-Day Offline License Active" FontSize="11" FontWeight="Bold" Foreground="#34D399"/>
+                                    <TextBlock x:Name="TxtOfflineHeader" Text="Offline License Active" FontSize="11" FontWeight="Bold" Foreground="#34D399"/>
                                 </StackPanel>
                                 <TextBlock x:Name="TxtOfflineRemaining" Text="6 Days, 21 Hours Remaining before required check-in." FontSize="9.5" Foreground="#A7F3D0" Margin="14,2,0,0"/>
                             </StackPanel>
@@ -365,7 +365,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="🌐 Facebook Community" Cursor="Hand" MouseDown="OnFacebookLinkClicked" ToolTip="Visit Official BS Lab Tool Facebook Page" FontSize="9.5" FontWeight="SemiBold" Foreground="#38BDF8" Margin="0,0,12,0"/>
-                        <TextBlock Text="📅 7-Day Lease Engine" FontSize="9.5" FontWeight="SemiBold" Foreground="#64748B"/>
+                        <TextBlock Text="📅 Offline Lease Engine" FontSize="9.5" FontWeight="SemiBold" Foreground="#64748B"/>
                     </StackPanel>
                 </Grid>
             </Border>
