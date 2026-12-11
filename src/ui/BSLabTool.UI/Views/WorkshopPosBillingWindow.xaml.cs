@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -20,8 +20,8 @@ namespace BSLabTool.UI.Views
     public partial class WorkshopPosBillingWindow : Window
     {
         private int _currentTicketNumber = 1049;
-        private readonly string _ticketsDir = AppPaths.Resolve(@"C:\BSLab_Tool\WorkshopTickets");
-        private readonly string _ticketsFilePath = AppPaths.Resolve(@"C:\BSLab_Tool\WorkshopTickets\tickets.json");
+        private readonly string _ticketsDir = Path.Combine(AppPaths.BaseDirectory, @"WorkshopTickets");
+        private readonly string _ticketsFilePath = Path.Combine(AppPaths.BaseDirectory, @"WorkshopTickets\tickets.json");
 
         public WorkshopPosBillingWindow()
         {
@@ -175,7 +175,12 @@ namespace BSLabTool.UI.Views
                     var paginator = ((IDocumentPaginatorSource)doc).DocumentPaginator;
                     printDlg.PrintDocument(paginator, $"BSLab_Ticket_{TxtTicketPill.Text}");
 
-                    MessageBox.Show("Thermal Ticket Sent to Printer Successfully!", "Print Job", MessageBoxButton.OK, MessageBoxImage.Information);
+                    string printerName = printDlg.PrintQueue?.FullName ?? "default printer";
+                    MessageBox.Show(
+                        $"Thermal ticket sent to \"{printerName}\" at {DateTime.Now:HH:mm:ss} (job: BSLab_Ticket_{TxtTicketPill.Text}).\n\nThis confirms the print job was submitted, not that the paper came out.",
+                        "Print Job",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)

@@ -434,6 +434,13 @@ namespace BSLabTool.UI.Native
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Unisoc_SetFdlPaths(
+            [MarshalAs(UnmanagedType.LPStr)] string fdl1Path,
+            [MarshalAs(UnmanagedType.LPStr)] string fdl2Path
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool BSLab_Unisoc_FlashFirmware(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string pacPath,

@@ -342,6 +342,14 @@ namespace BSLabTool.UI
         {
             try
             {
+                var confirm = MessageBox.Show(
+                    "You are launching the VIRTUAL DEVICE SIMULATOR.\nNo real hardware will be touched.\n\nContinue?",
+                    "Simulator Mode",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No);
+                if (confirm != MessageBoxResult.Yes) return;
+
                 var simWin = new BSLabTool.UI.Views.VirtualDeviceSimulatorWindow();
                 simWin.Owner = this;
                 simWin.Show();
@@ -669,7 +677,7 @@ namespace BSLabTool.UI
             {
                 string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
                 string certPath = Path.Combine(appDir, "resources", "certs", "BSLabTool_RootCA.cer");
-                if (!File.Exists(certPath)) certPath = AppPaths.Resolve(@"C:\BSLab_Tool\resources\certs\BSLabTool_RootCA.cer");
+                if (!File.Exists(certPath)) certPath = Path.Combine(AppPaths.BaseDirectory, @"resources\certs\BSLabTool_RootCA.cer");
 
                 var result = MessageBox.Show(
                     "🛡️ BS LAB TOOL — ANTIVIRUS & DEFENDER WHITELIST DOCTOR\n" +
@@ -1519,103 +1527,60 @@ namespace BSLabTool.UI
                 }
             }
 
-            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            string qcLoadersRoot = Path.Combine(baseDir, "resources", "loaders", "qualcomm");
-            if (!Directory.Exists(qcLoadersRoot))
-            {
-                qcLoadersRoot = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\qualcomm");
-            }
-
             string targetBrand = !string.IsNullOrEmpty(brand) ? brand : (_currentSelectedBrand ?? "");
             string targetModel = !string.IsNullOrEmpty(model) ? model : (_currentSelectedModel ?? "");
             string bUpper = targetBrand.ToUpperInvariant();
             string mUpper = targetModel.ToUpperInvariant();
 
-            // 3. Smart Brand Matching
-            if (bUpper.Contains("XIAOMI") || bUpper.Contains("REDMI") || bUpper.Contains("POCO"))
-            {
-                string xDir = Path.Combine(qcLoadersRoot, "xiaomi");
-                if (mUpper.Contains("660") || mUpper.Contains("JASMINE") || mUpper.Contains("MI A2") || mUpper.Contains("NOTE 7"))
-                    return Path.Combine(xDir, "jasmine_prog_emmc_firehose_Sdm660_ddr.elf");
-                if (mUpper.Contains("8953") || mUpper.Contains("625") || mUpper.Contains("DAISY") || mUpper.Contains("REDMI 6 PRO") || mUpper.Contains("NOTE 5") || mUpper.Contains("ROSY") || mUpper.Contains("REDMI 5"))
-                    return Path.Combine(xDir, "daisy_prog_emmc_firehose_8953_ddr.mbn");
-                if (mUpper.Contains("6250") || mUpper.Contains("720G") || mUpper.Contains("CURTANA") || mUpper.Contains("NOTE 9 PRO") || mUpper.Contains("NOTE 9S"))
-                    return Path.Combine(xDir, "prog_ufs_firehose_sm6250_ddr.elf");
-                if (mUpper.Contains("REDMI 9T") || mUpper.Contains("9T") || mUpper.Contains("POCO M3"))
-                    return Path.Combine(xDir, "001360e100720000_1bebe3863a6781db_fhprg_redmi9t.bin");
-                if (mUpper.Contains("REDMI 7") || mUpper.Contains("ONCLITE"))
-                    return Path.Combine(xDir, "000ba0e100720000_57158eaf1814d78f_fhprg_redmi7.bin");
-                if (mUpper.Contains("POCO F1") || mUpper.Contains("BERYLLIUM") || mUpper.Contains("845"))
-                    return Path.Combine(xDir, "EDLAuth", "0008b0e100720000_c924a35f39ce1cdd_fhprg_edlauth_poco_f1.bin");
-                if (mUpper.Contains("855") || mUpper.Contains("MI 9"))
-                    return Path.Combine(xDir, "EDLAuth", "000a50e100720000_1bebe3863a6781db_fhprg_sdm855_edlauth_xiaomi.bin");
+            // 2. Brand folder hint (a real folder name, not a file name).
+            string? preferredFolder = null;
+            if (bUpper.Contains("XIAOMI") || bUpper.Contains("REDMI") || bUpper.Contains("POCO")) preferredFolder = "xiaomi";
+            else if (bUpper.Contains("OPPO") || bUpper.Contains("REALME")) preferredFolder = "oppo";
+            else if (bUpper.Contains("VIVO") || bUpper.Contains("IQOO")) preferredFolder = "vivo";
+            else if (bUpper.Contains("ONEPLUS")) preferredFolder = "oneplus";
+            else if (bUpper.Contains("SAMSUNG")) preferredFolder = "samsung";
 
-                string defXiaomi = Path.Combine(xDir, "jasmine_prog_emmc_firehose_Sdm660_ddr.elf");
-                if (File.Exists(defXiaomi)) return defXiaomi;
-            }
-            else if (bUpper.Contains("OPPO") || bUpper.Contains("REALME"))
+            // 3. Search keywords: SoC names and model code names only.
+            //    No file name is hardcoded. A real file must contain a keyword.
+            var tokens = new List<string>();
+            void AddWhen(string needle, string token)
             {
-                string oDir = Path.Combine(qcLoadersRoot, "oppo");
-                if (mUpper.Contains("695") || mUpper.Contains("SM6375") || mUpper.Contains("RMX3471"))
-                    return Path.Combine(oDir, "0000000000510000_22f415bec935e3cb_fhprg_rmx3471_695_SM6375.bin");
-                string defOppo = Path.Combine(oDir, "prog_firehose_ddr.elf");
-                if (File.Exists(defOppo)) return defOppo;
-            }
-            else if (bUpper.Contains("VIVO") || bUpper.Contains("IQOO"))
-            {
-                string vDir = Path.Combine(qcLoadersRoot, "vivo");
-                if (mUpper.Contains("PD2020") || mUpper.Contains("Y20") || mUpper.Contains("460"))
-                    return Path.Combine(vDir, "0000000000730003_a7df36ffd7ab557c_fhprg_vivo_pd2020.bin");
-                string defVivo = Path.Combine(vDir, "6004000000010000_2c0a52ffbd8db687_fhprg.bin");
-                if (File.Exists(defVivo)) return defVivo;
-            }
-            else if (bUpper.Contains("SAMSUNG"))
-            {
-                string sDir = Path.Combine(qcLoadersRoot, "samsung");
-                if (Directory.Exists(sDir))
-                {
-                    var sFiles = Directory.GetFiles(sDir, "*.bin");
-                    if (sFiles.Length > 0) return sFiles[0];
-                }
-            }
-            else if (bUpper.Contains("ONEPLUS"))
-            {
-                string opDir = Path.Combine(qcLoadersRoot, "oneplus");
-                if (Directory.Exists(opDir))
-                {
-                    var opFiles = Directory.GetFiles(opDir, "*.*");
-                    if (opFiles.Length > 0) return opFiles[0];
-                }
+                if (mUpper.Contains(needle) && !tokens.Contains(token)) tokens.Add(token);
             }
 
-            // 4. Chipset Matching
-            string qDir = Path.Combine(qcLoadersRoot, "qualcomm");
-            if (mUpper.Contains("660") || mUpper.Contains("SDM660"))
+            AddWhen("660", "sdm660");
+            AddWhen("8953", "msm8953");
+            AddWhen("8953", "8953");
+            AddWhen("625", "sm6250");
+            AddWhen("6250", "sm6250");
+            AddWhen("695", "sm6375");
+            AddWhen("SM6375", "sm6375");
+            AddWhen("855", "sdm855");
+            AddWhen("JASMINE", "jasmine");
+            AddWhen("DAISY", "daisy");
+            AddWhen("ROSYY", "rosy");
+            AddWhen("CURTANA", "sm6250");
+            AddWhen("ONCLITE", "onclite");
+            AddWhen("POCO F1", "poco_f1");
+            AddWhen("REDMI 9T", "redmi9t");
+            AddWhen("POCO M3", "redmi9t");
+            AddWhen("REDMI 7", "redmi7");
+            AddWhen("PD2020", "pd2020");
+            AddWhen("RMX3471", "rmx3471");
+            AddWhen("NOTE 9 PRO", "sm6250");
+            AddWhen("NOTE 9S", "sm6250");
+            AddWhen("720G", "sm6250");
+
+            AppendAutoHubLog($"[LOADER] Requested: chipset=Qualcomm soc={(tokens.Count > 0 ? tokens[0] : "unknown")} model={targetModel}");
+
+            if (LoaderResolver.TryResolve("qualcomm", tokens, out string resolvedPath, out string resolveReason, preferredFolder))
             {
-                string p = Path.Combine(qDir, "factory", "sdm660");
-                if (Directory.Exists(p)) { var fs = Directory.GetFiles(p, "*.*"); if (fs.Length > 0) return fs[0]; }
-            }
-            if (mUpper.Contains("8953") || mUpper.Contains("MSM8953"))
-            {
-                string p = Path.Combine(qDir, "factory", "msm8953");
-                if (Directory.Exists(p)) { var fs = Directory.GetFiles(p, "*.*"); if (fs.Length > 0) return fs[0]; }
+                AppendAutoHubLog($"[LOADER] Resolved: {resolvedPath} ({LoaderResolver.Describe(resolvedPath)})");
+                return resolvedPath;
             }
 
-            // 5. Global Default Fallback
-            string[] fallbacks = new[]
-            {
-                Path.Combine(qcLoadersRoot, "xiaomi", "jasmine_prog_emmc_firehose_Sdm660_ddr.elf"),
-                Path.Combine(qcLoadersRoot, "oppo", "prog_firehose_ddr.elf"),
-                Path.Combine(qcLoadersRoot, "qualcomm", "factory", "prog_spinor_firehose_qca4020_lite_m4_threadx.mbn"),
-                AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\qualcomm\xiaomi\jasmine_prog_emmc_firehose_Sdm660_ddr.elf")
-            };
-
-            foreach (var fb in fallbacks)
-            {
-                if (File.Exists(fb)) return fb;
-            }
-
-            return Path.Combine(qcLoadersRoot, "xiaomi", "jasmine_prog_emmc_firehose_Sdm660_ddr.elf");
+            AppendAutoHubLog($"[LOADER] NOT FOUND - {resolveReason} Flash aborted. No fake success.");
+            return string.Empty;
         }
 
         public bool IsUnisocPortOrDevice(string portDesc, string targetPort, string brand, string model)
@@ -1663,28 +1628,36 @@ namespace BSLabTool.UI
 
         public string ResolveUnisocLoaderPath(string brand, string model, int fdlIndex)
         {
-            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            string spdRoot = Path.Combine(baseDir, "resources", "loaders", "spd");
-            if (!Directory.Exists(spdRoot))
+            string mUpper = (model ?? "").ToUpperInvariant();
+
+            // Platform keyword only. The real file name must contain it.
+            string platform = "";
+            if (mUpper.Contains("SC9863")) platform = "sc9863a";
+            else if (mUpper.Contains("T606") || mUpper.Contains("T612") || mUpper.Contains("T616") ||
+                     mUpper.Contains("T610") || mUpper.Contains("SMART 7") || mUpper.Contains("A03 CORE") || mUpper.Contains("A60"))
+                platform = "tiger";
+
+            var tokens = new List<string>();
+            if (!string.IsNullOrEmpty(platform)) tokens.Add($"fdl{fdlIndex}_{platform}");
+            tokens.Add($"fdl{fdlIndex}");
+
+            AppendAutoHubLog($"[LOADER] Requested: chipset=Unisoc fdl={fdlIndex} platform={(string.IsNullOrEmpty(platform) ? "unknown" : platform)} model={model}");
+
+            if (LoaderResolver.TryResolve("spd", tokens, out string spdPath, out string spdReason))
             {
-                spdRoot = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\spd");
+                AppendAutoHubLog($"[LOADER] Resolved: {spdPath} ({LoaderResolver.Describe(spdPath)})");
+                return spdPath;
             }
 
-            string mUpper = (model ?? "").ToUpperInvariant();
-            bool isSc9863 = mUpper.Contains("SC9863") || mUpper.Contains("SMART 7") || mUpper.Contains("A03 CORE") || mUpper.Contains("A60");
+            string uniCand = Path.Combine(LoaderResolver.BaseLoadersRoot, "unisoc", "universal", $"FDL{fdlIndex}");
+            if (File.Exists(uniCand))
+            {
+                AppendAutoHubLog($"[LOADER] Resolved universal: {uniCand} ({LoaderResolver.Describe(uniCand)})");
+                return uniCand;
+            }
 
-            string fileName = fdlIndex == 1
-                ? (isSc9863 ? "fdl1_sc9863a.bin" : "fdl1_tiger.bin")
-                : (isSc9863 ? "fdl2_sc9863a.bin" : "fdl2_tiger.bin");
-
-            string candidate = Path.Combine(spdRoot, fileName);
-            if (File.Exists(candidate)) return candidate;
-
-            string universalRoot = Path.Combine(baseDir, "resources", "loaders", "unisoc", "universal");
-            string uniCand = Path.Combine(universalRoot, $"FDL{fdlIndex}");
-            if (File.Exists(uniCand)) return uniCand;
-
-            return candidate;
+            AppendAutoHubLog($"[LOADER] NOT FOUND - {spdReason} Unisoc flash aborted. No fake success.");
+            return string.Empty;
         }
 
         public async Task<bool> ExecuteUnisocCliActionAsync(string port, string action, string pacPath = "", string partitionName = "persist", Action<string>? logCallback = null)
@@ -1700,7 +1673,7 @@ namespace BSLabTool.UI
                 if (File.Exists(cand)) { pythonExe = cand; break; }
             }
 
-            string scriptPath = AppPaths.Resolve(@"C:\BSLab_Tool\engines\unisoc\cli_flasher.py");
+            string scriptPath = Path.Combine(AppPaths.BaseDirectory, @"engines\unisoc\cli_flasher.py");
             if (!File.Exists(scriptPath))
             {
                 logCallback?.Invoke($"[-] Unisoc Engine script not found: {scriptPath}");
@@ -1728,7 +1701,7 @@ namespace BSLabTool.UI
                     {
                         FileName = pythonExe,
                         Arguments = args,
-                        WorkingDirectory = AppPaths.Resolve(@"C:\BSLab_Tool"),
+                        WorkingDirectory = AppPaths.BaseDirectory,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,

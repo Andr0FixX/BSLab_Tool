@@ -71,8 +71,7 @@ namespace BSLabTool.UI.Views
 
                     if (CmbDiagComPort.Items.Count == 0)
                     {
-                        CmbDiagComPort.Items.Add(new ComboBoxItem { Content = "COM3: Qualcomm Diag (Simulated)", IsSelected = true });
-                        CmbDiagComPort.Items.Add(new ComboBoxItem { Content = "COM4: MediaTek Meta VCOM (Simulated)" });
+                        AppendLog("[!] No serial ports detected. Connect a device and refresh.");
                     }
                     else if (CmbDiagComPort.SelectedIndex == -1)
                     {
@@ -89,7 +88,7 @@ namespace BSLabTool.UI.Views
         private void OnScanPortsClicked(object sender, RoutedEventArgs e)
         {
             ScanComPorts();
-            AppendLog("[+] Serial COM ports refreshed successfully.");
+            AppendLog($"[+] Serial COM ports refreshed: {CmbDiagComPort.Items.Count} port(s) found.");
         }
 
         private void OnOpenDevMgrClicked(object sender, RoutedEventArgs e)

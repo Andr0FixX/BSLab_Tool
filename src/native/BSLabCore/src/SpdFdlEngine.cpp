@@ -328,9 +328,22 @@ bool SpdFdlEngine::ReadDevicePartitionTable(std::vector<SpdPartitionEntry>& outP
         Log(4, "Loader does not support READ_PARTITION (0xFE).");
         return false;
     }
-    if (respType != SpdBslProtocol::REP_READ_PARTITION) {
-        Log(4, "Unexpected reply 0x" + Hex16(respType) + " to READ_PARTITION.");
+    // Some FDL2 builds answer READ_PARTITION with a plain ACK (0x80) that still
+    // carries the 76-byte records, so accept that form too.
+    const bool ackWithRecords = respType == SpdBslProtocol::REP_ACK &&
+                                !respPayload.empty() &&
+                                respPayload.size() % PARTITION_RECORD_SIZE == 0;
+
+    if (respType != SpdBslProtocol::REP_READ_PARTITION && !ackWithRecords) {
+        Log(4, "Unexpected reply 0x" + Hex16(respType) + " to READ_PARTITION (" +
+               std::to_string(respPayload.size()) + " byte payload).");
         return false;
+    }
+
+    if (ackWithRecords) {
+        Log(3, "Loader answered READ_PARTITION with ACK 0x80 plus " +
+               std::to_string(respPayload.size() / PARTITION_RECORD_SIZE) +
+               " partition record(s); parsed as a table reply.");
     }
 
     const size_t recordCount = respPayload.size() / PARTITION_RECORD_SIZE;

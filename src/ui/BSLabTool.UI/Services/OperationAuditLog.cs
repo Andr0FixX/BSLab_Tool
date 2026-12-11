@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -37,7 +37,7 @@ namespace BSLabTool.UI.Services
         public FileOperationAuditLog(string? directory = null)
         {
             _directory = string.IsNullOrWhiteSpace(directory)
-                ? AppPaths.Resolve(@"C:\BSLab_Tool\logs\ops")
+                ? Path.Combine(AppPaths.BaseDirectory, @"logs\ops")
                 : directory!;
         }
 

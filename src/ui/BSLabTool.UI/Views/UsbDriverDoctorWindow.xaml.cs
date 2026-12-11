@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -120,8 +120,8 @@ namespace BSLabTool.UI.Views
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             string cand1 = Path.Combine(baseDir, "drivers");
             string cand2 = Path.Combine(baseDir, "resources", "drivers");
-            string cand3 = AppPaths.Resolve(@"C:\BSLab_Tool\dist_release_v2.5\drivers");
-            string cand4 = AppPaths.Resolve(@"C:\BSLab_Tool\resources\drivers");
+            string cand3 = Path.Combine(AppPaths.BaseDirectory, @"dist_release_v2.5\drivers");
+            string cand4 = Path.Combine(AppPaths.BaseDirectory, @"resources\drivers");
 
             if (Directory.Exists(cand1)) return cand1;
             if (Directory.Exists(cand2)) return cand2;

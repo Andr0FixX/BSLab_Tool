@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -41,7 +41,7 @@ namespace BSLabTool.UI.Auth
                 string path = Path.Combine(baseDir, "resources", "auth", "supabase_config.json");
                 if (!File.Exists(path))
                 {
-                    path = AppPaths.Resolve(@"C:\BSLab_Tool\resources\auth\supabase_config.json");
+                    path = Path.Combine(AppPaths.BaseDirectory, @"resources\auth\supabase_config.json");
                 }
 
                 if (File.Exists(path))

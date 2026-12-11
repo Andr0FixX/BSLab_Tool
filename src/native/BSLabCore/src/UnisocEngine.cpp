@@ -236,8 +236,17 @@ bool UnisocEngine::Connect(
     Log(0, "Sending BSL Sync Frames (0x7E) to trap Unisoc Bootloader...");
     if (progressCb) progressCb(10, 0, "BROM", "Trapping 0x7E Sync Frames...");
 
-    if (!SpdBslProtocol::SyncDevice(m_serial, 35)) {
-        Log(4, "BSL 0x7E Sync Mismatch/Timeout. Reconnect phone with Vol- held.");
+    size_t syncBytes = 0;
+    if (!SpdBslProtocol::SyncDevice(m_serial, 30, &syncBytes)) {
+        if (syncBytes == 0) {
+            // Nothing at all came back: this port is not talking the BSL protocol.
+            Log(4, "BSL sync failed: the port sent ZERO bytes in about 7s. This is normally the "
+                   "SPRD Diag port of a running Android, or a charge-only cable - not BootROM.");
+            Log(4, "Power the phone off, hold Volume Down, then plug the USB cable in again.");
+        } else {
+            Log(4, "BSL 0x7E sync failed: " + std::to_string(syncBytes) +
+                   " byte(s) came back, but none carried a 0x7E frame delimiter.");
+        }
         m_serial.Close();
         return false;
     }
@@ -311,6 +320,12 @@ bool UnisocEngine::Connect(
         }
 
         Log(2, "FDL1 & FDL2 Bootloader Active: Storage & Partition Engine Ready!");
+    } else if (!m_standaloneFdl1Path.empty() || !m_standaloneFdl2Path.empty()) {
+        // No PAC: use the standalone loader files the caller registered.
+        if (!LoadStandaloneFdl(progressCb)) {
+            m_serial.Close();
+            return false;
+        }
     }
 
     if (progressCb) progressCb(100, 100, "CONNECT", "Connected & FDL Active [OK]");
@@ -499,6 +514,88 @@ bool UnisocEngine::FactoryReset(
         Log(4, "[!] Factory Reset Failed: no erase command was acknowledged.");
         return false;
     }
+}
+
+bool UnisocEngine::SetStandaloneFdlPaths(
+    const std::string& fdl1Path,
+    const std::string& fdl2Path
+) {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_standaloneFdl1Path = Trim(fdl1Path);
+    m_standaloneFdl2Path = Trim(fdl2Path);
+
+    if (!m_standaloneFdl1Path.empty()) {
+        Log(0, "Standalone FDL1 registered: " + m_standaloneFdl1Path);
+    }
+    if (!m_standaloneFdl2Path.empty()) {
+        Log(0, "Standalone FDL2 registered: " + m_standaloneFdl2Path);
+    }
+    return true;
+}
+
+bool UnisocEngine::LoadStandaloneFdl(ProgressCallback progressCb) {
+    auto readWholeFile = [](const std::string& path, std::vector<uint8_t>& outData, std::string& outError) {
+        outData.clear();
+        outError.clear();
+        std::ifstream in(path, std::ios::binary | std::ios::ate);
+        if (!in) {
+            outError = "cannot open file";
+            return false;
+        }
+        const std::streamoff size = in.tellg();
+        if (size <= 0) {
+            outError = "file is empty";
+            return false;
+        }
+        in.seekg(0, std::ios::beg);
+        outData.resize(static_cast<size_t>(size));
+        in.read(reinterpret_cast<char*>(outData.data()), static_cast<std::streamsize>(size));
+        if (static_cast<std::streamoff>(in.gcount()) != size) {
+            outError = "short read";
+            return false;
+        }
+        return true;
+    };
+
+    if (!m_standaloneFdl1Path.empty()) {
+        std::vector<uint8_t> fdl1Data;
+        std::string err;
+        if (!readWholeFile(m_standaloneFdl1Path, fdl1Data, err)) {
+            Log(4, "Standalone FDL1 not loaded (" + err + "): " + m_standaloneFdl1Path);
+            return false;
+        }
+        Log(0, "Streaming standalone FDL1 to RAM: " + m_standaloneFdl1Path);
+        if (progressCb) progressCb(30, 0, "FDL1", "Streaming FDL1 to RAM...");
+
+        auto fdl = CreateFdl(); // BROM session: CRC16 trailer
+        if (!fdl->LoadFdl(fdl1Data.data(), fdl1Data.size(), SpdFdlEngine::FDL1_ADDR_TIGER, "FDL1")) {
+            Log(4, "Standalone FDL1 execution failed.");
+            return false;
+        }
+        // FDL1 is now executing: every later command needs the checksum trailer.
+        m_fdlActive.store(true);
+    }
+
+    if (!m_standaloneFdl2Path.empty()) {
+        std::vector<uint8_t> fdl2Data;
+        std::string err;
+        if (!readWholeFile(m_standaloneFdl2Path, fdl2Data, err)) {
+            Log(4, "Standalone FDL2 not loaded (" + err + "): " + m_standaloneFdl2Path);
+            return false;
+        }
+        Log(0, "Streaming standalone FDL2 to RAM: " + m_standaloneFdl2Path);
+        if (progressCb) progressCb(60, 0, "FDL2", "Streaming FDL2 to RAM...");
+
+        auto fdl = CreateFdl(); // FDL1 session: checksum trailer
+        if (!fdl->LoadFdl(fdl2Data.data(), fdl2Data.size(), SpdFdlEngine::FDL2_ADDR_TIGER, "FDL2")) {
+            Log(4, "Standalone FDL2 execution failed.");
+            return false;
+        }
+        m_fdlActive.store(true);
+    }
+
+    Log(2, "Standalone FDL1 & FDL2 Bootloader Active: Storage & Partition Engine Ready!");
+    return true;
 }
 
 bool UnisocEngine::EnsureSession(

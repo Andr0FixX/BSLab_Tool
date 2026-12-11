@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -583,10 +583,7 @@ namespace BSLabTool.UI.Views
             string local = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "platform-tools", "adb.exe");
             if (File.Exists(local)) return local;
 
-            const string workspaceAdb = @"C:\BSLab_Tool\resources\platform-tools\adb.exe";
-            if (File.Exists(workspaceAdb)) return workspaceAdb;
-
-            string legacy = AppPaths.Resolve(@"C:\BSLab_Tool\resources\platform-tools\adb.exe");
+            string legacy = Path.Combine(AppPaths.BaseDirectory, @"resources\platform-tools\adb.exe");
             if (File.Exists(legacy)) return legacy;
 
             return "adb.exe";

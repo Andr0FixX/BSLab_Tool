@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -43,7 +43,7 @@ namespace BSLabTool.UI.Views
                 string jsonPath = System.IO.Path.Combine(baseDir, "resources", "database", "testpoints_database.json");
                 if (!File.Exists(jsonPath))
                 {
-                    jsonPath = AppPaths.Resolve(@"C:\BSLab_Tool\resources\database\testpoints_database.json");
+                    jsonPath = System.IO.Path.Combine(AppPaths.BaseDirectory, @"resources\database\testpoints_database.json");
                 }
 
                 if (File.Exists(jsonPath))

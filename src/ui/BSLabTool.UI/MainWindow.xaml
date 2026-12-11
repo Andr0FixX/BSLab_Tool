@@ -1170,7 +1170,7 @@
                             <DockPanel>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="🗄️ SAVED FIRMWARE ARCHIVES &amp; SECURITY DUMPS" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                                    <TextBlock x:Name="TxtBackupVaultDetails" Text=" (C:\BSLab_Tool\backups)" FontSize="8.5" Foreground="#64748B" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    <TextBlock x:Name="TxtBackupVaultDetails" Text=" (backups folder)" FontSize="8.5" Foreground="#64748B" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button Content="⚡ Load Into Flasher" Height="22" Padding="8,0" Background="#059669" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Margin="0,0,4,0" Click="OnLoadBackupIntoFlasherClicked"/>
@@ -4402,7 +4402,7 @@
                                 <Border Background="#161A26" CornerRadius="4" Padding="8,6" BorderBrush="#253248" BorderThickness="1">
                                     <StackPanel>
                                         <TextBlock Text="STORAGE &amp; MEDIA GEOMETRY:" FontSize="8.5" FontWeight="ExtraBold" Foreground="#38BDF8" Margin="0,0,0,4"/>
-                                        <TextBlock Text="Active Directory: C:\BSLab_Tool\backups\" FontSize="8.5" FontWeight="SemiBold" FontFamily="Consolas" Foreground="#CBD5E1"/>
+                                        <TextBlock Text="Active Directory: backups\" FontSize="8.5" FontWeight="SemiBold" FontFamily="Consolas" Foreground="#CBD5E1"/>
                                         <TextBlock x:Name="TxtBackupDiskSpace" Text="Disk Space Available: 142.6 GB Free on Drive C:\" FontSize="8" FontFamily="Consolas" Foreground="#34D399" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </Border>
@@ -4547,21 +4547,21 @@
                                         <TextBlock Text="ADB/Fastboot:" Width="78" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center"/>
                                         <Button DockPanel.Dock="Right" Content="⚡ Test" ToolTip="Test ADB &amp; Fastboot" Width="44" Height="21" Margin="4,0,0,0" Background="#0284C7" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Click="OnSettingsTestAdbClicked"/>
                                         <Button DockPanel.Dock="Right" Content="📁" ToolTip="Browse Folder" Width="26" Height="21" Margin="4,0,0,0" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" Click="OnSettingsBrowsePlatformToolsClicked"/>
-                                        <TextBox x:Name="TxtSettingsPlatformToolsPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="C:\BSLab_Tool\tools\platform-tools" IsReadOnly="True"/>
+                                        <TextBox x:Name="TxtSettingsPlatformToolsPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="tools\platform-tools" IsReadOnly="True"/>
                                     </DockPanel>
 
                                     <!-- Loaders & DA Path -->
                                     <DockPanel Margin="0,0,0,4">
                                         <TextBlock Text="Loaders / DA:" Width="78" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center"/>
                                         <Button DockPanel.Dock="Right" Content="📁" ToolTip="Browse Folder" Width="26" Height="21" Margin="4,0,0,0" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" Click="OnSettingsBrowseLoadersClicked"/>
-                                        <TextBox x:Name="TxtSettingsLoadersPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="C:\BSLab_Tool\resources\loaders" IsReadOnly="True"/>
+                                        <TextBox x:Name="TxtSettingsLoadersPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="resources\loaders" IsReadOnly="True"/>
                                     </DockPanel>
 
                                     <!-- PIT Database Path -->
                                     <DockPanel Margin="0,0,0,4">
                                         <TextBlock Text="Samsung PIT:" Width="78" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center"/>
                                         <Button DockPanel.Dock="Right" Content="📁" ToolTip="Browse Folder" Width="26" Height="21" Margin="4,0,0,0" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" Click="OnSettingsBrowsePitClicked"/>
-                                        <TextBox x:Name="TxtSettingsPitPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="C:\BSLab_Tool\resources\pit_database" IsReadOnly="True"/>
+                                        <TextBox x:Name="TxtSettingsPitPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="resources\pit_database" IsReadOnly="True"/>
                                     </DockPanel>
 
                                     <!-- Local Backups Path -->
@@ -4569,7 +4569,7 @@
                                         <TextBlock Text="Backups Dir:" Width="78" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center"/>
                                         <Button DockPanel.Dock="Right" Content="📂 Open" ToolTip="Open Backups Folder in Explorer" Width="48" Height="21" Margin="4,0,0,0" Background="#1E293B" Foreground="#34D399" FontSize="8" FontWeight="Bold" BorderThickness="0" Click="OnSettingsOpenBackupsFolderClicked"/>
                                         <Button DockPanel.Dock="Right" Content="📁" ToolTip="Browse Folder" Width="26" Height="21" Margin="4,0,0,0" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" Click="OnSettingsBrowseBackupsClicked"/>
-                                        <TextBox x:Name="TxtSettingsBackupsPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="C:\BSLab_Tool\backups" IsReadOnly="True"/>
+                                        <TextBox x:Name="TxtSettingsBackupsPath" Height="21" Background="#0B0F19" Foreground="#38BDF8" BorderBrush="#334155" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" Text="backups" IsReadOnly="True"/>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
@@ -4840,7 +4840,7 @@
                         <DockPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                             <TextBlock Text="Dump File:" FontSize="9.5" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <Button Content="📁 Browse..." DockPanel.Dock="Right" Height="26" Width="70" Background="#24333E" Foreground="#FFA726" BorderBrush="#37474F" FontSize="9" FontWeight="Bold" Margin="4,0,0,0" Click="OnUatBrowseDumpFileClicked"/>
-                            <TextBox x:Name="TxtUatDumpFilePath" Text="C:\BSLab_Tool\backups\dumps\storage_physical_dump.bin" Background="#141D24" Foreground="#ECEFF1" BorderBrush="#37474F" Height="26" VerticalContentAlignment="Center" Padding="6,0" FontSize="9.5"/>
+                            <TextBox x:Name="TxtUatDumpFilePath" Text="" ToolTip="Leave empty to write into backups\dumps next to the tool" Background="#141D24" Foreground="#ECEFF1" BorderBrush="#37474F" Height="26" VerticalContentAlignment="Center" Padding="6,0" FontSize="9.5"/>
                         </DockPanel>
 
                         <!-- Action Buttons: READ DUMP, DUMP SELECTED, WRITE DUMP -->

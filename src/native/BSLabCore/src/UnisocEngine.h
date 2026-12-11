@@ -65,7 +65,18 @@ public:
     static std::vector<UnisocPortInfo> ScanPorts();
 
     /**
-     * Connects to device, traps BSL 0x7E sync, and loads FDL1/FDL2 from PAC if provided.
+     * Registers standalone FDL1 / FDL2 loader binaries.
+     * The next Connect() with an empty PAC path loads these files instead of
+     * extracting the loaders from an archive. Full PAC flashing still needs a PAC.
+     */
+    bool SetStandaloneFdlPaths(
+        const std::string& fdl1Path,
+        const std::string& fdl2Path
+    );
+
+    /**
+     * Connects to device, traps BSL 0x7E sync, and loads FDL1/FDL2 from a PAC,
+     * or from the standalone FDL paths registered with SetStandaloneFdlPaths().
      */
     bool Connect(
         const std::string& portName,
@@ -192,7 +203,12 @@ private:
     );
 
     std::atomic<bool> m_abortRequested{false};
+    // Streams the registered standalone FDL1/FDL2 files into RAM on the live port.
+    bool LoadStandaloneFdl(ProgressCallback progressCb);
+
     std::atomic<bool> m_fdlActive{false};
+    std::string m_standaloneFdl1Path;
+    std::string m_standaloneFdl2Path;
     std::mutex m_mutex;
     WinSerialPort m_serial;
     LogCallback m_logger;

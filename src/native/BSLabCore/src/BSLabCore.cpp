@@ -1045,6 +1045,25 @@ BSLAB_API bool BSLab_Unisoc_Connect(
     return g_unisoc_engine->Connect(port_name, pac_path ? pac_path : "", progress_cb);
 }
 
+BSLAB_API bool BSLab_Unisoc_SetFdlPaths(
+    const char* fdl1_path,
+    const char* fdl2_path
+) {
+    const bool hasFdl1 = fdl1_path && *fdl1_path;
+    const bool hasFdl2 = fdl2_path && *fdl2_path;
+    if (!hasFdl1 && !hasFdl2) {
+        if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "Unisoc FDL paths rejected: FDL1 and FDL2 are both empty.");
+        return false;
+    }
+    if (!g_unisoc_engine) {
+        g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
+            if (log_cb) log_cb(lvl, msg.c_str());
+        });
+    }
+    return g_unisoc_engine->SetStandaloneFdlPaths(
+        hasFdl1 ? fdl1_path : "", hasFdl2 ? fdl2_path : "");
+}
+
 BSLAB_API bool BSLab_Unisoc_FlashFirmware(
     const char* port_name,
     const char* pac_path,

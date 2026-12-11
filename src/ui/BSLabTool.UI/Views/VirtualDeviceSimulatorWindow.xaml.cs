@@ -25,6 +25,7 @@ namespace BSLabTool.UI.Views
         public VirtualDeviceSimulatorWindow()
         {
             InitializeComponent();
+            Title = "🧪 VIRTUAL DEVICE SIMULATOR — NOT REAL HARDWARE";
             LogBus("================================================================================");
             LogBus("[BSLab Virtual-Bus] Virtual USB Bus Controller initialized successfully.");
             LogBus("[BSLab Virtual-Bus] Emulated Chipset Driver: Qualcomm Snapdragon 8 Gen 3 (SM8650)");
@@ -249,7 +250,9 @@ namespace BSLabTool.UI.Views
 
         private void LogBus(string message)
         {
-            var line = $"[{DateTime.Now:HH:mm:ss.fff}] {message}";
+            // Every bus line is marked [SIM] once, so a screenshot can never pass for real hardware.
+            string body = message.StartsWith("[SIM]", StringComparison.Ordinal) ? message : $"[SIM] {message}";
+            var line = $"[{DateTime.Now:HH:mm:ss.fff}] {body}";
             TxtBusLog.AppendText(line + Environment.NewLine);
             TxtBusLog.ScrollToEnd();
         }

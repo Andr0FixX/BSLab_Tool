@@ -447,12 +447,23 @@ BSLAB_API bool BSLab_Unisoc_ParsePac(
 );
 
 /**
- * Connects to Unisoc BROM (0x7E sync) and optionally loads FDL1/FDL2 from PAC.
+ * Connects to Unisoc BROM (0x7E sync) and loads FDL1/FDL2 from a PAC, or from
+ * the standalone paths given to BSLab_Unisoc_SetFdlPaths when pac_path is empty.
  */
 BSLAB_API bool BSLab_Unisoc_Connect(
     const char* port_name,
     const char* pac_path,
     BSLab_ProgressCallback progress_cb
+);
+
+/**
+ * Registers standalone FDL1 / FDL2 loader binaries (empty string = not used).
+ * Connects with an empty pac_path then load these files instead of a PAC.
+ * Full PAC flashing still requires a PAC archive.
+ */
+BSLAB_API bool BSLab_Unisoc_SetFdlPaths(
+    const char* fdl1_path,
+    const char* fdl2_path
 );
 
 /**

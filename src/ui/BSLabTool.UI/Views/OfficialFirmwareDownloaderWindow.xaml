@@ -305,7 +305,7 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Text="OFFICIAL ROM DOWNLOAD ENGINE &amp; UNPACKER STREAM" FontSize="10" FontWeight="Bold" Foreground="#00F0FF" FontFamily="JetBrains Mono, Consolas"/>
-                        <TextBlock Text="STORAGE PATH: C:\BSLab_Tool\FirmwareVault\" FontSize="10" Foreground="#64748B" FontFamily="JetBrains Mono, Consolas" Grid.Column="1"/>
+                        <TextBlock Text="STORAGE PATH: FirmwareVault\" FontSize="10" Foreground="#64748B" FontFamily="JetBrains Mono, Consolas" Grid.Column="1"/>
                     </Grid>
 
                     <TextBox x:Name="TxtRomLog" Grid.Row="1" Background="#030712" Foreground="#38BDF8" BorderBrush="#1E293B"

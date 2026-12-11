@@ -31,13 +31,13 @@ namespace BSLabTool.UI
         {
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             string v6Path = Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V6.bin");
-            if (!File.Exists(v6Path)) v6Path = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MTK_DA_V6.bin");
+            if (!File.Exists(v6Path)) v6Path = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\MTK_DA_V6.bin");
 
             string v5Path = Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V5.bin");
-            if (!File.Exists(v5Path)) v5Path = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MTK_DA_V5.bin");
+            if (!File.Exists(v5Path)) v5Path = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\MTK_DA_V5.bin");
 
             string brandDaDir = Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da");
-            if (!Directory.Exists(brandDaDir)) brandDaDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\brand_da");
+            if (!Directory.Exists(brandDaDir)) brandDaDir = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\brand_da");
 
             string bUpper = (brand ?? "").ToUpperInvariant();
             string mUpper = (model ?? "").ToUpperInvariant();
@@ -67,7 +67,7 @@ namespace BSLabTool.UI
             if ((bUpper.Contains("OPPO") || bUpper.Contains("REALME")) && (mUpper.Contains("6768") || mUpper.Contains("G85") || mUpper.Contains("G88")))
             {
                 string oppoMt6768Da = Path.Combine(baseDir, "resources", "loaders", "mtk", "oppo_realme.mt6768_android15(01.08.2025).bin");
-                if (!File.Exists(oppoMt6768Da)) oppoMt6768Da = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\oppo_realme.mt6768_android15(01.08.2025).bin");
+                if (!File.Exists(oppoMt6768Da)) oppoMt6768Da = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\oppo_realme.mt6768_android15(01.08.2025).bin");
                 if (File.Exists(oppoMt6768Da))
                 {
                     ApplyProtocolSelection(true);
@@ -79,7 +79,7 @@ namespace BSLabTool.UI
                 (mUpper.Contains("13C") || mUpper.Contains("14C") || mUpper.Contains("15C") || mUpper.Contains("6768")))
             {
                 string redmiDa = Path.Combine(baseDir, "resources", "loaders", "mtk", "Redmi_14c.13.13c.15c_android15.da(01.08.2025_.bin");
-                if (!File.Exists(redmiDa)) redmiDa = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\Redmi_14c.13.13c.15c_android15.da(01.08.2025_.bin");
+                if (!File.Exists(redmiDa)) redmiDa = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\Redmi_14c.13.13c.15c_android15.da(01.08.2025_.bin");
                 if (File.Exists(redmiDa))
                 {
                     ApplyProtocolSelection(true);
@@ -160,7 +160,7 @@ namespace BSLabTool.UI
                 string preloaderDir = Path.Combine(baseDir, "resources", "loaders", "mtk", "preloader");
                 if (!Directory.Exists(preloaderDir))
                 {
-                    preloaderDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\preloader");
+                    preloaderDir = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\preloader");
                 }
 
                 if (!Directory.Exists(preloaderDir)) return "";

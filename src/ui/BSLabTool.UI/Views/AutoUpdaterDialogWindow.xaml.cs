@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -189,7 +189,7 @@ namespace BSLabTool.UI.Views
 
                 // Only use local cache if it matches the exact target release filename
                 string localCand1 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "installer_output", assetName);
-                string localCand2 = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\installer_output"), assetName);
+                string localCand2 = Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"installer_output"), assetName);
                 string localCand3 = Path.Combine(BSLabTool.UI.Services.AppPaths.BaseDirectory, "updates", assetName);
 
                 string foundLocal = "";

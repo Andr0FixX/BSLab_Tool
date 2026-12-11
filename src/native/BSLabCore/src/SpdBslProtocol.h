@@ -123,8 +123,13 @@ public:
 
     /**
      * Streams 0x7E sync frames to trap Unisoc BROM bootloader.
+     *
+     * Each attempt sends a short burst of 0x7E (5 ms apart) and then listens for a
+     * reply for up to 200 ms. outBytesReceived (optional) reports how many bytes the
+     * port produced over all attempts, so the caller can tell "device is silent"
+     * (wrong mode / charge-only cable) from "device speaks, but no 0x7E edge".
      */
-    static bool SyncDevice(WinSerialPort& port, int attempts = 40);
+    static bool SyncDevice(WinSerialPort& port, int attempts = 30, size_t* outBytesReceived = nullptr);
 };
 
 } // namespace BSLab

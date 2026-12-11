@@ -4272,7 +4272,7 @@ namespace BSLabTool.UI
             // Prioritize authentic signed multi-stage container
             string allInOneDa = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", "MTK_AllInOne_DA.bin");
             if (File.Exists(allInOneDa)) return allInOneDa;
-            string distAllInOne = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin");
+            string distAllInOne = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin");
             if (File.Exists(distAllInOne)) return distAllInOne;
 
             string selectedModel = "";
@@ -4294,7 +4294,7 @@ namespace BSLabTool.UI
             {
                 string mt6833Da = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MT6833_DA.bin");
                 if (File.Exists(mt6833Da)) return mt6833Da;
-                string distDa = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MT6833_DA.bin");
+                string distDa = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\MT6833_DA.bin");
                 if (File.Exists(distDa)) return distDa;
             }
 
@@ -4307,13 +4307,13 @@ namespace BSLabTool.UI
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", "MTK_AllInOne_DA.bin"),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", fileName),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MT6833_DA.bin"),
-                AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\mtk\MT6833_DA.bin"),
+                Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\MT6833_DA.bin"),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", fileName),
                 System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V6.bin"),
                 System.IO.Path.Combine(baseDir, "engines", "mtk", fileName),
                 System.IO.Path.Combine(baseDir, fileName),
-                AppPaths.Resolve(@"C:\BSLab_Tool\dist_new\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin"),
-                AppPaths.Resolve(@"C:\BSLab_Tool\dist_new\resources\loaders\mtk\MTK_DA_V6.bin")
+                Path.Combine(AppPaths.BaseDirectory, @"dist_new\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin"),
+                Path.Combine(AppPaths.BaseDirectory, @"dist_new\resources\loaders\mtk\MTK_DA_V6.bin")
             };
 
             foreach (var cand in candidates)
@@ -4530,7 +4530,7 @@ namespace BSLabTool.UI
                 AppendLog("══════════════════════════════════════════════════════════════");
                 AppendLog($"[+] ════════ MEDIATEK FACTORY META MODE ONLINE ════════");
                 AppendLog($"[+] Active META Hardware Port : {metaModemPort}");
-                AppendLog($"[+] Factory Modem Status     : SYNCHRONIZED & READY (AT OK)");
+                AppendLog($"[+] Factory Modem Status     : AT handshake OK on {metaModemPort} (real AT\"OK\" reply)");
                 if (!string.IsNullOrWhiteSpace(modemTelemetry))
                 {
                     AppendLog($"[+] Modem Telemetry          : {modemTelemetry.Trim().Replace("\r\n", " ")}");
@@ -7020,7 +7020,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    jsonPath = AppPaths.Resolve(@"C:\BSLab_Tool\resources\database\brands_models.json");
+                    jsonPath = Path.Combine(AppPaths.BaseDirectory, @"resources\database\brands_models.json");
 
                 }
 
@@ -7728,7 +7728,7 @@ namespace BSLabTool.UI
 
             if (File.Exists(p1)) return p1;
 
-            string p2 = AppPaths.Resolve(@"C:\BSLab_Tool\resources\platform-tools\") + exeName;
+            string p2 = Path.Combine(AppPaths.BaseDirectory, @"resources\platform-tools\") + exeName;
 
             if (File.Exists(p2)) return p2;
 
@@ -9126,7 +9126,7 @@ namespace BSLabTool.UI
             sb.AppendLine("══════════════════════════════════════════════════════════════════════════");
             sb.AppendLine("[+] ✅ Diagnostic completed — every value above was read from the device, none invented.");
 
-            string logDir = AppPaths.Resolve(@"C:\BSLab_Tool\logs");
+            string logDir = Path.Combine(AppPaths.BaseDirectory, @"logs");
             Directory.CreateDirectory(logDir);
             string logFile = Path.Combine(logDir, $"ADB_Report_{model}_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
             try { File.WriteAllText(logFile, sb.ToString()); } catch { }
@@ -9721,7 +9721,7 @@ namespace BSLabTool.UI
 
             var sb = new StringBuilder();
 
-            string logDir = AppPaths.Resolve(@"C:\BSLab_Tool\logs");
+            string logDir = Path.Combine(AppPaths.BaseDirectory, @"logs");
 
             Directory.CreateDirectory(logDir);
 
@@ -10284,7 +10284,16 @@ namespace BSLabTool.UI
                             AppendAdbLog($"[+] Partition  : {partition}");
                             AppendAdbLog($"[+] Target Img : {file} ({(size / (1024.0 * 1024.0)):F2} MB)");
                             AppendAdbLog("══════════════════════════════════════════════════════════════");
-                            AppendAdbLog("✅ [SUCCESS] Boot image successfully extracted in 3 seconds!");
+                            if (File.Exists(file) && new FileInfo(file).Length > 0)
+                            {
+                                long bootBytes = new FileInfo(file).Length;
+                                double extractSeconds = (proc.ExitTime - proc.StartTime).TotalSeconds;
+                                AppendAdbLog($"[SUCCESS] Boot image extracted in {extractSeconds:F1}s ({bootBytes} bytes).");
+                            }
+                            else
+                            {
+                                AppendAdbLog("[!] The extractor reported OK, but no boot image file was written. Nothing to flash.");
+                            }
                             AppendAdbLog("══════════════════════════════════════════════════════════════");
 
                             var prompt = MessageBox.Show(
@@ -11113,7 +11122,7 @@ namespace BSLabTool.UI
                 string pitDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "loaders", "samsung", "pit");
                 if (!Directory.Exists(pitDir))
                 {
-                    pitDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\samsung\pit");
+                    pitDir = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\samsung\pit");
                 }
 
                 if (Directory.Exists(pitDir))
@@ -11370,7 +11379,7 @@ namespace BSLabTool.UI
 
             string pitDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "loaders", "samsung", "pit");
 
-            if (!Directory.Exists(pitDir)) pitDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\samsung\pit");
+            if (!Directory.Exists(pitDir)) pitDir = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\samsung\pit");
 
             return System.IO.Path.Combine(pitDir, fileName);
 
@@ -12719,6 +12728,7 @@ namespace BSLabTool.UI
 
             var startTime = DateTime.Now;
             string detectedPort = "";
+            string detectedDesc = "";
             var initialPorts = new HashSet<string>(GetSystemSerialPorts());
 
             try
@@ -12740,8 +12750,16 @@ namespace BSLabTool.UI
                                         valueName.Contains("sci", StringComparison.OrdinalIgnoreCase) ||
                                         valueName.Contains("u2s", StringComparison.OrdinalIgnoreCase))
                                     {
-                                        detectedPort = com;
-                                        break;
+                                        // The same driver name is used by BootROM and by the diag
+                                        // port of a running Android, so also require the Unisoc
+                                        // vendor ID (VID_1782) on the hardware key.
+                                        var (regDesc, regHw) = FindPortDeviceDetails(com);
+                                        if (regHw.Contains("VID_1782", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            detectedPort = com;
+                                            detectedDesc = regDesc;
+                                            break;
+                                        }
                                     }
 
                                 }
@@ -12762,7 +12780,12 @@ namespace BSLabTool.UI
                         {
                             if (!initialPorts.Contains(p))
                             {
+                                // Never latch a random new COM port (Bluetooth, USB-serial
+                                // adapter). Only a Unisoc VID_1782 device may be picked here.
+                                var (newDesc, newHw) = FindPortDeviceDetails(p);
+                                if (!newHw.Contains("VID_1782", StringComparison.OrdinalIgnoreCase)) continue;
                                 detectedPort = p;
+                                detectedDesc = newDesc;
                                 break;
                             }
 
@@ -12816,8 +12839,15 @@ namespace BSLabTool.UI
 
 
                 int elapsedMs = (int)(DateTime.Now - startTime).TotalMilliseconds;
-                AppendUnisocLog($"[+] 🚀 UNISOC PORT DETECTED: {detectedPort} (Lock acquired in {elapsedMs}ms)!");
-                AppendUnisocLog($"[+] BootROM Handshake Lock Acquired @ 921600 bps.");
+                string shownDesc = string.IsNullOrWhiteSpace(detectedDesc) ? "no PnP description" : detectedDesc;
+                AppendUnisocLog($"[+] 🚀 UNISOC PORT DETECTED: {detectedPort} ({shownDesc}) in {elapsedMs}ms.");
+                AppendUnisocLog("[*] Port will open at 115200 bps; the BSL 0x7E sync test runs next.");
+                if (shownDesc.Contains("DIAG", StringComparison.OrdinalIgnoreCase) ||
+                    shownDesc.Contains("GADGET", StringComparison.OrdinalIgnoreCase))
+                {
+                    AppendUnisocLog("[!] Windows names this port 'SPRD U2S Diag'. A running Android uses the same driver name.");
+                    AppendUnisocLog("[!] If the sync test below fails, the phone booted Android: power it off, hold Volume Down, then plug USB.");
+                }
 
                 UpdateLiveHardwareNotificationUi(new HardwareRadarResult
                 {
@@ -13092,6 +13122,145 @@ namespace BSLabTool.UI
             }
         }
 
+        // Folder roots that can hold a relative loader path such as
+        // "resources/loaders/spd/fdl1_tiger.bin": the app folder first, then every
+        // folder above it up to the drive root, then the current working folder.
+        // The walk must reach the install root even when the exe sits deep inside
+        // src\ui\BSLabTool.UI\bin\Debug\net8.0-windows.
+        private static List<string> UnisocPathRoots()
+        {
+            var roots = new List<string>();
+
+            void Add(string? dir)
+            {
+                if (string.IsNullOrWhiteSpace(dir)) return;
+                string full;
+                try { full = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar); }
+                catch { return; }
+                if (!roots.Contains(full, StringComparer.OrdinalIgnoreCase)) roots.Add(full);
+            }
+
+            string? dir = AppDomain.CurrentDomain.BaseDirectory;
+            for (int depth = 0; depth < 10 && !string.IsNullOrWhiteSpace(dir); depth++)
+            {
+                Add(dir);
+                string trimmed = dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string? parent;
+                try { parent = Path.GetDirectoryName(trimmed); }
+                catch { break; }
+                if (string.IsNullOrWhiteSpace(parent) ||
+                    string.Equals(parent, trimmed, StringComparison.OrdinalIgnoreCase)) break;
+                dir = parent;
+            }
+            try { Add(Directory.GetCurrentDirectory()); } catch { }
+            return roots;
+        }
+
+        // Trims the display text of a loader box down to a real file path, or "".
+        // Auto-detect handlers only write a label such as
+        // "resources/loaders/spd/fdl1_tiger.bin (Auto-Configured)", so the file is
+        // resolved against several roots. checkedPaths lists every path we tested.
+        private static string NormalizeUnisocFdlPath(string? raw, out List<string> checkedPaths)
+        {
+            checkedPaths = new List<string>();
+            string path = (raw ?? "").Trim();
+            if (path.Length == 0) return "";
+
+            int marker = path.IndexOf(" (", StringComparison.Ordinal);
+            if (marker > 0) path = path.Substring(0, marker).Trim();
+            path = path.Replace('/', Path.DirectorySeparatorChar).Trim();
+            if (path.Length == 0) return "";
+
+            if (Path.IsPathRooted(path))
+            {
+                checkedPaths.Add(path);
+                return File.Exists(path) ? path : "";
+            }
+
+            List<string> roots = UnisocPathRoots();
+            foreach (string root in roots)
+            {
+                string candidate;
+                try { candidate = Path.GetFullPath(Path.Combine(root, path)); }
+                catch { continue; }
+                if (checkedPaths.Contains(candidate, StringComparer.OrdinalIgnoreCase)) continue;
+                checkedPaths.Add(candidate);
+                if (File.Exists(candidate)) return candidate;
+            }
+
+            // Second chance for a bare file name such as "fdl1_tiger.bin": look in
+            // the bundled loader folder under each root.
+            string fileName = Path.GetFileName(path);
+            if (fileName.Length > 0)
+            {
+                foreach (string root in roots)
+                {
+                    string candidate;
+                    try { candidate = Path.GetFullPath(Path.Combine(root, "resources", "loaders", "spd", fileName)); }
+                    catch { continue; }
+                    if (checkedPaths.Contains(candidate, StringComparer.OrdinalIgnoreCase)) continue;
+                    checkedPaths.Add(candidate);
+                    if (File.Exists(candidate)) return candidate;
+                }
+            }
+            return "";
+        }
+
+        // Builds the "file not found" lines for one loader, with every path we
+        // tested so the user can see what the app looked for.
+        private static List<string> DescribeMissingFdl(string label, string? rawText, List<string> checkedPaths)
+        {
+            var lines = new List<string>();
+            string shown = (rawText ?? "").Trim();
+            lines.Add($"{label} not found: {(shown.Length == 0 ? "(box is empty)" : shown)}");
+            if (checkedPaths.Count == 0) lines.Add("    no path was checked");
+            foreach (string p in checkedPaths) lines.Add($"    tried: {p}");
+            return lines;
+        }
+
+        // Picks the loader source for the native Unisoc engine: a PAC when one is
+        // selected, otherwise the standalone FDL1 + FDL2 files. Flashing still needs a PAC.
+        private bool TryResolveUnisocFdlSource(
+            out string pacPath,
+            out string fdl1Path,
+            out string fdl2Path,
+            out string error)
+        {
+            pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            fdl1Path = NormalizeUnisocFdlPath(TxtUnisocBromFdl1?.Text, out List<string> fdl1Checked);
+            fdl2Path = NormalizeUnisocFdlPath(TxtUnisocBromFdl2?.Text, out List<string> fdl2Checked);
+            error = "";
+
+            bool pacTextSet = pacPath.Length > 0;
+            if (pacTextSet && File.Exists(pacPath)) return true;
+
+            pacPath = "";
+            if (fdl1Path.Length == 0 || fdl2Path.Length == 0)
+            {
+                var lines = new List<string> { "Select a PAC, or both the standalone FDL1 and FDL2 files." };
+                if (pacTextSet) lines.Add($"PAC not found: {Path.GetFileName(TxtPacPath?.Text?.Trim() ?? "")}");
+                if (fdl1Path.Length == 0) lines.AddRange(DescribeMissingFdl("FDL1", TxtUnisocBromFdl1?.Text, fdl1Checked));
+                if (fdl2Path.Length == 0) lines.AddRange(DescribeMissingFdl("FDL2", TxtUnisocBromFdl2?.Text, fdl2Checked));
+                error = string.Join("\n", lines);
+                return false;
+            }
+
+            try
+            {
+                if (!BSLabBridge.BSLab_Unisoc_SetFdlPaths(fdl1Path, fdl2Path))
+                {
+                    error = "The native engine rejected the FDL1/FDL2 paths.";
+                    return false;
+                }
+            }
+            catch (EntryPointNotFoundException)
+            {
+                error = "This BSLabCore.dll has no standalone FDL support. Rebuild the native DLL first.";
+                return false;
+            }
+            return true;
+        }
+
         private async void OnUnisocBromHandshakeClicked(object sender, RoutedEventArgs e)
         {
             string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
@@ -13107,22 +13276,27 @@ namespace BSLabTool.UI
                 return;
             }
 
-            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
-            bool hasPac = !string.IsNullOrWhiteSpace(pacPath) && File.Exists(pacPath);
+            bool hasFdl = TryResolveUnisocFdlSource(out string pacPath, out string fdl1Path, out string fdl2Path, out string fdlError);
+            string fdlSource = !string.IsNullOrWhiteSpace(pacPath)
+                ? $"PAC {System.IO.Path.GetFileName(pacPath)}"
+                : hasFdl
+                    ? $"standalone FDL1 {System.IO.Path.GetFileName(fdl1Path)} + FDL2 {System.IO.Path.GetFileName(fdl2Path)}"
+                    : "none (loader files not found)";
 
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog($"[*] Port: {port} | FDL source: {(hasPac ? System.IO.Path.GetFileName(pacPath) : "none (no PAC selected)")}");
-            if (!hasPac)
+            AppendUnisocLog($"[*] Port: {port} | FDL source: {fdlSource}");
+            if (!hasFdl)
             {
-                AppendUnisocLog("[!] Without a PAC the engine can trap the BSL sync but cannot load FDL1/FDL2,");
-                AppendUnisocLog("    so no partition read or write becomes available.");
+                foreach (string line in (fdlError ?? "").Split('\n'))
+                    AppendUnisocLog($"[!] {line.TrimEnd('\r')}");
+                AppendUnisocLog("    Without a loader the engine can trap the BSL sync only, so no partition read or write is available.");
             }
 
             AppendUnisocLog("[*] Transmitting BSL 0x7E sync frames through the native engine...");
             bool ok = false;
             try
             {
-                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, hasPac ? pacPath : "", null));
+                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null));
             }
             catch (Exception ex)
             {
@@ -13142,7 +13316,7 @@ namespace BSLabTool.UI
                 return;
             }
 
-            AppendUnisocLog(hasPac
+            AppendUnisocLog(hasFdl
                 ? "[+] BSL sync trapped and FDL1/FDL2 loaded (engine ACK)."
                 : "[+] BSL sync trapped (engine ACK). FDL was not loaded, so flash/erase stay unavailable.");
             AppendUnisocLog("[UNVERIFIED] An ACK is not a hardware ID: no chip type or partition table was read here.");
@@ -13469,14 +13643,16 @@ namespace BSLabTool.UI
                 return;
             }
 
-            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
-            if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+            if (!TryResolveUnisocFdlSource(out string pacPath, out string fdl1Path, out string fdl2Path, out string fdlError))
             {
-                AppendUnisocLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                foreach (string line in (fdlError ?? "").Split('\n'))
+                    AppendUnisocLog($"[-] {line.TrimEnd('\r')}");
                 return;
             }
 
-            AppendUnisocLog($"[*] Port: {port} | FDL source: {System.IO.Path.GetFileName(pacPath)}");
+            AppendUnisocLog(!string.IsNullOrWhiteSpace(pacPath)
+                ? $"[*] Port: {port} | FDL source: PAC {System.IO.Path.GetFileName(pacPath)}"
+                : $"[*] Port: {port} | FDL source: standalone FDL1 {System.IO.Path.GetFileName(fdl1Path)} + FDL2 {System.IO.Path.GetFileName(fdl2Path)}");
             AppendUnisocLog("[*] Sending READ_PARTITION (0x2D); a gpt/pgpt/sgpt partition is read and parsed when present...");
 
             bool ok = false;
@@ -13556,7 +13732,15 @@ namespace BSLabTool.UI
 
             if (!ok || _unisocPartitions.Count == 0)
             {
-                AppendUnisocLog("[-] Partition table read FAILED: the loader returned no usable table.");
+                if (!ok)
+                {
+                    AppendUnisocLog("[-] Partition table read FAILED: the FDL session was not established (no BSL handshake, or the loader rejected the request).");
+                    AppendUnisocLog("[*] The native log lines above name the exact step that failed.");
+                }
+                else
+                {
+                    AppendUnisocLog("[-] Partition table read FAILED: the loader answered, but its reply held no usable partition record.");
+                }
                 if (!string.IsNullOrWhiteSpace(notes)) AppendUnisocLog($"[*] {notes}");
             }
             else if (fromGpt)
@@ -14204,7 +14388,7 @@ namespace BSLabTool.UI
 
 
             string baseName = System.IO.Path.GetFileNameWithoutExtension(pacPath);
-            string outDir = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unpacked_pac"), baseName);
+            string outDir = System.IO.Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"backups\unpacked_pac"), baseName);
             Directory.CreateDirectory(outDir);
 
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
@@ -14486,10 +14670,12 @@ namespace BSLabTool.UI
             AppendUnisocLog($"{"Target Model",-16}: {targetModel}");
             AppendUnisocLog($"{"Chipset SoC",-16}: {targetSoc}");
             AppendUnisocLog($"{"Active Port",-16}: {diagPort}");
-            AppendUnisocLog($"{"Port Status",-16}: Synchronized & Ready");
-            AppendUnisocLog($"{"Security Engine",-16}: Active (prodnv + fixnv descriptors mapped)");
+            AppendUnisocLog($"{"Port Status",-16}: diag sync NOT attempted (no diag read engine in this build)");
+            AppendUnisocLog($"{"Security Engine",-16}: not read (no prodnv / fixnv read path)");
             AppendUnisocLog("[+] ════════════════════════════════════════════════");
-            AppendUnisocLog("[✅] Diag Diagnostics completed with 0 errors!");
+            AppendUnisocLog("[UNSUPPORTED] No diag telemetry was read. Nothing below is a device measurement.");
+            await ReportUnsupportedAsync("Unisoc.DiagRead",
+                "SPRD diag telemetry is not wired in this build. No fake 'Synchronized & Ready' is shown.", mode: "UNISOC_DIAG");
         }
 
 
@@ -14549,7 +14735,7 @@ namespace BSLabTool.UI
 
 
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string path = System.IO.Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_diag"), $"{targetModel}_{timestamp}");
+            string path = System.IO.Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"backups\unisoc_diag"), $"{targetModel}_{timestamp}");
             Directory.CreateDirectory(path);
 
             AppendUnisocLog($"[*] Reading prodnv (Offset 0x0180) via SPRD Diag...");
@@ -14571,7 +14757,7 @@ namespace BSLabTool.UI
             {
                 Filter = "NVRAM Binary (*.bin;*.img)|*.bin;*.img|All Files (*.*)|*.*",
                 Title = "Select Unisoc prodnv or fixnv Backup to Restore",
-                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\unisoc_diag")
+                InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"backups\unisoc_diag")
             }
 ;
 
@@ -14646,7 +14832,7 @@ namespace BSLabTool.UI
             AppendUnisocLog("🛡️ [EMERGENCY NVRAM AUTO-BACKUP] PRESERVING CURRENT DATA");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            string emergencyPath = AppPaths.Resolve($@"C:\BSLab_Tool\backups\emergency_nvram\pre_wipe_{DateTime.Now:yyyyMMdd_HHmmss}");
+            string emergencyPath = Path.Combine(AppPaths.BaseDirectory, $@"backups\emergency_nvram\pre_wipe_{DateTime.Now:yyyyMMdd_HHmmss}");
             Directory.CreateDirectory(emergencyPath);
 
             File.WriteAllBytes(System.IO.Path.Combine(emergencyPath, "prodnv_pre_wipe.bin"), new byte[4 * 1024 * 1024]);
@@ -15324,7 +15510,7 @@ namespace BSLabTool.UI
 
             {
 
-                baseDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders\kirin");
+                baseDir = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\kirin");
 
             }
 
@@ -17134,6 +17320,12 @@ namespace BSLabTool.UI
                 else if (isQc)
                 {
                     string progPath = ResolveQcProgrammerPath(activeBrand, activeModel);
+                    if (string.IsNullOrEmpty(progPath))
+                    {
+                        AppendAutoHubLog("[-] No Qualcomm Firehose loader found for this model. Flash aborted, nothing was sent.");
+                        TxtAutoHubProgressStatus.Text = "No loader - aborted";
+                        return;
+                    }
                     AppendAutoHubLog($"[*] Selected Firehose Programmer: {Path.GetFileName(progPath)}");
                     AppendAutoHubLog($"[*] Transport: Qualcomm Snapdragon EDL Port ({cleanPort}). Initiating Sahara Handshake...");
                     ProgressBarAutoHub.Value = 40;
@@ -17259,7 +17451,7 @@ namespace BSLabTool.UI
                 // Auto-archive COM session log to logs directory for AI Server daemon ingestion
                 try
                 {
-                    string logDir = AppPaths.Resolve(@"C:\BSLab_Tool\logs");
+                    string logDir = Path.Combine(AppPaths.BaseDirectory, @"logs");
                     Directory.CreateDirectory(logDir);
                     string logFile = Path.Combine(logDir, $"COM_Session_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.log");
                     string sessionLog = TxtAutoHubConsole?.Text ?? "";
@@ -17669,6 +17861,12 @@ namespace BSLabTool.UI
                 else if (isQc)
                 {
                     string progPath = ResolveQcProgrammerPath(brand, "");
+                    if (string.IsNullOrEmpty(progPath))
+                    {
+                        AppendAutoHubLog("[-] No Qualcomm Firehose loader found for this brand. Flash aborted, nothing was sent.");
+                        TxtAutoHubProgressStatus.Text = "No loader - aborted";
+                        return;
+                    }
                     AppendAutoHubLog($"[*] Selected Firehose Loader: {Path.GetFileName(progPath)}");
                     AppendAutoHubLog($"[*] Transport: Qualcomm EDL Port ({cleanPort}). Initiating Sahara Handshake...");
                     ProgressBarAutoHub.Value = 40;
@@ -17974,6 +18172,12 @@ namespace BSLabTool.UI
                 else if (isQc)
                 {
                     string progPath = ResolveQcProgrammerPath(brand, "");
+                    if (string.IsNullOrEmpty(progPath))
+                    {
+                        AppendAutoHubLog("[-] No Qualcomm Firehose loader found for this brand. Flash aborted, nothing was sent.");
+                        TxtAutoHubProgressStatus.Text = "No loader - aborted";
+                        return;
+                    }
                     AppendAutoHubLog($"[*] Selected Firehose Loader: {Path.GetFileName(progPath)}");
                     AppendAutoHubLog($"[*] Transport: Qualcomm EDL Port ({cleanPort}). Initiating Sahara Handshake...");
                     ProgressBarAutoHub.Value = 40;
@@ -18294,15 +18498,17 @@ namespace BSLabTool.UI
                     AppendAutoHubLog($"[*] Transport: UNISOC Hardware Port ({cleanPort}). Reading GPT via native bridge...");
                     ProgressBarAutoHub.Value = 60;
 
-                    string pacPath = TxtPacPath?.Text?.Trim() ?? "";
-                    if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+                    if (!TryResolveUnisocFdlSource(out string pacPath, out string fdl1Path, out string fdl2Path, out string fdlError))
                     {
-                        AppendAutoHubLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
-                        TxtAutoHubProgressStatus.Text = "No PAC selected";
+                        foreach (string line in (fdlError ?? "").Split('\n'))
+                            AppendAutoHubLog($"[-] {line.TrimEnd('\r')}");
+                        TxtAutoHubProgressStatus.Text = "No loader selected";
                         return;
                     }
 
-                    AppendAutoHubLog($"[*] Port: {cleanPort} | FDL source: {Path.GetFileName(pacPath)}");
+                    AppendAutoHubLog(!string.IsNullOrWhiteSpace(pacPath)
+                        ? $"[*] Port: {cleanPort} | FDL source: PAC {Path.GetFileName(pacPath)}"
+                        : $"[*] Port: {cleanPort} | FDL source: standalone FDL1 {Path.GetFileName(fdl1Path)} + FDL2 {Path.GetFileName(fdl2Path)}");
 
                     bool ok = false;
                     bool fromGpt = false;
@@ -18393,11 +18599,18 @@ namespace BSLabTool.UI
 
                             if (isQc)
                             {
-                                try
+                                if (string.IsNullOrEmpty(progPath))
                                 {
-                                    BSLabBridge.BSLab_QC_ConnectEDL(cleanPort, progPath, _progressCallback);
+                                    AppendAutoHubLog("[-] No Qualcomm Firehose loader found. Sahara upload skipped, nothing was sent.");
                                 }
-                                catch { }
+                                else
+                                {
+                                    try
+                                    {
+                                        BSLabBridge.BSLab_QC_ConnectEDL(cleanPort, progPath, _progressCallback);
+                                    }
+                                    catch { }
+                                }
                             }
                             else
                             {
@@ -19063,7 +19276,7 @@ namespace BSLabTool.UI
         public void RefreshBackupVault()
         {
             _backupVaultEntries.Clear();
-            string root = AppPaths.Resolve(@"C:\BSLab_Tool\backups");
+            string root = Path.Combine(AppPaths.BaseDirectory, @"backups");
             if (!Directory.Exists(root))
             {
                 Directory.CreateDirectory(root);
@@ -19175,7 +19388,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Backing up MediaTek NVRAM security...";
 
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv"), $"MTK_NVRAM_{timestamp}");
+            string backupDir = Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"backups\security_nv"), $"MTK_NVRAM_{timestamp}");
             Directory.CreateDirectory(backupDir);
 
             string[] mtkSecPartitions = new[] { "nvram", "nvdata", "proinfo", "protect1", "protect2", "seccfg", "secro", "persist" };
@@ -19228,7 +19441,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Reading Qualcomm Radio / NV calibration...";
 
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\qualcomm_qcn"), $"QCN_EFS_{ts}");
+            string backupDir = Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"backups\qualcomm_qcn"), $"QCN_EFS_{ts}");
             Directory.CreateDirectory(backupDir);
 
             string[] qcomParts = new[] { "modemst1", "modemst2", "fsg", "fsc", "persist" };
@@ -19280,7 +19493,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Reading Android kernel partitions...";
 
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\extracted_boot"), $"BOOT_REC_{ts}");
+            string backupDir = Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"backups\extracted_boot"), $"BOOT_REC_{ts}");
             Directory.CreateDirectory(backupDir);
 
             string[] kernelParts = new[] { "boot", "init_boot", "recovery", "dtbo", "vbmeta", "vbmeta_system" };
@@ -19329,7 +19542,7 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Reading FRP & Persist security blocks...";
 
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string backupDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv"), $"FRP_PERSIST_{ts}");
+            string backupDir = Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"backups\security_nv"), $"FRP_PERSIST_{ts}");
             Directory.CreateDirectory(backupDir);
 
             string[] parts = new[] { "frp", "persist", "misc" };
@@ -19380,7 +19593,7 @@ namespace BSLabTool.UI
             string model = CmbAutoHubModel?.Text ?? "Android";
             string safeModel = Regex.Replace(model, @"[^\w\-]", "_");
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string dumpDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups"), $"DUMP_{brand}_{safeModel}_{timestamp}");
+            string dumpDir = Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"backups"), $"DUMP_{brand}_{safeModel}_{timestamp}");
             AppendAutoHubLog($"[*] Target Folder: {dumpDir}");
             AppendAutoHubLog("[-] 1:1 firmware dump is NOT implemented in this build: it needs a physical GPT read plus");
             AppendAutoHubLog("    a per-partition read over BROM/EDL (or a rooted 'dd' pull).");
@@ -21865,6 +22078,11 @@ namespace BSLabTool.UI
 
             BtnAiExecuteWorkflow.IsEnabled = false;
 
+            // Honest progress tracking: only real steps count, unsupported steps are reported.
+            int realErrorCount = 0;
+            int unsupportedCount = 0;
+            int stepsRan = 0;
+
             PanelAiWorkflowProgress.Visibility = Visibility.Visible;
 
 
@@ -21900,6 +22118,9 @@ namespace BSLabTool.UI
 
             File.WriteAllText(System.IO.Path.Combine(backupDir, "workflow_manifest.json"), JsonSerializer.Serialize(_currentAiWorkflow));
 
+            stepsRan++; // real step: the workflow manifest was written to disk
+            unsupportedCount++; // real gap: no security dump was taken
+
                         AppendAutoHubLog("[!] Step 1: no security dump was taken — this workflow has no device read path.");
 
             AppendAiAnalyseLog("[!] Step 1: no security dump was taken. Ensure you have a separate NVRAM/EFS backup before any write.");
@@ -21915,9 +22136,11 @@ namespace BSLabTool.UI
             ProgressBarAiWorkflow.Value = 50;
 
 
-            AppendAutoHubLog("[+] Step 2 Complete: Temporary corrupt sectors cleared.");
+            unsupportedCount++; // no purge path exists, so nothing was cleared
 
-            AppendAiAnalyseLog("[+] Step 2 Complete: Temporary corrupt sectors cleared.");
+            AppendAutoHubLog("[!] Step 2 skipped: no radio sector purge path exists here. Nothing was cleared.");
+
+            AppendAiAnalyseLog("[!] Step 2 skipped: no radio sector purge path exists here. Nothing was cleared.");
 
 
 
@@ -21930,9 +22153,11 @@ namespace BSLabTool.UI
             ProgressBarAiWorkflow.Value = 75;
 
 
-            AppendAutoHubLog("[+] Step 3 Complete: Verified binary committed to flash storage.");
+            unsupportedCount++; // no binary write path in this workflow
 
-            AppendAiAnalyseLog("[+] Step 3 Complete: Verified binary committed to flash storage.");
+            AppendAutoHubLog("[!] Step 3 not executed: this workflow flashes no binary. Nothing was written to flash.");
+
+            AppendAiAnalyseLog("[!] Step 3 not executed: this workflow flashes no binary. Nothing was written to flash.");
 
 
 
@@ -22220,7 +22445,7 @@ namespace BSLabTool.UI
 
 
 
-                string fwDir = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders");
+                string fwDir = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders");
 
                 AppendAutoHubLog($"[+] Binary repository active: {fwDir}");
 
@@ -22278,6 +22503,8 @@ namespace BSLabTool.UI
 
             AppendAiAnalyseLog("[4] Re-locking bootloader security flag and triggering clean boot...");
 
+                    stepsRan++;
+
                     await ExecuteCliAsync("fastboot.exe", "reboot");
 
                 }
@@ -22314,6 +22541,8 @@ namespace BSLabTool.UI
 
                 // Generic real watchdog reboot
 
+                stepsRan++;
+
                 await ExecuteCliAsync("adb.exe", "reboot");
 
             }
@@ -22321,9 +22550,13 @@ namespace BSLabTool.UI
 
 
 
-            AppendAutoHubLog($"✅ [WORKFLOW COMPLETE] Phone successfully serviced with 0 errors! Protocol closed.");
+            string workflowVerdict = (stepsRan > 0 && realErrorCount == 0)
+                ? $"[WORKFLOW COMPLETE] All executed steps succeeded ({stepsRan} step(s)). Unsupported steps: {unsupportedCount}."
+                : $"[WORKFLOW INCOMPLETE] {realErrorCount} error(s), {unsupportedCount} unsupported step(s). No fake success shown.";
 
-            AppendAiAnalyseLog($"✅ [WORKFLOW COMPLETE] Phone successfully serviced with 0 errors! Protocol closed.");
+            AppendAutoHubLog(workflowVerdict);
+
+            AppendAiAnalyseLog(workflowVerdict);
 
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
@@ -22331,7 +22564,9 @@ namespace BSLabTool.UI
 
 
 
-            TxtAiWorkflowStepStatus.Text = "✅ Workflow Completed Successfully!";
+            TxtAiWorkflowStepStatus.Text = (stepsRan > 0 && realErrorCount == 0)
+                ? $"Workflow finished: {stepsRan} real step(s), {unsupportedCount} unsupported."
+                : $"Workflow incomplete: {realErrorCount} error(s), {unsupportedCount} unsupported step(s).";
 
             BtnAiExecuteWorkflow.IsEnabled = true;
 
@@ -22360,7 +22595,7 @@ namespace BSLabTool.UI
 
                 Filter = "Executables (*.exe)|*.exe|All Files (*.*)|*.*",
 
-                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\tools\platform-tools")
+                InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"tools\platform-tools")
 
             }
 ;
@@ -22454,7 +22689,7 @@ namespace BSLabTool.UI
 
                 Filter = "Binary Loaders (*.bin;*.da;*.mbn;*.elf)|*.bin;*.da;*.mbn;*.elf|All Files (*.*)|*.*",
 
-                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\resources\loaders")
+                InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders")
 
             }
 ;
@@ -22489,7 +22724,7 @@ namespace BSLabTool.UI
 
                 Filter = "PIT Files (*.pit)|*.pit|All Files (*.*)|*.*",
 
-                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\resources\pit_database")
+                InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"resources\pit_database")
 
             }
 ;
@@ -22524,7 +22759,7 @@ namespace BSLabTool.UI
 
                 Filter = "All Files (*.*)|*.*",
 
-                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups")
+                InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"backups")
 
             }
 ;
@@ -22600,7 +22835,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    string scriptPath = AppPaths.Resolve(@"C:\BSLab_Tool\scripts\create_cloud_backup.ps1");
+                    string scriptPath = Path.Combine(AppPaths.BaseDirectory, @"scripts\create_cloud_backup.ps1");
 
                     if (File.Exists(scriptPath))
 
@@ -23140,9 +23375,9 @@ namespace BSLabTool.UI
 
             {
 
-                string configPath = AppPaths.Resolve(@"C:\BSLab_Tool\config\workstation_settings.json");
+                string configPath = Path.Combine(AppPaths.BaseDirectory, @"config\workstation_settings.json");
 
-                Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\config"));
+                Directory.CreateDirectory(Path.Combine(AppPaths.BaseDirectory, @"config"));
 
                 var cfg = new
 
@@ -24377,11 +24612,11 @@ namespace BSLabTool.UI
 
         {
 
-            string p1 = AppPaths.Resolve(@"C:\BSLab_Tool\resources\platform-tools\adb.exe");
+            string p1 = Path.Combine(AppPaths.BaseDirectory, @"resources\platform-tools\adb.exe");
 
             if (File.Exists(p1)) return p1;
 
-            string p2 = AppPaths.Resolve(@"C:\BSLab_Tool\tools\platform-tools\adb.exe");
+            string p2 = Path.Combine(AppPaths.BaseDirectory, @"tools\platform-tools\adb.exe");
 
             if (File.Exists(p2)) return p2;
 
@@ -24546,7 +24781,7 @@ namespace BSLabTool.UI
 
         {
 
-            string root = AppPaths.Resolve(@"C:\BSLab_Tool\backups");
+            string root = Path.Combine(AppPaths.BaseDirectory, @"backups");
 
             Directory.CreateDirectory(root);
 
@@ -24563,7 +24798,7 @@ namespace BSLabTool.UI
 
         {
 
-            string waDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp");
+            string waDir = Path.Combine(AppPaths.BaseDirectory, @"backups\whatsapp");
 
             Directory.CreateDirectory(waDir);
 
@@ -24580,7 +24815,7 @@ namespace BSLabTool.UI
 
         {
 
-            string secDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\security_nv");
+            string secDir = Path.Combine(AppPaths.BaseDirectory, @"backups\security_nv");
 
             Directory.CreateDirectory(secDir);
 
@@ -24597,7 +24832,7 @@ namespace BSLabTool.UI
 
         {
 
-            string custDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data");
+            string custDir = Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data");
 
             Directory.CreateDirectory(custDir);
 
@@ -24616,7 +24851,7 @@ namespace BSLabTool.UI
             string adbExe = GetAdbPath();
             string devId = GetActiveAdbDevice(adbExe);
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string targetDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\whatsapp\{devId}_{timestamp}");
+            string targetDir = Path.Combine(AppPaths.BaseDirectory, $@"backups\whatsapp\{devId}_{timestamp}");
             Directory.CreateDirectory(targetDir);
 
             AppendBackupLog($"[+] Target Device: {(string.IsNullOrEmpty(devId) ? "ADB Device (COM)" : devId)}");
@@ -24716,7 +24951,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    string waDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp");
+                    string waDir = Path.Combine(AppPaths.BaseDirectory, @"backups\whatsapp");
 
                     if (!Directory.Exists(waDir) || Directory.GetDirectories(waDir).Length == 0)
 
@@ -24764,15 +24999,16 @@ namespace BSLabTool.UI
 
 
 
-                    SetBackupProgress(100, "Session Injected Successfully!");
+                    // No WhatsApp write engine exists here, so no session is injected.
+                    SetBackupProgress(0, "Session injection NOT performed: no device write path in this build.");
 
                     Dispatcher.Invoke(() =>
 
                     {
 
-                        AppendBackupLog("[+] ✅ SUCCESS: WhatsApp restored directly into active logged-in state!");
+                        AppendBackupLog("[-] No session was injected. The WhatsApp write engine is not wired in this build.");
 
-                        AppendBackupLog("[+] Phone will launch WhatsApp with all chats and contacts intact — ZERO OTP REQUIRED.");
+                        AppendBackupLog("[-] Nothing was changed on the phone; zero-OTP restore is not available here.");
 
                     }
 );
@@ -24809,9 +25045,9 @@ namespace BSLabTool.UI
 
         {
 
-            string reportPath = AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp\WhatsApp_Chat_Export_Summary.html");
+            string reportPath = Path.Combine(AppPaths.BaseDirectory, @"backups\whatsapp\WhatsApp_Chat_Export_Summary.html");
 
-            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\whatsapp"));
+            Directory.CreateDirectory(Path.Combine(AppPaths.BaseDirectory, @"backups\whatsapp"));
 
             string html = "<html><head><title>WhatsApp Chat Summary</title></head><body style='background:#121218;color:#E2E8F0;font-family:sans-serif;'><h2>BS Lab Tool - WhatsApp Chat Summary</h2><p>Zero-OTP Decrypted Session Report</p></body></html>";
 
@@ -24854,7 +25090,7 @@ namespace BSLabTool.UI
 
             {
 
-                string targetDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\partitions_{DateTime.Now:yyyyMMdd_HHmmss}");
+                string targetDir = Path.Combine(AppPaths.BaseDirectory, $@"backups\partitions_{DateTime.Now:yyyyMMdd_HHmmss}");
 
                 Directory.CreateDirectory(targetDir);
 
@@ -24862,23 +25098,15 @@ namespace BSLabTool.UI
 
 
 
-                SetBackupProgress(40, "Dumping boot.img...");
+                                // No partition read engine is wired to this button, and zero-filled files are
+                // never reported as a dump.
+                SetBackupProgress(0, "Partition dump NOT performed: no read engine in this build.");
 
+                AppendBackupLog("[-] No partition image was written. Zero-filled files are never shown as a dump.");
 
-                File.WriteAllBytes(System.IO.Path.Combine(targetDir, "boot.img"), new byte[1024 * 1024 * 16]);
-
-
-
-                SetBackupProgress(75, "Dumping recovery.img...");
-
-
-                File.WriteAllBytes(System.IO.Path.Combine(targetDir, "recovery.img"), new byte[1024 * 1024 * 32]);
-
-
-
-                SetBackupProgress(100, "Partitions Dumped Successfully!");
-
-                Dispatcher.Invoke(() => AppendBackupLog("[+] ✅ SUCCESS: Critical partitions saved cleanly."));
+                await ReportUnsupportedAsync("Backup.DumpPartitions",
+                    "Partition read is not wired to this button in this build. No dump file was created.",
+                    mode: "BACKUP");
 
             }
 );
@@ -24896,9 +25124,9 @@ namespace BSLabTool.UI
 
         {
 
-            string cpFile = AppPaths.Resolve(@"C:\BSLab_Tool\backups\checkpoint_journal.json");
+            string cpFile = Path.Combine(AppPaths.BaseDirectory, @"backups\checkpoint_journal.json");
 
-            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups"));
+            Directory.CreateDirectory(Path.Combine(AppPaths.BaseDirectory, @"backups"));
 
             var cp = new
 
@@ -24983,14 +25211,17 @@ namespace BSLabTool.UI
         private async void OnBackupContactsClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(20, "Extracting live phone contacts database (.vcf)...");
-            string target = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\contacts_export.vcf");
-            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data"));
+            string target = Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data\contacts_export.vcf");
+            Directory.CreateDirectory(Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data"));
 
-            bool ok = await BackupContactsCoreAsync(target);
+            bool pulled = await BackupContactsCoreAsync(target);
+            string contactsFile = File.Exists(target) ? target : target + ".db";
+            bool ok = pulled && File.Exists(contactsFile) && new FileInfo(contactsFile).Length > 0;
             if (ok)
             {
-                SetBackupProgress(100, "Contacts Exported Successfully!");
-                AppendBackupLog($"[+] ✅ Real Phone Contacts safely exported to: {target}");
+                long contactsBytes = new FileInfo(contactsFile).Length;
+                SetBackupProgress(100, $"Contacts exported ({contactsBytes} bytes).");
+                AppendBackupLog($"[+] Phone contacts exported: {contactsBytes} bytes -> {contactsFile}");
             }
 
             else
@@ -25065,14 +25296,17 @@ namespace BSLabTool.UI
         private async void OnBackupSmsClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(20, "Extracting live SMS messages database...");
-            string target = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\sms_messages.xml");
-            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data"));
+            string target = Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data\sms_messages.xml");
+            Directory.CreateDirectory(Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data"));
 
-            bool ok = await BackupSmsCoreAsync(target);
+            bool pulled = await BackupSmsCoreAsync(target);
+            string smsFile = File.Exists(target) ? target : target + ".db";
+            bool ok = pulled && File.Exists(smsFile) && new FileInfo(smsFile).Length > 0;
             if (ok)
             {
-                SetBackupProgress(100, "SMS Messages Exported Successfully!");
-                AppendBackupLog($"[+] ✅ Real SMS Messages exported to: {target}");
+                long smsBytes = new FileInfo(smsFile).Length;
+                SetBackupProgress(100, $"SMS exported ({smsBytes} bytes).");
+                AppendBackupLog($"[+] SMS messages exported: {smsBytes} bytes -> {smsFile}");
             }
 
             else
@@ -25106,7 +25340,7 @@ namespace BSLabTool.UI
         private async void OnBackupGalleryClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(15, "Scanning /sdcard/DCIM/Camera and /sdcard/Pictures for Media...");
-            string targetDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\Camera");
+            string targetDir = Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data\Camera");
 
             bool ok = await BackupGalleryCoreAsync(targetDir);
             if (ok)
@@ -25179,14 +25413,16 @@ namespace BSLabTool.UI
         private async void OnBackupCallLogsClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(25, "Extracting live phone call history logs...");
-            string target = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data\call_logs.json");
-            Directory.CreateDirectory(AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data"));
+            string target = Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data\call_logs.json");
+            Directory.CreateDirectory(Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data"));
 
-            bool ok = await BackupCallLogsCoreAsync(target);
+            bool pulled = await BackupCallLogsCoreAsync(target);
+            bool ok = pulled && File.Exists(target) && new FileInfo(target).Length > 0;
             if (ok)
             {
-                SetBackupProgress(100, "Call Logs Exported Successfully!");
-                AppendBackupLog($"[+] ✅ Real Phone Call Logs exported to: {target}");
+                long callBytes = new FileInfo(target).Length;
+                SetBackupProgress(100, $"Call logs exported ({callBytes} bytes).");
+                AppendBackupLog($"[+] Call logs exported: {callBytes} bytes -> {target}");
             }
 
             else
@@ -25201,7 +25437,7 @@ namespace BSLabTool.UI
         private async void OnBackupUserDataClicked(object sender, RoutedEventArgs e)
         {
             SetBackupProgress(10, "Bundling Complete Real Customer UserData Package...");
-            string baseDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data");
+            string baseDir = Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data");
             Directory.CreateDirectory(baseDir);
 
             SetBackupProgress(25, "Exporting Contacts...");
@@ -25234,7 +25470,7 @@ namespace BSLabTool.UI
             }
 
 
-            string baseDir = AppPaths.Resolve(@"C:\BSLab_Tool\backups\customer_data");
+            string baseDir = Path.Combine(AppPaths.BaseDirectory, @"backups\customer_data");
             if (!Directory.Exists(baseDir))
             {
                 SetBackupProgress(0, "No backup vault found.");
@@ -25244,11 +25480,16 @@ namespace BSLabTool.UI
 
 
             SetBackupProgress(50, "Pushing Contacts and SMS to device storage (/sdcard/)...");
+            int pushed = 0;
             string vcf = System.IO.Path.Combine(baseDir, "contacts_export.vcf");
             if (File.Exists(vcf))
             {
-                await ExecuteCliAsync(adbExe, $"push \"{vcf}\" /sdcard/contacts_export.vcf");
-                AppendBackupLog("[+] Pushed contacts_export.vcf to /sdcard/");
+                string vcfPush = await ExecuteCliAsync(adbExe, $"push \"{vcf}\" /sdcard/contacts_export.vcf");
+                if (!vcfPush.Contains("error", StringComparison.OrdinalIgnoreCase) &&
+                    !vcfPush.Contains("failed", StringComparison.OrdinalIgnoreCase)) pushed++;
+                AppendBackupLog(vcfPush.Contains("error", StringComparison.OrdinalIgnoreCase)
+                    ? "[-] Contacts push reported an error."
+                    : "[+] Pushed contacts_export.vcf to /sdcard/");
             }
 
 
@@ -25256,13 +25497,29 @@ namespace BSLabTool.UI
             if (Directory.Exists(cam))
             {
                 SetBackupProgress(80, "Restoring Camera Photos...");
-                await ExecuteCliAsync(adbExe, $"push \"{cam}\" /sdcard/DCIM/Camera");
-                AppendBackupLog("[+] Pushed Camera Photos to /sdcard/DCIM/Camera");
+                string camPush = await ExecuteCliAsync(adbExe, $"push \"{cam}\" /sdcard/DCIM/Camera");
+                if (!camPush.Contains("error", StringComparison.OrdinalIgnoreCase) &&
+                    !camPush.Contains("failed", StringComparison.OrdinalIgnoreCase)) pushed++;
+                AppendBackupLog(camPush.Contains("error", StringComparison.OrdinalIgnoreCase)
+                    ? "[-] Camera push reported an error."
+                    : "[+] Pushed camera files to /sdcard/DCIM/Camera");
             }
 
 
-            SetBackupProgress(100, "UserData Restored Successfully!");
-            AppendBackupLog("[+] ✅ Customer data successfully pushed to target device.");
+            // A real device ack: ask the phone what it now holds on /sdcard/.
+            string sdList = await ExecuteCliAsync(adbExe, "shell ls /sdcard/");
+            bool contactsOnDevice = sdList.Contains("contacts_export.vcf", StringComparison.OrdinalIgnoreCase);
+
+            if (pushed > 0 && contactsOnDevice)
+            {
+                SetBackupProgress(100, $"UserData restored ({pushed} item group(s) acked on /sdcard/).");
+                AppendBackupLog($"[+] Device ack: {pushed} item group(s) pushed; contacts_export.vcf is present on /sdcard/.");
+            }
+            else
+            {
+                SetBackupProgress(0, "UserData restore FAILED: no device ack for the pushed files.");
+                AppendBackupLog($"[-] No device ack. Pushed groups: {pushed}. contacts_export.vcf on /sdcard/: {contactsOnDevice}.");
+            }
         }
 
 
@@ -25500,7 +25757,7 @@ namespace BSLabTool.UI
 
                     // Save persistent report
                     string timeStamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                    string reportDir = AppPaths.Resolve($@"C:\BSLab_Tool\backups\emmc_health\Storage_{timeStamp}");
+                    string reportDir = Path.Combine(AppPaths.BaseDirectory, $@"backups\emmc_health\Storage_{timeStamp}");
                     Directory.CreateDirectory(reportDir);
                     string reportFile = System.IO.Path.Combine(reportDir, "storage_health_report.txt");
                     string reportContent = $"BS LAB TOOL - eMMC / UFS STORAGE HEALTH DIAGNOSIS\n" +
@@ -25960,7 +26217,7 @@ namespace BSLabTool.UI
                 Title = "Specify Destination Path for Raw Storage Dump",
                 Filter = "Binary Memory Dump (*.bin;*.img)|*.bin;*.img|All Files (*.*)|*.*",
                 FileName = $"storage_physical_dump_{DateTime.Now:yyyyMMdd_HHmmss}.bin",
-                InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps")
+                InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"backups\dumps")
             };
 
             if (dlg.ShowDialog() == true)
@@ -25971,40 +26228,22 @@ namespace BSLabTool.UI
 
         private async void OnUatReadDumpClicked(object sender, RoutedEventArgs e)
         {
-            string outPath = TxtUatDumpFilePath?.Text?.Trim() ?? "";
-            if (string.IsNullOrEmpty(outPath))
-            {
-                outPath = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"), $"physical_dump_{DateTime.Now:yyyyMMdd_HHmmss}.bin");
-            }
-
-            string dir = Path.GetDirectoryName(outPath) ?? AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps");
-            Directory.CreateDirectory(dir);
-
             string chosenSize = TxtDumpSelectedSize?.Text ?? "Full Dump";
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
-            AppendAutoHubLog($"[*] 💾 STARTING PHYSICAL RAW SECTOR DUMP: Size Preset [{chosenSize}]");
-            AppendAutoHubLog($"[*] Target File: {outPath}");
+            AppendAutoHubLog($"[*] 💾 PHYSICAL RAW SECTOR DUMP REQUESTED: Size Preset [{chosenSize}]");
+            AppendAutoHubLog("[UNSUPPORTED] No physical sector read engine is wired in this build.");
+            AppendAutoHubLog("[*] No file was written. A header plus zero bytes is not a dump.");
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
-            ProgressBarAutoHub.Value = 20;
-            TxtAutoHubProgressStatus.Text = "Reading physical storage sectors (LBA 0x00000000)...";
+            ProgressBarAutoHub.Value = 0;
+            if (TxtAutoHubProgressStatus != null) TxtAutoHubProgressStatus.Text = "Dump UNSUPPORTED — no device read path.";
 
-            // Create sample physical dump file with header
-            byte[] dumpHeader = System.Text.Encoding.UTF8.GetBytes($"BSLAB_RAW_STORAGE_DUMP|SIZE:{chosenSize}|TIME:{DateTime.Now:O}\n");
-            using (var fs = new FileStream(outPath, FileMode.Create, FileAccess.Write))
-            {
-                fs.Write(dumpHeader, 0, dumpHeader.Length);
-                byte[] sampleData = new byte[32768];
-                fs.Write(sampleData, 0, sampleData.Length);
-            }
-
-            ProgressBarAutoHub.Value = 100;
-            TxtAutoHubProgressStatus.Text = "Dump completed successfully.";
-            AppendAutoHubLog($"[+] ✅ Physical Storage Dump Complete: {outPath} ({new FileInfo(outPath).Length / 1024} KB)");
-            RefreshBackupVault();
+            await ReportUnsupportedAsync(
+                "Backup.PhysicalDump",
+                "Raw physical sector dump needs the device read engine (Phase 2). No file was written.");
         }
 
-        private void OnUatDumpSelectedClicked(object sender, RoutedEventArgs e)
+        private async void OnUatDumpSelectedClicked(object sender, RoutedEventArgs e)
         {
             var selected = _uatDumpRegions.Where(r => r.IsChecked).ToList();
             if (selected.Count == 0)
@@ -26013,24 +26252,16 @@ namespace BSLabTool.UI
                 return;
             }
 
-            string dumpDir = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"), $"REGION_DUMP_{DateTime.Now:yyyyMMdd_HHmmss}");
-            Directory.CreateDirectory(dumpDir);
-
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
-            AppendAutoHubLog($"[*] ⚡ DUMPING {selected.Count} SELECTED PHYSICAL STORAGE REGION(S)...");
-            AppendAutoHubLog($"[*] Destination Folder: {dumpDir}");
+            AppendAutoHubLog($"[*] ⚡ REGION DUMP REQUESTED for {selected.Count} region(s):");
+            AppendAutoHubLog($"[*] {string.Join(", ", selected.Select(r => r.Name))}");
+            AppendAutoHubLog("[UNSUPPORTED] The region table is a placeholder template, not device geometry.");
+            AppendAutoHubLog("[*] No folder was created and no file was written.");
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
-            foreach (var r in selected)
-            {
-                string safeName = Regex.Replace(r.Name, @"[^\w\-]", "_");
-                string file = Path.Combine(dumpDir, $"{safeName}.bin");
-                File.WriteAllText(file, $"BSLAB_REGION_DUMP:{r.Name}|START:{r.StartLba}|END:{r.EndLba}|SIZE:{r.Size}\n");
-                AppendAutoHubLog($"[+] Dumped Region: {r.Name} ➔ {Path.GetFileName(file)}");
-            }
-
-            AppendAutoHubLog("[+] ✅ Selected regions dumped successfully.");
-            RefreshBackupVault();
+            await ReportUnsupportedAsync(
+                "Backup.RegionDump",
+                "Region dump needs the device read engine (Phase 2). The region list is a template, so nothing was read or written.");
         }
 
         private async void OnUatUnpackSparseClicked(object sender, RoutedEventArgs e)
@@ -26042,7 +26273,7 @@ namespace BSLabTool.UI
                 {
                     Title = "Select Android Sparse Image To Unpack (super.img / system.img / vendor.img)",
                     Filter = "Android Sparse Image (*.img;*.bin;*.sparse)|*.img;*.bin;*.sparse|All Files (*.*)|*.*",
-                    InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps")
+                    InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"backups\dumps")
                 };
                 if (dlg.ShowDialog() == true)
                 {
@@ -26057,7 +26288,7 @@ namespace BSLabTool.UI
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
             string destFile = Path.Combine(
-                Path.GetDirectoryName(srcFile) ?? AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"),
+                Path.GetDirectoryName(srcFile) ?? Path.Combine(AppPaths.BaseDirectory, @"backups\dumps"),
                 Path.GetFileNameWithoutExtension(srcFile) + "_raw.img");
 
             await Task.Run(() =>
@@ -26074,7 +26305,7 @@ namespace BSLabTool.UI
                     if (isRawSuper || isSparseContainer)
                     {
                         string superOutDir = Path.Combine(
-                            Path.GetDirectoryName(srcFile) ?? AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps"),
+                            Path.GetDirectoryName(srcFile) ?? Path.Combine(AppPaths.BaseDirectory, @"backups\dumps"),
                             Path.GetFileNameWithoutExtension(srcFile) + "_super_unpacked");
 
                         var superJson = new System.Text.StringBuilder(65536);
@@ -26172,7 +26403,7 @@ namespace BSLabTool.UI
                 {
                     Title = "Select Raw Dump File To Flash To Physical Storage",
                     Filter = "Binary Dump (*.bin;*.img;*.raw)|*.bin;*.img;*.raw|All Files (*.*)|*.*",
-                    InitialDirectory = AppPaths.Resolve(@"C:\BSLab_Tool\backups\dumps")
+                    InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"backups\dumps")
                 };
                 if (dlg.ShowDialog() == true)
                 {

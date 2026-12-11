@@ -228,25 +228,41 @@ bool SpdBslProtocol::SendCommand(
     return outRespType == REP_ACK;
 }
 
-bool SpdBslProtocol::SyncDevice(WinSerialPort& port, int attempts) {
+bool SpdBslProtocol::SyncDevice(WinSerialPort& port, int attempts, size_t* outBytesReceived) {
+    if (outBytesReceived) *outBytesReceived = 0;
     if (!port.IsOpen()) return false;
     port.Purge();
 
     const uint8_t syncByte = FRAME_DELIMITER;
+    size_t totalBytes = 0;
 
     for (int i = 0; i < attempts; ++i) {
-        port.Write(&syncByte, 1);
-        std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        // Burst: the ROM only latches 0x7E while it is between frames, so keep the
+        // bytes close together instead of one byte per 40 ms.
+        for (int burst = 0; burst < 8; ++burst) {
+            port.Write(&syncByte, 1);
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
 
-        uint8_t resp[64];
-        size_t readCount = port.Read(resp, sizeof(resp), 30);
-        for (size_t j = 0; j < readCount; ++j) {
-            if (resp[j] == FRAME_DELIMITER) {
-                return true;
+        // Listen up to 200 ms for the delimiter the ROM echoes back.
+        const auto listenStart = std::chrono::steady_clock::now();
+        while (std::chrono::duration_cast<std::chrono::milliseconds>(
+                   std::chrono::steady_clock::now() - listenStart).count() < 200) {
+            uint8_t resp[64];
+            const size_t readCount = port.Read(resp, sizeof(resp), 50);
+            if (readCount == 0) continue;
+
+            totalBytes += readCount;
+            for (size_t j = 0; j < readCount; ++j) {
+                if (resp[j] == FRAME_DELIMITER) {
+                    if (outBytesReceived) *outBytesReceived = totalBytes;
+                    return true;
+                }
             }
         }
     }
 
+    if (outBytesReceived) *outBytesReceived = totalBytes;
     return false;
 }
 
