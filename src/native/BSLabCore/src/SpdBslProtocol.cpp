@@ -396,6 +396,11 @@ int SpdBslProtocol::SyncDevice(
     const uint8_t syncByte = FRAME_DELIMITER;
     size_t totalBytes = 0;
 
+    // A phone that is still booting needs time, so the 0x7E sync is retried 5 times
+    // with a 2 s pause instead of one long silent wait.
+    constexpr int kSyncRounds = 5;
+    constexpr int kSyncRetryDelayMs = 2000;
+
     // Candidate baud rates: start at the requested one, then fall back to 921600.
     int baudCandidates[2] = { baudRate, 921600 };
     const int candidateCount = (baudRate == 921600) ? 1 : 2;
@@ -423,18 +428,25 @@ int SpdBslProtocol::SyncDevice(
         // would never get an answer on those chips.
         if (!execAcked) continue;
 
+        const int rounds = (attempts > 0 && attempts < kSyncRounds) ? attempts : kSyncRounds;
         bool synced = false;
-        for (int i = 0; i < attempts && !synced; ++i) {
+        for (int round = 0; round < rounds && !synced; ++round) {
+            if (round > 0) {
+                EmitLog(log, 2, "[UNISOC] 0x7E sync round " + std::to_string(round) + "/" +
+                                std::to_string(rounds) + " got no reply. Retrying in 2 s...");
+                std::this_thread::sleep_for(std::chrono::milliseconds(kSyncRetryDelayMs));
+            }
+
             // Burst: the ROM only latches 0x7E while it is between frames.
             for (int burst = 0; burst < 8; ++burst) {
                 port.Write(&syncByte, 1);
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
 
-            // Listen up to 200 ms for the delimiter the ROM echoes back.
+            // Listen up to 400 ms for the delimiter the ROM echoes back.
             const auto listenStart = std::chrono::steady_clock::now();
             while (std::chrono::duration_cast<std::chrono::milliseconds>(
-                       std::chrono::steady_clock::now() - listenStart).count() < 200) {
+                       std::chrono::steady_clock::now() - listenStart).count() < 400) {
                 uint8_t resp[64];
                 const size_t readCount = port.Read(resp, sizeof(resp), 50);
                 if (readCount == 0) continue;
@@ -475,6 +487,11 @@ int SpdBslProtocol::SyncDevice(
     }
 
     if (outBytesReceived) *outBytesReceived = totalBytes;
+
+    // Every baud rate and every round failed. The phone is not in BootROM, so the
+    // CVE-2022-38694 payload is NOT sent: it only works in real BROM mode.
+    EmitLog(log, 4, "[UNISOC] Device is in UBOOT/Diag mode, not BROM. Power off, hold Vol+ and Vol- together, then plug USB. Or use Test Point.");
+    EmitLog(log, 4, "[UNISOC] CVE-2022-38694 payload NOT sent: the 0x7E handshake failed, so the device is not in BROM mode.");
     return 0;
 }
 
