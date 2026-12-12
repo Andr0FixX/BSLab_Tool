@@ -388,8 +388,12 @@ int SpdBslProtocol::SyncDevice(
     int attempts,
     size_t* outBytesReceived,
     int baudRate,
-    LogCallback log
+    LogCallback log,
+    std::function<bool()> abortRequested
 ) {
+    const auto Aborted = [&abortRequested]() {
+        return abortRequested && abortRequested();
+    };
     if (outBytesReceived) *outBytesReceived = 0;
     if (!port.IsOpen()) return 0;
 
@@ -406,6 +410,12 @@ int SpdBslProtocol::SyncDevice(
     const int candidateCount = (baudRate == 921600) ? 1 : 2;
 
     for (int ci = 0; ci < candidateCount; ++ci) {
+        if (Aborted()) {
+            EmitLog(log, 3, "[UNISOC] Handshake aborted by user. No FDL1 and no exploit payload were sent.");
+            if (outBytesReceived) *outBytesReceived = totalBytes;
+            return 0;
+        }
+
         const int br = baudCandidates[ci];
         port.SetBaudRate(static_cast<uint32_t>(br));
         port.Purge();
@@ -434,7 +444,18 @@ int SpdBslProtocol::SyncDevice(
             if (round > 0) {
                 EmitLog(log, 2, "[UNISOC] 0x7E sync round " + std::to_string(round) + "/" +
                                 std::to_string(rounds) + " got no reply. Retrying in 2 s...");
-                std::this_thread::sleep_for(std::chrono::milliseconds(kSyncRetryDelayMs));
+                // Wait in short slices so an Abort does not have to wait 2 s.
+                const int slices = kSyncRetryDelayMs / 200;
+                for (int slice = 0; slice < slices; ++slice) {
+                    if (Aborted()) break;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+                }
+            }
+
+            if (Aborted()) {
+                EmitLog(log, 3, "[UNISOC] Handshake aborted by user during the 0x7E sync. No FDL1 and no exploit payload were sent.");
+                if (outBytesReceived) *outBytesReceived = totalBytes;
+                return 0;
             }
 
             // Burst: the ROM only latches 0x7E while it is between frames.
@@ -466,6 +487,14 @@ int SpdBslProtocol::SyncDevice(
         if (!synced) {
             // No 0x7E echo at this baud: try the next candidate baud rate.
             continue;
+        }
+
+        // An Abort that arrives between the ACK and the exploit stops here: nothing
+        // is written to the phone after the user asked to stop.
+        if (Aborted()) {
+            EmitLog(log, 3, "[UNISOC] Aborted by user after the 0x7E ACK. The exploit payload was NOT sent.");
+            if (outBytesReceived) *outBytesReceived = totalBytes;
+            return 0;
         }
 
         // Handshake done. The exploit must run BEFORE the caller uploads FDL1,

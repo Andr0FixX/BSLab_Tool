@@ -144,7 +144,11 @@ UnisocEngine::UnisocEngine(LogCallback logger)
     : m_logger(std::move(logger)) {}
 
 UnisocEngine::~UnisocEngine() {
+    // Destructor owns the port: the worker that used it must already be gone.
     Abort();
+    if (m_serial.IsOpen()) {
+        m_serial.Close();
+    }
 }
 
 void UnisocEngine::Log(int level, const std::string& msg) {
@@ -154,11 +158,11 @@ void UnisocEngine::Log(int level, const std::string& msg) {
 }
 
 void UnisocEngine::Abort() {
+    // The UI calls this from another thread. Closing the port here would free the
+    // handle under the running read/write and can crash the app, so this only sets
+    // the flag. The worker closes the port itself at the next chunk or round.
     m_abortRequested.store(true);
     m_fdlActive.store(false);
-    if (m_serial.IsOpen()) {
-        m_serial.Close();
-    }
 }
 
 std::unique_ptr<SpdFdlEngine> UnisocEngine::CreateFdl() {
@@ -241,7 +245,14 @@ bool UnisocEngine::Connect(
     size_t syncBytes = 0;
     // The logger is passed through so the CVE-2022-38694 exploit lines reach the UI.
     if (!SpdBslProtocol::SyncDevice(m_serial, 30, &syncBytes, baudRate,
-                                    [this](int lvl, const std::string& msg) { Log(lvl, msg); })) {
+                                    [this](int lvl, const std::string& msg) { Log(lvl, msg); },
+                                    [this]() { return m_abortRequested.load(); })) {
+        // An Abort is not a hardware failure: report it as a stop, not a timeout.
+        if (m_abortRequested.load()) {
+            Log(3, "Handshake stopped by user. The COM port is now closed.");
+            m_serial.Close();
+            return false;
+        }
         if (syncBytes == 0) {
             // Nothing at all came back: this port is not talking the BSL protocol.
             Log(4, "BSL sync failed: the port sent ZERO bytes in about 7s. This is normally the "
@@ -251,6 +262,12 @@ bool UnisocEngine::Connect(
             Log(4, "BSL 0x7E sync failed: " + std::to_string(syncBytes) +
                    " byte(s) came back, but none carried a 0x7E frame delimiter.");
         }
+        m_serial.Close();
+        return false;
+    }
+
+    if (m_abortRequested.load()) {
+        Log(3, "Aborted by user after the 0x7E ACK. No FDL was loaded.");
         m_serial.Close();
         return false;
     }

@@ -140,12 +140,15 @@ public:
      * bytes the port produced, including partial replies, so the caller can tell
      * "device is silent" from "device speaks, but no 0x7E edge".
      */
+    // abortRequested is polled between sync rounds, so a user Abort or app close
+    // stops the handshake within ~200 ms instead of after a 2 s sleep.
     static int SyncDevice(
         WinSerialPort& port,
         int attempts = 30,
         size_t* outBytesReceived = nullptr,
         int baudRate = 115200,
-        LogCallback log = nullptr
+        LogCallback log = nullptr,
+        std::function<bool()> abortRequested = nullptr
     );
 
     // ---- CVE-2022-38694 (Unisoc UMS9230 / Tiger T612 no-verify bypass) ----
