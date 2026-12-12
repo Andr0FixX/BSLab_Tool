@@ -13302,17 +13302,30 @@ namespace BSLabTool.UI
             }
 
             AppendUnisocLog("[*] Transmitting BSL 0x7E sync frames through the native engine...");
-            AppendUnisocLog("[UNISOC] Baud rate: 115200 (fixed inside native engine; BSLab_Unisoc_Connect has no baud parameter).");
+            AppendUnisocLog("[UNISOC] Baud rate: 115200 (passed to BSLab_Unisoc_Connect).");
             AppendUnisocLog("[UNISOC] Sending bytes: 7E 7E 7E 7E 7E 7E 7E 7E (burst of 8 per attempt, 30 attempts = ~7.2 s timeout).");
             AppendUnisocLog("[UNISOC] Waiting for reply (timeout ~7.2 s)... Native engine owns the COM port; C# has no direct byte access.");
             bool ok = false;
             try
             {
-                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null));
+                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null, 115200));
             }
             catch (Exception ex)
             {
                 AppendUnisocLog($"[-] Native handshake threw: {ex.Message}");
+            }
+
+            if (!ok)
+            {
+                AppendUnisocLog("[UNISOC] Retrying handshake at 921600...");
+                try
+                {
+                    ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null, 921600));
+                }
+                catch (Exception ex)
+                {
+                    AppendUnisocLog($"[-] Native handshake threw: {ex.Message}");
+                }
             }
 
             if (!ok)
@@ -13323,7 +13336,7 @@ namespace BSLabTool.UI
                 AppendUnisocLog("══════════════════════════════════════════════════════════════");
                 await ReportUnsupportedAsync(
                     "Unisoc.BromHandshake",
-                    "0x7E reply timeout. Device may require a different handshake sequence for Tiger T612.",
+                    "0x7E reply timeout at both 115200 and 921600.",
                     port,
                     "UNISOC_BROM");
                 MessageBox.Show(
@@ -13399,7 +13412,7 @@ namespace BSLabTool.UI
             }
 
             AppendUnisocLog("[UNISOC] Sending BSL sync handshake...");
-            AppendUnisocLog("[UNISOC] Baud rate: 115200 (fixed inside native engine; BSLab_Unisoc_Connect has no baud parameter).");
+            AppendUnisocLog("[UNISOC] Baud rate: 115200 (passed to BSLab_Unisoc_Connect).");
             AppendUnisocLog("[UNISOC] Sending bytes: 7E 7E 7E 7E 7E 7E 7E 7E (burst of 8 per attempt, 30 attempts = ~7.2 s timeout).");
             AppendUnisocLog("[UNISOC] Waiting for reply (timeout ~7.2 s)... Native engine owns the COM port; C# has no direct byte access.");
             var progressCb = new BSLabProgressCallback((pct, filePct, partName, statusText) =>
@@ -13411,11 +13424,24 @@ namespace BSLabTool.UI
             bool connected = false;
             try
             {
-                connected = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, progressCb));
+                connected = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, progressCb, 115200));
             }
             catch (Exception ex)
             {
                 AppendUnisocLog($"[!] UNISOC FAILED: the native engine threw: {ex.Message}");
+            }
+
+            if (!connected)
+            {
+                AppendUnisocLog("[UNISOC] Retrying handshake at 921600...");
+                try
+                {
+                    connected = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, progressCb, 921600));
+                }
+                catch (Exception ex)
+                {
+                    AppendUnisocLog($"[!] UNISOC FAILED: the native engine threw: {ex.Message}");
+                }
             }
 
             if (!connected)

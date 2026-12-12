@@ -228,42 +228,71 @@ bool SpdBslProtocol::SendCommand(
     return outRespType == REP_ACK;
 }
 
-bool SpdBslProtocol::SyncDevice(WinSerialPort& port, int attempts, size_t* outBytesReceived) {
+int SpdBslProtocol::SyncDevice(WinSerialPort& port, int attempts, size_t* outBytesReceived, int baudRate) {
     if (outBytesReceived) *outBytesReceived = 0;
-    if (!port.IsOpen()) return false;
-    port.Purge();
+    if (!port.IsOpen()) return 0;
 
     const uint8_t syncByte = FRAME_DELIMITER;
     size_t totalBytes = 0;
 
-    for (int i = 0; i < attempts; ++i) {
-        // Burst: the ROM only latches 0x7E while it is between frames, so keep the
-        // bytes close together instead of one byte per 40 ms.
-        for (int burst = 0; burst < 8; ++burst) {
-            port.Write(&syncByte, 1);
-            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    // Candidate baud rates: start at the requested one, then fall back to 921600.
+    int baudCandidates[2] = { baudRate, 921600 };
+    const int candidateCount = (baudRate == 921600) ? 1 : 2;
+
+    for (int ci = 0; ci < candidateCount; ++ci) {
+        const int br = baudCandidates[ci];
+        port.SetBaudRate(static_cast<uint32_t>(br));
+        port.Purge();
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+        // Step 1: EXEC_DATA (0x04) with CRC16. Retry up to 3 times for an ACK.
+        bool execAcked = false;
+        for (int retry = 0; retry < 3; ++retry) {
+            uint16_t respType = 0;
+            std::vector<uint8_t> respPayload;
+            if (Transact(port, CMD_EXEC_DATA, nullptr, 0, respType, respPayload, 500, FrameCheck::Crc16)) {
+                execAcked = true;
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
 
-        // Listen up to 200 ms for the delimiter the ROM echoes back.
-        const auto listenStart = std::chrono::steady_clock::now();
-        while (std::chrono::duration_cast<std::chrono::milliseconds>(
-                   std::chrono::steady_clock::now() - listenStart).count() < 200) {
-            uint8_t resp[64];
-            const size_t readCount = port.Read(resp, sizeof(resp), 50);
-            if (readCount == 0) continue;
+        // Step 2: CHECK_BAUD (0x7E) burst. Only proceed when EXEC_DATA was ACKed;
+        // modern chips stay silent until EXEC_DATA wakes them, so the burst alone
+        // would never get an answer on those chips.
+        if (execAcked) {
+            for (int i = 0; i < attempts; ++i) {
+                // Burst: the ROM only latches 0x7E while it is between frames.
+                for (int burst = 0; burst < 8; ++burst) {
+                    port.Write(&syncByte, 1);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                }
 
-            totalBytes += readCount;
-            for (size_t j = 0; j < readCount; ++j) {
-                if (resp[j] == FRAME_DELIMITER) {
+                // Listen up to 200 ms for the delimiter the ROM echoes back.
+                const auto listenStart = std::chrono::steady_clock::now();
+                while (std::chrono::duration_cast<std::chrono::milliseconds>(
+                           std::chrono::steady_clock::now() - listenStart).count() < 200) {
+                    uint8_t resp[64];
+                    const size_t readCount = port.Read(resp, sizeof(resp), 50);
+                    if (readCount == 0) continue;
+
+                    totalBytes += readCount;
                     if (outBytesReceived) *outBytesReceived = totalBytes;
-                    return true;
+                    for (size_t j = 0; j < readCount; ++j) {
+                        if (resp[j] == FRAME_DELIMITER) {
+                            if (outBytesReceived) *outBytesReceived = totalBytes;
+                            return static_cast<int>(totalBytes);
+                        }
+                    }
                 }
             }
         }
+
+        // No 0x7E echo at this baud: try the next candidate baud rate.
     }
 
     if (outBytesReceived) *outBytesReceived = totalBytes;
-    return false;
+    return 0;
 }
 
 } // namespace BSLab

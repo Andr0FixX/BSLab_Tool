@@ -122,14 +122,21 @@ public:
     );
 
     /**
-     * Streams 0x7E sync frames to trap Unisoc BROM bootloader.
+     * Traps the Unisoc BROM bootloader.
      *
-     * Each attempt sends a short burst of 0x7E (5 ms apart) and then listens for a
-     * reply for up to 200 ms. outBytesReceived (optional) reports how many bytes the
-     * port produced over all attempts, so the caller can tell "device is silent"
-     * (wrong mode / charge-only cable) from "device speaks, but no 0x7E edge".
+     * Modern chips need an EXEC_DATA (0x04) frame with a valid CRC16 before they
+     * answer the 0x7E (CHECK_BAUD) sync burst. The sequence is:
+     *   1. EXEC_DATA (0x04) with CRC16 -> wait for ACK
+     *   2. CHECK_BAUD (0x7E) burst -> wait for a 0x7E echo
+     * If no ACK is received after 3 retries at baudRate, the baud rate is changed
+     * to 921600 and the sequence is repeated.
+     *
+     * Returns the number of bytes received on success (a 0x7E echo was seen), or 0
+     * when the device stayed silent. outBytesReceived (optional) reports how many
+     * bytes the port produced, including partial replies, so the caller can tell
+     * "device is silent" from "device speaks, but no 0x7E edge".
      */
-    static bool SyncDevice(WinSerialPort& port, int attempts = 30, size_t* outBytesReceived = nullptr);
+    static int SyncDevice(WinSerialPort& port, int attempts = 30, size_t* outBytesReceived = nullptr, int baudRate = 115200);
 };
 
 } // namespace BSLab

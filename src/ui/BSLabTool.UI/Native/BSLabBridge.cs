@@ -429,7 +429,8 @@ namespace BSLabTool.UI.Native
         public static extern bool BSLab_Unisoc_Connect(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string pacPath,
-            BSLabProgressCallback? progressCb
+            BSLabProgressCallback? progressCb,
+            int baudRate = 115200
         );
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
