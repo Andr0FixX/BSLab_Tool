@@ -123,9 +123,16 @@ bool MtkEngine::SendCmd16(MtkCmd cmd, uint16_t& out_val) {
 
 bool MtkEngine::GetChipInfo(MtkChipInfo& out_info) {
     if (!SendCmd16(MtkCmd::GET_HW_CODE, out_info.hw_code)) return false;
-    SendCmd16(MtkCmd::GET_HW_SUB_CODE, out_info.hw_sub_code);
-    SendCmd16(MtkCmd::GET_HW_VER, out_info.hw_ver);
-    SendCmd16(MtkCmd::GET_SW_VER, out_info.sw_ver);
+    // These three are useful but not required. A failed one is reported, never hidden.
+    if (!SendCmd16(MtkCmd::GET_HW_SUB_CODE, out_info.hw_sub_code)) {
+        Log(BSLAB_LOG_WARN, "GET_HW_SUB_CODE did not return a value; the sub code stays 0.");
+    }
+    if (!SendCmd16(MtkCmd::GET_HW_VER, out_info.hw_ver)) {
+        Log(BSLAB_LOG_WARN, "GET_HW_VER did not return a value; the HW version stays 0.");
+    }
+    if (!SendCmd16(MtkCmd::GET_SW_VER, out_info.sw_ver)) {
+        Log(BSLAB_LOG_WARN, "GET_SW_VER did not return a value; the SW version stays 0.");
+    }
 
     out_info.chip_name = ResolveChipName(out_info.hw_code);
     return true;
@@ -154,9 +161,23 @@ bool MtkEngine::Read32(uint32_t addr, uint32_t& out_val) {
               (static_cast<uint32_t>(resp[2]) << 8)  |
                static_cast<uint32_t>(resp[3]);
 
-    // Read status code (2 bytes)
+    // Read status code (2 bytes). A missing or non-zero status is a failed read,
+    // not a successful one: the old code returned true without looking.
+    std::stringstream addrSs;
+    addrSs << std::hex << std::uppercase << addr;
+    const std::string addrText = addrSs.str();
+
     std::vector<uint8_t> status;
-    m_port.Read(status, 2, 100);
+    if (m_port.Read(status, 2, 100) != 2) {
+        Log(BSLAB_LOG_ERROR, "READ32 at 0x" + addrText + " got no status word from the device.");
+        return false;
+    }
+
+    if (status[0] != 0 || status[1] != 0) {
+        Log(BSLAB_LOG_ERROR, "READ32 at 0x" + addrText + " was rejected by the device (status " +
+                             std::to_string(status[0]) + "/" + std::to_string(status[1]) + ").");
+        return false;
+    }
 
     return true;
 }
@@ -199,20 +220,32 @@ bool MtkEngine::ForceBromFromPreloader(const std::string& port_name) {
     // 1. Send Preloader WDT Reboot Vector: WDT_BASE = 0x10007000
     // CMD_WRITE32 (0xD4): 0x10007000 = 0x22000014 (MODE_EN | DUAL_CORE)
     uint8_t wdt_mode[9] = { 0xD4, 0x10, 0x00, 0x70, 0x00, 0x22, 0x00, 0x00, 0x14 };
-    port.Write(wdt_mode, 9);
+    if (port.Write(wdt_mode, 9) != 9) {
+        Log(BSLAB_LOG_ERROR, "Cannot write the WDT mode word: the port rejected the transfer. The device was not glitched.");
+        port.Close();
+        return false;
+    }
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
     // CMD_WRITE32: 0x10007014 (WDT_SWRST) = 0x1209 (Reset Key)
     uint8_t wdt_rst[9] = { 0xD4, 0x10, 0x00, 0x70, 0x14, 0x00, 0x00, 0x12, 0x09 };
-    port.Write(wdt_rst, 9);
+    if (port.Write(wdt_rst, 9) != 9) {
+        Log(BSLAB_LOG_ERROR, "Cannot write the WDT reset key: the port rejected the transfer. The device was not glitched.");
+        port.Close();
+        return false;
+    }
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
     // 2. Pulse METAMETA / ADVEMETA payloads (Forces BROM instead of Preloader reboot)
     const char* meta = "ADVEMETA";
-    port.Write(reinterpret_cast<const uint8_t*>(meta), 8);
+    if (port.Write(reinterpret_cast<const uint8_t*>(meta), 8) != 8) {
+        Log(BSLAB_LOG_ERROR, "Cannot send the META pulse: the port rejected the transfer.");
+        port.Close();
+        return false;
+    }
 
     port.Close();
-    Log(BSLAB_LOG_SUCCESS, "[+] Preloader Glitch Dispatched! Device power-cycling into BROM mode without testpoint...");
+    Log(BSLAB_LOG_WARN, "[UNVERIFIED] The glitch bytes were written. The device has NOT confirmed a BROM entry - run the BROM handshake to check.");
     return true;
 }
 

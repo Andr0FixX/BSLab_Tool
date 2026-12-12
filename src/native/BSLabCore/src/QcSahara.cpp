@@ -37,6 +37,14 @@ bool QcSahara::Handshake(WinSerialPort& port, int timeout_ms) {
         return false;
     }
 
+    // Device data: the length field is never trusted. A value below the header size
+    // underflowed to ~4 GB before, and an absurd value would try to allocate it.
+    if (pHdr->length < sizeof(SaharaPktHdr) || pHdr->length > 4096) {
+        Log(BSLAB_LOG_ERROR, "[-] Sahara HELLO carried an impossible length (" + std::to_string(pHdr->length) +
+                             " bytes); the transfer is stopped.");
+        return false;
+    }
+
     size_t payload_len = pHdr->length - sizeof(SaharaPktHdr);
     std::vector<uint8_t> payload_buf;
     if (port.Read(payload_buf, payload_len, 2000) != payload_len) {
@@ -138,20 +146,50 @@ bool QcSahara::UploadProgrammer(
         const SaharaPktHdr* pReq = reinterpret_cast<const SaharaPktHdr*>(reqHdrBuf.data());
 
         if (pReq->cmd == static_cast<uint32_t>(SaharaCmd::READ_DATA)) {
-            // Read remaining 12 bytes of READ_DATA packet
+            // Read the rest of the packet using its own length field, with a cap, so a
+            // short or oversized packet never leaves bytes in the buffer for the next parse.
+            if (pReq->length < sizeof(SaharaPktHdr) || pReq->length > 128) {
+                Log(BSLAB_LOG_ERROR, "[-] Sahara READ_DATA carried an impossible length (" +
+                                     std::to_string(pReq->length) + " bytes).");
+                return false;
+            }
+
+            const size_t bodyLen = pReq->length - sizeof(SaharaPktHdr);
             std::vector<uint8_t> reqBody;
-            if (port.Read(reqBody, 12, 1000) != 12) return false;
+            if (port.Read(reqBody, bodyLen, 1000) != bodyLen) {
+                Log(BSLAB_LOG_ERROR, "[-] Sahara READ_DATA body was short; the request cannot be served.");
+                return false;
+            }
 
-            uint32_t offset = *reinterpret_cast<const uint32_t*>(reqBody.data() + 4);
-            uint32_t length = *reinterpret_cast<const uint32_t*>(reqBody.data() + 8);
+            // The Sahara spec uses 64-bit image_id, offset and length (24 bytes). The
+            // older 32-bit layout is kept as a fallback for short packets.
+            uint64_t offset = 0;
+            uint64_t length = 0;
+            if (reqBody.size() >= 24) {
+                std::memcpy(&offset, reqBody.data() + 8, sizeof(offset));
+                std::memcpy(&length, reqBody.data() + 16, sizeof(length));
+            } else if (reqBody.size() >= 12) {
+                uint32_t offset32 = 0;
+                uint32_t length32 = 0;
+                std::memcpy(&offset32, reqBody.data() + 4, sizeof(offset32));
+                std::memcpy(&length32, reqBody.data() + 8, sizeof(length32));
+                offset = offset32;
+                length = length32;
+            } else {
+                Log(BSLAB_LOG_ERROR, "[-] Sahara READ_DATA body is too short to read offset and length.");
+                return false;
+            }
 
-            if (offset + length > progData.size()) {
-                Log(BSLAB_LOG_ERROR, "[-] Out-of-bounds offset requested by device: " + std::to_string(offset));
+            // Overflow-safe bounds check: offset + length must stay inside the image.
+            if (offset > progData.size() || length > progData.size() - offset) {
+                Log(BSLAB_LOG_ERROR, "[-] Out-of-bounds request from device: offset " + std::to_string(offset) +
+                                     " length " + std::to_string(length) + " for a " +
+                                     std::to_string(progData.size()) + " byte programmer.");
                 return false;
             }
 
             // Stream requested slice of programmer into Snapdragon SRAM
-            if (port.Write(progData.data() + offset, length) != length) {
+            if (port.Write(progData.data() + offset, static_cast<size_t>(length)) != length) {
                 Log(BSLAB_LOG_ERROR, "[-] I/O error transmitting programmer slice.");
                 return false;
             }
@@ -163,9 +201,11 @@ bool QcSahara::UploadProgrammer(
             }
         }
         else if (pReq->cmd == static_cast<uint32_t>(SaharaCmd::END_IMAGE_TX)) {
-            // Read remaining 8 bytes of END_IMAGE_TX
+            // Read remaining 8 bytes of END_IMAGE_TX. A short read is reported, not ignored.
             std::vector<uint8_t> endBody;
-            port.Read(endBody, 8, 1000);
+            if (port.Read(endBody, 8, 1000) != 8) {
+                Log(BSLAB_LOG_WARN, "[UNVERIFIED] END_IMAGE_TX body was short; the transaction end may be incomplete.");
+            }
 
             Log(BSLAB_LOG_SUCCESS, "[+] Device received all programmer slices. Acknowledging END_IMAGE_TX.");
             transferComplete = true;
