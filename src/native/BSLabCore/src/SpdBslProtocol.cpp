@@ -2,8 +2,35 @@
 #include <chrono>
 #include <thread>
 #include <cstring>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <algorithm>
+#include <windows.h>
 
 namespace BSLab {
+
+namespace {
+
+// Sends one log line to the caller's sink. When no sink is installed the line
+// goes to the debugger output so the text is never silently dropped.
+void EmitLog(const SpdBslProtocol::LogCallback& log, int level, const std::string& msg) {
+    if (log) {
+        log(level, msg);
+    } else {
+        OutputDebugStringA((msg + "\n").c_str());
+    }
+    (void)level;
+}
+
+std::string Hex32(uint32_t value) {
+    char buf[16];
+    std::snprintf(buf, sizeof(buf), "0x%08X", static_cast<unsigned>(value));
+    return std::string(buf);
+}
+
+} // namespace
 
 std::vector<uint8_t> SpdBslProtocol::EscapePayload(const uint8_t* data, size_t len) {
     std::vector<uint8_t> out;
@@ -228,7 +255,141 @@ bool SpdBslProtocol::SendCommand(
     return outRespType == REP_ACK;
 }
 
-int SpdBslProtocol::SyncDevice(WinSerialPort& port, int attempts, size_t* outBytesReceived, int baudRate) {
+std::vector<std::string> SpdBslProtocol::ExploitSearchDirs() {
+    std::vector<std::string> dirs;
+    char exePath[MAX_PATH] = { 0 };
+    const DWORD len = GetModuleFileNameA(nullptr, exePath, MAX_PATH);
+    if (len > 0 && len < MAX_PATH) {
+        const std::filesystem::path exeDir = std::filesystem::path(exePath).parent_path();
+        dirs.push_back((exeDir / "resources" / "loaders" / "spd").string());
+        dirs.push_back((exeDir / "resources" / "loaders" / "unisoc").string());
+    }
+    dirs.push_back("resources/loaders/spd");
+    dirs.push_back("resources/loaders/unisoc");
+    dirs.push_back("../resources/loaders/spd");
+    dirs.push_back("../../resources/loaders/spd");
+    return dirs;
+}
+
+SpdBslProtocol::ExploitResult SpdBslProtocol::SendExploitPayload(
+    WinSerialPort& port,
+    const std::string& payloadPath,
+    uint32_t address,
+    LogCallback log
+) {
+    ExploitResult result;
+    namespace fs = std::filesystem;
+
+    // 1. Find the payload file. The path is never guessed silently: when it is
+    //    missing the caller gets fileFound == false and an empty path.
+    fs::path payloadFile;
+    if (!payloadPath.empty()) {
+        payloadFile = fs::path(payloadPath);
+        if (!fs::exists(payloadFile) || !fs::is_regular_file(payloadFile)) {
+            result.error = "exploit payload file not found: " + payloadPath;
+            return result;
+        }
+    } else {
+        for (const std::string& dir : ExploitSearchDirs()) {
+            const fs::path candidate = fs::path(dir) / EXPLOIT_PAYLOAD_FILENAME;
+            if (fs::exists(candidate) && fs::is_regular_file(candidate)) {
+                payloadFile = candidate;
+                break;
+            }
+        }
+        if (payloadFile.empty()) {
+            result.error = std::string("exploit payload not found: ") + EXPLOIT_PAYLOAD_FILENAME +
+                           " in " + std::to_string(ExploitSearchDirs().size()) + " loader directories";
+            return result;
+        }
+    }
+    result.fileFound = true;
+    result.path = payloadFile.string();
+
+    // 2. Read it. No size is invented; the real file size is used.
+    std::ifstream in(payloadFile, std::ios::binary);
+    if (!in) {
+        result.error = "cannot open exploit payload: " + result.path;
+        return result;
+    }
+    std::vector<uint8_t> payload((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (payload.empty()) {
+        result.error = "exploit payload is empty: " + result.path;
+        return result;
+    }
+    if (payload.size() > MAX_PAYLOAD_BYTES) {
+        result.error = "exploit payload is too large: " + std::to_string(payload.size()) + " bytes";
+        return result;
+    }
+
+    EmitLog(log, 1, "[UNISOC] Exploit payload loaded from: " + result.path);
+    EmitLog(log, 1, "[UNISOC] Sending CVE-2022-38694 bypass payload to " + Hex32(address) +
+                    " (" + std::to_string(payload.size()) + " bytes)...");
+
+    if (!port.IsOpen()) {
+        result.error = "serial port is not open";
+        return result;
+    }
+
+    // 3. START_DATA: [addr: uint32 BE, length: uint32 BE]
+    uint8_t startPayload[8];
+    startPayload[0] = static_cast<uint8_t>((address >> 24) & 0xFF);
+    startPayload[1] = static_cast<uint8_t>((address >> 16) & 0xFF);
+    startPayload[2] = static_cast<uint8_t>((address >> 8) & 0xFF);
+    startPayload[3] = static_cast<uint8_t>(address & 0xFF);
+    const uint32_t size32 = static_cast<uint32_t>(payload.size());
+    startPayload[4] = static_cast<uint8_t>((size32 >> 24) & 0xFF);
+    startPayload[5] = static_cast<uint8_t>((size32 >> 16) & 0xFF);
+    startPayload[6] = static_cast<uint8_t>((size32 >> 8) & 0xFF);
+    startPayload[7] = static_cast<uint8_t>(size32 & 0xFF);
+
+    uint16_t respType = 0;
+    std::vector<uint8_t> respPayload;
+    if (!Transact(port, CMD_START_DATA, startPayload, 8, respType, respPayload, 5000, FrameCheck::Crc16) ||
+        respType != REP_ACK) {
+        result.error = "BROM refused START_DATA for the exploit payload";
+        return result;
+    }
+
+    // 4. MID_DATA chunks (BROM limit per frame).
+    for (size_t offset = 0; offset < payload.size(); ) {
+        const size_t chunkSize = (payload.size() - offset > 2048) ? 2048 : (payload.size() - offset);
+        if (!Transact(port, CMD_MID_DATA, payload.data() + offset, chunkSize, respType, respPayload, 4000, FrameCheck::Crc16) ||
+            respType != REP_ACK) {
+            result.error = "BROM refused MID_DATA at offset " + std::to_string(offset);
+            return result;
+        }
+        offset += chunkSize;
+    }
+
+    // 5. END_DATA
+    if (!Transact(port, CMD_END_DATA, nullptr, 0, respType, respPayload, 4000, FrameCheck::Crc16) ||
+        respType != REP_ACK) {
+        result.error = "BROM refused END_DATA for the exploit payload";
+        return result;
+    }
+
+    // 6. EXEC_DATA: run the payload from its RAM address.
+    if (!Transact(port, CMD_EXEC_DATA, nullptr, 0, respType, respPayload, 5000, FrameCheck::Crc16) ||
+        respType != REP_ACK) {
+        result.error = "BROM refused EXEC_DATA for the exploit payload";
+        return result;
+    }
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    result.loaded = true;
+    EmitLog(log, 2, "[UNISOC] CVE-2022-38694 bypass payload executed at " + Hex32(address) +
+                    ". Signature check is patched; FDL1 upload follows.");
+    return result;
+}
+
+int SpdBslProtocol::SyncDevice(
+    WinSerialPort& port,
+    int attempts,
+    size_t* outBytesReceived,
+    int baudRate,
+    LogCallback log
+) {
     if (outBytesReceived) *outBytesReceived = 0;
     if (!port.IsOpen()) return 0;
 
@@ -260,35 +421,57 @@ int SpdBslProtocol::SyncDevice(WinSerialPort& port, int attempts, size_t* outByt
         // Step 2: CHECK_BAUD (0x7E) burst. Only proceed when EXEC_DATA was ACKed;
         // modern chips stay silent until EXEC_DATA wakes them, so the burst alone
         // would never get an answer on those chips.
-        if (execAcked) {
-            for (int i = 0; i < attempts; ++i) {
-                // Burst: the ROM only latches 0x7E while it is between frames.
-                for (int burst = 0; burst < 8; ++burst) {
-                    port.Write(&syncByte, 1);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-                }
+        if (!execAcked) continue;
 
-                // Listen up to 200 ms for the delimiter the ROM echoes back.
-                const auto listenStart = std::chrono::steady_clock::now();
-                while (std::chrono::duration_cast<std::chrono::milliseconds>(
-                           std::chrono::steady_clock::now() - listenStart).count() < 200) {
-                    uint8_t resp[64];
-                    const size_t readCount = port.Read(resp, sizeof(resp), 50);
-                    if (readCount == 0) continue;
+        bool synced = false;
+        for (int i = 0; i < attempts && !synced; ++i) {
+            // Burst: the ROM only latches 0x7E while it is between frames.
+            for (int burst = 0; burst < 8; ++burst) {
+                port.Write(&syncByte, 1);
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
 
-                    totalBytes += readCount;
-                    if (outBytesReceived) *outBytesReceived = totalBytes;
-                    for (size_t j = 0; j < readCount; ++j) {
-                        if (resp[j] == FRAME_DELIMITER) {
-                            if (outBytesReceived) *outBytesReceived = totalBytes;
-                            return static_cast<int>(totalBytes);
-                        }
+            // Listen up to 200 ms for the delimiter the ROM echoes back.
+            const auto listenStart = std::chrono::steady_clock::now();
+            while (std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now() - listenStart).count() < 200) {
+                uint8_t resp[64];
+                const size_t readCount = port.Read(resp, sizeof(resp), 50);
+                if (readCount == 0) continue;
+
+                totalBytes += readCount;
+                if (outBytesReceived) *outBytesReceived = totalBytes;
+                for (size_t j = 0; j < readCount; ++j) {
+                    if (resp[j] == FRAME_DELIMITER) {
+                        synced = true;
+                        break;
                     }
                 }
+                if (synced) break;
             }
         }
 
-        // No 0x7E echo at this baud: try the next candidate baud rate.
+        if (!synced) {
+            // No 0x7E echo at this baud: try the next candidate baud rate.
+            continue;
+        }
+
+        // Handshake done. The exploit must run BEFORE the caller uploads FDL1,
+        // because the BootROM rejects an unsigned FDL1 otherwise.
+        const ExploitResult exploit = SendExploitPayload(port, std::string(), EXPLOIT_NO_VERIFY_ADDR_PRIMARY, log);
+        if (!exploit.fileFound) {
+            EmitLog(log, 3, std::string("[UNISOC] ") + EXPLOIT_PAYLOAD_FILENAME + " not found. " +
+                            "Skipping CVE-2022-38694 bypass; unsigned FDL1 will be rejected.");
+            return static_cast<int>(totalBytes);
+        }
+        if (!exploit.loaded) {
+            EmitLog(log, 4, "[UNISOC] No response after exploit payload: " + exploit.error +
+                            ". FDL1 is NOT sent. Check loader files.");
+            if (outBytesReceived) *outBytesReceived = totalBytes;
+            return 0;
+        }
+
+        return static_cast<int>(totalBytes);
     }
 
     if (outBytesReceived) *outBytesReceived = totalBytes;

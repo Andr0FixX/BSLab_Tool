@@ -4,12 +4,16 @@
 #include <cstdint>
 #include <cstddef>
 #include <string>
+#include <functional>
 #include "WinSerialPort.h"
 
 namespace BSLab {
 
 class SpdBslProtocol {
 public:
+    /** Log sink used by the sync and exploit paths: (level, message). */
+    using LogCallback = std::function<void(int level, const std::string& msg)>;
+
     static constexpr uint8_t FRAME_DELIMITER = 0x7E;
     static constexpr uint8_t ESCAPE_BYTE     = 0x7D;
 
@@ -136,7 +140,56 @@ public:
      * bytes the port produced, including partial replies, so the caller can tell
      * "device is silent" from "device speaks, but no 0x7E edge".
      */
-    static int SyncDevice(WinSerialPort& port, int attempts = 30, size_t* outBytesReceived = nullptr, int baudRate = 115200);
+    static int SyncDevice(
+        WinSerialPort& port,
+        int attempts = 30,
+        size_t* outBytesReceived = nullptr,
+        int baudRate = 115200,
+        LogCallback log = nullptr
+    );
+
+    // ---- CVE-2022-38694 (Unisoc UMS9230 / Tiger T612 no-verify bypass) ----
+
+    /** File name the community build ships in resources/loaders/spd/. */
+    static constexpr const char* EXPLOIT_PAYLOAD_FILENAME = "custom_exec_no_verify_65015f08.bin";
+
+    /** RAM addresses of the patched signature-check entry (primary / alternate). */
+    static constexpr uint32_t EXPLOIT_NO_VERIFY_ADDR_PRIMARY = 0x65015F08;
+    static constexpr uint32_t EXPLOIT_NO_VERIFY_ADDR_ALT     = 0x65015F48;
+
+    /** Result of one exploit upload. Every field is reported, never guessed. */
+    struct ExploitResult {
+        bool fileFound = false;   // payload file located on disk
+        bool loaded = false;      // payload written to RAM and EXEC_DATA acknowledged
+        std::string path;         // file that was used (empty when not found)
+        std::string error;        // why it did not load (empty on success)
+    };
+
+    /**
+     * Directories searched for the exploit payload, in order:
+     * <exe dir>/resources/loaders/spd, <exe dir>/resources/loaders/unisoc,
+     * resources/loaders/spd, resources/loaders/unisoc,
+     * ../resources/loaders/spd, ../../resources/loaders/spd.
+     */
+    static std::vector<std::string> ExploitSearchDirs();
+
+    /**
+     * Uploads the CVE-2022-38694 bypass payload to address and executes it:
+     * START_DATA(addr,len) -> MID_DATA chunks -> END_DATA -> EXEC_DATA, all with
+     * the CRC16 trailer the BROM speaks.
+     *
+     * payloadPath may be empty, in which case ExploitSearchDirs() is used and the
+     * file name EXPLOIT_PAYLOAD_FILENAME is appended to each candidate.
+     * A missing file is reported in ExploitResult::fileFound, a refused command
+     * in ExploitResult::error. Nothing is reported as success unless the BROM
+     * acknowledged every step.
+     */
+    static ExploitResult SendExploitPayload(
+        WinSerialPort& port,
+        const std::string& payloadPath = std::string(),
+        uint32_t address = EXPLOIT_NO_VERIFY_ADDR_PRIMARY,
+        LogCallback log = nullptr
+    );
 };
 
 } // namespace BSLab
