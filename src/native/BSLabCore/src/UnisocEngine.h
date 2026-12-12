@@ -81,7 +81,8 @@ public:
     bool Connect(
         const std::string& portName,
         const std::string& pacPath = "",
-        ProgressCallback progressCb = nullptr
+        ProgressCallback progressCb = nullptr,
+        int baudRate = 115200
     );
 
     /**

@@ -1034,15 +1034,18 @@ BSLAB_API bool BSLab_Unisoc_ParsePac(
 BSLAB_API bool BSLab_Unisoc_Connect(
     const char* port_name,
     const char* pac_path,
-    BSLab_ProgressCallback progress_cb
+    BSLab_ProgressCallback progress_cb,
+    int baud_rate
 ) {
     if (!port_name || !*port_name) return false;
+    // The C# caller passes this value; the old 3-parameter export dropped it silently.
+    if (baud_rate <= 0) baud_rate = 115200;
     if (!g_unisoc_engine) {
         g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
             if (log_cb) log_cb(lvl, msg.c_str());
         });
     }
-    return g_unisoc_engine->Connect(port_name, pac_path ? pac_path : "", progress_cb);
+    return g_unisoc_engine->Connect(port_name, pac_path ? pac_path : "", progress_cb, baud_rate);
 }
 
 BSLAB_API bool BSLab_Unisoc_SetFdlPaths(

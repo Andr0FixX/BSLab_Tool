@@ -453,7 +453,8 @@ BSLAB_API bool BSLab_Unisoc_ParsePac(
 BSLAB_API bool BSLab_Unisoc_Connect(
     const char* port_name,
     const char* pac_path,
-    BSLab_ProgressCallback progress_cb
+    BSLab_ProgressCallback progress_cb,
+    int baud_rate = 115200
 );
 
 /**

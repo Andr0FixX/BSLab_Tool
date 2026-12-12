@@ -1869,21 +1869,54 @@ namespace BSLabTool.UI
 
             // Only the explicit [UNVERIFIED] marker is consumed. A "[+]" log line is
             // not evidence that an operation completed, so it decides no status here.
-            if (message.Contains("[UNVERIFIED]", StringComparison.Ordinal))
+            // This method runs on a native worker thread. A managed exception must
+            // never leave it: it would cross back into C++ and stop the app.
+            try
+            {
+                if (string.IsNullOrEmpty(message)) return;
 
-                _nativeReadUnverified = true;
+                if (message.Contains("[UNVERIFIED]", StringComparison.Ordinal))
+                    _nativeReadUnverified = true;
 
-            Dispatcher.Invoke(() => AppendLog(message));
+                if (Dispatcher == null || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+                    return;
+
+                // BeginInvoke keeps the native thread free. Invoke here can deadlock
+                // when the UI thread waits for the same native call.
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try { AppendLog(message); } catch { }
+                }));
+            }
+            catch
+            {
+            }
 
         }
 
 
 
 
-        private void OnNativeProgress(int overallPct, int filePct, string partName, string statusText)
+                private void OnNativeProgress(int overallPct, int filePct, string partName, string statusText)
+
         {
-            Dispatcher.Invoke(() =>
+
+            try
             {
+                if (Dispatcher == null || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+                    return;
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try { ApplyNativeProgress(overallPct, filePct, partName, statusText); } catch { }
+                }));
+            }
+            catch
+            {
+            }
+        }
+
+        private void ApplyNativeProgress(int overallPct, int filePct, string partName, string statusText)
+        {
                 if (ProgressBar != null) ProgressBar.Value = overallPct;
                 if (TxtProgressPct != null) TxtProgressPct.Text = $"{overallPct}%";
                 if (TxtProgressStatus != null) TxtProgressStatus.Text = $"{partName}: {statusText}";
@@ -1894,7 +1927,6 @@ namespace BSLabTool.UI
 
                 if (ProgressBarAutoHub != null) ProgressBarAutoHub.Value = overallPct;
                 if (TxtAutoHubProgressStatus != null) TxtAutoHubProgressStatus.Text = $"{partName}: {statusText}";
-            });
         }
 
 

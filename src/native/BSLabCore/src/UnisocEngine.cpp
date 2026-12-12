@@ -211,8 +211,10 @@ std::vector<UnisocPortInfo> UnisocEngine::ScanPorts() {
 bool UnisocEngine::Connect(
     const std::string& portName,
     const std::string& pacPath,
-    ProgressCallback progressCb
+    ProgressCallback progressCb,
+    int baudRate
 ) {
+    if (baudRate <= 0) baudRate = 115200;
     std::lock_guard<std::mutex> lock(m_mutex);
     m_abortRequested.store(false);
     m_fdlActive.store(false);
@@ -221,8 +223,8 @@ bool UnisocEngine::Connect(
         m_serial.Close();
     }
 
-    Log(0, "Connecting to Unisoc Port: " + portName + " at 115200 baud...");
-    if (!m_serial.Open(portName, 115200)) {
+    Log(0, "Connecting to Unisoc Port: " + portName + " at " + std::to_string(baudRate) + " baud...");
+    if (!m_serial.Open(portName, static_cast<uint32_t>(baudRate))) {
         Log(4, "Failed to open port: " + portName);
         return false;
     }
@@ -238,7 +240,7 @@ bool UnisocEngine::Connect(
 
     size_t syncBytes = 0;
     // The logger is passed through so the CVE-2022-38694 exploit lines reach the UI.
-    if (!SpdBslProtocol::SyncDevice(m_serial, 30, &syncBytes, 115200,
+    if (!SpdBslProtocol::SyncDevice(m_serial, 30, &syncBytes, baudRate,
                                     [this](int lvl, const std::string& msg) { Log(lvl, msg); })) {
         if (syncBytes == 0) {
             // Nothing at all came back: this port is not talking the BSL protocol.
