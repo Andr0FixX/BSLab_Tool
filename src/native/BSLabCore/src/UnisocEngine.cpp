@@ -237,7 +237,9 @@ bool UnisocEngine::Connect(
     if (progressCb) progressCb(10, 0, "BROM", "Trapping 0x7E Sync Frames...");
 
     size_t syncBytes = 0;
-    if (!SpdBslProtocol::SyncDevice(m_serial, 30, &syncBytes)) {
+    // The logger is passed through so the CVE-2022-38694 exploit lines reach the UI.
+    if (!SpdBslProtocol::SyncDevice(m_serial, 30, &syncBytes, 115200,
+                                    [this](int lvl, const std::string& msg) { Log(lvl, msg); })) {
         if (syncBytes == 0) {
             // Nothing at all came back: this port is not talking the BSL protocol.
             Log(4, "BSL sync failed: the port sent ZERO bytes in about 7s. This is normally the "

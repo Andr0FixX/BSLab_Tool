@@ -22,7 +22,8 @@ public:
     using ProgressCallback = std::function<void(float pct, const std::string& status)>;
 
     // Default RAM execution addresses for modern Unisoc chipsets (T606, T612, T616, SC9863A)
-    static constexpr uint32_t FDL1_ADDR_TIGER = 0x00005000;
+    // UMS9230 / Tiger T612 loads FDL1 at 0x65000800 (verified for the Beam 1.0 target).
+    static constexpr uint32_t FDL1_ADDR_TIGER = 0x65000800;
     static constexpr uint32_t FDL2_ADDR_TIGER = 0x9E000000;
     static constexpr size_t FDL_CHUNK_SIZE    = 2048; // 2KB chunks for BSL MID_DATA
 
