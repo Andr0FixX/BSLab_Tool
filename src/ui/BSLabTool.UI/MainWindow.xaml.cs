@@ -13261,6 +13261,61 @@ namespace BSLabTool.UI
             return true;
         }
 
+        private async void OnUnisocBromCloudSyncClicked(object sender, RoutedEventArgs e)
+        {
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            AppendUnisocLog("[UNISOC] Cloud Loader Sync: fetching the manifest...");
+            AppendUnisocLog($"[UNISOC] Manifest: {CloudLoaderSyncService.DefaultManifestUrl}");
+            AppendUnisocLog($"[UNISOC] Target folder: {CloudLoaderSyncService.LoadersRoot}");
+
+            LoaderSyncReport report;
+            try
+            {
+                report = await CloudLoaderSyncService.SyncAsync();
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Cloud Loader Sync failed: {ex.Message}");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                return;
+            }
+
+            if (!report.ManifestFetched)
+            {
+                AppendUnisocLog($"[-] {report.Message}");
+                AppendUnisocLog("[*] No file was downloaded. Check the internet connection and the manifest URL.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                MessageBox.Show(
+                    "The loader manifest could not be downloaded.\n\nNo loader file was changed.",
+                    "Cloud Loader Sync failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!report.ManifestParsed)
+            {
+                AppendUnisocLog($"[-] {report.Message}");
+                AppendUnisocLog("[*] The manifest was reached but its content was not usable. No file was downloaded.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                return;
+            }
+
+            foreach (string line in report.Downloaded)
+                AppendUnisocLog($"[+] Downloaded {line}");
+            foreach (string line in report.Skipped)
+                AppendUnisocLog($"[*] {line}");
+            foreach (string line in report.Failed)
+                AppendUnisocLog($"[-] {line}");
+
+            if (!string.IsNullOrWhiteSpace(report.Message))
+                AppendUnisocLog($"[*] {report.Message}");
+            AppendUnisocLog(report.Success
+                ? "[+] Cloud Loader Sync finished. The Unisoc engine reads these files at the next handshake."
+                : "[-] Cloud Loader Sync finished with failures. Only the lines above were written.");
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+        }
+
         private async void OnUnisocBromHandshakeClicked(object sender, RoutedEventArgs e)
         {
             string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);

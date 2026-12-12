@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "updated": "2026-12-12",
+  "loaders": [
+    {
+      "chipset": "UMS9230 / Tiger T612",
+      "file": "custom_exec_no_verify_65015f08.bin",
+      "url": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/custom_exec_no_verify_65015f08.bin",
+      "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+    },
+    {
+      "chipset": "Tiger T606 / T610 / T612 / T616 / T700",
+      "file": "fdl1_tiger.bin",
+      "url": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/fdl1_tiger.bin",
+      "sha256": "8E77B1424131BB67B898DA91DE7B2740E9E608C72687E935B99B27478A027D4C"
+    },
+    {
+      "chipset": "Tiger T606 / T610 / T612 / T616 / T700",
+      "file": "fdl2_tiger.bin",
+      "url": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/fdl2_tiger.bin",
+      "sha256": "0C7D5296BB99E83876669118BFAD542EB4D47B4878E55536C6654BA43EDB2400"
+    }
+  ]
+}

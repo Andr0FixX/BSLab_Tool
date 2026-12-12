@@ -2911,6 +2911,7 @@
                                         <Button Content="Backup Security (NV)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnUnisocBromBackupClicked"/>
                                         <Button Content="Erase Partition" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnUnisocBromErasePartitionClicked"/>
                                     </UniformGrid>
+                                    <Button Content="☁️ Sync Cloud Loaders (GitHub)" Style="{StaticResource CyberBulletButton}" Foreground="#FBBF24" Margin="0,1,0,2" Click="OnUnisocBromCloudSyncClicked"/>
                                     <Button Content="🩺 eMMC / UFS Storage Health Doctor" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" Margin="0,1,0,4" Click="OnUnisocEmmcHealthCheckClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="2,4,2,5"/>
