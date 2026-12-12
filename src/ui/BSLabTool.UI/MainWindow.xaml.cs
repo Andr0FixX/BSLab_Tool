@@ -13302,6 +13302,9 @@ namespace BSLabTool.UI
             }
 
             AppendUnisocLog("[*] Transmitting BSL 0x7E sync frames through the native engine...");
+            AppendUnisocLog("[UNISOC] Baud rate: 115200 (fixed inside native engine; BSLab_Unisoc_Connect has no baud parameter).");
+            AppendUnisocLog("[UNISOC] Sending bytes: 7E 7E 7E 7E 7E 7E 7E 7E (burst of 8 per attempt, 30 attempts = ~7.2 s timeout).");
+            AppendUnisocLog("[UNISOC] Waiting for reply (timeout ~7.2 s)... Native engine owns the COM port; C# has no direct byte access.");
             bool ok = false;
             try
             {
@@ -13315,8 +13318,14 @@ namespace BSLabTool.UI
             if (!ok)
             {
                 AppendUnisocLog("[-] BSL handshake FAILED: the native engine returned false. The native log lines above name the failed step (port open, 0x7E sync or FDL load).");
+                AppendUnisocLog("[UNISOC] Received bytes: not available to C# (native engine owns the port); see native log lines above for the byte count.");
                 AppendUnisocLog("[*] Reconnect the phone powered off while holding Volume Down, then retry.");
                 AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                await ReportUnsupportedAsync(
+                    "Unisoc.BromHandshake",
+                    "0x7E reply timeout. Device may require a different handshake sequence for Tiger T612.",
+                    port,
+                    "UNISOC_BROM");
                 MessageBox.Show(
                     "The native Unisoc engine did not get a BSL 0x7E ACK.\n\nNo FDL was loaded and no partition was read or written.",
                     "Handshake failed",
@@ -13390,6 +13399,9 @@ namespace BSLabTool.UI
             }
 
             AppendUnisocLog("[UNISOC] Sending BSL sync handshake...");
+            AppendUnisocLog("[UNISOC] Baud rate: 115200 (fixed inside native engine; BSLab_Unisoc_Connect has no baud parameter).");
+            AppendUnisocLog("[UNISOC] Sending bytes: 7E 7E 7E 7E 7E 7E 7E 7E (burst of 8 per attempt, 30 attempts = ~7.2 s timeout).");
+            AppendUnisocLog("[UNISOC] Waiting for reply (timeout ~7.2 s)... Native engine owns the COM port; C# has no direct byte access.");
             var progressCb = new BSLabProgressCallback((pct, filePct, partName, statusText) =>
             {
                 Dispatcher.BeginInvoke(new Action(() =>
@@ -13409,6 +13421,7 @@ namespace BSLabTool.UI
             if (!connected)
             {
                 AppendUnisocLog("[!] UNISOC FAILED: no 0x7E reply. The device is not in BROM mode, or the cable/port is wrong.");
+                AppendUnisocLog("[UNISOC] Received bytes: not available to C# (native engine owns the port); see native log lines above for the byte count.");
                 AppendUnisocLog("[*] No FDL was loaded and no chip ID or partition was read. No hardware detail is shown.");
                 AppendUnisocLog("══════════════════════════════════════════════════════════════");
                 await ReportUnsupportedAsync(
