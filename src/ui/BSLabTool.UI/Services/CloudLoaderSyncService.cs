@@ -42,6 +42,9 @@ namespace BSLabTool.UI.Services
     /// </summary>
     public static class CloudLoaderSyncService
     {
+        /// <summary>How many times one download is tried before it is reported as failed.</summary>
+        public const int DownloadAttempts = 3;
+
         /// <summary>Manifest published by this project. Change it to use another source.</summary>
         public const string DefaultManifestUrl =
             "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/loader_manifest.json";
@@ -197,11 +200,12 @@ namespace BSLabTool.UI.Services
                 string manifestText;
                 try
                 {
-                    manifestText = await client.GetStringAsync(url, cancellationToken).ConfigureAwait(false);
+                    manifestText = await FetchWithRetryAsync(
+                        () => client.GetStringAsync(url, cancellationToken), cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    report.Message = "Manifest download failed: " + ex.Message;
+                    report.Message = $"Manifest download failed after {DownloadAttempts} attempt(s): " + ex.Message;
                     return report;
                 }
                 report.ManifestFetched = true;
@@ -239,7 +243,15 @@ namespace BSLabTool.UI.Services
                     string tempPath = localPath + ".part";
                     try
                     {
-                        byte[] bytes = await client.GetByteArrayAsync(entry.Url, cancellationToken).ConfigureAwait(false);
+                        // A .part file from an earlier crash or a lost connection is
+                        // removed first, so a stale copy can never be mistaken for progress.
+                        if (File.Exists(tempPath))
+                        {
+                            File.Delete(tempPath);
+                        }
+
+                        byte[] bytes = await FetchWithRetryAsync(
+                            () => client.GetByteArrayAsync(entry.Url, cancellationToken), cancellationToken).ConfigureAwait(false);
                         if (bytes.Length == 0)
                         {
                             report.Failed.Add($"{entry.FileName}: download returned 0 bytes");
@@ -290,6 +302,37 @@ namespace BSLabTool.UI.Services
                     client.Dispose();
                 }
             }
+        }
+
+        /// <summary>
+        /// Runs one download up to DownloadAttempts times with a short pause between
+        /// tries. The last error is rethrown so the caller can report the real cause.
+        /// </summary>
+        private static async Task<T> FetchWithRetryAsync<T>(Func<Task<T>> fetch, CancellationToken cancellationToken)
+        {
+            Exception? last = null;
+            for (int attempt = 1; attempt <= DownloadAttempts; ++attempt)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    return await fetch().ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    last = ex;
+                    if (attempt < DownloadAttempts)
+                    {
+                        // 500 ms, then 1000 ms. The UI thread stays free: this is awaited.
+                        await Task.Delay(500 * attempt, cancellationToken).ConfigureAwait(false);
+                    }
+                }
+            }
+            throw last ?? new InvalidOperationException("download failed");
         }
 
         private static string? ReadString(JsonElement item, string name)
