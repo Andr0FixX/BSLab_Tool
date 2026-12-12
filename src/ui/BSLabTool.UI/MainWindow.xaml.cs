@@ -13285,7 +13285,16 @@ namespace BSLabTool.UI
 
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
             AppendUnisocLog($"[*] Port: {port} | FDL source: {fdlSource}");
-            if (!hasFdl)
+            if (hasFdl && !string.IsNullOrWhiteSpace(pacPath))
+            {
+                AppendUnisocLog($"[UNISOC] Loader: PAC {Path.GetFileName(pacPath)} ({LoaderResolver.Describe(pacPath)})");
+            }
+            else if (hasFdl)
+            {
+                AppendUnisocLog($"[UNISOC] FDL1: {fdl1Path} ({LoaderResolver.Describe(fdl1Path)})");
+                AppendUnisocLog($"[UNISOC] FDL2: {fdl2Path} ({LoaderResolver.Describe(fdl2Path)})");
+            }
+            else
             {
                 foreach (string line in (fdlError ?? "").Split('\n'))
                     AppendUnisocLog($"[!] {line.TrimEnd('\r')}");
@@ -13305,7 +13314,7 @@ namespace BSLabTool.UI
 
             if (!ok)
             {
-                AppendUnisocLog("[-] BSL handshake FAILED: no 0x7E ACK from the device.");
+                AppendUnisocLog("[-] BSL handshake FAILED: the native engine returned false. The native log lines above name the failed step (port open, 0x7E sync or FDL load).");
                 AppendUnisocLog("[*] Reconnect the phone powered off while holding Volume Down, then retry.");
                 AppendUnisocLog("══════════════════════════════════════════════════════════════");
                 MessageBox.Show(
@@ -13325,16 +13334,27 @@ namespace BSLabTool.UI
 
         private async void OnUnisocBromReadInfoClicked(object sender, RoutedEventArgs e)
         {
-            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
-            if (string.IsNullOrEmpty(port)) return;
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            AppendUnisocLog("🤖 [UNISOC READ INFO] BROM HANDSHAKE → FDL → PARTITION TABLE");
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
 
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
-            AppendUnisocLog("🤖 [UNISOC READ INFO] HARDWARE TELEMETRY");
-            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port))
+            {
+                AppendUnisocLog("[-] No device detected: no VID_1782 Unisoc port appeared on the USB bus.");
+                AppendUnisocLog("[*] No handshake was sent and no hardware detail is shown.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                await ReportUnsupportedAsync(
+                    "Unisoc.ReadInfo",
+                    "No device detected. No Unisoc BROM port (VID_1782) was found, so nothing was read.",
+                    null,
+                    "UNISOC_BROM");
+                return;
+            }
 
             if (port == "FASTBOOT")
             {
-                // The only path that reports real data: the device answers getvar itself.
+                // The device answers getvar itself, so these values are its own.
                 AppendUnisocLog("[+] Target detected in Fastboot Mode. Showing the device's own getvar output:");
                 string getvar = await ExecuteCliAsync("fastboot.exe", "getvar all");
                 AppendUnisocLog(getvar);
@@ -13342,28 +13362,169 @@ namespace BSLabTool.UI
                 return;
             }
 
-            AppendUnisocLog($"[*] Port detected: {port}");
-            AppendUnisocLog("[UNSUPPORTED] Unisoc BROM / Diag telemetry read is not implemented in this build.");
-            AppendUnisocLog("[-] No handshake was sent, no FDL was loaded and no register or partition was read.");
+            var (portDesc, portHwId) = FindPortDeviceDetails(port);
+            AppendUnisocLog($"[UNISOC] Port: {port} ({(string.IsNullOrWhiteSpace(portDesc) ? "no OS description" : portDesc)})");
+            AppendUnisocLog($"[UNISOC] USB hardware ID: {(string.IsNullOrWhiteSpace(portHwId) ? "not found in the registry" : portHwId)}");
+            AppendUnisocLog("[UNISOC] A name like 'Diag' does not prove BROM mode. Only the 0x7E reply does.");
+
+            bool hasFdl = TryResolveUnisocFdlSource(out string pacPath, out string fdl1Path, out string fdl2Path, out string fdlError);
+            string fdlShown = "none (no FDL loaded)";
+            if (hasFdl && !string.IsNullOrWhiteSpace(pacPath))
+            {
+                fdlShown = $"PAC {Path.GetFileName(pacPath)}";
+                AppendUnisocLog($"[UNISOC] Loader source: PAC {Path.GetFileName(pacPath)} ({LoaderResolver.Describe(pacPath)})");
+            }
+            else if (hasFdl)
+            {
+                fdlShown = $"FDL1 {Path.GetFileName(fdl1Path)} + FDL2 {Path.GetFileName(fdl2Path)}";
+                AppendUnisocLog($"[UNISOC] Loading FDL1 from {fdl1Path} ({LoaderResolver.Describe(fdl1Path)})");
+                AppendUnisocLog($"[UNISOC] Loading FDL2 from {fdl2Path} ({LoaderResolver.Describe(fdl2Path)})");
+            }
+            else
+            {
+                AppendUnisocLog("[UNISOC] No loader found. The engine can trap the 0x7E sync only.");
+                foreach (string line in (fdlError ?? "").Split('\n'))
+                {
+                    if (!string.IsNullOrWhiteSpace(line)) AppendUnisocLog($"[!] {line.TrimEnd('\r')}");
+                }
+            }
+
+            AppendUnisocLog("[UNISOC] Sending BSL sync handshake...");
+            var progressCb = new BSLabProgressCallback((pct, filePct, partName, statusText) =>
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                    AppendUnisocLog($"[UNISOC] {pct,3}% {partName}: {statusText}")));
+            });
+
+            bool connected = false;
+            try
+            {
+                connected = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, progressCb));
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[!] UNISOC FAILED: the native engine threw: {ex.Message}");
+            }
+
+            if (!connected)
+            {
+                AppendUnisocLog("[!] UNISOC FAILED: no 0x7E reply. The device is not in BROM mode, or the cable/port is wrong.");
+                AppendUnisocLog("[*] No FDL was loaded and no chip ID or partition was read. No hardware detail is shown.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                await ReportUnsupportedAsync(
+                    "Unisoc.ReadInfo",
+                    $"The native engine got no BSL 0x7E reply from {port}, so the device is not in BROM mode. No device data was read.",
+                    port,
+                    "UNISOC_BROM");
+                return;
+            }
+
+            AppendUnisocLog(hasFdl
+                ? "[+] BROM handshake OK. FDL1 and FDL2 loaded."
+                : "[+] BROM handshake OK. No FDL loaded, so the partition table stays unreadable.");
+
+            int partCount = 0;
+            bool fromGpt = false;
+            string notes = "";
+            ulong mappedBytes = 0;
+            string sampleNames = "";
+
+            if (hasFdl)
+            {
+                AppendUnisocLog("[UNISOC] Reading the on-device partition table...");
+                try
+                {
+                    var read = await Task.Run(() =>
+                    {
+                        var buf = new StringBuilder(262144);
+                        bool readOk = BSLabBridge.BSLab_Unisoc_ReadGPT(port, pacPath, buf, buf.Capacity, out int cnt, null);
+                        return (readOk, cnt, buf.ToString());
+                    });
+
+                    if (!string.IsNullOrWhiteSpace(read.Item3))
+                    {
+                        using var doc = JsonDocument.Parse(read.Item3);
+                        var root = doc.RootElement;
+                        fromGpt = root.TryGetProperty("from_uefi_gpt", out var gptFlag) && gptFlag.GetBoolean();
+                        notes = root.TryGetProperty("notes", out var notesEl) ? (notesEl.GetString() ?? "") : "";
+
+                        _unisocPartitions.Clear();
+                        if (root.TryGetProperty("partitions", out var listEl) && listEl.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var el in listEl.EnumerateArray())
+                            {
+                                string name = el.TryGetProperty("name", out var nameEl) ? (nameEl.GetString() ?? "") : "";
+                                if (string.IsNullOrWhiteSpace(name)) continue;
+
+                                ulong sizeBytes = el.TryGetProperty("size_bytes", out var sbEl) ? sbEl.GetUInt64() : 0;
+                                mappedBytes += sizeBytes;
+
+                                _unisocPartitions.Add(new GptPartitionModel
+                                {
+                                    Index = el.TryGetProperty("index", out var idxEl) ? idxEl.GetInt32() : _unisocPartitions.Count,
+                                    Name = name,
+                                    StartLba = el.TryGetProperty("start_lba", out var slEl) ? slEl.GetUInt64() : 0,
+                                    EndLba = el.TryGetProperty("end_lba", out var elLba) ? elLba.GetUInt64() : 0,
+                                    SectorCount = el.TryGetProperty("sector_count", out var scEl) ? scEl.GetUInt64() : 0,
+                                    SizeBytes = sizeBytes,
+                                    SizeStr = el.TryGetProperty("size_str", out var ssEl) ? (ssEl.GetString() ?? "") : "",
+                                    Filesystem = el.TryGetProperty("filesystem", out var fsEl) ? (fsEl.GetString() ?? "unknown") : "unknown",
+                                    Status = fromGpt ? "UEFI GPT [PARSED]" : "LOADER TABLE [NO LBA]",
+                                    IsChecked = true
+                                });
+                            }
+                        }
+                        partCount = _unisocPartitions.Count;
+                        if (partCount > 0) sampleNames = string.Join(", ", _unisocPartitions.Take(6).Select(p => p.Name));
+                    }
+
+                    if (GridUnisocPartitions != null)
+                    {
+                        GridUnisocPartitions.ItemsSource = null;
+                        GridUnisocPartitions.ItemsSource = _unisocPartitions;
+                    }
+                    if (BtnUnisocViewGpt != null && partCount > 0)
+                        BtnUnisocViewGpt.Content = $"🗂️ LIVE GPT PARTITIONS ({partCount})";
+                    if (TxtUnisocGptSummary != null && partCount > 0)
+                    {
+                        TxtUnisocGptSummary.Text = fromGpt
+                            ? $"UEFI GPT parsed from the device: {partCount} partitions."
+                            : $"Loader table only: {partCount} partitions, LBAs unknown (0). No sector map was invented.";
+                    }
+                    UpdateUnisocGptSelectionInfo();
+                }
+                catch (Exception ex)
+                {
+                    AppendUnisocLog($"[-] Partition table read failed: {ex.Message}");
+                }
+            }
+
             AppendUnisocLog("");
-            AppendUnisocLog("═══════════════ TARGET HARDWARE (NOT READ) ═══════════════");
-            AppendUnisocLog($"{"Active COM Port",-20}: {port} (real, from the OS port list)");
-            AppendUnisocLog($"{"Silicon Chipset",-20}: NOT AVAILABLE (no BROM read)");
-            AppendUnisocLog($"{"Target Platform",-20}: NOT AVAILABLE (no BROM read)");
-            AppendUnisocLog($"{"CPU Architecture",-20}: NOT AVAILABLE (no BROM read)");
-            AppendUnisocLog($"{"GPU Subsystem",-20}: NOT AVAILABLE (no BROM read)");
-            AppendUnisocLog($"{"Storage Media",-20}: NOT AVAILABLE (no BROM read)");
-            AppendUnisocLog($"{"FDL Protocol",-20}: NOT AVAILABLE (no FDL loaded)");
-            AppendUnisocLog($"{"Security State",-20}: NOT AVAILABLE (no boot-state read)");
-            AppendUnisocLog($"{"Radio Baseband",-20}: NOT AVAILABLE (no diag read)");
+            AppendUnisocLog("═══════════════ TARGET HARDWARE (READ FROM DEVICE) ═══════════════");
+            AppendUnisocLog($"{"Active COM Port",-22}: {port}");
+            AppendUnisocLog($"{"USB Hardware ID",-22}: {(string.IsNullOrWhiteSpace(portHwId) ? "not available" : portHwId)}");
+            AppendUnisocLog($"{"BSL 0x7E Handshake",-22}: OK (native engine ACK)");
+            AppendUnisocLog($"{"Loader Source",-22}: {fdlShown}");
+            AppendUnisocLog($"{"Partition Table",-22}: {(partCount > 0 ? $"{partCount} partitions ({(fromGpt ? "UEFI GPT" : "loader table")})" : "not read")}");
+            AppendUnisocLog($"{"Mapped Partition Size",-22}: {(partCount > 0 ? $"{mappedBytes / (1024.0 * 1024.0 * 1024.0):F2} GB (sum of partition sizes)" : "not available")}");
+            if (partCount > 0) AppendUnisocLog($"{"First Partitions",-22}: {sampleNames}");
+            AppendUnisocLog($"{"Silicon Chipset",-22}: NOT AVAILABLE (the native engine has no chip-ID read export)");
+            AppendUnisocLog($"{"CPU Architecture",-22}: NOT AVAILABLE (the native engine has no CPU-ID read export)");
+            AppendUnisocLog($"{"Storage Media",-22}: NOT AVAILABLE (eMMC/UFS type is not read by the engine)");
+            AppendUnisocLog($"{"Security State",-22}: NOT AVAILABLE (no boot-state read)");
+            AppendUnisocLog($"{"Radio Baseband",-22}: NOT AVAILABLE (no diag read)");
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
+
+            if (!string.IsNullOrWhiteSpace(notes)) AppendUnisocLog($"[*] Engine note: {notes}");
+            AppendUnisocLog(partCount > 0
+                ? "[UNVERIFIED] The partition table was parsed, but the GPT CRC32 was not re-checked by this build."
+                : "[*] No partition record came back. Nothing above was invented.");
 
             if (CmbUnisocModel?.SelectedItem is UnisocModelSpec spec)
             {
                 AppendUnisocLog($"[*] Dropdown selection below is operator input, not device data: {spec.ModelName} / {spec.Chipset} / {spec.StorageType}");
             }
-
-            AppendUnisocLog("[UNVERIFIED] Read Info finished with no device data. Nothing here proves the target is ready.");
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
         }
 
         private async void OnUnisocBromFrpClicked(object sender, RoutedEventArgs e)
