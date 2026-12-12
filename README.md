@@ -36,6 +36,7 @@ Anything that is not `REAL` or `BETA` cannot change device state, and every repo
 | :--- | :--- | :--- | :--- | :--- |
 | AI Co-pilot | `REAL` | — | Allowed | Opt-in API client that explains results; it never sends device commands on its own. |
 | Auto Updater | `REAL` | — | Allowed | Update package is verified (Authenticode / checksum) before anything is installed. |
+| Cloud Loader Manager | `REAL` | — | Allowed | No backend is configured in this build; nothing is fetched and nothing is written to a device. |
 | Partition Manager | `REAL` | — | Allowed | Flash and erase are read back and compared before success; FRP sector and factory reset need a typed confirmation. |
 | Visual Test Point | `REAL` | — | Allowed | Bundled board diagrams and test-point references; no device I/O. |
 | Workshop POS & Invoicing | `REAL` | — | Allowed | Local ticket and invoice records on this PC; no cloud sync. |
@@ -45,12 +46,11 @@ Anything that is not `REAL` or `BETA` cannot change device state, and every repo
 | Direct ISP / JTAG Flasher | `LAB` | LAB — NO DEVICE WRITE | Blocked | No ISP transport is implemented: no CID/EXT_CSD read, no dump, no write and no RPMB access. |
 | Live USB Sniffer | `LAB` | LAB — NO DEVICE WRITE | Blocked | Passive device/interface enumeration only; bulk URB capture needs a filter driver and is not enabled. |
 | Samsung Knox Guard / PayJoy | `LAB` | LAB — NO DEVICE WRITE | Blocked | Path A only: ADB property read and read-back verified package removal. Path B is refused until legal sign-off. |
-| Cloud Loader Manager | `SIMULATION` | SIMULATION / TRAINING | Blocked | No backend is configured in this build; nothing is fetched and nothing is written to a device. |
 | Cloud Wallet | `SIMULATION` | SIMULATION / TRAINING | Blocked | No payment provider is configured; balances and top-ups are not real. |
 | Official Firmware Downloader | `SIMULATION` | SIMULATION / TRAINING | Blocked | No vendor server query and no download path; the window is a walkthrough of a planned service. |
 | Virtual Device Simulator | `SIMULATION` | SIMULATION / TRAINING | Blocked | Training simulation: every output is synthetic and never reflects a real device. |
 
-**Totals:** 5 real · 3 beta · 3 lab · 4 simulation · 0 unsupported (15 modules).
+**Totals:** 6 real · 3 beta · 3 lab · 3 simulation · 0 unsupported (15 modules).
 <!-- END MODULE STATUS -->
 
 ## ✨ Key Features

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -32,6 +33,26 @@ namespace BSLabTool.UI.Services
         public string Message { get; set; } = string.Empty;
 
         public bool Success => ManifestFetched && ManifestParsed && Failed.Count == 0;
+    }
+
+    /// <summary>Real transfer state of one file. Bytes come from the socket, not a timer.</summary>
+    public sealed class LoaderSyncProgress
+    {
+        public string FileName { get; init; } = string.Empty;
+        public long BytesReceived { get; init; }
+        /// <summary>-1 when the server sends no Content-Length.</summary>
+        public long TotalBytes { get; init; } = -1;
+        public int Index { get; init; }
+        public int Count { get; init; }
+    }
+
+    /// <summary>Result of a manifest-only fetch: no file is written.</summary>
+    public sealed class ManifestFetchResult
+    {
+        public bool Fetched { get; init; }
+        public bool Parsed { get; init; }
+        public string Message { get; init; } = string.Empty;
+        public List<CloudLoaderEntry> Entries { get; init; } = new();
     }
 
     /// <summary>
@@ -186,7 +207,10 @@ namespace BSLabTool.UI.Services
             string? manifestUrl = null,
             string? loadersRoot = null,
             HttpClient? httpClient = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            IReadOnlyCollection<string>? onlyFileNames = null,
+            Action<string>? log = null,
+            IProgress<LoaderSyncProgress>? progress = null)
         {
             var report = new LoaderSyncReport();
             string url = string.IsNullOrWhiteSpace(manifestUrl) ? DefaultManifestUrl : manifestUrl!;
@@ -223,22 +247,42 @@ namespace BSLabTool.UI.Services
 
                 Directory.CreateDirectory(root);
 
+                if (onlyFileNames != null && onlyFileNames.Count > 0)
+                {
+                    var wanted = new HashSet<string>(onlyFileNames, StringComparer.OrdinalIgnoreCase);
+                    entries = entries.Where(entry => wanted.Contains(entry.FileName)).ToList();
+                    if (entries.Count == 0)
+                    {
+                        report.Message = "The manifest has no entry for the requested file.";
+                        return report;
+                    }
+                }
+
+                log?.Invoke($"Manifest OK: {entries.Count} loader entr(ies).");
+
+                int index = 0;
                 foreach (var entry in entries)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    index++;
 
                     string localPath = ResolveLocalPath(root, entry);
                     if (localPath.Length == 0)
                     {
                         report.Failed.Add($"{entry.FileName}: unsafe file name, skipped");
+                        log?.Invoke($"[-] {entry.FileName}: unsafe file name, skipped.");
                         continue;
                     }
 
                     if (File.Exists(localPath))
                     {
+                        long existingBytes = new FileInfo(localPath).Length;
                         report.Skipped.Add($"{entry.FileName}: already present");
+                        log?.Invoke($"[*] {entry.FileName}: already present ({existingBytes} bytes). Not downloaded.");
                         continue;
                     }
+
+                    log?.Invoke($"[>] ({index}/{entries.Count}) {entry.FileName} — {entry.Url}");
 
                     string tempPath = localPath + ".part";
                     try
@@ -250,11 +294,25 @@ namespace BSLabTool.UI.Services
                             File.Delete(tempPath);
                         }
 
+                        int entryIndex = index;
                         byte[] bytes = await FetchWithRetryAsync(
-                            () => client.GetByteArrayAsync(entry.Url, cancellationToken), cancellationToken).ConfigureAwait(false);
+                            () => DownloadBytesAsync(
+                                client,
+                                entry.Url,
+                                (received, total) => progress?.Report(new LoaderSyncProgress
+                                {
+                                    FileName = entry.FileName,
+                                    BytesReceived = received,
+                                    TotalBytes = total,
+                                    Index = entryIndex,
+                                    Count = entries.Count
+                                }),
+                                cancellationToken),
+                            cancellationToken).ConfigureAwait(false);
                         if (bytes.Length == 0)
                         {
                             report.Failed.Add($"{entry.FileName}: download returned 0 bytes");
+                            log?.Invoke($"[-] {entry.FileName}: download returned 0 bytes.");
                             continue;
                         }
 
@@ -264,17 +322,25 @@ namespace BSLabTool.UI.Services
                             if (!string.Equals(actual, entry.Sha256!.Trim(), StringComparison.OrdinalIgnoreCase))
                             {
                                 report.Failed.Add($"{entry.FileName}: SHA256 mismatch (got {actual})");
+                                log?.Invoke($"[-] {entry.FileName}: SHA256 mismatch. Got {actual}, expected {entry.Sha256!.Trim()}. File not kept.");
                                 continue;
                             }
+                            log?.Invoke($"[+] {entry.FileName}: SHA256 verified.");
+                        }
+                        else
+                        {
+                            log?.Invoke($"[!] {entry.FileName}: the manifest has no SHA256 for this file. Nothing was verified.");
                         }
 
                         File.WriteAllBytes(tempPath, bytes);
                         File.Move(tempPath, localPath, true);
                         report.Downloaded.Add($"{entry.FileName}: {bytes.Length} bytes");
+                        log?.Invoke($"[+] {entry.FileName}: saved {bytes.Length} bytes to {localPath}");
                     }
                     catch (Exception ex)
                     {
                         report.Failed.Add($"{entry.FileName}: {ex.Message}");
+                        log?.Invoke($"[-] {entry.FileName}: {ex.Message}");
                         try
                         {
                             if (File.Exists(tempPath))
@@ -302,6 +368,95 @@ namespace BSLabTool.UI.Services
                     client.Dispose();
                 }
             }
+        }
+
+        /// <summary>
+        /// Fetches and parses the manifest only. No loader file is written, so a UI can
+        /// show the real catalogue before the user starts a download.
+        /// </summary>
+        public static async Task<ManifestFetchResult> FetchManifestAsync(
+            string? manifestUrl = null,
+            HttpClient? httpClient = null,
+            CancellationToken cancellationToken = default)
+        {
+            string url = string.IsNullOrWhiteSpace(manifestUrl) ? DefaultManifestUrl : manifestUrl!;
+            HttpClient client = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            bool ownClient = httpClient == null;
+
+            try
+            {
+                string manifestText;
+                try
+                {
+                    manifestText = await FetchWithRetryAsync(
+                        () => client.GetStringAsync(url, cancellationToken), cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    return new ManifestFetchResult
+                    {
+                        Fetched = false,
+                        Message = $"Manifest download failed after {DownloadAttempts} attempt(s): " + ex.Message
+                    };
+                }
+
+                if (!TryParseManifest(manifestText, out var entries, out string parseError))
+                {
+                    return new ManifestFetchResult
+                    {
+                        Fetched = true,
+                        Parsed = false,
+                        Message = "Manifest rejected: " + parseError
+                    };
+                }
+
+                return new ManifestFetchResult
+                {
+                    Fetched = true,
+                    Parsed = true,
+                    Message = parseError,
+                    Entries = entries
+                };
+            }
+            finally
+            {
+                if (ownClient)
+                {
+                    client.Dispose();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Streams one file and reports the bytes that really arrived. Content-Length is
+        /// used when the server sends it; -1 is reported when it does not.
+        /// </summary>
+        private static async Task<byte[]> DownloadBytesAsync(
+            HttpClient client,
+            string url,
+            Action<long, long> onProgress,
+            CancellationToken cancellationToken)
+        {
+            using var response = await client
+                .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+
+            long total = response.Content.Headers.ContentLength ?? -1;
+            using var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            using var sink = new MemoryStream();
+
+            byte[] chunk = new byte[81920];
+            long received = 0;
+            int read;
+            while ((read = await source.ReadAsync(chunk, 0, chunk.Length, cancellationToken).ConfigureAwait(false)) > 0)
+            {
+                sink.Write(chunk, 0, read);
+                received += read;
+                onProgress(received, total);
+            }
+
+            return sink.ToArray();
         }
 
         /// <summary>

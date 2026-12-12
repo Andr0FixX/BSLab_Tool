@@ -157,18 +157,18 @@
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="TxtCloudSourceBadge" Text="OFFICIAL CLOUD REPOSITORY: GITHUB RELEASES" FontWeight="ExtraBold" FontSize="11" Foreground="#38BDF8" Margin="0,0,8,0"/>
-                                <Border Background="#166534" CornerRadius="3" Padding="5,1">
-                                    <TextBlock Text="SYNCED" FontSize="8.5" FontWeight="Bold" Foreground="#4ADE80"/>
+                                <TextBlock x:Name="TxtCloudSourceBadge" Text="MANIFEST: NOT CHECKED" FontWeight="ExtraBold" FontSize="11" Foreground="#38BDF8" Margin="0,0,8,0"/>
+                                <Border Background="#334155" CornerRadius="3" Padding="5,1">
+                                    <TextBlock x:Name="TxtManifestState" Text="IDLE" FontSize="8.5" FontWeight="Bold" Foreground="#CBD5E1"/>
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Target Directory: c:\BSLab_Tool\resources\loaders • High-Speed SSL CDN" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="TxtTargetDir" Text="Target folder: not resolved" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="🔄 Check for Cloud Updates" Style="{StaticResource CloudActionButton}" Click="OnCheckUpdatesClicked" Margin="0,0,8,0"/>
-                        <Button Content="📥 Download All Packages" Style="{StaticResource CloudDownloadButton}" Click="OnDownloadAllClicked"/>
+                        <Button x:Name="BtnCheckUpdates" Content="🔄 Reload Manifest" Style="{StaticResource CloudActionButton}" Click="OnCheckUpdatesClicked" Margin="0,0,8,0"/>
+                        <Button x:Name="BtnDownloadAll" Content="📥 Download Missing Loaders" Style="{StaticResource CloudDownloadButton}" Click="OnDownloadAllClicked"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -182,98 +182,10 @@
                     <ColumnDefinition Width="*"/>   <!-- Live Download Progress & Log -->
                 </Grid.ColumnDefinitions>
 
-                <!-- LEFT: CLOUD PACKAGES SCROLLVIEW -->
+                <!-- LEFT: REAL MANIFEST ENTRY LIST (filled from the manifest at runtime) -->
                 <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,10,0">
-                    <StackPanel>
-                        <!-- PACKAGE 1: MTK BRAND DAS -->
-                        <Border Background="#1E293B" CornerRadius="8" Padding="12" Margin="0,0,0,8" BorderBrush="#334155" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="📶" FontSize="24" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="MediaTek Android 15 Brand DAs (2026 Pack)" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                    <TextBlock Text="Oppo/Realme MT6768, Redmi 14C/15C Android 15, Infinix, Tecno DAs" FontSize="10" Foreground="#94A3B8" Margin="0,2,0,2"/>
-                                    <TextBlock Text="Size: ~45 MB • Status: Ready / Verified" FontSize="9" Foreground="#38BDF8"/>
-                                </StackPanel>
-                                <Button Grid.Column="2" Content="⬇️ Download" Style="{StaticResource CloudDownloadButton}" Tag="MTK_DAS" Click="OnDownloadPackageClicked" VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- PACKAGE 2: QUALCOMM FIREHOSE LOADERS -->
-                        <Border Background="#1E293B" CornerRadius="8" Padding="12" Margin="0,0,0,8" BorderBrush="#334155" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="🔌" FontSize="24" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Qualcomm Snapdragon Firehose Vault (eMMC/UFS)" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                    <TextBlock Text="SM6225, SM6375, SM7325, SM8450, SM8475 Raw Programmers" FontSize="10" Foreground="#94A3B8" Margin="0,2,0,2"/>
-                                    <TextBlock Text="Size: ~38 MB • Status: Ready / Verified" FontSize="9" Foreground="#38BDF8"/>
-                                </StackPanel>
-                                <Button Grid.Column="2" Content="⬇️ Download" Style="{StaticResource CloudDownloadButton}" Tag="QC_FIREHOSE" Click="OnDownloadPackageClicked" VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- PACKAGE 3: UNISOC PAC & FDL LOADERS -->
-                        <Border Background="#1E293B" CornerRadius="8" Padding="12" Margin="0,0,0,8" BorderBrush="#334155" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="⚡" FontSize="24" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Unisoc Tanggula SC9863A / T606 / T616 PAC Loaders" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                    <TextBlock Text="Universal FDL1, FDL2 and Samsung SPL-LDR Bootloaders" FontSize="10" Foreground="#94A3B8" Margin="0,2,0,2"/>
-                                    <TextBlock Text="Size: ~24 MB • Status: Ready / Verified" FontSize="9" Foreground="#38BDF8"/>
-                                </StackPanel>
-                                <Button Grid.Column="2" Content="⬇️ Download" Style="{StaticResource CloudDownloadButton}" Tag="UNISOC_LOADERS" Click="OnDownloadPackageClicked" VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- PACKAGE 4: 4K HARDWARE TESTPOINTS PACK -->
-                        <Border Background="#1E293B" CornerRadius="8" Padding="12" Margin="0,0,0,8" BorderBrush="#334155" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="🔬" FontSize="24" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Interactive TestPoints &amp; ISP Pinouts 4K Photo Pack" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                    <TextBlock Text="High-res motherboards schematics for 85+ Xiaomi, Samsung, Oppo, Vivo" FontSize="10" Foreground="#94A3B8" Margin="0,2,0,2"/>
-                                    <TextBlock Text="Size: ~65 MB • Status: Ready / Verified" FontSize="9" Foreground="#38BDF8"/>
-                                </StackPanel>
-                                <Button Grid.Column="2" Content="⬇️ Download" Style="{StaticResource CloudDownloadButton}" Tag="TESTPOINT_PACK" Click="OnDownloadPackageClicked" VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- PACKAGE 5: SAMSUNG PIT & EXTRACTOR ENGINES -->
-                        <Border Background="#1E293B" CornerRadius="8" Padding="12" Margin="0,0,0,8" BorderBrush="#334155" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="🏢" FontSize="24" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Samsung PIT Database &amp; LZ4 Ultra Decompressor" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                    <TextBlock Text="Exynos 850/1280/1380/1480 PIT files and fast multithreaded unpacker" FontSize="10" Foreground="#94A3B8" Margin="0,2,0,2"/>
-                                    <TextBlock Text="Size: ~18 MB • Status: Ready / Verified" FontSize="9" Foreground="#38BDF8"/>
-                                </StackPanel>
-                                <Button Grid.Column="2" Content="⬇️ Download" Style="{StaticResource CloudDownloadButton}" Tag="SAMSUNG_PIT" Click="OnDownloadPackageClicked" VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
+                    <StackPanel x:Name="PnlPackages">
+                        <TextBlock Text="Loading the manifest..." FontSize="11" Foreground="#94A3B8" Margin="4"/>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -323,8 +235,8 @@
                 <DockPanel VerticalAlignment="Center">
                     <TextBlock Text="BS LAB TOOL PRO V2.5 • DYNAMIC CLOUD LOADER MANAGER • SSL HIGH-SPEED CDN" FontSize="9.5" Foreground="#64748B" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                        <TextBlock Text="STORAGE HEALTH: " FontSize="9.5" Foreground="#64748B"/>
-                        <TextBlock Text="ALL REPOSITORIES READY" FontSize="9.5" FontWeight="Bold" Foreground="#10B981"/>
+                        <TextBlock Text="MANIFEST STATE: " FontSize="9.5" Foreground="#64748B"/>
+                        <TextBlock x:Name="TxtStorageHealth" Text="NOT LOADED" FontSize="9.5" FontWeight="Bold" Foreground="#F59E0B"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

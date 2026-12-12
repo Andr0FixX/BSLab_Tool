@@ -54,6 +54,8 @@ namespace BSLabTool.UI.Services
             {
                 // Real, evidence-backed today.
                 [PartitionManager] = ModuleMode.Real,
+                // Real manifest fetch + real download with SHA256 check.
+                [CloudLoaderManager] = ModuleMode.Real,
                 [WorkshopPos] = ModuleMode.Real,
                 [VisualTestPoint] = ModuleMode.Real,
                 [AutoUpdater] = ModuleMode.Real,
@@ -69,7 +71,6 @@ namespace BSLabTool.UI.Services
                 [SamsungKnoxGuard] = ModuleMode.Lab,
                 [DirectIspJtag] = ModuleMode.Lab,
                 [FirmwareDownloader] = ModuleMode.Simulation,
-                [CloudLoaderManager] = ModuleMode.Simulation,
                 [CloudWallet] = ModuleMode.Simulation,
                 [VirtualSimulator] = ModuleMode.Simulation
             };
