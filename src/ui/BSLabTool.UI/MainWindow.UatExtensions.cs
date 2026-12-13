@@ -312,10 +312,12 @@ namespace BSLabTool.UI
         {
             try
             {
+                // ShowDialog, not Show: the window owns its own close button, and a modal
+                // owner cannot be left with a half-closed updater behind it.
                 var updaterWin = new BSLabTool.UI.Views.AutoUpdaterDialogWindow();
                 updaterWin.Owner = this;
-                updaterWin.Show();
-                AppendAutoHubLog("[+] 🔄 In-App Auto-Updater & GitHub Synchronizer check launched.");
+                updaterWin.ShowDialog();
+                AppendAutoHubLog("[+] 🔄 In-App Auto-Updater & GitHub Synchronizer check closed.");
             }
             catch (Exception ex)
             {

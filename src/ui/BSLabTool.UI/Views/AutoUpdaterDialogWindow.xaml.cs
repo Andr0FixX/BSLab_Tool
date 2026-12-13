@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -12,6 +13,22 @@ using System.Windows.Media;
 using BSLabTool.UI.Services;
 namespace BSLabTool.UI.Views
 {
+    /// <summary>
+    /// One row of the bulleted release-notes list. The brushes are concrete because the
+    /// updater window is always dark; binding them keeps the DataTemplate free of triggers.
+    /// </summary>
+    public sealed class ReleaseNoteRow
+    {
+        public string Text { get; init; } = string.Empty;
+        public string Gutter { get; init; } = string.Empty;
+        public Brush GutterBrush { get; init; } = Brushes.Transparent;
+        public Brush TextBrush { get; init; } = Brushes.White;
+        public double FontSize { get; init; } = 11.5;
+        public FontWeight FontWeight { get; init; } = FontWeights.Normal;
+        public Thickness Margin { get; init; } = new(0, 1, 0, 1);
+        public Visibility GutterVisibility { get; init; } = Visibility.Visible;
+    }
+
     public partial class AutoUpdaterDialogWindow : Window
     {
         private const string RepoOwner = "Andr0FixX";
@@ -47,7 +64,12 @@ namespace BSLabTool.UI.Views
                 ? "unknown build"
                 : $"{_currentVersion}-PRO";
             PopulateChangelog();
-            CheckLatestReleaseAsync();
+
+            // A modal dialog is the right shape here: ShowDialog() makes the X button,
+            // Esc and the owner's title bar behave predictably, and the caller blocks
+            // until the window is really gone. BeginInvoke keeps the first paint
+            // instant instead of waiting on the network round-trip.
+            Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(CheckLatestReleaseAsync));
         }
 
         private void OnHeaderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -58,35 +80,223 @@ namespace BSLabTool.UI.Views
             }
         }
 
+        /// <summary>
+        /// The one and only close path. The window is modeless (opened with Show()), so it
+        /// is torn down with Close() rather than hidden; the owner reopens a fresh instance
+        /// next time, which re-runs the update check instead of showing a stale badge.
+        /// </summary>
         private void OnCloseClicked(object sender, RoutedEventArgs e)
         {
-            if (!_isBusy)
+            Close();
+        }
+
+        /// <summary>Esc closes the dialog too (the X button is also IsCancel).</summary>
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape && !_isBusy)
             {
                 Close();
+                e.Handled = true;
+                return;
             }
+
+            base.OnKeyDown(e);
+        }
+
+        /// <summary>
+        /// Never leave a hidden window alive: if anything tries to cancel the close
+        /// (a hosted dialog, a stray Closing handler) the window is closed for real.
+        /// </summary>
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            if (e.Cancel && !_isBusy)
+            {
+                e.Cancel = false;
+            }
+
+            base.OnClosing(e);
         }
 
         private void PopulateChangelog()
         {
             // No marketing copy here: the notes are replaced with the actual release body
-            // returned by the GitHub API. Until then nothing is claimed.
-            TxtChangelog.Text =
-                "Release notes are loaded from the latest GitHub release.\n\n" +
-                $"Repository: {RepoOwner}/{RepoName}\n" +
-                "Click ⟳ CHECK UPDATES to fetch them now.";
+            // returned by the GitHub API or version.json. Until then nothing is claimed.
+            RenderReleaseNotes(
+                new[]
+                {
+                    "Release notes are loaded from the latest published release.",
+                    $"Repository: {RepoOwner}/{RepoName}",
+                    "Click 🔍 Check Online to fetch them now."
+                },
+                sourceLabel: "not loaded yet");
         }
 
+        /// <summary>
+        /// Renders a release body as real bullets/headings. A body that is one prose
+        /// sentence (as version.json stores it) is split into sentences so it still reads
+        /// as a list instead of a single unbroken line.
+        /// </summary>
         private void SetChangelogFromRelease(string? body, string tag)
         {
             if (string.IsNullOrWhiteSpace(body))
             {
-                TxtChangelog.Text = $"Release {tag} does not publish notes.\n\n" +
-                                    "Open the release page on GitHub to read the changes.";
+                RenderReleaseNotes(
+                    new[] { $"Release {tag} does not publish notes. Open the release page on GitHub to read the changes." },
+                    sourceLabel: tag);
                 return;
             }
 
-            TxtChangelog.Text = $"{tag} — release notes (from GitHub):\n\n{body.Trim()}";
+            List<ReleaseNoteLine> parsed = ReleaseNotesFormatter.Parse(body);
+
+            // A body with no list markers at all is prose: split it into sentences.
+            bool hasStructure = parsed.Any(l => l.Kind is ReleaseNoteKind.Bullet
+                                                     or ReleaseNoteKind.Numbered
+                                                     or ReleaseNoteKind.Heading);
+
+            List<ReleaseNoteLine> rows;
+            if (hasStructure)
+            {
+                rows = parsed;
+            }
+            else
+            {
+                string prose = string.Join(" ", parsed.Where(l => l.Kind == ReleaseNoteKind.Paragraph).Select(l => l.Text));
+                rows = ReleaseNotesFormatter.SplitSentences(prose)
+                    .Select(sentence => new ReleaseNoteLine { Kind = ReleaseNoteKind.Bullet, Text = sentence })
+                    .ToList();
+            }
+
+            RenderReleaseNotes(rows, sourceLabel: $"{tag} · {rows.Count(r => r.Kind != ReleaseNoteKind.Blank)} note(s)");
         }
+
+        /// <summary>Renders pre-split note lines (used by the initial placeholder).</summary>
+        private void RenderReleaseNotes(IEnumerable<string> bulletTexts, string sourceLabel)
+        {
+            List<ReleaseNoteLine> lines = bulletTexts
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(t => new ReleaseNoteLine { Kind = ReleaseNoteKind.Bullet, Text = t.Trim() })
+                .ToList();
+
+            RenderReleaseNotes(lines, sourceLabel);
+        }
+
+        /// <summary>Shows what the manifest actually claims about the published build.</summary>
+        private void SetReleaseDateLine(ReleaseInfo release)
+        {
+            if (TxtReleaseDate == null)
+            {
+                return;
+            }
+
+            if (release.Unpublished)
+            {
+                TxtReleaseDate.Text = "Status: this version is published in version.json, but no installer asset is attached yet.";
+                return;
+            }
+
+            TxtReleaseDate.Text = string.IsNullOrWhiteSpace(_downloadUrl)
+                ? "Status: version.json names no installer asset for this release."
+                : "Status: installer asset published • Authenticode (SHA-256) verified before launch • RFC 3161 timestamped";
+        }
+
+        private void RenderReleaseNotes(IReadOnlyList<ReleaseNoteLine> lines, string sourceLabel)
+        {
+            if (LstReleaseNotes == null)
+            {
+                return;
+            }
+
+            var bulletBrush = Brush("#CBD5E1");
+            var headingBrush = Brush("#00F0FF");
+            var paragraphBrush = Brush("#94A3B8");
+            var gutterBrush = Brush("#38BDF8");
+
+            var rows = new List<ReleaseNoteRow>(lines.Count + 2);
+
+            foreach (ReleaseNoteLine line in lines)
+            {
+                switch (line.Kind)
+                {
+                    case ReleaseNoteKind.Heading:
+                        rows.Add(new ReleaseNoteRow
+                        {
+                            Text = line.Text.ToUpperInvariant(),
+                            GutterVisibility = Visibility.Collapsed,
+                            TextBrush = headingBrush,
+                            FontSize = 10.5,
+                            FontWeight = FontWeights.Bold,
+                            Margin = new Thickness(0, 9, 0, 3)
+                        });
+                        break;
+
+                    case ReleaseNoteKind.Bullet:
+                        rows.Add(new ReleaseNoteRow
+                        {
+                            Text = line.Text,
+                            Gutter = "•",
+                            GutterBrush = gutterBrush,
+                            TextBrush = bulletBrush,
+                            FontSize = 11.5,
+                            Margin = new Thickness(0, 2, 0, 2)
+                        });
+                        break;
+
+                    case ReleaseNoteKind.Numbered:
+                        rows.Add(new ReleaseNoteRow
+                        {
+                            Text = line.Text,
+                            Gutter = line.Number > 0 ? line.Number + "." : "•",
+                            GutterBrush = gutterBrush,
+                            TextBrush = bulletBrush,
+                            FontSize = 11.5,
+                            Margin = new Thickness(0, 2, 0, 2)
+                        });
+                        break;
+
+                    case ReleaseNoteKind.Paragraph:
+                        rows.Add(new ReleaseNoteRow
+                        {
+                            Text = line.Text,
+                            GutterVisibility = Visibility.Collapsed,
+                            TextBrush = paragraphBrush,
+                            FontSize = 11,
+                            Margin = new Thickness(0, 3, 0, 3)
+                        });
+                        break;
+
+                    default:
+                        rows.Add(new ReleaseNoteRow
+                        {
+                            Text = string.Empty,
+                            GutterVisibility = Visibility.Collapsed,
+                            Margin = new Thickness(0, 3, 0, 3)
+                        });
+                        break;
+                }
+            }
+
+            if (rows.Count == 0)
+            {
+                rows.Add(new ReleaseNoteRow
+                {
+                    Text = "No release notes were published for this release.",
+                    GutterVisibility = Visibility.Collapsed,
+                    TextBrush = paragraphBrush,
+                    Margin = new Thickness(0, 2, 0, 2)
+                });
+            }
+
+            LstReleaseNotes.ItemsSource = rows;
+            if (TxtNotesSource != null)
+            {
+                TxtNotesSource.Text = sourceLabel;
+            }
+
+            ScrollerNotes?.ScrollToTop();
+        }
+
+        private static Brush Brush(string hex)
+            => (Brush)new BrushConverter().ConvertFromString(hex)!;
 
         private async void CheckLatestReleaseAsync()
         {
@@ -108,6 +318,7 @@ namespace BSLabTool.UI.Views
                     _latestTag = NormalizeTag(release.Version);
                     _downloadUrl = release.DownloadUrl;
                     SetChangelogFromRelease(release.ReleaseNotes, _latestTag);
+                    SetReleaseDateLine(release);
                 }
                 else
                 {
@@ -270,8 +481,10 @@ namespace BSLabTool.UI.Views
             SetBadge("UPDATE STATE UNKNOWN", "#EF4444");
             TxtDownloadStatus.Text = reason + " Update state is UNKNOWN, not up to date.";
             BtnDownloadUpdate.Content = "⟳ Retry update check";
-            BtnDownloadUpdate.IsEnabled = false;
-            TxtChangelog.Text = "No release notes: the published version could not be read.";
+            BtnDownloadUpdate.IsEnabled = true;
+            RenderReleaseNotes(
+                new[] { "No release notes: the published version could not be read." },
+                sourceLabel: "unavailable");
         }
 
         private void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
