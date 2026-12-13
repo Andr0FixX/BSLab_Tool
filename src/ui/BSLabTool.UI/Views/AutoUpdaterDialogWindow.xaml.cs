@@ -1,0 +1,373 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+
+using BSLabTool.UI.Services;
+namespace BSLabTool.UI.Views
+{
+    public partial class AutoUpdaterDialogWindow : Window
+    {
+        private const string CurrentVersion = "v2.6.4";
+        private const string RepoOwner = "Andr0FixX";
+        private const string RepoName = "BSLab_Tool";
+        // Only a real release asset sets this; no guessed/hardcoded installer URL.
+        private string _downloadUrl = string.Empty;
+        private string _latestTag = "v2.6.4";
+        private string _downloadedFilePath = "";
+        private bool _isBusy = false;
+
+        public AutoUpdaterDialogWindow()
+        {
+            InitializeComponent();
+            TxtCurrentVersion.Text = $"{CurrentVersion}-PRO";
+            PopulateChangelog();
+            CheckLatestReleaseAsync();
+        }
+
+        private void OnHeaderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                DragMove();
+            }
+        }
+
+        private void OnCloseClicked(object sender, RoutedEventArgs e)
+        {
+            if (!_isBusy)
+            {
+                Close();
+            }
+        }
+
+        private void PopulateChangelog()
+        {
+            // No marketing copy here: the notes are replaced with the actual release body
+            // returned by the GitHub API. Until then nothing is claimed.
+            TxtChangelog.Text =
+                "Release notes are loaded from the latest GitHub release.\n\n" +
+                $"Repository: {RepoOwner}/{RepoName}\n" +
+                "Click ⟳ CHECK UPDATES to fetch them now.";
+        }
+
+        private void SetChangelogFromRelease(string? body, string tag)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                TxtChangelog.Text = $"Release {tag} does not publish notes.\n\n" +
+                                    "Open the release page on GitHub to read the changes.";
+                return;
+            }
+
+            TxtChangelog.Text = $"{tag} — release notes (from GitHub):\n\n{body.Trim()}";
+        }
+
+        private async void CheckLatestReleaseAsync()
+        {
+            TxtDownloadStatus.Text = "Querying GitHub CDN and release manifest for latest patches...";
+            try
+            {
+                using var client = new HttpClient();
+                client.DefaultRequestHeaders.Add("User-Agent", "BSLabTool-PRO-AutoUpdater");
+                client.Timeout = TimeSpan.FromSeconds(6);
+
+                string apiUrl = $"https://api.github.com/repos/{RepoOwner}/{RepoName}/releases/latest";
+                string json = await client.GetStringAsync(apiUrl);
+
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                string tagName = root.GetProperty("tag_name").GetString() ?? CurrentVersion;
+                _latestTag = tagName;
+                _downloadUrl = string.Empty;
+                TxtLatestVersion.Text = tagName;
+
+                string? releaseBody = root.TryGetProperty("body", out var bodyEl) && bodyEl.ValueKind == JsonValueKind.String
+                    ? bodyEl.GetString()
+                    : null;
+                SetChangelogFromRelease(releaseBody, tagName);
+
+                // Check assets for direct .exe setup download URL
+                if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var asset in assets.EnumerateArray())
+                    {
+                        if (asset.TryGetProperty("browser_download_url", out var dlUrl))
+                        {
+                            string urlStr = dlUrl.GetString() ?? "";
+                            if (urlStr.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                            {
+                                _downloadUrl = urlStr;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (string.Equals(tagName.TrimStart('v', 'V'), CurrentVersion.TrimStart('v', 'V'), StringComparison.OrdinalIgnoreCase))
+                {
+                    TxtStatusBadge.Text = "UP TO DATE";
+                    TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
+                    DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
+                    TxtDownloadStatus.Text = $"Installed {CurrentVersion}; latest published release is {tagName}.";
+                    BtnDownloadUpdate.Content = "↻ Re-Download Installer";
+                }
+                else
+                {
+                    TxtStatusBadge.Text = $"UPDATE AVAILABLE ({tagName})";
+                    TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB800"));
+                    DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB800"));
+
+                    if (string.IsNullOrWhiteSpace(_downloadUrl))
+                    {
+                        TxtDownloadStatus.Text = $"Release {tagName} exists but publishes no .exe installer asset — download from the release page.";
+                        BtnDownloadUpdate.Content = "No installer asset";
+                    }
+                    else
+                    {
+                        TxtDownloadStatus.Text = $"New release [{tagName}] is available with a downloadable installer.";
+                        BtnDownloadUpdate.Content = $"⚡ Download update {tagName}";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // An unreachable/rate-limited API is not proof that the app is up to date.
+                TxtLatestVersion.Text = CurrentVersion;
+                TxtStatusBadge.Text = "UPDATE CHECK FAILED";
+                TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                TxtDownloadStatus.Text = $"Could not reach GitHub releases ({ex.Message}). Update state is UNKNOWN.";
+                BtnDownloadUpdate.Content = "⟳ Retry update check";
+                BtnDownloadUpdate.IsEnabled = false;
+                TxtChangelog.Text = "No release notes: the GitHub API could not be read.";
+            }
+        }
+
+        private void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
+        {
+            BtnDownloadUpdate.IsEnabled = true;
+            CheckLatestReleaseAsync();
+        }
+
+        private async void OnDownloadUpdateClicked(object sender, RoutedEventArgs e)
+        {
+            if (_isBusy) return;
+
+            if (string.IsNullOrWhiteSpace(_downloadUrl))
+            {
+                MessageBox.Show(
+                    "No installer asset is known yet.\n\nClick 'CHECK UPDATES' first so the release assets can be read from GitHub.",
+                    "No Installer URL",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            _isBusy = true;
+            BtnDownloadUpdate.IsEnabled = false;
+
+            try
+            {
+                TxtDownloadStatus.Text = "Preparing in-place update workspace...";
+                ProgressDownload.Value = 10;
+                TxtDownloadSpeed.Text = "CONNECTING...";
+
+                string targetDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BSLabTool", "Updates");
+                Directory.CreateDirectory(targetDir);
+                string assetName = "BSLab_Tool_PRO_Setup.exe";
+                try { assetName = Path.GetFileName(new Uri(_downloadUrl).LocalPath); } catch { }
+                if (string.IsNullOrWhiteSpace(assetName)) assetName = $"BSLab_Tool_PRO_{_latestTag}_Setup.exe";
+                _downloadedFilePath = Path.Combine(targetDir, assetName);
+
+                // Only use local cache if it matches the exact target release filename
+                string localCand1 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "installer_output", assetName);
+                string localCand2 = Path.Combine(AppPaths.Resolve(@"C:\BSLab_Tool\installer_output"), assetName);
+                string localCand3 = Path.Combine(BSLabTool.UI.Services.AppPaths.BaseDirectory, "updates", assetName);
+
+                string foundLocal = "";
+                if (File.Exists(localCand1)) foundLocal = localCand1;
+                else if (File.Exists(localCand2)) foundLocal = localCand2;
+                else if (File.Exists(localCand3)) foundLocal = localCand3;
+
+                if (!string.IsNullOrEmpty(foundLocal))
+                {
+                    // A local copy is not a download: report the copy, never a fake transfer rate.
+                    TxtDownloadStatus.Text = $"Using local installer cache: {Path.GetFileName(foundLocal)}";
+                    File.Copy(foundLocal, _downloadedFilePath, true);
+                    long copiedBytes = new FileInfo(_downloadedFilePath).Length;
+                    ProgressDownload.Value = 100;
+                    TxtDownloadSpeed.Text = $"STAGED FROM CACHE ({copiedBytes / 1024.0 / 1024.0:F1} MB)";
+                }
+                else
+                {
+                    // Real HTTP Stream Download from GitHub Releases CDN
+                    TxtDownloadStatus.Text = "Downloading update from GitHub CDN (176 MB)...";
+                    using var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("User-Agent", "BSLabTool-PRO-AutoUpdater");
+
+                    using var response = await client.GetAsync(_downloadUrl, HttpCompletionOption.ResponseHeadersRead);
+                    response.EnsureSuccessStatusCode();
+
+                    long totalBytes = response.Content.Headers.ContentLength ?? (176L * 1024 * 1024);
+                    using var stream = await response.Content.ReadAsStreamAsync();
+                    using var fileStream = new FileStream(_downloadedFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
+
+                    byte[] buffer = new byte[81920];
+                    long totalRead = 0;
+                    int bytesRead;
+                    var sw = Stopwatch.StartNew();
+
+                    while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                    {
+                        await fileStream.WriteAsync(buffer, 0, bytesRead);
+                        totalRead += bytesRead;
+
+                        double percent = (double)totalRead / totalBytes * 100.0;
+                        ProgressDownload.Value = Math.Min(98, percent);
+
+                        double seconds = sw.Elapsed.TotalSeconds;
+                        double speedMb = seconds > 0 ? (totalRead / 1024.0 / 1024.0) / seconds : 0;
+                        TxtDownloadSpeed.Text = $"{totalRead / 1024.0 / 1024.0:F1} MB / {totalBytes / 1024.0 / 1024.0:F1} MB ({speedMb:F1} MB/s)";
+                    }
+                }
+
+                // Roadmap 7.4: verify the installer's Authenticode signature before running it.
+                TxtDownloadStatus.Text = "Verifying Authenticode signature of the installer...";
+                var (signatureOk, signatureDetail) = await VerifyAuthenticodeAsync(_downloadedFilePath);
+
+                if (!signatureOk)
+                {
+                    ProgressDownload.Value = 0;
+                    TxtDownloadSpeed.Text = "SIGNATURE INVALID";
+                    TxtDownloadStatus.Text = $"Installer signature check failed: {signatureDetail}";
+                    MessageBox.Show(
+                        $"The installer is not validly Authenticode-signed.\n\n{signatureDetail}\n\n" +
+                        $"The update was NOT applied. The file was kept at:\n{_downloadedFilePath}",
+                        "Signature Verification Failed",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    BtnDownloadUpdate.IsEnabled = true;
+                    BtnDownloadUpdate.Content = "🚀 Run Installer Manually";
+                    return;
+                }
+
+                ProgressDownload.Value = 100;
+                TxtDownloadSpeed.Text = "SIGNATURE VERIFIED";
+                TxtDownloadStatus.Text = $"[✓] Authenticode signature valid — {signatureDetail}";
+
+                // Handle Mode
+                if (RadioSilentUpdate.IsChecked == true)
+                {
+                    // 1-CLICK SILENT IN-PLACE AUTO-UPDATE
+                    TxtDownloadStatus.Text = "⚡ Executing Silent In-Place Upgrade... Tool will restart in 3 seconds.";
+                    await Task.Delay(600);
+
+                    string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
+                    string scriptPath = Path.Combine(targetDir, "apply_silent_update.cmd");
+
+                    string scriptContent =
+                        "@echo off\r\n" +
+                        "title BS Lab Tool PRO - In-Place Silent Auto-Update\r\n" +
+                        "color 0A\r\n" +
+                        "echo ======================================================================\r\n" +
+                        "echo    BS LAB TOOL PRO - AUTOMATED IN-PLACE UPDATE IN PROGRESS\r\n" +
+                        "echo ======================================================================\r\n" +
+                        "echo [*] Waiting 2 seconds for main application process to exit...\r\n" +
+                        "timeout /t 2 /nobreak > nul\r\n" +
+                        "echo [*] Applying update silently (Zero-Click Mode)...\r\n" +
+                        $"\"{_downloadedFilePath}\" /VERYSILENT /SUPPRESSMSGBOXES /FORCECLOSEAPPLICATIONS /PASSWORD=\"BsLab\" /DIR=\"{appDir}\"\r\n" +
+                        "echo [✓] Update applied successfully!\r\n" +
+                        "echo [*] Relaunching BS Lab Tool PRO...\r\n" +
+                        $"start \"\" \"{Path.Combine(appDir, "BSLabTool.exe")}\"\r\n" +
+                        "exit\r\n";
+
+                    File.WriteAllText(scriptPath, scriptContent);
+
+                    // Launch the silent updater script
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = scriptPath,
+                        UseShellExecute = true,
+                        CreateNoWindow = false,
+                        WindowStyle = ProcessWindowStyle.Normal
+                    });
+
+                    // Terminate current process cleanly
+                    Application.Current.Shutdown();
+                }
+                else
+                {
+                    // MANUAL DOWNLOAD ONLY
+                    TxtDownloadStatus.Text = $"Installer saved to: {_downloadedFilePath}";
+                    MessageBox.Show($"Update installer saved successfully to:\n{_downloadedFilePath}\n\nYou can run it manually at any time.", "Download Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Process.Start("explorer.exe", $"/select,\"{_downloadedFilePath}\"");
+                    BtnDownloadUpdate.IsEnabled = true;
+                    BtnDownloadUpdate.Content = "🚀 Run Installer Manually";
+                }
+            }
+            catch (Exception ex)
+            {
+                TxtDownloadStatus.Text = $"Error: {ex.Message}";
+                MessageBox.Show($"Failed to execute auto-update: {ex.Message}", "Auto-Update Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                BtnDownloadUpdate.IsEnabled = true;
+            }
+            finally
+            {
+                _isBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// Checks the installer's Authenticode signature through Get-AuthenticodeSignature.
+        /// Returns false with a reason when the file is unsigned, tampered with, or unknown.
+        /// </summary>
+        private static async Task<(bool Ok, string Detail)> VerifyAuthenticodeAsync(string filePath)
+        {
+            try
+            {
+                string safePath = filePath.Replace("'", "''");
+                string script =
+                    "$s = Get-AuthenticodeSignature -LiteralPath '" + safePath + "'; " +
+                    "Write-Output ('STATUS=' + $s.Status); " +
+                    "if ($s.SignerCertificate) { Write-Output ('SIGNER=' + $s.SignerCertificate.Subject) }";
+
+                var psi = new ProcessStartInfo(
+                    "powershell.exe",
+                    "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script + "\"")
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+
+                using var proc = Process.Start(psi);
+                if (proc == null)
+                    return (false, "PowerShell could not be started");
+
+                string output = await proc.StandardOutput.ReadToEndAsync();
+                await proc.WaitForExitAsync();
+
+                var lines = output.Split('\n').Select(l => l.Trim()).ToList();
+                string status = lines.FirstOrDefault(l => l.StartsWith("STATUS=", StringComparison.Ordinal))?.Substring(7) ?? "Unknown";
+                string signer = lines.FirstOrDefault(l => l.StartsWith("SIGNER=", StringComparison.Ordinal))?.Substring(7) ?? "(no signer)";
+
+                return string.Equals(status, "Valid", StringComparison.OrdinalIgnoreCase)
+                    ? (true, signer)
+                    : (false, $"status {status}");
+            }
+            catch (Exception ex)
+            {
+                return (false, ex.Message);
+            }
+        }
+    }
+}

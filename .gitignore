@@ -1,0 +1,100 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Root build artifacts & standalone binaries
+*.dll
+*.deps.json
+*.runtimeconfig.json
+*.exe
+*.pdb
+bslab_tool.exe*
+bslabtool.exe*
+
+# PyInstaller / Build outputs / Distributions
+build/
+dist/
+dist_clean/
+dist_new/
+dist_release/
+dist_release_v2.5/
+BSLab_Tool_v2.5_PRO_dist_new_*/
+installer_output/
+test_install_verify/
+
+# Large Archives & Binaries (Over 50MB, not tracked by Git)
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.iso
+*.msi
+*.cab
+*.img
+*.bin
+*.raw
+
+# Allow source files explicitly
+!src/**/*.cs
+!src/**/*.xaml
+!src/**/*.cpp
+!src/**/*.h
+!src/**/*.csproj
+!src/**/*.sln
+
+# .NET Build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# Compiler Tools & MinGW
+tools/w64devkit/
+tools/download_compiler.py
+
+# Backups and Dumps (keep repository lightweight and protect sensitive device user data)
+backups/
+dump/
+dumps/
+archives/
+
+# Backup copies of source files (*.bak, *.bak_clean, *.bak_uat, ...)
+*.bak*
+
+# Logs & Diagnostics
+*.log
+logs/
+crash.log
+crash_log.txt
+
+# Environments & Security Keys
+.env
+.venv
+env/
+venv/
+ENV/
+*.pfx
+*.key
+*.pem
+!resources/certs/*.cer
+
+# OS generated
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+.agents/
+
+# Android build toolchain (downloaded locally, not source)
+android/.toolchain/
+android/SnakeGame/build/
