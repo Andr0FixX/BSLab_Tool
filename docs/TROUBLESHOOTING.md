@@ -193,8 +193,9 @@ This is explicitly **not** "you are up to date" — no comparison happened.
 The published release has no `.exe` attached. Either attach one, or point
 `download_url` in `version.json` at the correct asset.
 
-Note that the asset name must match exactly. The v2.6.4 release publishes
-`BSLab_Tool_PRO_v2.6.4_Setup.exe`; a URL ending in `BSLabTool_Setup.exe` returns 404.
+Note that the asset name must match exactly. Each release publishes
+`BSLab_Tool_PRO_v<version>_Setup.exe` (for example `BSLab_Tool_PRO_v2.7.0_Setup.exe`);
+a URL ending in `BSLabTool_Setup.exe` returns 404.
 
 ### "Installer signature check failed"
 

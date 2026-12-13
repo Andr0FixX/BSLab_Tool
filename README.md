@@ -4,7 +4,7 @@
 
 ![BS Lab Tool Banner](resources/branding/bs_lab_cover_photo.jpg)
 
-[![Version](https://img.shields.io/badge/version-2.6.4%20PRO-00E5FF.svg?style=for-the-badge&logo=android)](https://github.com/Andr0FixX/BSLab_Tool/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.7.0%20PRO-00E5FF.svg?style=for-the-badge&logo=android)](https://github.com/Andr0FixX/BSLab_Tool/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20(x64)-0078D6.svg?style=for-the-badge&logo=windows)](https://github.com/Andr0FixX/BSLab_Tool)
 [![Language](https://img.shields.io/badge/core-Native%20C%2B%2B20-00599C.svg?style=for-the-badge&logo=c%2B%2B)](https://github.com/Andr0FixX/BSLab_Tool)
 [![UI](https://img.shields.io/badge/frontend-.NET%208.0%20%7C%20WPF-512BD4.svg?style=for-the-badge&logo=dotnet)](https://github.com/Andr0FixX/BSLab_Tool)
@@ -20,7 +20,7 @@
 
 ## 📌 Executive Overview
 
-**BS Lab Tool PRO (v2.6.4)** is an enterprise-grade desktop solution engineered for mobile repair technicians, reverse engineers, and embedded firmware specialists. Rebuilt from the ground up to eliminate all external runtime bottlenecks, BS Lab Tool executes all low-level hardware communication protocols through a high-throughput **Native C++20 Engine (`BSLabCore.dll`)**, completely bypassing dongle requirements, Python interpreter overhead, and third-party dependencies.
+**BS Lab Tool PRO (v2.7.0)** is an enterprise-grade desktop solution engineered for mobile repair technicians, reverse engineers, and embedded firmware specialists. Rebuilt from the ground up to eliminate all external runtime bottlenecks, BS Lab Tool executes all low-level hardware communication protocols through a high-throughput **Native C++20 Engine (`BSLabCore.dll`)**, completely bypassing dongle requirements, Python interpreter overhead, and third-party dependencies.
 
 Whether interacting with **MediaTek BROM**, **Qualcomm Sahara/Firehose EDL & Diag**, **Samsung Odin Loke**, **Unisoc BSL**, or **Fastboot Dynamic Partitions**, BS Lab Tool provides direct register-level I/O over USB with microsecond-level precision.
 
@@ -209,7 +209,7 @@ flowchart TD
 ## 🚀 Quick Start & Installation
 
 ### Option A: Official Windows Installer (Recommended)
-1. Download **`BSLab_Tool_PRO_v2.6.4_Setup.exe`** from [Releases](https://github.com/Andr0FixX/BSLab_Tool/releases/latest).
+1. Download **`BSLab_Tool_PRO_v2.7.0_Setup.exe`** from [Releases](https://github.com/Andr0FixX/BSLab_Tool/releases/latest).
 2. Launch the setup with Administrator privileges.
 3. When prompted, enter the setup master password:
    ```text

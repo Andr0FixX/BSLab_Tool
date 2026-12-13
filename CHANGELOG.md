@@ -1,5 +1,58 @@
 # Changelog
 
+## v2.7.0 — 2026-12-13
+
+**Major release.** Adds the Temp Root (AI) workspace and completes the repository
+reorganization started in v2.6.4.
+
+### New: Temp Root (AI) workspace
+
+A dedicated ADB-only temporary-root tab, deliberately separate from the
+BootROM/EDL loaders — nothing in this tab reads, writes or starts an SPD/MTK/
+Qualcomm loader.
+
+- **16 loaders** and **104 documented device rows**, generated from the upstream
+  `fynks/awesome-temporary-root` support tables rather than hand-written.
+- 15 of the 16 loaders ship a pinned APK with a SHA256 computed from the real
+  release asset. LSPrivilege is additionally cross-checked against the upstream
+  `sha256sum.txt`.
+- **CHECK DEVICE** runs `adb devices -l`, `getprop`, `uname -r`, `getconf PAGE_SIZE`
+  and `id`, then renders the parsed identity in a readable panel.
+- **DETECT LOADER** matches that identity and reports Supported / Not Supported /
+  Unknown together with the exact reason.
+- **DOWNLOAD & INSTALL LOADER** downloads the pinned APK, verifies SHA256 against
+  the manifest, pushes it, and runs `pm install -r` — refusing to continue unless
+  the device answers `Success`.
+- **VERIFY ROOT** only reports success when `su -c id` returns `uid=0`.
+- **AI ANALYSE DEVICE** uses the existing opt-in `AiAssistantClient` to recommend a
+  loader. Without an API key it says so plainly rather than guessing.
+
+Matching is intentionally conservative: a model-only hit is reported as
+**NOT SUPPORTED**, and a kernel-only hit is not reported at all, because the same
+kernel release ships on dozens of unrelated models.
+
+### Changed
+
+- Repository reorganized: loaders under `resources/`, documentation under `docs/`.
+- `version.json` is the single source of truth for the latest published release and
+  now carries an `unpublished` flag so a version can be announced before its
+  installer asset exists.
+
+### Fixed
+
+- The Temp Root loader manifest is now deployed next to the executable. Without
+  this, a shipped build reported "manifest missing" on every Detect Loader click.
+- `AutoUpdaterDialogWindow` reads the running version from the assembly instead of
+  a hardcoded constant, so the auto-updater no longer always reports UP TO DATE.
+
+### Build gates
+
+- `dotnet build` — 0 warnings, 0 errors
+- `dotnet test` — 326 passed, 0 failed
+- `ModuleStatusGen --check` — clean
+
+---
+
 ## 2026-12-13 — Real auto-updater, cloud loader fix, and repository documentation
 
 ### 1. The auto-updater no longer always says "up to date"
