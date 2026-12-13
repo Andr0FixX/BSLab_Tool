@@ -36,6 +36,12 @@
       <Link>resources\loaders\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <Visible>false</Visible>
     </Content>
+    <!-- Temporary-root loader manifest (ADB-only; unrelated to the BootROM/EDL loaders above) -->
+    <Content Include="..\..\..\resources\temp_root\loaders.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>resources\temp_root\loaders.json</Link>
+      <Visible>false</Visible>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
