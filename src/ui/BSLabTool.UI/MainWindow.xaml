@@ -520,6 +520,7 @@
                     <Button x:Name="TabUatDiag" Content="⋮ DIAG" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
                     <Button x:Name="TabUatDump" Content="⋮ DUMP" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
                     <Button x:Name="TabBtnAiAnalyse" Content="🤖 AI ANALYSE" ToolTip="AI Co-Pilot: live LLM diagnosis with user-authorized repair workflows" Style="{StaticResource CyberNavTab}" Foreground="#A78BFA" FontWeight="ExtraBold" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                    <Button x:Name="TabBtnTempRoot" Content="🔥 TEMP ROOT (AI)" ToolTip="ADB-only temporary root: real device read, SHA256-verified loader install, real su -c id verification" Style="{StaticResource CyberNavTab}" Foreground="#FBBF24" FontWeight="ExtraBold" Click="OnNavTabClicked" Margin="0,0,3,0"/>
 
                     <!-- Legacy & Left-Dock-Only Navigation Buttons Kept Hidden to preserve C# field bindings with 0 errors -->
                     <StackPanel Visibility="Collapsed">
@@ -1647,6 +1648,158 @@
                             <Border x:Name="PanelAiPropsView" Grid.Row="1" Background="#070709" CornerRadius="4" Padding="6" Visibility="Collapsed">
                                 <TextBox x:Name="TxtAiRawTelemetry" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#070709" Foreground="#94A3B8" BorderThickness="0" FontFamily="Consolas" FontSize="9.5" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Text="[*] AI Telemetry Harvester Ready. Connect phone in ADB, Fastboot or EDL/BROM and click [1-CLICK AI DEEP DIAGNOSE]."/>
                             </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- ================================================================ -->
+            <!-- VIEW: TEMP ROOT (AI) — ADB-only temporary root workspace          -->
+            <!-- ================================================================ -->
+            <Grid x:Name="ViewTempRoot" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- ROW 0: HEADER -->
+                <Border Grid.Row="0" Background="#1A1206" BorderBrush="#B45309" BorderThickness="1" CornerRadius="5" Padding="10,6" Margin="0,0,0,8">
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="🔥 TEMP ROOT (AI)" FontSize="11.5" FontWeight="ExtraBold" Foreground="#FCD34D"/>
+                            <Border Background="#78350F" CornerRadius="3" Padding="5,1" Margin="7,0,0,0">
+                                <TextBlock x:Name="TxtTempRootBadge" Text="BETA" FontSize="8.5" FontWeight="Bold" Foreground="#FDE68A"/>
+                            </Border>
+                            <TextBlock Text="ADB-only · temporary (lost on reboot) · no BootROM/EDL path is used"
+                                       FontSize="9" Foreground="#A8A29E" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Border Background="#0F172A" CornerRadius="3" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtTempRootStatus" Text="● IDLE" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8"/>
+                        </Border>
+                    </DockPanel>
+                </Border>
+
+                <!-- ROW 1: LEFT CONTROLS + RIGHT LOG -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="420"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT COLUMN -->
+                    <Border Grid.Column="0" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+
+                                <!-- STEP 1: DEVICE -->
+                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
+                                    <StackPanel>
+                                        <TextBlock Text="STEP 1 · DEVICE" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
+                                        <Button x:Name="BtnTempRootCheckDevice" Content="🔍 CHECK DEVICE" Height="30" Background="#B45309" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootCheckDeviceClicked"/>
+                                        <TextBlock Text="Requires the phone booted with USB debugging authorised."
+                                                   FontSize="8.5" Foreground="#6B7280" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                        <Border Background="#070709" CornerRadius="3" Padding="7" Margin="0,7,0,0">
+                                            <TextBox x:Name="TxtTempRootDeviceInfo" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                                     Background="#070709" Foreground="#9CA3AF" FontFamily="Consolas" FontSize="10"
+                                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                                     MinHeight="150" MaxHeight="220" TextWrapping="NoWrap"
+                                                     HorizontalScrollBarVisibility="Auto"
+                                                     Text="[ ] No device read yet.&#x0a;    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB."/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- STEP 2: LOADER -->
+                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
+                                    <StackPanel>
+                                        <TextBlock Text="STEP 2 · LOADER" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
+                                        <Button x:Name="BtnTempRootDetectLoader" Content="🧭 DETECT LOADER" Height="30" Background="#1E3A8A" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootDetectLoaderClicked"/>
+                                        <Border Background="#070709" CornerRadius="3" Padding="7" Margin="0,7,0,0">
+                                            <TextBox x:Name="TxtTempRootLoaderResult" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                                     Background="#070709" Foreground="#93C5FD" FontFamily="Consolas" FontSize="10"
+                                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                                     MinHeight="110" MaxHeight="200" TextWrapping="Wrap"
+                                                     Text="[ ] No loader matched yet.&#x0a;    Detect Loader compares the connected device against resources/temp_root/loaders.json."/>
+                                        </Border>
+                                        <ComboBox x:Name="CmbTempRootLoader" Style="{StaticResource DarkCyberComboBox}" Height="24" Margin="0,7,0,0"
+                                                  ToolTip="Verified loaders that publish an APK asset with a pinned SHA256"/>
+                                        <Button x:Name="BtnTempRootInstallLoader" Content="⬇ DOWNLOAD &amp; INSTALL LOADER" Height="30" Background="#047857" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Margin="0,7,0,0" Click="OnTempRootInstallLoaderClicked"/>
+                                        <ProgressBar x:Name="PrgTempRootDownload" Height="4" Margin="0,6,0,0" Background="#1F2937" Foreground="#10B981" BorderThickness="0" Minimum="0" Maximum="100" Value="0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- STEP 3: RUN -->
+                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
+                                    <StackPanel>
+                                        <TextBlock Text="STEP 3 · RUN EXPLOIT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Package" FontSize="8.5" Foreground="#6B7280" Margin="0,0,0,2"/>
+                                        <TextBox x:Name="TxtTempRootPackage" Height="24" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#E5E7EB" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
+                                                 Text="com.dirtyfrag" ToolTip="Android package installed by the loader"/>
+                                        <TextBlock Text="Activity (leave blank to launch the default MAIN activity)" FontSize="8.5" Foreground="#6B7280" Margin="0,5,0,2"/>
+                                        <TextBox x:Name="TxtTempRootActivity" Height="24" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#E5E7EB" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
+                                                 Text="" ToolTip="Optional: package/activity to start explicitly"/>
+                                        <Button x:Name="BtnTempRootRunExploit" Content="▶ RUN EXPLOIT" Height="30" Background="#7C2D12" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Margin="0,7,0,0" Click="OnTempRootRunExploitClicked"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- STEP 4: RESULT -->
+                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
+                                    <StackPanel>
+                                        <TextBlock Text="STEP 4 · RESULT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
+                                        <Button x:Name="BtnTempRootVerify" Content="✅ VERIFY ROOT (su -c id)" Height="30" Background="#312E81" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootVerifyClicked"/>
+                                        <Border Background="#070709" CornerRadius="3" Padding="7" Margin="0,7,0,0">
+                                            <TextBox x:Name="TxtTempRootResult" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                                     Background="#070709" Foreground="#FCA5A5" FontFamily="Consolas" FontSize="10"
+                                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                                     MinHeight="80" MaxHeight="160" TextWrapping="Wrap"
+                                                     Text="[ ] Not verified.&#x0a;    Success is only reported when 'su -c id' returns uid=0."/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- AI ANALYSIS -->
+                                <Border Background="#1E1B4B" BorderBrush="#4338CA" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
+                                    <StackPanel>
+                                        <TextBlock Text="AI LOADER RECOMMENDATION" FontSize="9" FontWeight="Bold" Foreground="#A5B4FC" Margin="0,0,0,6"/>
+                                        <Button x:Name="BtnTempRootAiAnalyse" Content="🤖 AI ANALYSE DEVICE" Height="30" Background="#4338CA" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootAiAnalyseClicked"/>
+                                        <TextBlock x:Name="TxtTempRootAiStatus" Text="● AI: checking configuration..."
+                                                   FontSize="8.5" Foreground="#818CF8" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- RIGHT COLUMN: LOG -->
+                    <Border Grid.Column="2" Background="#070709" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                <TextBlock Text="REAL-TIME LOG" FontSize="9.5" FontWeight="Bold" Foreground="#F59E0B"/>
+                                <TextBlock x:Name="TxtTempRootLogHint" Text="every line is real command output"
+                                           FontSize="8.5" Foreground="#4B5563" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="BtnTempRootCopyLog" Content="COPY" Height="20" Padding="8,0" Background="#1F2937" Foreground="#9CA3AF"
+                                            FontSize="8.5" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0" Click="OnTempRootCopyLogClicked"/>
+                                    <Button x:Name="BtnTempRootClearLog" Content="CLEAR" Height="20" Padding="8,0" Background="#1F2937" Foreground="#9CA3AF"
+                                            FontSize="8.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootClearLogClicked"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBox x:Name="TxtTempRootLog" Grid.Row="1" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                     Background="#050507" Foreground="#D1D5DB" FontFamily="Consolas" FontSize="11"
+                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
                         </Grid>
                     </Border>
                 </Grid>

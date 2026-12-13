@@ -1,0 +1,1777 @@
+{
+  "schema": 1,
+  "updated": "2026-12-13",
+  "source": "https://github.com/fynks/awesome-temporary-root",
+  "warning": "Temporary root disappears on reboot. Match the exact uname -r, page size and build. A listed entry is a documented report, not a guarantee for your device.",
+  "loaders": [
+    {
+      "id": "dirtyfrag",
+      "name": "DirtyFrag",
+      "method": "DirtyFrag",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/mitschud/DirtyFrag",
+      "version": "v1.19",
+      "url": "https://github.com/mitschud/DirtyFrag/releases/download/v1.19/DirtyFrag-v1.19.apk",
+      "sha": "c764fc7e653b0a3fd770a6f42e6363650b4aa1f5e1f09702f25ab18b087972f4",
+      "size": 316597,
+      "support": "https://github.com/mitschud/DirtyFrag",
+      "notes": "Samsung-focused. Stages ksud from the selected manager's libksud.so. Since v1.17 LKM selection uses the kernel's GKI level and vendor Android release.",
+      "supported_devices": [
+        {
+          "model": "PD2301 / V2301A",
+          "device": "iQOO Neo8 (DirtyFrag)",
+          "build": "`CVE-2026-43284` page-cache write plus a `vivo_coredump` shim UMH hijack",
+          "status": "Tested",
+          "brand": "vivo",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "PD2301",
+            "V2301A"
+          ]
+        },
+        {
+          "model": "I2214",
+          "device": "iQOO Neo7",
+          "build": "`PD2238F_EX_A_16.3.15.0.W30`, `5.10.246-android12-9-00012-g730d06ec05ff-ab15159037`",
+          "status": "User Reported",
+          "brand": "vivo",
+          "kernel": "5.10.246-android12-9-00012-g730d06ec05ff-ab15159037",
+          "kernels": [
+            "5.10.246-android12-9-00012-g730d06ec05ff-ab15159037"
+          ],
+          "models": [
+            "I2214"
+          ]
+        },
+        {
+          "model": "sapphire",
+          "device": "Redmi Note 13 4G",
+          "build": "Android 15; HyperOS `2.0.213.0` Global; security patch `2026-08-01`",
+          "status": "Maintainer Verified",
+          "brand": "xiaomi",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "sapphire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dfroot",
+      "name": "DFRoot",
+      "method": "DirtyFrag",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/diabl0w/DFRoot",
+      "version": "v4.7",
+      "url": "https://github.com/diabl0w/DFRoot/releases/download/v4.7/DFRoot_4.7.apk",
+      "sha": "9e193ffdaada8577e14a04fb19403256b3fa4991fae1331c7956e083c098a7b1",
+      "size": 84071,
+      "support": "https://github.com/diabl0w/DFRoot",
+      "notes": "Broad, manager-agnostic DirtyFrag loader. Also the recommended route for the Galaxy S21 Ultra 5.4 research build.",
+      "supported_devices": [
+        {
+          "model": "SM-G998U (p3q, TMB)",
+          "device": "Galaxy S21 Ultra (5.4 DirtyFrag)",
+          "build": "`AP3A.240905.015.A2.G998USQSJHZB1` (Android 15, SPL `2026-01-01`), `5.4.274-qgki-30957850-abG998USQSJHZB1`",
+          "status": "User Reported",
+          "brand": "samsung",
+          "kernel": "5.4.274-qgki-30957850-abG998USQSJHZB1",
+          "kernels": [
+            "5.4.274-qgki-30957850-abG998USQSJHZB1"
+          ],
+          "models": [
+            "SM-G998U (p3q",
+            "TMB)"
+          ]
+        },
+        {
+          "model": "PA2170 / DPD2106",
+          "device": "vivo Pad (2022)",
+          "build": "Android 11 `DPD2106D_A_1.36.14` (SPL `2022-12-01`), `4.19.152-perf+` (non-GKI)",
+          "status": "User Reported",
+          "brand": "vivo",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "PA2170",
+            "DPD2106"
+          ]
+        },
+        {
+          "model": "tanzanite / 24117RN76L",
+          "device": "Redmi Note 14 4G (DFRoot)",
+          "build": "`BP2A.250605.031.A3`, `6.12.30-android16-5-g6e872b4863d6-ab13847919-4k` (Android 16, HyperOS, SPL `2026-08-01`)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
+          "kernels": [
+            "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k"
+          ],
+          "models": [
+            "tanzanite",
+            "24117RN76L"
+          ]
+        },
+        {
+          "model": "23053RN02Y",
+          "device": "Redmi 12 (heat)",
+          "build": "`AP3A.240905.015.A2` (Android 15), HyperOS `2.0.205.0.VMXRUXM`, SPL `2026-09-01`, `6.6.58-android15-8-g33c1ba9ffede-4k`",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.6.58-android15-8-g33c1ba9ffede-4k",
+          "kernels": [
+            "6.6.58-android15-8-g33c1ba9ffede-4k"
+          ],
+          "models": [
+            "23053RN02Y"
+          ]
+        },
+        {
+          "model": "moon / 24040RN64Y",
+          "device": "Redmi 13x",
+          "build": "`OS3.0.2.0.WNTIDXM` (`BP2A.250605.031.A3`, Android 16 / HyperOS 3, SPL `2025-12-01`), `6.6.89-android15-8-g5a0ffb447c1d-ab13771415-4k` (page size not supplied)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.6.89-android15-8-g5a0ffb447c1d-ab13771415-4k",
+          "kernels": [
+            "6.6.89-android15-8-g5a0ffb447c1d-ab13771415-4k"
+          ],
+          "models": [
+            "moon",
+            "24040RN64Y"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rootmygalaxy",
+      "name": "Root My Galaxy",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/BuSung-dev/Root-My-Galaxy",
+      "version": "v0.2.65",
+      "url": "https://github.com/BuSung-dev/Root-My-Galaxy/releases/download/v0.2.65/app-debug.apk",
+      "sha": "09d9c9847eaae94a39981841ad0ff99573dce9683c70b5cc03daef2d35c24b43",
+      "size": 65306684,
+      "support": "https://github.com/BuSung-dev/Root-My-Galaxy-Payloads/blob/main/support/targets-v3.json",
+      "notes": "Main Samsung loader. Ships per-build payloads matched on model plus kernel. On-device or Shizuku.",
+      "supported_devices": [
+        {
+          "model": "SM-S9310/B/N/Q/U/U1/W/Z, SM-S936B/N/U/U1/W, SM-S937B/N/U/U1/W, SM-S9380/B/N/Q/U/U1/W/Z, SC-51F, SCG31, SC-52F, SCG32",
+          "device": "Galaxy S25, S25+, S25 Ultra, S25 Edge",
+          "build": "`6.6.98`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.6.98",
+          "kernels": [
+            "6.6.98"
+          ],
+          "models": [
+            "SM-S9310",
+            "B",
+            "N",
+            "Q",
+            "U",
+            "U1",
+            "W",
+            "Z",
+            "SM-S936B",
+            "N",
+            "U",
+            "U1",
+            "W",
+            "SM-S937B",
+            "N",
+            "U",
+            "U1",
+            "W",
+            "SM-S9380",
+            "B",
+            "N",
+            "Q",
+            "U",
+            "U1",
+            "W",
+            "Z",
+            "SC-51F",
+            "SCG31",
+            "SC-52F",
+            "SCG32"
+          ]
+        },
+        {
+          "model": "SM-S9360",
+          "device": "Galaxy S25+ China",
+          "build": "`S9360ZCSCCZG1`, `6.6.98`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.6.98",
+          "kernels": [
+            "6.6.98"
+          ],
+          "models": [
+            "SM-S9360"
+          ]
+        },
+        {
+          "model": "SM-S9370",
+          "device": "Galaxy S25 Edge China",
+          "build": "`S9370ZCS9CZG1`, `6.6.98`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.6.98",
+          "kernels": [
+            "6.6.98"
+          ],
+          "models": [
+            "SM-S9370"
+          ]
+        },
+        {
+          "model": "SM-S938U1",
+          "device": "Galaxy S25 Ultra (US)",
+          "build": "`S938U1UEUDDZJB`, `6.6.127-android15-8-p87b1ce1-abogkiS938USQUDDZJB-4k`",
+          "status": "Upstream profile",
+          "brand": "samsung",
+          "kernel": "6.6.127-android15-8-p87b1ce1-abogkiS938USQUDDZJB-4k",
+          "kernels": [
+            "6.6.127-android15-8-p87b1ce1-abogkiS938USQUDDZJB-4k"
+          ],
+          "models": [
+            "SM-S938U1"
+          ]
+        },
+        {
+          "model": "SM-S928U1",
+          "device": "Galaxy S24 Ultra (US)",
+          "build": "`S928USQS6DZF2`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-S928U1"
+          ]
+        },
+        {
+          "model": "SM-S928B",
+          "device": "Galaxy S24 Ultra International",
+          "build": "`S928BXXS6DZF2`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-S928B"
+          ]
+        },
+        {
+          "model": "SM-S9280",
+          "device": "Galaxy S24 Ultra China",
+          "build": "`S9280ZCS6DZF2`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-S9280"
+          ]
+        },
+        {
+          "model": "SM-S926B",
+          "device": "Galaxy S24+",
+          "build": "`S926BXXUEDZDR`, `6.1.157`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.157",
+          "kernels": [
+            "6.1.157"
+          ],
+          "models": [
+            "SM-S926B"
+          ]
+        },
+        {
+          "model": "SM-S918B",
+          "device": "Galaxy S23 Ultra",
+          "build": "`S918BXXSAFZF5`, `5.15.189`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "5.15.189",
+          "kernels": [
+            "5.15.189"
+          ],
+          "models": [
+            "SM-S918B"
+          ]
+        },
+        {
+          "model": "SM-S916B",
+          "device": "Galaxy S23+",
+          "build": "`S916BXXSAFZG1`, `5.15.189`",
+          "status": "Experimental",
+          "brand": "samsung",
+          "kernel": "5.15.189",
+          "kernels": [
+            "5.15.189"
+          ],
+          "models": [
+            "SM-S916B"
+          ]
+        },
+        {
+          "model": "SM-A566E",
+          "device": "Galaxy A56 5G",
+          "build": "`A566EXXSCCZG6`, `6.6.102`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.6.102",
+          "kernels": [
+            "6.6.102"
+          ],
+          "models": [
+            "SM-A566E"
+          ]
+        },
+        {
+          "model": "SM-A366W",
+          "device": "Galaxy A36 5G",
+          "build": "`A366WVLS3AYG1`, `6.6.46`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.6.46",
+          "kernels": [
+            "6.6.46"
+          ],
+          "models": [
+            "SM-A366W"
+          ]
+        },
+        {
+          "model": "SM-A536E",
+          "device": "Galaxy A53 5G",
+          "build": "`A536EXXSNGZG3`, `5.10.237`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "5.10.237",
+          "kernels": [
+            "5.10.237"
+          ],
+          "models": [
+            "SM-A536E"
+          ]
+        },
+        {
+          "model": "SM-X710",
+          "device": "Galaxy Tab S9 (Wi-Fi)",
+          "build": "`X710XXS6EZF1`, `5.15.189`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "5.15.189",
+          "kernels": [
+            "5.15.189"
+          ],
+          "models": [
+            "SM-X710"
+          ]
+        },
+        {
+          "model": "SM-F9360",
+          "device": "Galaxy Z Fold4",
+          "build": "`F9360ZCSAIZF1`, `5.10.236`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "5.10.236",
+          "kernels": [
+            "5.10.236"
+          ],
+          "models": [
+            "SM-F9360"
+          ]
+        },
+        {
+          "model": "SM-F741N",
+          "device": "Galaxy Z Flip6 (Korea)",
+          "build": "`F741NKSS4DZE1`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-F741N"
+          ]
+        },
+        {
+          "model": "SM-S9210",
+          "device": "Galaxy S24 (China)",
+          "build": "`S9210ZCS6DZI1`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-S9210"
+          ]
+        },
+        {
+          "model": "SM-S9260",
+          "device": "Galaxy S24+ (Taiwan)",
+          "build": "`S9260ZHS6DZG1`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-S9260"
+          ]
+        },
+        {
+          "model": "SM-S928B",
+          "device": "Galaxy S24 Ultra (Europe, One UI 9)",
+          "build": "`S928BXXU6EZIF`, `6.1.162`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-S928B"
+          ]
+        },
+        {
+          "model": "SM-S928B",
+          "device": "Galaxy S24 Ultra (Europe, One UI 9, EZJ1)",
+          "build": "`S928BXXS6EZJ1`, `6.1.162`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-S928B"
+          ]
+        },
+        {
+          "model": "SM-S9280",
+          "device": "Galaxy S24 Ultra (S9280, One UI 9)",
+          "build": "`S9280ZHU6EZIF`, `6.1.162`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-S9280"
+          ]
+        },
+        {
+          "model": "SM-S921E",
+          "device": "Galaxy S24 (international, One UI 9)",
+          "build": "`S921EXXU3DZIF`, `6.1.162`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-S921E"
+          ]
+        },
+        {
+          "model": "SM-S928B",
+          "device": "Galaxy S24 Ultra (EZJB / EZJD)",
+          "build": "`S928BXXU6EZJB`, `S928BXXU6EZJD`, `6.1.162`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-S928B"
+          ]
+        },
+        {
+          "model": "SM-S9280",
+          "device": "Galaxy S24 Ultra (China, EZJ1)",
+          "build": "`S9280ZHS6EZJ1`, `6.1.162`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-S9280"
+          ]
+        },
+        {
+          "model": "SM-F9560",
+          "device": "Galaxy Z Fold6 (DZH5)",
+          "build": "`F9560ZCS4DZH5`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-F9560"
+          ]
+        },
+        {
+          "model": "SM-F956N",
+          "device": "Galaxy Z Flip6 (Korea, EZIH)",
+          "build": "`F956NKSU4EZIH`, `6.1.162`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-F956N"
+          ]
+        },
+        {
+          "model": "SM-W9025",
+          "device": "Galaxy W9025 (China)",
+          "build": "`W9025ZCS4DZH5`, `W9025ZCS4DZG3`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-W9025"
+          ]
+        },
+        {
+          "model": "SM-S721B (r12s)",
+          "device": "Galaxy S24 FE (EZIF)",
+          "build": "`S721BXXUEEZIF`, `6.1.162-android14-11` (SPL `2026-09-05`)",
+          "status": "Unverified candidate",
+          "brand": "samsung",
+          "kernel": "6.1.162-android14-11",
+          "kernels": [
+            "6.1.162-android14-11"
+          ],
+          "models": [
+            "SM-S721B (r12s)"
+          ]
+        },
+        {
+          "model": "SM-S9280",
+          "device": "Galaxy S24 Ultra (China)",
+          "build": "`S9280ZCS6DZF2` (baseline), `S9280ZCS6DZH3`, `S9280ZHS6DZE2` / `S9280ZHS6DZH3` (HK/TW), `S9280ZCS6DZG1`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-S9280"
+          ]
+        },
+        {
+          "model": "SM-S9280",
+          "device": "Galaxy S24 Ultra (China, DZJ3)",
+          "build": "`S9280ZCS6DZJ3`, `6.1.145`",
+          "status": "Experimental",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-S9280"
+          ]
+        },
+        {
+          "model": "SM-F9580",
+          "device": "Galaxy Z Fold6 (China)",
+          "build": "`6.1.145` (shares the S24 Ultra China DZF2 payload)",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-F9580"
+          ]
+        },
+        {
+          "model": "SM-S948B (m3q)",
+          "device": "Galaxy S26 Ultra (BZJA)",
+          "build": "`S948BXXU5BZJA`, Android 16, `6.12` family (full release not supplied)",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-S948B (m3q)"
+          ]
+        },
+        {
+          "model": "SM-S948B (m3q)",
+          "device": "Galaxy S26 Ultra (AZHL)",
+          "build": "`S948BXXS4AZHL`, `6.12.30-android16-5-pd30ff70-abogkiS948BXXS4AZHL-4k` (4 KB pages)",
+          "status": "Upstream profile",
+          "brand": "samsung",
+          "kernel": "6.12.30-android16-5-pd30ff70-abogkiS948BXXS4AZHL-4k",
+          "kernels": [
+            "6.12.30-android16-5-pd30ff70-abogkiS948BXXS4AZHL-4k"
+          ],
+          "models": [
+            "SM-S948B (m3q)"
+          ]
+        },
+        {
+          "model": "SM-S948B (m3q)",
+          "device": "Galaxy S26 Ultra (BZIG)",
+          "build": "`S948BXXS4BZIG`, `6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k` (4 KB pages)",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k",
+          "kernels": [
+            "6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k"
+          ],
+          "models": [
+            "SM-S948B (m3q)"
+          ]
+        },
+        {
+          "model": "SM-S948N (m3q)",
+          "device": "Galaxy S26 Ultra (BZK1)",
+          "build": "`S948NKSS6BZK1`, `6.12.69-android16-6-p342046c-abogkiS948NKSS6BZK1-4k` (4 KB pages; offline boot-image check only)",
+          "status": "Upstream profile",
+          "brand": "samsung",
+          "kernel": "6.12.69-android16-6-p342046c-abogkiS948NKSS6BZK1-4k",
+          "kernels": [
+            "6.12.69-android16-6-p342046c-abogkiS948NKSS6BZK1-4k"
+          ],
+          "models": [
+            "SM-S948N (m3q)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rootmygalaxyext",
+      "name": "Root My Galaxy Extended",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/igorcv88/Root-My-Galaxy-Extended",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/igorcv88/Root-My-Galaxy-Extended#supported-devices",
+      "notes": "Independent fork of Root My Galaxy for the Galaxy S25 series. GhostLock plus CVE-2026-98260. No GitHub release asset is published; build from source.",
+      "supported_devices": [
+        {
+          "model": "SM-S931B (pa1q)",
+          "device": "Galaxy S25 (Extended, One UI 9 beta)",
+          "build": "`S931BXXUCZZI4` (Android 17 / One UI 9 beta), `6.6.127-android15-8-p33f4ffe-abogkiS931BXXUCZZI4-4k` (4 KB pages)",
+          "status": "Upstream profile",
+          "brand": "samsung",
+          "kernel": "6.6.127-android15-8-p33f4ffe-abogkiS931BXXUCZZI4-4k",
+          "kernels": [
+            "6.6.127-android15-8-p33f4ffe-abogkiS931BXXUCZZI4-4k"
+          ],
+          "models": [
+            "SM-S931B (pa1q)"
+          ]
+        },
+        {
+          "model": "SM-S937B (psq)",
+          "device": "Galaxy S25 Edge (Extended)",
+          "build": "`S937BXXU8CZF1` (Android 16), `6.6.98-android15-8-pd6ff1cd-abogkiS937BXXU8CZF1-4k` (4 KB pages)",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.6.98-android15-8-pd6ff1cd-abogkiS937BXXU8CZF1-4k",
+          "kernels": [
+            "6.6.98-android15-8-pd6ff1cd-abogkiS937BXXU8CZF1-4k"
+          ],
+          "models": [
+            "SM-S937B (psq)"
+          ]
+        },
+        {
+          "model": "SM-S938B (pa3q)",
+          "device": "Galaxy S25 Ultra (Extended, One UI 9 beta)",
+          "build": "`S938BXXUCZZI4` (Android 17 / One UI 9 beta), `6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCZZI4-4k` (4 KB pages)",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCZZI4-4k",
+          "kernels": [
+            "6.6.127-android15-8-p33f4ffe-abogkiS938BXXUCZZI4-4k"
+          ],
+          "models": [
+            "SM-S938B (pa3q)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shark",
+      "name": "Shark-en",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/kpgc10kai/Shark-en",
+      "version": "v2.6.1",
+      "url": "https://github.com/kpgc10kai/Shark-en/releases/download/v2.6.1/Shark-en_2.6.1.apk",
+      "sha": "e1cbcf06a3ebaf7316c8de36127eb559e45b53feac6b185fc98d175b033e40a1",
+      "size": 23371733,
+      "support": "https://github.com/kpgc10kai/Shark-en#readme",
+      "notes": "One-tap temp root plus hot manager switching across device-specific kernel chains. OnePlus, OPPO, Realme, Xiaomi targets. Shizuku or experimental wireless ADB pairing.",
+      "supported_devices": [
+        {
+          "model": "CPH2573 (India)",
+          "device": "OnePlus 12 (Shark-en)",
+          "build": "`CPH2573_17.0.0.100(EX01)` (ColorOS 17, SPL `2026-11-01`), `6.1.157-android14-11-o-g3d5d51510424`",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.1.157-android14-11-o-g3d5d51510424",
+          "kernels": [
+            "6.1.157-android14-11-o-g3d5d51510424"
+          ],
+          "models": [
+            "CPH2573 (India)"
+          ]
+        },
+        {
+          "model": "PJD110",
+          "device": "OnePlus 12 CN (Shark-en)",
+          "build": "ColorOS 17, `6.1.157-android14-11-o-ge6e1b4945763`; full firmware build and page size not supplied",
+          "status": "Upstream profile",
+          "brand": "oneplus",
+          "kernel": "6.1.157-android14-11-o-ge6e1b4945763",
+          "kernels": [
+            "6.1.157-android14-11-o-ge6e1b4945763"
+          ],
+          "models": [
+            "PJD110"
+          ]
+        },
+        {
+          "model": "CPH2649 (India) / OP5D55L1",
+          "device": "OnePlus 13 (Shark-en)",
+          "build": "`CPH2649_17.0.0.102(EX01)` (ColorOS 17 / Android 17, SPL `2026-10-01`), `6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k`",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k",
+          "kernels": [
+            "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k"
+          ],
+          "models": [
+            "CPH2649 (India)",
+            "OP5D55L1"
+          ]
+        },
+        {
+          "model": "PJZ110",
+          "device": "OnePlus 13 CN (Shark-en)",
+          "build": "ColorOS 17, `6.6.118-android15-8-gb1422e39c313-abogki552867473-4k`; full firmware build not supplied",
+          "status": "Upstream profile",
+          "brand": "oneplus",
+          "kernel": "6.6.118-android15-8-gb1422e39c313-abogki552867473-4k",
+          "kernels": [
+            "6.6.118-android15-8-gb1422e39c313-abogki552867473-4k"
+          ],
+          "models": [
+            "PJZ110"
+          ]
+        },
+        {
+          "model": "PLK110 / CPH2745 / CPH2747 (GLO/EU)",
+          "device": "OnePlus 15 (Shark-en)",
+          "build": "ColorOS 17; `6.12.69-android16-6-g242e1a07f878-ab15865446-4k`, `6.12.69-android16-6-g5fd39602326e-ab16372235-4k`, `6.12.58-android16-6-g925a103d123c-ab15898589-4k`; full firmware builds not supplied",
+          "status": "Upstream profile",
+          "brand": "oneplus",
+          "kernel": "6.12.69-android16-6-g242e1a07f878-ab15865446-4k",
+          "kernels": [
+            "6.12.69-android16-6-g242e1a07f878-ab15865446-4k",
+            "6.12.69-android16-6-g5fd39602326e-ab16372235-4k",
+            "6.12.58-android16-6-g925a103d123c-ab15898589-4k"
+          ],
+          "models": [
+            "PLK110",
+            "CPH2745",
+            "CPH2747 (GLO",
+            "EU)"
+          ]
+        },
+        {
+          "model": "PYB110",
+          "device": "OnePlus 16 (Shark-en, third kernel)",
+          "build": "ColorOS 17; `6.18.21-android17-5-g5489049a8442-ab16881216-4k`",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.18.21-android17-5-g5489049a8442-ab16881216-4k",
+          "kernels": [
+            "6.18.21-android17-5-g5489049a8442-ab16881216-4k"
+          ],
+          "models": [
+            "PYB110"
+          ]
+        },
+        {
+          "model": "PYB110",
+          "device": "OnePlus 16 (Shark-en)",
+          "build": "ColorOS 17; `6.18.21-android17-5-gf957accaf563-ab15926176-4k`, `6.18.21-android17-5-g7fcbffcad3e1-ab16353812-4k`; full firmware builds not supplied",
+          "status": "Upstream profile",
+          "brand": "oneplus",
+          "kernel": "6.18.21-android17-5-gf957accaf563-ab15926176-4k",
+          "kernels": [
+            "6.18.21-android17-5-gf957accaf563-ab15926176-4k",
+            "6.18.21-android17-5-g7fcbffcad3e1-ab16353812-4k"
+          ],
+          "models": [
+            "PYB110"
+          ]
+        },
+        {
+          "model": "PYF110 / PMS110 / PMB110",
+          "device": "OnePlus Ace 7 / Ace 7 Pro / Ace 6 Ultra (Shark-Moto)",
+          "build": "ColorOS 17; `6.12.69-android16-6-g242e1a07f878-ab15865446-4k`, `6.12.69-android16-6-g5fd39602326e-ab16372235-4k`",
+          "status": "Upstream profile",
+          "brand": "oneplus",
+          "kernel": "6.12.69-android16-6-g242e1a07f878-ab15865446-4k",
+          "kernels": [
+            "6.12.69-android16-6-g242e1a07f878-ab15865446-4k",
+            "6.12.69-android16-6-g5fd39602326e-ab16372235-4k"
+          ],
+          "models": [
+            "PYF110",
+            "PMS110",
+            "PMB110"
+          ]
+        },
+        {
+          "model": "OPD2513",
+          "device": "OnePlus Pad 3 Pro (Shark-Moto)",
+          "build": "ColorOS 16/17; `6.12.69-android16-6-g242e1a07f878-ab15865446-4k`, `6.12.69-android16-6-g5fd39602326e-ab16372235-4k`, `6.12.58-android16-6-g7704a1ae279b-ab15213644-4k`",
+          "status": "Upstream profile",
+          "brand": "oneplus",
+          "kernel": "6.12.69-android16-6-g242e1a07f878-ab15865446-4k",
+          "kernels": [
+            "6.12.69-android16-6-g242e1a07f878-ab15865446-4k",
+            "6.12.69-android16-6-g5fd39602326e-ab16372235-4k",
+            "6.12.58-android16-6-g7704a1ae279b-ab15213644-4k"
+          ],
+          "models": [
+            "OPD2513"
+          ]
+        },
+        {
+          "model": "OPD2504",
+          "device": "OnePlus Pad Go 2 (Shark-en)",
+          "build": "ColorOS 16 / Android 16, `6.1.157-android14-11-o-g0d62917f9b14`; full firmware build and page size not supplied",
+          "status": "Experimental",
+          "brand": "oneplus",
+          "kernel": "6.1.157-android14-11-o-g0d62917f9b14",
+          "kernels": [
+            "6.1.157-android14-11-o-g0d62917f9b14"
+          ],
+          "models": [
+            "OPD2504"
+          ]
+        },
+        {
+          "model": "PKG110",
+          "device": "OnePlus Ace 5 (Shark-en)",
+          "build": "ColorOS `PKG110_17.0.0.105`, `6.1.157-android14-11-o-g7cdd565ce1ed`",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.1.157-android14-11-o-g7cdd565ce1ed",
+          "kernels": [
+            "6.1.157-android14-11-o-g7cdd565ce1ed"
+          ],
+          "models": [
+            "PKG110"
+          ]
+        },
+        {
+          "model": "CPH2691",
+          "device": "OnePlus 13R (Shark-en)",
+          "build": "ColorOS `CPH2691_17.0.0.105`, `6.1.157-android14-11-o-gaf313efe1149`",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.1.157-android14-11-o-gaf313efe1149",
+          "kernels": [
+            "6.1.157-android14-11-o-gaf313efe1149"
+          ],
+          "models": [
+            "CPH2691"
+          ]
+        },
+        {
+          "model": "PYB110, PLK110, PLZ110, PLR110, PLQ110, PKR110, PYF110, PMS110, PMB110, OPD2413, OPD2513",
+          "device": "OnePlus 16, 15, 15T, Ace 6T / Ace 6 / Ace 5 Pro, Ace 7 / Ace 7 Pro, Ace 6 Ultra, Pad 2 Pro / 3 Pro",
+          "build": "ColorOS 16 / 17 builds on `6.6.118`, `6.12.38`, `6.12.58`, `6.12.69`, and `6.18.21` chains",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.6.118",
+          "kernels": [
+            "6.6.118",
+            "6.12.38",
+            "6.12.58",
+            "6.12.69"
+          ],
+          "models": [
+            "PYB110",
+            "PLK110",
+            "PLZ110",
+            "PLR110",
+            "PLQ110",
+            "PKR110",
+            "PYF110",
+            "PMS110",
+            "PMB110",
+            "OPD2413",
+            "OPD2513"
+          ]
+        },
+        {
+          "model": "V2562 (SM8750)",
+          "device": "vivo X300 Ultra (Shark-en)",
+          "build": "OriginOS `16.0.7.10 W30` / `17.1.6.41 W30` (same kernel image), `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`",
+          "status": "Tested",
+          "brand": "vivo",
+          "kernel": "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
+          "kernels": [
+            "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k"
+          ],
+          "models": [
+            "V2562 (SM8750)"
+          ]
+        },
+        {
+          "model": "PD2502 / V2502A (MT6993)",
+          "device": "vivo X300 Pro (Shark-en)",
+          "build": "`PD2502_A_17.1.13.6.W10` (OriginOS 7 / Android 17, SPL `2026-10-01`), `6.12.58-android16-6-g7dd0640b94c9-abogki583693127-4k` (KMI `android16-6.12`, 4 KB pages)",
+          "status": "Tested",
+          "brand": "vivo",
+          "kernel": "6.12.58-android16-6-g7dd0640b94c9-abogki583693127-4k",
+          "kernels": [
+            "6.12.58-android16-6-g7dd0640b94c9-abogki583693127-4k"
+          ],
+          "models": [
+            "PD2502",
+            "V2502A (MT6993)"
+          ]
+        },
+        {
+          "model": "V2505A / model code not supplied",
+          "device": "iQOO 15 / 15 Ultra (Shark-Moto)",
+          "build": "iQOO 15 profiles: `6.12.58-android16-6-g690108013dcc-abogki576129896-4k`, `6.12.23-android16-5-g41f4cb1fa7c7-abogki465038634-4k`, `6.12.58-android16-6-g0a092cc0037a-abogki521987229-4k`, `6.12.58-android16-6-gdd6fd5c98918-abogki543627742-4k`, `6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k`; iQOO 15 Ultra: `6.12.58-android16-6-gdd6fd5c98918-abogki543627742-4k`",
+          "status": "Upstream profile",
+          "brand": "vivo",
+          "kernel": "6.12.58-android16-6-g690108013dcc-abogki576129896-4k",
+          "kernels": [
+            "6.12.58-android16-6-g690108013dcc-abogki576129896-4k",
+            "6.12.23-android16-5-g41f4cb1fa7c7-abogki465038634-4k",
+            "6.12.58-android16-6-g0a092cc0037a-abogki521987229-4k",
+            "6.12.58-android16-6-gdd6fd5c98918-abogki543627742-4k"
+          ],
+          "models": [
+            "V2505A",
+            "model code not supplied"
+          ]
+        },
+        {
+          "model": "Model codes not supplied",
+          "device": "iQOO Pad Pro 8.8 / Pad6 Pro (Shark-Moto)",
+          "build": "OriginOS 7; `6.12.58-android16-6-gdd6fd5c98918-abogki543627742-4k`",
+          "status": "Upstream profile",
+          "brand": "vivo",
+          "kernel": "6.12.58-android16-6-gdd6fd5c98918-abogki543627742-4k",
+          "kernels": [
+            "6.12.58-android16-6-gdd6fd5c98918-abogki543627742-4k"
+          ],
+          "models": [
+            "Model codes not supplied"
+          ]
+        },
+        {
+          "model": "dada / 24129PN74G (Global)",
+          "device": "Xiaomi 15 (Shark-en)",
+          "build": "`OS3.0.303.0.WOCMIXM` / `BP2A.250605.031.A3` (HyperOS 3 / Android 16, SPL `2026-08-01`), `6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k",
+          "kernels": [
+            "6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k"
+          ],
+          "models": [
+            "dada",
+            "24129PN74G (Global)"
+          ]
+        },
+        {
+          "model": "zorn / 24117RK2CC (China)",
+          "device": "Redmi K80 (Shark-en)",
+          "build": "`OS4.0.3.0.XOKCNXM` (HyperOS 4 / Android 17), `6.1.157-android14-11-g2de7246565ac-mi`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.1.157-android14-11-g2de7246565ac-mi",
+          "kernels": [
+            "6.1.157-android14-11-g2de7246565ac-mi"
+          ],
+          "models": [
+            "zorn",
+            "24117RK2CC (China)"
+          ]
+        },
+        {
+          "model": "flourite / 2510EPC8BG (Global)",
+          "device": "POCO M8 Pro 5G (Shark-en, HyperOS 3)",
+          "build": "`OS3.0.308.0.WPRMIXM` / `BP2A.250605.031.A3` (HyperOS 3 / Android 16), `6.1.157-android14-11-g78a0a76cd7b7-ab15497637`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.1.157-android14-11-g78a0a76cd7b7-ab15497637",
+          "kernels": [
+            "6.1.157-android14-11-g78a0a76cd7b7-ab15497637"
+          ],
+          "models": [
+            "flourite",
+            "2510EPC8BG (Global)"
+          ]
+        },
+        {
+          "model": "rodin (EEA)",
+          "device": "POCO X7 Pro (Shark-en)",
+          "build": "`OS4.0.1.0.XOJEUXM` (HyperOS 4 / Android 17, SPL `2026-11-01`), `6.6.118-android15-8-g0908354dac1b-ab16143355-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+          "kernels": [
+            "6.6.118-android15-8-g0908354dac1b-ab16143355-4k"
+          ],
+          "models": [
+            "rodin (EEA)"
+          ]
+        },
+        {
+          "model": "2611FPNFAG / madrid (EEA)",
+          "device": "Xiaomi 18 Pro Max (Shark-en)",
+          "build": "`OS4.0.3.0.XEOEUXM` (`CP2A.260605.016`), `6.18.21-android17-5-g73d8f0bd19e0-ab16191870-4k` (Android 17 / HyperOS 4, 4 KB pages)",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.18.21-android17-5-g73d8f0bd19e0-ab16191870-4k",
+          "kernels": [
+            "6.18.21-android17-5-g73d8f0bd19e0-ab16191870-4k"
+          ],
+          "models": [
+            "2611FPNFAG",
+            "madrid (EEA)"
+          ]
+        },
+        {
+          "model": "2611FPNFAG / madrid (EEA)",
+          "device": "Xiaomi 18 Pro Max (OS4.0.7.0)",
+          "build": "`OS4.0.7.0.XEOEUXM` (Android 17 / HyperOS 4, SPL `2026-10-01`), `6.18.21-android17-5-g73d8f0bd19e0-ab16191870-4k` (unchanged from `OS4.0.3.0.XEOEUXM`)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.18.21-android17-5-g73d8f0bd19e0-ab16191870-4k",
+          "kernels": [
+            "6.18.21-android17-5-g73d8f0bd19e0-ab16191870-4k"
+          ],
+          "models": [
+            "2611FPNFAG",
+            "madrid (EEA)"
+          ]
+        },
+        {
+          "model": "rothko",
+          "device": "Xiaomi 14T Pro (Shark-en)",
+          "build": "HyperOS 4 / Android 17, `6.1.157-android14-11-g0baf70f2581d-ab15659624`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.1.157-android14-11-g0baf70f2581d-ab15659624",
+          "kernels": [
+            "6.1.157-android14-11-g0baf70f2581d-ab15659624"
+          ],
+          "models": [
+            "rothko"
+          ]
+        },
+        {
+          "model": "26021RN18I",
+          "device": "Redmi Note 17 5G (Shark-Moto)",
+          "build": "HyperOS / Android 15; `6.6.118-android15-8-g666ad52b8230-ab15657065-4k`",
+          "status": "Upstream profile",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-g666ad52b8230-ab15657065-4k",
+          "kernels": [
+            "6.6.118-android15-8-g666ad52b8230-ab15657065-4k"
+          ],
+          "models": [
+            "26021RN18I"
+          ]
+        },
+        {
+          "model": "25053RT47C",
+          "device": "Redmi Turbo 4 Pro (Shark-Moto)",
+          "build": "HyperOS / Android 15; `6.6.118-android15-8-g0908354dac1b-ab16143355-4k`",
+          "status": "Upstream profile",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+          "kernels": [
+            "6.6.118-android15-8-g0908354dac1b-ab16143355-4k"
+          ],
+          "models": [
+            "25053RT47C"
+          ]
+        },
+        {
+          "model": "model code not supplied",
+          "device": "POCO M7 Pro (Shark-Moto)",
+          "build": "HyperOS / Android 16; `6.12.30-android16-5-g1ed949324a3e-ab13881345-4k`",
+          "status": "Upstream profile",
+          "brand": "xiaomi",
+          "kernel": "6.12.30-android16-5-g1ed949324a3e-ab13881345-4k",
+          "kernels": [
+            "6.12.30-android16-5-g1ed949324a3e-ab13881345-4k"
+          ],
+          "models": [
+            "model code not supplied"
+          ]
+        },
+        {
+          "model": "tanzanite / 24117RN76L",
+          "device": "Redmi Note 14 4G (Shark-en)",
+          "build": "`BP2A.250605.031.A3` (Android 16 / HyperOS `3.0.303.0`, SPL `2026-08-01`), `6.12.30-android16-5-g6e872b4863d6-ab13847919-4k` (4 KB pages)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
+          "kernels": [
+            "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k"
+          ],
+          "models": [
+            "tanzanite",
+            "24117RN76L"
+          ]
+        },
+        {
+          "model": "klee / klee_eea (MT6899)",
+          "device": "POCO X8 Pro",
+          "build": "`OS4.0.7.0.XPJEUXM` (Android 17 / HyperOS 4, SPL `2026-10-01`), `6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k` (4 KB pages)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k",
+          "kernels": [
+            "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k"
+          ],
+          "models": [
+            "klee",
+            "klee_eea (MT6899)"
+          ]
+        },
+        {
+          "model": "klee / klee_eea (MT6899)",
+          "device": "POCO X8 Pro (OS4.0.8.0)",
+          "build": "`OS4.0.8.0.XPJEUXM` (Android 17 / HyperOS 4, SPL `2026-10-01`, incremental OTA from `OS4.0.7.0.XPJEUXM`), `6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k` (4 KB pages, unchanged by the OTA)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k",
+          "kernels": [
+            "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k"
+          ],
+          "models": [
+            "klee",
+            "klee_eea (MT6899)"
+          ]
+        },
+        {
+          "model": "klee (Global, MIXM)",
+          "device": "POCO X8 Pro (Global, Shark-en)",
+          "build": "`OS4.0.3.0.XPJMIXM.D02` / `CP2A.260605.016` (Android 17 / HyperOS 4, SPL `2026-10-01`), `6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k` (4 KB pages)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k",
+          "kernels": [
+            "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k"
+          ],
+          "models": [
+            "klee (Global",
+            "MIXM)"
+          ]
+        },
+        {
+          "model": "spinel",
+          "device": "Redmi Note 15 4G (Shark-en)",
+          "build": "`OS4.0.8.0.XPGMIXM` (HyperOS 4), `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k",
+          "kernels": [
+            "6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k"
+          ],
+          "models": [
+            "spinel"
+          ]
+        },
+        {
+          "model": "dash",
+          "device": "Redmi Turbo 5 Max (Shark-en)",
+          "build": "`OS4.0.4.0.XPLCNXM` (HyperOS 4), `6.6.118-android15-8-gb9cc6ec16bc8-abogki536571621-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-gb9cc6ec16bc8-abogki536571621-4k",
+          "kernels": [
+            "6.6.118-android15-8-gb9cc6ec16bc8-abogki536571621-4k"
+          ],
+          "models": [
+            "dash"
+          ]
+        },
+        {
+          "model": "annibale",
+          "device": "POCO F8 Pro (Shark-en)",
+          "build": "HyperOS 4, `6.6.118-android15-8-g0908354dac1b-ab16143355-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+          "kernels": [
+            "6.6.118-android15-8-g0908354dac1b-ab16143355-4k"
+          ],
+          "models": [
+            "annibale"
+          ]
+        },
+        {
+          "model": "flourite",
+          "device": "POCO M8 Pro 5G (Shark-en)",
+          "build": "HyperOS 4 / Android 17, `6.1.157-android14-11-g14047afecd8b-ab16012876`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.1.157-android14-11-g14047afecd8b-ab16012876",
+          "kernels": [
+            "6.1.157-android14-11-g14047afecd8b-ab16012876"
+          ],
+          "models": [
+            "flourite"
+          ]
+        },
+        {
+          "model": "kunzite (upstream summary list says `gc4127`)",
+          "device": "POCO M8 5G (Shark-en)",
+          "build": "HyperOS 4 / Android 17, `6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k",
+          "kernels": [
+            "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k"
+          ],
+          "models": [
+            "kunzite (upstream summary list says `gc4127`)"
+          ]
+        },
+        {
+          "model": "lapis",
+          "device": "Redmi Note 15 Pro 5G (Shark-en)",
+          "build": "`6.1.157-android14-11-gb3d4cdadf339-ab16160610`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.1.157-android14-11-gb3d4cdadf339-ab16160610",
+          "kernels": [
+            "6.1.157-android14-11-gb3d4cdadf339-ab16160610"
+          ],
+          "models": [
+            "lapis"
+          ]
+        },
+        {
+          "model": "onyx (Global)",
+          "device": "POCO F7 (Shark-en)",
+          "build": "`OS4.0.2.0.XOLMIXM` (HyperOS 4 / Android 17, SPL `2026-11-01`), `6.6.118-android15-8-g0908354dac1b-ab16143355-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+          "kernels": [
+            "6.6.118-android15-8-g0908354dac1b-ab16143355-4k"
+          ],
+          "models": [
+            "onyx (Global)"
+          ]
+        },
+        {
+          "model": "Not supplied (global build)",
+          "device": "POCO X8 Pro Max (Shark-en)",
+          "build": "`OS4.0.7.0.XPLEUXM` (HyperOS 4), `6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k`",
+          "status": "Not supported",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k",
+          "kernels": [
+            "6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k"
+          ],
+          "models": [
+            "Not supplied (global build)"
+          ]
+        },
+        {
+          "model": "yupei / 25097RP43G (Global)",
+          "device": "Xiaomi Pad 8 (Shark-en)",
+          "build": "`OS4.0.2.0.XPZMIXM` (HyperOS 4 / Android 17), `6.6.118-android15-8-g0908354dac1b-ab16143355-4k`",
+          "status": "Experimental",
+          "brand": "xiaomi",
+          "kernel": "6.6.118-android15-8-g0908354dac1b-ab16143355-4k",
+          "kernels": [
+            "6.6.118-android15-8-g0908354dac1b-ab16143355-4k"
+          ],
+          "models": [
+            "yupei",
+            "25097RP43G (Global)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rootmyvivo",
+      "name": "RootMyVivo",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/zenyxx-xd/RootMyVivo",
+      "version": "1.5.6",
+      "url": "https://github.com/zenyxx-xd/RootMyVivo/releases/download/1.5.6/RootMyVivo-release.apk",
+      "sha": "a9cc2fba89b665e96212fa0d43c5d47e3e2e007dcce01c8623b78129d3243de7",
+      "size": 6869831,
+      "support": "https://github.com/zenyxx-xd/RootMyVivo-Payloads/blob/main/catalog/devices.json",
+      "notes": "vivo and iQOO GhostLock plus DirtyFrag targets, Shizuku or ADB.",
+      "supported_devices": [
+        {
+          "model": "PD2520, PD2520A to PD2520E, V2520A",
+          "device": "iQOO Neo 11",
+          "build": "`6.6.89-android15-8-g1f71897ac249`",
+          "status": "Tested",
+          "brand": "vivo",
+          "kernel": "6.6.89-android15-8-g1f71897ac249",
+          "kernels": [
+            "6.6.89-android15-8-g1f71897ac249"
+          ],
+          "models": [
+            "PD2520",
+            "PD2520A to PD2520E",
+            "V2520A"
+          ]
+        },
+        {
+          "model": "PD2453, PD2453A, V2453A",
+          "device": "iQOO Z10 Turbo Pro",
+          "build": "`6.6.89-android15-8-g1f71897ac249`",
+          "status": "Tested",
+          "brand": "vivo",
+          "kernel": "6.6.89-android15-8-g1f71897ac249",
+          "kernels": [
+            "6.6.89-android15-8-g1f71897ac249"
+          ],
+          "models": [
+            "PD2453",
+            "PD2453A",
+            "V2453A"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dirtyfalgvr",
+      "name": "DirtyFalg-vr",
+      "method": "DirtyFrag",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/DONGDERS/DirtyFalg-vr",
+      "version": "v1.16-vr.2",
+      "url": "https://github.com/DONGDERS/DirtyFalg-vr/releases/download/v1.16-vr.2/DirtyFrag-v1.16-vr.2.apk",
+      "sha": "f80d3009dc88aa1121f5c06c2bdb17780f124daa08550266e71d3ffdf3cd0ad3",
+      "size": 4352046,
+      "support": "https://github.com/DONGDERS/DirtyFalg-vr#readme",
+      "notes": "Hardened DirtyFrag fork for vivo/iQOO. vr.ko tracepoint disarm via BTF or Rust libvrext.so boot/OTA extraction. 8 LKMs from 5.10 to 6.18.",
+      "supported_devices": []
+    },
+    {
+      "id": "timerroot",
+      "name": "TimerRoot",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/MVN123123123123123/TimerRoot",
+      "version": "bingchiling",
+      "url": "https://github.com/MVN123123123123123/TimerRoot/releases/download/bingchiling/TimerRoot.apk",
+      "sha": "a44f2be19ae547d66a1e58f0349b97141e41ed3d8bc3f8d9903e4f5631384d53",
+      "size": 17518307,
+      "support": "https://github.com/MVN123123123123123/TimerRoot/blob/main/docs/supported-devices.md",
+      "notes": "Pixel 6 to 11 (4 KB and 16 KB profiles), Samsung mode, and selected Xiaomi/Redmi/OPPO/realme/Meizu kernels. Requires the exact uname -r, page size, and on Samsung the model.",
+      "supported_devices": [
+        {
+          "model": "malachite / 24090RA29G",
+          "device": "Redmi Note 14 Pro 5G (TimerRoot)",
+          "build": "`BP2A.250605.031.A3` (Android 16 / HyperOS `3.0.305.0`, SPL `2026-09-01`), `6.1.138-android14-11-g51f8c580613d-ab13911623` (4 KB pages)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.1.138-android14-11-g51f8c580613d-ab13911623",
+          "kernels": [
+            "6.1.138-android14-11-g51f8c580613d-ab13911623"
+          ],
+          "models": [
+            "malachite",
+            "24090RA29G"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lsprivilege",
+      "name": "LSPrivilege / GhostLock App",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/LSPosed/LSPrivilege",
+      "version": "pre-release",
+      "url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk",
+      "sha": "6c41c32821b29a6d6f9a6c9a52bea3c51e58c4e517d86ae342edde5d55b903f5",
+      "size": 2569319,
+      "support": "https://github.com/LSPosed/LSPrivilege/releases/tag/pre-release",
+      "notes": "Multi-brand uname -r profile set. The same release also ships GhostLock-release.apk with a larger profile bundle. sha256 confirmed against the upstream sha256sum.txt.",
+      "supported_devices": [
+        {
+          "model": "24117RN76L",
+          "device": "Redmi Note 14 4G",
+          "build": "`BP2A.250605.031.A3`, `6.12.30-android16-5-g6e872b4863d6-ab13847919-4k`",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
+          "kernels": [
+            "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k"
+          ],
+          "models": [
+            "24117RN76L"
+          ]
+        },
+        {
+          "model": "peridot",
+          "device": "POCO F6",
+          "build": "`BP2A.250605.031.A3` (Android 16 / HyperOS 3, SPL `2026-03-01`), `6.1.138-android14-11-g0c3d559bcd85-ab14529422` (4 KB pages)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.1.138-android14-11-g0c3d559bcd85-ab14529422",
+          "kernels": [
+            "6.1.138-android14-11-g0c3d559bcd85-ab14529422"
+          ],
+          "models": [
+            "peridot"
+          ]
+        },
+        {
+          "model": "malachite / 24090RA29G",
+          "device": "Redmi Note 14 Pro 5G",
+          "build": "`BP2A.250605.031.A3` (Android 16 / HyperOS `3.0.305.0`, SPL `2026-09-01`), `6.1.138-android14-11-g51f8c580613d-ab13911623` (4 KB pages)",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "6.1.138-android14-11-g51f8c580613d-ab13911623",
+          "kernels": [
+            "6.1.138-android14-11-g51f8c580613d-ab13911623"
+          ],
+          "models": [
+            "malachite",
+            "24090RA29G"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghostlock",
+      "name": "GhostLock",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/LSPosed/LSPrivilege",
+      "version": "pre-release",
+      "url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/GhostLock-release.apk",
+      "sha": "a50206fb2ab27c071e5afcd6d15ef9d9d05639e9fc3e0639861f8063b923197d",
+      "size": 2566521,
+      "support": "https://github.com/LSPosed/LSPrivilege/releases/tag/pre-release",
+      "notes": "GhostLock build of the LSPrivilege app. On-device or Shizuku.",
+      "supported_devices": [
+        {
+          "model": "PLR110",
+          "device": "OnePlus Ace 6T",
+          "build": "`6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k` (ColorOS 16.0.2.403), `6.12.38-android16-5-g844001fb8721-ab14552068-4k` (16.0.8.301)",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k",
+          "kernels": [
+            "6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k",
+            "6.12.38-android16-5-g844001fb8721-ab14552068-4k"
+          ],
+          "models": [
+            "PLR110"
+          ]
+        },
+        {
+          "model": "CPH2745, CPH2747, CPH2749",
+          "device": "OnePlus 15",
+          "build": "`6.12.23-android16-5-gb2a876903b49-ab14541642-4k` (16.0.9.400)",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.12.23-android16-5-gb2a876903b49-ab14541642-4k",
+          "kernels": [
+            "6.12.23-android16-5-gb2a876903b49-ab14541642-4k"
+          ],
+          "models": [
+            "CPH2745",
+            "CPH2747",
+            "CPH2749"
+          ]
+        },
+        {
+          "model": "PLK110",
+          "device": "OnePlus 15",
+          "build": "`6.12.58` (`android16-6`, Android 17 Beta 3)",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.12.58",
+          "kernels": [
+            "6.12.58"
+          ],
+          "models": [
+            "PLK110"
+          ]
+        },
+        {
+          "model": "IN2060",
+          "device": "OnePlus 13",
+          "build": "`6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k` (16.0.2.403)",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k",
+          "kernels": [
+            "6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k"
+          ],
+          "models": [
+            "IN2060"
+          ]
+        },
+        {
+          "model": "SM-F9560",
+          "device": "Galaxy Z Fold6 (`q6q`)",
+          "build": "`F9560ZCS4DZI1`, `F9560ZCS4DZH5`, `F9560ZCS4DZG3`, all `6.1.145-android14-11-3254009`",
+          "status": "Upstream profile",
+          "brand": "samsung",
+          "kernel": "6.1.145-android14-11-3254009",
+          "kernels": [
+            "6.1.145-android14-11-3254009"
+          ],
+          "models": [
+            "SM-F9560"
+          ]
+        },
+        {
+          "model": "PD2415, V2415A",
+          "device": "vivo X200",
+          "build": "`6.6.89-android15-8-gb57af212129c` (Port 16.1.12.2.W10)",
+          "status": "Tested",
+          "brand": "vivo",
+          "kernel": "6.6.89-android15-8-gb57af212129c",
+          "kernels": [
+            "6.6.89-android15-8-gb57af212129c"
+          ],
+          "models": [
+            "PD2415",
+            "V2415A"
+          ]
+        },
+        {
+          "model": "pudding",
+          "device": "Xiaomi 17",
+          "build": "`OS3.0.315.0.WPCCNXM` (`6.12.23`), `6.12.69`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.12.23",
+          "kernels": [
+            "6.12.23",
+            "6.12.69"
+          ],
+          "models": [
+            "pudding"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uniroot",
+      "name": "UniRoot",
+      "method": "DirtyFrag + GhostLock",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/kuuky29/UniRoot",
+      "version": "v5.0.0",
+      "url": "https://github.com/kuuky29/UniRoot/releases/download/v5.0.0/UniRoot-v5.0.0.apk",
+      "sha": "43c73f7feb6ff69b8bcf60b5dc8e7fafed99b0e740b355009aae5717dcac1006",
+      "size": 39940096,
+      "support": "https://github.com/kuuky29/UniRoot",
+      "notes": "Samsung Galaxy, on-device. V5 is DirtyFrag-first with an in-app ksud patcher and no Shizuku; the classic GhostLock path is retained. Galaxy A15 4G confirmed.",
+      "supported_devices": [
+        {
+          "model": "SM-A155F (CSC not supplied)",
+          "device": "Galaxy A15 4G",
+          "build": "`BP2A.250605.031.A3`, `6.12.23-android16-5-abA155FXXU7DYK1-4k` (One UI 8 / Android 16, SPL `2025-10-01`)",
+          "status": "User Reported",
+          "brand": "samsung",
+          "kernel": "6.12.23-android16-5-abA155FXXU7DYK1-4k",
+          "kernels": [
+            "6.12.23-android16-5-abA155FXXU7DYK1-4k"
+          ],
+          "models": [
+            "SM-A155F (CSC not supplied)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rootmypixel",
+      "name": "Root My Pixel",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/alex193a/Root-My-Pixel",
+      "version": "v1.5",
+      "url": "https://github.com/alex193a/Root-My-Pixel/releases/download/v1.5/app-debug.apk",
+      "sha": "8ac1504ae1db305befa6a5a2e44271ad12a75ab6e40ca78b6bb0b7ff3063f28c",
+      "size": 69876215,
+      "support": "https://github.com/alex193a/Root-My-Pixel#supported-devices--build-profiles",
+      "notes": "Pixel 6 to 11, Shizuku. Retries are common.",
+      "supported_devices": []
+    },
+    {
+      "id": "rootmydevice",
+      "name": "Root My Device (Witaqua)",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/WitAqua-tools/Root-My-Device",
+      "version": "v0.0.8",
+      "url": "https://github.com/WitAqua-tools/Root-My-Device/releases/download/v0.0.8/Root-My-Device-v0.0.8.apk",
+      "sha": "dcea610f6249d31eeb8de1b6192474e96008d6fd1c5c6a12a051382834ad75f6",
+      "size": 47892629,
+      "support": "https://github.com/WitAqua-tools/Root-My-Device-Payloads/releases/latest/download/targets-v2.json",
+      "notes": "Xiaomi, OPPO and Meta Quest targets, on-device.",
+      "supported_devices": [
+        {
+          "model": "OPD2415",
+          "device": "OnePlus Pad 3",
+          "build": "`OPD2415_16.0.9.400(EX01)`, `6.6.118-android15-8-g2e6b9c3812c5-ab15114928-4k`",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.6.118-android15-8-g2e6b9c3812c5-ab15114928-4k",
+          "kernels": [
+            "6.6.118-android15-8-g2e6b9c3812c5-ab15114928-4k"
+          ],
+          "models": [
+            "OPD2415"
+          ]
+        },
+        {
+          "model": "warhol",
+          "device": "Xiaomi 17T Pro",
+          "build": "`OS3.0.304.0.WPSJPXM`, `6.12.38-android16-5-g1d46253471dd-ab15048002-4k`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.12.38-android16-5-g1d46253471dd-ab15048002-4k",
+          "kernels": [
+            "6.12.38-android16-5-g1d46253471dd-ab15048002-4k"
+          ],
+          "models": [
+            "warhol"
+          ]
+        },
+        {
+          "model": "XIG07",
+          "device": "Xiaomi 14T Japan",
+          "build": "`OS3.0.7.0.WNEJPKD`, `6.1.138-android14-11-g44bda9e8f6e9-ab13792638`",
+          "status": "Tested",
+          "brand": "xiaomi",
+          "kernel": "6.1.138-android14-11-g44bda9e8f6e9-ab13792638",
+          "kernels": [
+            "6.1.138-android14-11-g44bda9e8f6e9-ab13792638"
+          ],
+          "models": [
+            "XIG07"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rootmynothing",
+      "name": "Root My Device (tqmane)",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/tqmane/Root-My-Device",
+      "version": "rmd-20260922-0aac524",
+      "url": "https://github.com/tqmane/Root-My-Device/releases/download/rmd-20260922-0aac524/RootMyNothing.apk",
+      "sha": "fcdc869b9d543589aac222fab3d1b0436b219731f1cef29430f1a7f972ef3f50",
+      "size": 17740045,
+      "support": "https://github.com/tqmane/Root-My-Device/blob/main/devices/nothing-phone-3a/README.md#supported-target",
+      "notes": "Nothing Phone (3a) build. The same release also ships RootMyOnePlusPad3.apk and the Asteroids variant.",
+      "supported_devices": []
+    },
+    {
+      "id": "ghostsam",
+      "name": "GhostSam",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/snothin/GhostSam",
+      "version": "v0.2.4",
+      "url": "https://github.com/snothin/GhostSam/releases/download/v0.2.4/GhostSam_0.2.4_62_release.apk",
+      "sha": "b8bd54cc51be38b104026f27ecda13c16711c1ed5725b0072e4366fd5d063453",
+      "size": 12081831,
+      "support": "https://github.com/snothin/GhostSam#supported-devices",
+      "notes": "Galaxy S22, S26 and Z Fold8 over ADB. GhostLock plus DirtyFrag.",
+      "supported_devices": [
+        {
+          "model": "SM-S942x, SM-S947x, SM-S948x",
+          "device": "Galaxy S26, S26+, S26 Ultra",
+          "build": "`6.12` (Snapdragon `S9420ZCS4AZG1` and Exynos `S942BXXS4AZG5`, `S947BXXS4AZG5`, plus other tested builds)",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-S942x",
+            "SM-S947x",
+            "SM-S948x"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anbroot",
+      "name": "ANB Root",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/Chuniex-0631/honor-anb-an00-root",
+      "version": "v2.4.1",
+      "url": "https://github.com/Chuniex-0631/honor-anb-an00-root/releases/download/v2.4.1/ANB-Root-2.4.1.apk",
+      "sha": "8b3d4cd00e8335ad8ae2601b9384eb3810cfa125913df2991df8ec0e4ada6343",
+      "size": 8329080,
+      "support": "https://github.com/Chuniex-0631/honor-anb-an00-root",
+      "notes": "HONOR 80 Pro Flat ANB-AN00 over Shizuku. Single MagicOS build. Includes signing-key migration.",
+      "supported_devices": []
+    }
+  ]
+}

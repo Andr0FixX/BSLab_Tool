@@ -47,6 +47,7 @@ namespace BSLabTool.UI.Services
         public const string VisualTestPoint = "VisualTestPoint";
         public const string AutoUpdater = "AutoUpdater";
         public const string AiAssistant = "AiAssistant";
+        public const string TempRoot = "TempRoot";
 
         private static readonly object Sync = new();
         private static readonly Dictionary<string, ModuleMode> Modes =
@@ -60,6 +61,8 @@ namespace BSLabTool.UI.Services
                 [VisualTestPoint] = ModuleMode.Real,
                 [AutoUpdater] = ModuleMode.Real,
                 [AiAssistant] = ModuleMode.Real,
+                // Real ADB probe, real SHA256-verified APK download, real adb install.
+                [TempRoot] = ModuleMode.Beta,
 
                 // Partially real.
                 [UniversalFrpWizard] = ModuleMode.Beta,

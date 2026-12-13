@@ -12,6 +12,7 @@ using System.Text.Json;
 
 using System.Text.RegularExpressions;
 
+using System.Threading;
 using System.Threading.Tasks;
 
 using System.Windows;
@@ -2008,6 +2009,836 @@ namespace BSLabTool.UI
             });
         }
 
+
+        // =====================================================================================
+        //  TEMP ROOT (AI) — ADB-only temporary root workspace
+        //
+        //  Honesty rules for every handler in this region:
+        //   * every log line is either real command output or an explicit statement that
+        //     nothing happened;
+        //   * a loader is only "installed" when adb install returns Success;
+        //   * root is only "granted" when `su -c id` returns uid=0.
+        //  No BootROM/EDL loader is read, written or started from this region.
+        // =====================================================================================
+
+        private TempRootDeviceInfo? _tempRootDevice;
+        private TempRootManifest? _tempRootManifest;
+        private IReadOnlyList<TempRootMatch> _tempRootMatches = Array.Empty<TempRootMatch>();
+        private TempRootLoader? _tempRootSelectedLoader;
+        private bool _tempRootBusy;
+
+        private void AppendTempRootLog(string message)
+        {
+            if (TxtTempRootLog == null) return;
+            string time = DateTime.Now.ToString("HH:mm:ss");
+            if (Dispatcher.CheckAccess())
+            {
+                SafeAppendWithCap(TxtTempRootLog, $"[{time}] {message}\n");
+            }
+            else
+            {
+                Dispatcher.BeginInvoke(new Action(() => SafeAppendWithCap(TxtTempRootLog, $"[{time}] {message}\n")));
+            }
+        }
+
+        private void SetTempRootStatus(string text, string color)
+        {
+            if (TxtTempRootStatus == null) return;
+            void Apply()
+            {
+                TxtTempRootStatus.Text = text;
+                try
+                {
+                    TxtTempRootStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+                }
+                catch (Exception)
+                {
+                    // Keep the default brush rather than crash on a bad colour string.
+                }
+            }
+
+            if (Dispatcher.CheckAccess()) Apply();
+            else Dispatcher.BeginInvoke(new Action(Apply));
+        }
+
+        private void SetTempRootBusy(bool busy, string statusText, string color)
+        {
+            _tempRootBusy = busy;
+            SetTempRootStatus(statusText, color);
+
+            void Apply()
+            {
+                BtnTempRootCheckDevice.IsEnabled = !busy;
+                BtnTempRootDetectLoader.IsEnabled = !busy;
+                BtnTempRootInstallLoader.IsEnabled = !busy;
+                BtnTempRootRunExploit.IsEnabled = !busy;
+                BtnTempRootVerify.IsEnabled = !busy;
+                BtnTempRootAiAnalyse.IsEnabled = !busy;
+            }
+
+            if (Dispatcher.CheckAccess()) Apply();
+            else Dispatcher.BeginInvoke(new Action(Apply));
+        }
+
+        private TempRootManifest? LoadTempRootManifest(bool log)
+        {
+            if (_tempRootManifest != null) return _tempRootManifest;
+
+            string path = TempRootCatalog.ResolveManifestPath(AppPaths.BaseDirectory);
+            var manifest = TempRootCatalog.TryLoad(path);
+
+            if (manifest == null)
+            {
+                if (log)
+                {
+                    AppendTempRootLog($"[-] Loader manifest not found or unreadable: {path}");
+                    AppendTempRootLog("    Expected resources/temp_root/loaders.json next to the executable.");
+                }
+
+                return null;
+            }
+
+            _tempRootManifest = manifest;
+            if (log)
+            {
+                int installable = manifest.Loaders.Count(l => l.IsInstallable);
+                AppendTempRootLog($"[+] Loader manifest loaded: {manifest.Loaders.Count} loaders ({installable} with a pinned APK), {manifest.Loaders.Sum(l => l.SupportedDevices.Count)} documented device rows. Updated {manifest.Updated}.");
+                AppendTempRootLog($"    Source: {manifest.Source}");
+            }
+
+            return manifest;
+        }
+
+        /// <summary>Runs the ADB probe and stores a real <see cref="TempRootDeviceInfo"/>.</summary>
+        private async Task<TempRootDeviceInfo?> ProbeTempRootDeviceAsync(bool log)
+        {
+            if (log)
+            {
+                AppendTempRootLog("[*] adb devices -l");
+            }
+
+            string devicesOut = await ExecuteCliAsync("adb.exe", "devices -l").ConfigureAwait(true);
+            if (log)
+            {
+                foreach (string line in SplitForLog(devicesOut))
+                {
+                    AppendTempRootLog("    " + line);
+                }
+            }
+
+            string? serial = TempRootDeviceProbe.ParseFirstSerial(devicesOut);
+            if (string.IsNullOrEmpty(serial))
+            {
+                _tempRootDevice = null;
+                if (log)
+                {
+                    AppendTempRootLog("[-] No ADB device in 'device' state. Unlock the phone, accept the USB debugging prompt, then run Check Device again.");
+                    if (devicesOut.Contains("unauthorized", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AppendTempRootLog("[-] A device is listed as 'unauthorized': accept the RSA fingerprint prompt on the phone screen.");
+                    }
+                }
+
+                return null;
+            }
+
+            _activeAdbSerial = serial;
+
+            if (log) AppendTempRootLog($"[*] adb -s {serial} shell getprop");
+            string getprop = await ExecuteCliAsync("adb.exe", "shell getprop").ConfigureAwait(true);
+
+            if (log) AppendTempRootLog($"[*] adb -s {serial} shell uname -r");
+            string uname = await ExecuteCliAsync("adb.exe", "shell uname -r").ConfigureAwait(true);
+
+            if (log) AppendTempRootLog($"[*] adb -s {serial} shell getconf PAGE_SIZE");
+            string pageSize = await ExecuteCliAsync("adb.exe", "shell getconf PAGE_SIZE").ConfigureAwait(true);
+
+            if (log) AppendTempRootLog($"[*] adb -s {serial} shell id");
+            string id = await ExecuteCliAsync("adb.exe", "shell id").ConfigureAwait(true);
+
+            var info = TempRootDeviceProbe.Parse(getprop, uname, pageSize, id);
+            info.Serial = serial;
+            info.AdbConnected = true;
+            _tempRootDevice = info;
+
+            if (log)
+            {
+                AppendTempRootLog($"[+] Device read: {info.Manufacturer} {info.Model} ({info.DeviceCodename})");
+                AppendTempRootLog($"    build {info.BuildDisplayId} · Android {info.AndroidRelease} · SPL {info.SecurityPatch}");
+                AppendTempRootLog($"    kernel {info.KernelRelease} · page size {info.PageSize} · ABI {info.Abi}");
+                AppendTempRootLog($"    adb shell id -> {id.Trim()}");
+                if (info.RootShell)
+                {
+                    AppendTempRootLog("[!] The adb shell is already uid=0. That means the phone is already rooted or running an eng build; the exploit step is unnecessary.");
+                }
+            }
+
+            return info;
+        }
+
+        private static IEnumerable<string> SplitForLog(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return Array.Empty<string>();
+            return text.Replace("\r\n", "\n").Split('\n')
+                .Select(l => l.TrimEnd())
+                .Where(l => l.Length > 0);
+        }
+
+        private void RenderTempRootDevicePanel(TempRootDeviceInfo? info)
+        {
+            if (TxtTempRootDeviceInfo == null) return;
+
+            if (info == null || !info.HasIdentity)
+            {
+                TxtTempRootDeviceInfo.Text =
+                    "[ ] No device read." + Environment.NewLine +
+                    "    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB.";
+                return;
+            }
+
+            TxtTempRootDeviceInfo.Text = info.ToReadableBlock();
+        }
+
+        // ------------------------------------------------------------------ STEP 1
+        private async void OnTempRootCheckDeviceClicked(object sender, RoutedEventArgs e)
+        {
+            if (_tempRootBusy) return;
+            try
+            {
+                SetTempRootBusy(true, "● READING DEVICE", "#FBBF24");
+                AppendTempRootLog("=== CHECK DEVICE ===");
+
+                var info = await ProbeTempRootDeviceAsync(true);
+                RenderTempRootDevicePanel(info);
+
+                if (info == null)
+                {
+                    SetTempRootBusy(false, "● NO DEVICE", "#F87171");
+                    return;
+                }
+
+                SetTempRootBusy(false, "● DEVICE READY", "#34D399");
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] Check Device failed: {ex.GetType().Name}: {ex.Message}");
+                SetTempRootBusy(false, "● ERROR", "#F87171");
+            }
+        }
+
+        // ------------------------------------------------------------------ STEP 2a
+        private async void OnTempRootDetectLoaderClicked(object sender, RoutedEventArgs e)
+        {
+            if (_tempRootBusy) return;
+            try
+            {
+                SetTempRootBusy(true, "● MATCHING LOADER", "#FBBF24");
+                AppendTempRootLog("=== DETECT LOADER ===");
+
+                var manifest = LoadTempRootManifest(true);
+                if (manifest == null)
+                {
+                    TxtTempRootLoaderResult.Text =
+                        "[-] Loader manifest missing." + Environment.NewLine +
+                        $"    Expected: {TempRootCatalog.ResolveManifestPath(AppPaths.BaseDirectory)}";
+                    SetTempRootBusy(false, "● NO MANIFEST", "#F87171");
+                    return;
+                }
+
+                if (_tempRootDevice == null || !_tempRootDevice.HasIdentity)
+                {
+                    AppendTempRootLog("[*] No device cached yet — reading it first.");
+                    var probed = await ProbeTempRootDeviceAsync(true);
+                    RenderTempRootDevicePanel(probed);
+                    if (probed == null)
+                    {
+                        TxtTempRootLoaderResult.Text = "[-] No ADB device, so no loader can be matched.";
+                        SetTempRootBusy(false, "● NO DEVICE", "#F87171");
+                        return;
+                    }
+                }
+
+                var device = _tempRootDevice!;
+                _tempRootMatches = TempRootCatalog.Match(manifest, device.Model, device.BuildDisplayId, device.KernelRelease);
+
+                var supported = _tempRootMatches.Where(m => m.IsSupported).ToList();
+                var modelOnly = _tempRootMatches.Where(m => m.Kind == TempRootMatchKind.ModelOnly).ToList();
+
+                var sb = new StringBuilder();
+                sb.AppendLine($"Device: {device.Manufacturer} {device.Model} ({device.DeviceCodename})");
+                sb.AppendLine($"Build:  {device.BuildDisplayId}");
+                sb.AppendLine($"Kernel: {device.KernelRelease}   page size {device.PageSize}");
+                sb.AppendLine();
+
+                if (supported.Count > 0)
+                {
+                    sb.AppendLine($"[+] SUPPORTED — {supported.Count} loader(s) list this exact model and kernel:");
+                    foreach (var m in supported)
+                    {
+                        sb.AppendLine($"  • {m.Describe()}");
+                        sb.AppendLine($"    method {m.Loader.Method} · {m.Loader.Cve} · {m.Loader.Repo}");
+                    }
+                }
+                else if (modelOnly.Count > 0)
+                {
+                    sb.AppendLine("[-] NOT SUPPORTED for this build.");
+                    sb.AppendLine("    The model is listed, but no documented row matches your kernel release.");
+                    foreach (var m in modelOnly.Take(6))
+                    {
+                        sb.AppendLine($"  • {m.Describe()}");
+                    }
+                }
+                else
+                {
+                    sb.AppendLine("[-] UNKNOWN — no loader in the manifest lists this model.");
+                    sb.AppendLine($"    Model '{device.Model}' and kernel '{device.KernelBase}' are not in resources/temp_root/loaders.json.");
+                    sb.AppendLine("    Check the upstream project tables before trying anything.");
+                }
+
+                TxtTempRootLoaderResult.Text = sb.ToString();
+
+                foreach (string line in sb.ToString().TrimEnd().Split('\n'))
+                {
+                    AppendTempRootLog(line);
+                }
+
+                PopulateTempRootLoaderCombo(manifest, supported, modelOnly);
+                SetTempRootBusy(false, supported.Count > 0 ? "● SUPPORTED" : "● NOT SUPPORTED",
+                    supported.Count > 0 ? "#34D399" : "#F87171");
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] Detect Loader failed: {ex.GetType().Name}: {ex.Message}");
+                SetTempRootBusy(false, "● ERROR", "#F87171");
+            }
+        }
+
+        private void PopulateTempRootLoaderCombo(
+            TempRootManifest manifest,
+            IReadOnlyList<TempRootMatch> supported,
+            IReadOnlyList<TempRootMatch> modelOnly)
+        {
+            if (CmbTempRootLoader == null) return;
+
+            CmbTempRootLoader.Items.Clear();
+
+            var ordered = supported
+                .Concat(modelOnly)
+                .Select(m => m.Loader)
+                .Where(l => l.IsInstallable)
+                .Distinct()
+                .ToList();
+
+            // Loaders with no published APK cannot be installed here; list them so the
+            // technician sees the option exists, but the install button refuses them.
+            var withoutAsset = manifest.Loaders.Where(l => !l.IsInstallable).ToList();
+
+            foreach (var loader in ordered)
+            {
+                CmbTempRootLoader.Items.Add(new ComboBoxItem
+                {
+                    Content = $"{loader.Name}  ·  {loader.Method}  ·  {loader.Version}",
+                    Tag = loader
+                });
+            }
+
+            foreach (var loader in withoutAsset)
+            {
+                CmbTempRootLoader.Items.Add(new ComboBoxItem
+                {
+                    Content = $"{loader.Name}  ·  {loader.Method}  ·  no published APK (build from source)",
+                    Tag = loader
+                });
+            }
+
+            if (CmbTempRootLoader.Items.Count > 0)
+            {
+                CmbTempRootLoader.SelectedIndex = 0;
+                _tempRootSelectedLoader = (CmbTempRootLoader.Items[0] as ComboBoxItem)?.Tag as TempRootLoader;
+            }
+            else
+            {
+                _tempRootSelectedLoader = null;
+            }
+        }
+
+        // ------------------------------------------------------------------ STEP 2b
+        private async void OnTempRootInstallLoaderClicked(object sender, RoutedEventArgs e)
+        {
+            if (_tempRootBusy) return;
+
+            var loader = (CmbTempRootLoader?.SelectedItem as ComboBoxItem)?.Tag as TempRootLoader
+                         ?? _tempRootSelectedLoader;
+
+            if (loader == null)
+            {
+                AppendTempRootLog("[-] No loader selected. Run DETECT LOADER first.");
+                return;
+            }
+
+            try
+            {
+                SetTempRootBusy(true, "● DOWNLOADING", "#FBBF24");
+                AppendTempRootLog("=== DOWNLOAD & INSTALL LOADER ===");
+                AppendTempRootLog($"[*] Loader: {loader.Name} {loader.Version} ({loader.Method}, {loader.Cve})");
+
+                if (!loader.IsInstallable)
+                {
+                    AppendTempRootLog($"[-] {loader.Name} publishes no APK asset with a pinned SHA256, so this tool will not download it.");
+                    AppendTempRootLog($"    Build it from source: {loader.Repo}");
+                    SetTempRootBusy(false, "● NOT INSTALLABLE", "#F87171");
+                    return;
+                }
+
+                if (_tempRootDevice == null || !_tempRootDevice.HasIdentity)
+                {
+                    AppendTempRootLog("[*] No device cached — reading it before installing.");
+                    var probed = await ProbeTempRootDeviceAsync(true);
+                    RenderTempRootDevicePanel(probed);
+                    if (probed == null)
+                    {
+                        AppendTempRootLog("[-] No ADB device. Install aborted; nothing was downloaded or installed.");
+                        SetTempRootBusy(false, "● NO DEVICE", "#F87171");
+                        return;
+                    }
+                }
+
+                var progress = new Progress<string>(line =>
+                {
+                    AppendTempRootLog(line);
+                    if (PrgTempRootDownload != null)
+                    {
+                        if (line.Contains('%'))
+                        {
+                            int pct = ParsePercent(line);
+                            if (pct >= 0) PrgTempRootDownload.Value = pct;
+                        }
+                    }
+                });
+
+                var result = await TempRootInstaller.DownloadAndVerifyAsync(loader, AppPaths.BaseDirectory, progress);
+
+                if (!result.Success)
+                {
+                    AppendTempRootLog($"[-] {result.Message}");
+                    AppendTempRootLog("[-] Nothing was pushed to the device.");
+                    SetTempRootBusy(false, "● DOWNLOAD FAILED", "#F87171");
+                    return;
+                }
+
+                AppendTempRootLog($"[+] APK ready: {result.LocalPath} ({result.Bytes:N0} bytes)");
+
+                if (PrgTempRootDownload != null) PrgTempRootDownload.Value = 100;
+
+                AppendTempRootLog($"[*] adb push \"{result.LocalPath}\" /data/local/tmp/");
+                string push = await ExecuteCliAsync("adb.exe", $"push \"{result.LocalPath}\" /data/local/tmp/").ConfigureAwait(true);
+                foreach (string line in SplitForLog(push)) AppendTempRootLog("    " + line);
+
+                if (push.Contains("error", StringComparison.OrdinalIgnoreCase) &&
+                    !push.Contains("0 files", StringComparison.OrdinalIgnoreCase))
+                {
+                    AppendTempRootLog("[-] adb push failed. Install aborted.");
+                    SetTempRootBusy(false, "● PUSH FAILED", "#F87171");
+                    return;
+                }
+
+                string remote = "/data/local/tmp/" + Path.GetFileName(result.LocalPath);
+
+                AppendTempRootLog($"[*] adb shell pm install -r \"{remote}\"");
+                string install = await ExecuteCliAsync("adb.exe", $"shell pm install -r \"{remote}\"").ConfigureAwait(true);
+                foreach (string line in SplitForLog(install)) AppendTempRootLog("    " + line);
+
+                if (!install.Contains("Success", StringComparison.Ordinal))
+                {
+                    AppendTempRootLog("[-] Install failed: the device did not answer 'Success'.");
+                    if (install.Contains("INSTALL_FAILED_VERIFICATION", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AppendTempRootLog("[-] The phone's package verifier rejected the APK. Disable 'Verify apps over USB' and retry.");
+                    }
+                    else if (install.Contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE", StringComparison.OrdinalIgnoreCase) ||
+                             install.Contains("INSTALL_FAILED_ALREADY_EXISTS", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AppendTempRootLog($"[-] A different build of the package is already installed. Run: adb uninstall {GuessPackage(loader)}");
+                    }
+
+                    SetTempRootBusy(false, "● INSTALL FAILED", "#F87171");
+                    return;
+                }
+
+                AppendTempRootLog("[+] Install reported Success by the device.");
+
+                if (TxtTempRootPackage != null && string.IsNullOrWhiteSpace(TxtTempRootPackage.Text))
+                {
+                    TxtTempRootPackage.Text = GuessPackage(loader);
+                }
+
+                AppendTempRootLog("[*] Launch it from STEP 3 (RUN EXPLOIT), or open the app manually on the phone.");
+                SetTempRootBusy(false, "● INSTALLED", "#34D399");
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] Install failed: {ex.GetType().Name}: {ex.Message}");
+                SetTempRootBusy(false, "● ERROR", "#F87171");
+            }
+        }
+
+        private static int ParsePercent(string line)
+        {
+            int idx = line.IndexOf('%');
+            if (idx <= 0) return -1;
+            int start = idx - 1;
+            while (start >= 0 && char.IsDigit(line[start])) start--;
+            string digits = line.Substring(start + 1, idx - start - 1);
+            return int.TryParse(digits, out int pct) ? Math.Clamp(pct, 0, 100) : -1;
+        }
+
+        /// <summary>Best-effort package name from the manifest notes; the technician can override it.</summary>
+        private static string GuessPackage(TempRootLoader loader)
+        {
+            return loader.Id switch
+            {
+                "dirtyfrag" => "com.mitschud.dirtyfrag",
+                "dfroot" => "com.diabl0w.dfroot",
+                "rootmygalaxy" => "com.busung.rootmygalaxy",
+                "shark" => "com.kpgc10kai.shark",
+                "rootmyvivo" => "com.zenyxx.rootmyvivo",
+                "timerroot" => "com.mvn.timeroot",
+                "lsprivilege" => "org.lsposed.lsprivilege",
+                "ghostlock" => "org.lsposed.ghostlock",
+                "uniroot" => "com.kuuky.uniroot",
+                "rootmypixel" => "com.alex193a.rootmypixel",
+                _ => "com." + loader.Id
+            };
+        }
+
+        // ------------------------------------------------------------------ STEP 3
+        private async void OnTempRootRunExploitClicked(object sender, RoutedEventArgs e)
+        {
+            if (_tempRootBusy) return;
+
+            string package = TxtTempRootPackage?.Text?.Trim() ?? "";
+            string activity = TxtTempRootActivity?.Text?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(package) && string.IsNullOrWhiteSpace(activity))
+            {
+                AppendTempRootLog("[-] Enter a package name (or an explicit package/activity) before running.");
+                return;
+            }
+
+            try
+            {
+                SetTempRootBusy(true, "● RUNNING", "#FBBF24");
+                AppendTempRootLog("=== RUN EXPLOIT ===");
+
+                if (_tempRootDevice == null || !_tempRootDevice.HasIdentity)
+                {
+                    AppendTempRootLog("[*] No device cached — reading it first.");
+                    var probed = await ProbeTempRootDeviceAsync(true);
+                    RenderTempRootPanel(probed);
+                    if (probed == null)
+                    {
+                        AppendTempRootLog("[-] No ADB device. Nothing was started.");
+                        SetTempRootBusy(false, "● NO DEVICE", "#F87171");
+                        return;
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(activity))
+                {
+                    AppendTempRootLog($"[*] adb shell am start -n {activity}");
+                    string start = await ExecuteCliAsync("adb.exe", $"shell am start -n {activity}").ConfigureAwait(true);
+                    foreach (string line in SplitForLog(start)) AppendTempRootLog("    " + line);
+                    if (start.Contains("Error", StringComparison.OrdinalIgnoreCase) ||
+                        start.Contains("Exception", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AppendTempRootLog("[-] am start reported an error. The activity was not launched.");
+                        SetTempRootBusy(false, "● LAUNCH FAILED", "#F87171");
+                        return;
+                    }
+
+                    AppendTempRootLog("[+] Activity start command accepted by the device.");
+                }
+                else
+                {
+                    AppendTempRootLog($"[*] adb shell monkey -p {package} -c android.intent.category.LAUNCHER 1");
+                    string monkey = await ExecuteCliAsync("adb.exe",
+                        $"shell monkey -p {package} -c android.intent.category.LAUNCHER 1").ConfigureAwait(true);
+                    foreach (string line in SplitForLog(monkey)) AppendTempRootLog("    " + line);
+
+                    if (monkey.Contains("No activities found", StringComparison.OrdinalIgnoreCase) ||
+                        monkey.Contains("monkey aborted", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AppendTempRootLog($"[-] Package '{package}' has no launchable activity, or is not installed.");
+                        AppendTempRootLog("[*] Check the package name with: adb shell pm list packages | findstr " + package.Split('.')[0]);
+                        SetTempRootBusy(false, "● LAUNCH FAILED", "#F87171");
+                        return;
+                    }
+
+                    AppendTempRootLog("[+] Launcher intent delivered.");
+                }
+
+                AppendTempRootLog("[*] The loader app is now running on the phone. Follow its on-screen steps, then use VERIFY ROOT.");
+                AppendTempRootLog("[!] A kernel exploit can fail, hang or reboot the device. That is a normal outcome, not a bug in this tool.");
+
+                SetTempRootBusy(false, "● LOADER RUNNING", "#FBBF24");
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] Run Exploit failed: {ex.GetType().Name}: {ex.Message}");
+                SetTempRootBusy(false, "● ERROR", "#F87171");
+            }
+        }
+
+        private void RenderTempRootPanel(TempRootDeviceInfo? info) => RenderTempRootDevicePanel(info);
+
+        // ------------------------------------------------------------------ STEP 4
+        private async void OnTempRootVerifyClicked(object sender, RoutedEventArgs e)
+        {
+            if (_tempRootBusy) return;
+            try
+            {
+                SetTempRootBusy(true, "● VERIFYING", "#FBBF24");
+                AppendTempRootLog("=== VERIFY ROOT ===");
+
+                if (_tempRootDevice == null || !_tempRootDevice.HasIdentity)
+                {
+                    AppendTempRootLog("[*] No device cached — reading it first.");
+                    var probed = await ProbeTempRootDeviceAsync(true);
+                    RenderTempRootDevicePanel(probed);
+                    if (probed == null)
+                    {
+                        TxtTempRootResult.Text = "[-] No ADB device, so root cannot be verified.";
+                        SetTempRootBusy(false, "● NO DEVICE", "#F87171");
+                        return;
+                    }
+                }
+
+                AppendTempRootLog("[*] adb shell su -c id");
+                string suOut = await ExecuteCliAsync("adb.exe", "shell su -c id").ConfigureAwait(true);
+                foreach (string line in SplitForLog(suOut)) AppendTempRootLog("    " + line);
+
+                bool granted = suOut.Contains("uid=0", StringComparison.Ordinal);
+
+                if (granted)
+                {
+                    TxtTempRootResult.Text =
+                        "[+] TEMPORARY ROOT GRANTED" + Environment.NewLine +
+                        "    su -c id returned:" + Environment.NewLine +
+                        string.Join(Environment.NewLine, SplitForLog(suOut).Select(l => "    " + l)) + Environment.NewLine +
+                        Environment.NewLine +
+                        "    This is temporary: a full reboot clears it. It is not a permanent boot image patch.";
+                    AppendTempRootLog("[+] su -c id returned uid=0 — temporary root is active for this boot.");
+                    SetTempRootBusy(false, "● ROOT ACTIVE", "#34D399");
+                }
+                else
+                {
+                    TxtTempRootResult.Text =
+                        "[-] TEMPORARY ROOT NOT GRANTED" + Environment.NewLine +
+                        "    'su -c id' did not return uid=0." + Environment.NewLine +
+                        "    Raw output:" + Environment.NewLine +
+                        string.Join(Environment.NewLine, SplitForLog(suOut).Select(l => "    " + l));
+                    AppendTempRootLog("[-] 'su -c id' did not return uid=0. Temp root was NOT granted.");
+                    SetTempRootBusy(false, "● NOT ROOTED", "#F87171");
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] Verify failed: {ex.GetType().Name}: {ex.Message}");
+                TxtTempRootResult.Text = $"[-] Verify failed: {ex.Message}";
+                SetTempRootBusy(false, "● ERROR", "#F87171");
+            }
+        }
+
+        // ------------------------------------------------------------------ LOG TOOLS
+        private void OnTempRootClearLogClicked(object sender, RoutedEventArgs e)
+        {
+            if (TxtTempRootLog != null) TxtTempRootLog.Clear();
+        }
+
+        private void OnTempRootCopyLogClicked(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (TxtTempRootLog != null && !string.IsNullOrEmpty(TxtTempRootLog.Text))
+                {
+                    Clipboard.SetText(TxtTempRootLog.Text);
+                    SetTempRootStatus("● LOG COPIED", "#34D399");
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] Clipboard copy failed: {ex.Message}");
+            }
+        }
+
+
+        // =====================================================================================
+        //  TEMP ROOT (AI) — loader recommendation through the existing AI co-pilot client
+        //
+        //  The AI is advisory only: it names a loader and explains why, and it is told
+        //  explicitly that it must not claim anything was installed or that root was gained.
+        // =====================================================================================
+
+        private readonly AiAssistantClient _tempRootAiClient = new AiAssistantClient();
+
+        private void RefreshTempRootAiStatus()
+        {
+            if (TxtTempRootAiStatus == null) return;
+
+            if (!_tempRootAiClient.IsConfigured)
+            {
+                TxtTempRootAiStatus.Text = "● AI: not configured — add an API key in Settings.";
+                TxtTempRootAiStatus.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
+                return;
+            }
+
+            TxtTempRootAiStatus.Text = $"● AI: ready ({_tempRootAiClient.ModelName})";
+            TxtTempRootAiStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
+        }
+
+        private async void OnTempRootAiAnalyseClicked(object sender, RoutedEventArgs e)
+        {
+            if (_tempRootBusy) return;
+
+            if (!_tempRootAiClient.IsConfigured)
+            {
+                AppendTempRootLog("[-] AI Analysis requires an API key. Configure it in Settings.");
+                if (TxtTempRootAiStatus != null)
+                {
+                    TxtTempRootAiStatus.Text = "● AI: not configured — add an API key in Settings.";
+                    TxtTempRootAiStatus.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
+                }
+
+                return;
+            }
+
+            try
+            {
+                SetTempRootBusy(true, "● AI ANALYSING", "#A5B4FC");
+                AppendTempRootLog("=== AI ANALYSE DEVICE ===");
+
+                if (_tempRootDevice == null || !_tempRootDevice.HasIdentity)
+                {
+                    AppendTempRootLog("[*] No device cached — reading it before asking the AI.");
+                    var probed = await ProbeTempRootDeviceAsync(true);
+                    RenderTempRootDevicePanel(probed);
+                    if (probed == null)
+                    {
+                        AppendTempRootLog("[-] No ADB device. There is nothing to analyse.");
+                        SetTempRootBusy(false, "● NO DEVICE", "#F87171");
+                        return;
+                    }
+                }
+
+                var device = _tempRootDevice!;
+                var manifest = LoadTempRootManifest(false);
+
+                var candidateLines = new StringBuilder();
+                if (manifest != null)
+                {
+                    var matches = TempRootCatalog.Match(manifest, device.Model, device.BuildDisplayId, device.KernelRelease);
+                    _tempRootMatches = matches;
+
+                    if (matches.Count > 0)
+                    {
+                        candidateLines.AppendLine("Manifest candidates (already filtered locally by model/kernel):");
+                        foreach (var m in matches.Take(8))
+                        {
+                            candidateLines.AppendLine($"- {m.Loader.Name} [{m.Loader.Method}, {m.Loader.Cve}] match={m.Kind} :: {m.Describe()}");
+                        }
+                    }
+                    else
+                    {
+                        candidateLines.AppendLine("The local manifest has no row for this model or kernel.");
+                    }
+
+                    candidateLines.AppendLine();
+                    candidateLines.AppendLine("All loaders in the manifest:");
+                    foreach (var l in manifest.Loaders)
+                    {
+                        candidateLines.AppendLine($"- {l.Name} [{l.Method}, {l.Cve}] repo {l.Repo}");
+                    }
+                }
+
+                string prompt =
+                    "The technician connected this Android device over ADB and wants to know which temporary root loader " +
+                    "from the awesome-temporary-root project (https://github.com/fynks/awesome-temporary-root) is compatible " +
+                    "with this exact device.\n\n" +
+                    "Answer with: (1) the single best loader and why, matched on the exact model, build and kernel release; " +
+                    "(2) any alternative loader if the first fails; (3) the exact prerequisites (page size, patch level, manager); " +
+                    "(4) the concrete risk if the device does not match. " +
+                    "If the kernel or build does not match any documented row, say so plainly and recommend against running an exploit. " +
+                    "Do not claim anything was installed and do not claim root was obtained.\n\n" +
+                    candidateLines;
+
+                string context = device.ToAiContext();
+
+                AppendTempRootLog($"[*] Asking {_tempRootAiClient.ModelName} for a loader recommendation...");
+                var reply = await _tempRootAiClient.AskAsync(prompt, context, CancellationToken.None);
+
+                AppendTempRootLog("[+] AI response:");
+                AppendTempRootLog($"    TITLE: {reply.Title}");
+                foreach (string line in SplitForLog(reply.Diagnosis)) AppendTempRootLog("    " + line);
+                if (!string.IsNullOrWhiteSpace(reply.RootCause)) AppendTempRootLog($"    WHY: {reply.RootCause}");
+                if (!string.IsNullOrWhiteSpace(reply.Risk)) AppendTempRootLog($"    RISK: {reply.Risk}");
+                if (!string.IsNullOrWhiteSpace(reply.Confidence)) AppendTempRootLog($"    CONFIDENCE: {reply.Confidence}");
+                if (!string.IsNullOrWhiteSpace(reply.SuggestedAction)) AppendTempRootLog($"    SUGGESTED ACTION: {reply.SuggestedAction}");
+
+                foreach (string step in reply.Steps)
+                {
+                    AppendTempRootLog("    STEP: " + step);
+                }
+
+                foreach (string command in reply.Commands)
+                {
+                    AppendTempRootLog("    CMD:  " + command);
+                }
+
+                foreach (string guard in reply.SafetyGuards)
+                {
+                    AppendTempRootLog("    SAFETY: " + guard);
+                }
+
+                AppendTempRootLog("[!] AI output is advisory only. Nothing was installed and root was not verified by the AI.");
+
+                if (TxtTempRootLoaderResult != null)
+                {
+                    var sb = new StringBuilder();
+                    sb.AppendLine("[AI LOADER RECOMMENDATION]");
+                    sb.AppendLine(reply.Title);
+                    sb.AppendLine();
+                    sb.AppendLine(reply.Diagnosis);
+                    if (reply.Steps.Count > 0)
+                    {
+                        sb.AppendLine();
+                        sb.AppendLine("Steps:");
+                        foreach (string step in reply.Steps) sb.AppendLine("  " + step);
+                    }
+
+                    if (reply.SafetyGuards.Count > 0)
+                    {
+                        sb.AppendLine();
+                        sb.AppendLine("Safety:");
+                        foreach (string guard in reply.SafetyGuards) sb.AppendLine("  " + guard);
+                    }
+
+                    TxtTempRootLoaderResult.Text = sb.ToString();
+                }
+
+                SetTempRootBusy(false, "● AI DONE", "#A5B4FC");
+            }
+            catch (AiAssistantNotConfiguredException)
+            {
+                AppendTempRootLog("[-] AI Analysis requires an API key. Configure it in Settings.");
+                SetTempRootBusy(false, "● AI NOT CONFIGURED", "#F87171");
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] AI analysis failed: {ex.GetType().Name}: {ex.Message}");
+                SetTempRootBusy(false, "● AI ERROR", "#F87171");
+            }
+        }
+
         private void AppendAutoHubLog(string message)
         {
             if (TxtAutoHubConsole == null) return;
@@ -2064,7 +2895,7 @@ namespace BSLabTool.UI
 
         private bool IsNavTabButton(FrameworkElement fe)
         {
-            return fe == TabBtnAutoHub || fe == TabBtnAiAnalyse || fe == TabBtnMtk || fe == TabBtnQualcomm ||
+            return fe == TabBtnAutoHub || fe == TabBtnAiAnalyse || fe == TabBtnTempRoot || fe == TabBtnMtk || fe == TabBtnQualcomm ||
                    fe == TabBtnFastboot || fe == TabBtnSamsung || fe == TabBtnUnisoc || fe == TabBtnHuawei ||
                    fe == TabBtnTestPoints || fe == TabBtnPartDoctor || fe == TabBtnBackup || fe == TabBtnSettings;
         }
@@ -2100,7 +2931,7 @@ namespace BSLabTool.UI
             var tabs = new[]
             {
                 TabUatServices, TabUatFlasher, TabUatPartition, TabUatBackup, TabUatDiag, TabUatDump,
-                TabBtnAutoHub, TabBtnAiAnalyse, TabBtnMtk, TabBtnQualcomm,
+                TabBtnAutoHub, TabBtnAiAnalyse, TabBtnTempRoot, TabBtnMtk, TabBtnQualcomm,
                 TabBtnFastboot, TabBtnSamsung, TabBtnUnisoc, TabBtnHuawei,
                 TabBtnTestPoints, TabBtnPartDoctor, TabBtnBackup, TabBtnSettings
             }
@@ -2231,6 +3062,7 @@ namespace BSLabTool.UI
             if (FindName("ViewUatDump") is FrameworkElement dm) dm.Visibility = Visibility.Collapsed;
             if (FindName("UatExecutionOverlay") is FrameworkElement ox) ox.Visibility = Visibility.Collapsed;
             ViewAiAnalyse.Visibility = Visibility.Collapsed;
+            ViewTempRoot.Visibility = Visibility.Collapsed;
             ViewMtk.Visibility = Visibility.Collapsed;
             ViewFastboot.Visibility = Visibility.Collapsed;
             ViewSamsung.Visibility = Visibility.Collapsed;
@@ -2328,6 +3160,15 @@ namespace BSLabTool.UI
 
                 RefreshAiAssistantStatus();
 
+            }
+
+
+            else if (btn == TabBtnTempRoot)
+            {
+                ViewTempRoot.Visibility = Visibility.Visible;
+                AppendTempRootLog("[*] Switched Active Workspace: 🔥 TEMP ROOT (AI)");
+                AppendTempRootLog("[*] ADB-only temporary root. Nothing here survives a reboot, and no BootROM/EDL path is touched.");
+                RefreshTempRootAiStatus();
             }
 
 

@@ -57,6 +57,7 @@ Anything that is not `REAL` or `BETA` cannot change device state, and every repo
 | Visual Test Point | `REAL` | — | Allowed | Bundled board diagrams and test-point references; no device I/O. |
 | Workshop POS & Invoicing | `REAL` | — | Allowed | Local ticket and invoice records on this PC; no cloud sync. |
 | Network & Baseband Suite | `BETA` | BETA | Allowed | Device state is queried first; IMEI is written through Qualcomm Diag NV 550/650 and confirmed by read-back. |
+| Temp Root (AI) | `BETA` | BETA | Allowed | ADB-only: reads the real device identity, downloads a loader APK from the pinned manifest with SHA256 verification, installs it with adb install -r and reports su -c id as read back. Temporary root disappears on reboot; no BootROM/EDL path is touched. |
 | Universal FRP Wizard | `BETA` | BETA | Allowed | ADB / fastboot / AT steps run on the device; only steps with a device acknowledgement are reported as done. |
 | USB Driver Doctor | `BETA` | BETA | Allowed | Scans Windows, installs only what pnputil confirms, removes ghost ports and restarts USB hubs. |
 | Direct ISP / JTAG Flasher | `LAB` | LAB — NO DEVICE WRITE | Blocked | No ISP transport is implemented: no CID/EXT_CSD read, no dump, no write and no RPMB access. |
@@ -66,7 +67,7 @@ Anything that is not `REAL` or `BETA` cannot change device state, and every repo
 | Official Firmware Downloader | `SIMULATION` | SIMULATION / TRAINING | Blocked | No vendor server query and no download path; the window is a walkthrough of a planned service. |
 | Virtual Device Simulator | `SIMULATION` | SIMULATION / TRAINING | Blocked | Training simulation: every output is synthetic and never reflects a real device. |
 
-**Totals:** 6 real · 3 beta · 3 lab · 3 simulation · 0 unsupported (15 modules).
+**Totals:** 6 real · 4 beta · 3 lab · 3 simulation · 0 unsupported (16 modules).
 <!-- END MODULE STATUS -->
 
 ## ✨ Key Features

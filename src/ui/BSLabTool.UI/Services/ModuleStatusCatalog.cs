@@ -93,6 +93,12 @@ namespace BSLabTool.UI.Services
                 FeatureGate.AiAssistant,
                 "AI Co-pilot",
                 "Opt-in API client that explains results; it never sends device commands on its own."),
+            new(
+                FeatureGate.TempRoot,
+                "Temp Root (AI)",
+                "ADB-only: reads the real device identity, downloads a loader APK from the pinned manifest " +
+                "with SHA256 verification, installs it with adb install -r and reports su -c id as read back. " +
+                "Temporary root disappears on reboot; no BootROM/EDL path is touched."),
         };
 
         public static IReadOnlyList<ModuleDescriptor> All => Descriptors;
