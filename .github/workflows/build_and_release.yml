@@ -51,6 +51,17 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: 🔎 Read release version from the project file
+        shell: pwsh
+        run: |
+          # Single source of truth: BSLabTool.UI.csproj. Every artifact name below
+          # is derived from this value so a version bump cannot leave a stale name.
+          [xml]$proj = Get-Content "src/ui/BSLabTool.UI/BSLabTool.UI.csproj"
+          $v = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          if (-not $v) { throw "No <Version> in BSLabTool.UI.csproj" }
+          "BSLAB_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Release version: $v"
+
       - name: 🛠️ Setup MinGW-w64 C++20 Toolchain
         uses: msys2/setup-msys2@v2
         with:
@@ -156,8 +167,10 @@ jobs:
           New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 
           # Update installer source path for runner environment
-          (Get-Content "installer\BSLab_Setup_v2.5.iss") `
-            -replace 'Source: "C:\\BSLab_Tool\\dist_release_v2.5\\\*";', 'Source: "C:\BSLab_Tool_Stage\*";' `
+          $iss = "installer\BSLab_Setup_v$env:BSLAB_VERSION.iss"
+          if (-not (Test-Path $iss)) { throw "Installer script not found: $iss" }
+          (Get-Content $iss) `
+            -replace 'Source: "C:\\BSLab_Tool\\dist_release_v[0-9.]+\\\*";', 'Source: "C:\BSLab_Tool_Stage\*";' `
             -replace 'OutputDir=C:\\BSLab_Tool\\installer_output', "OutputDir=$outputDir" |
             Set-Content "installer\BSLab_Setup_Runner.iss"
 
@@ -165,7 +178,7 @@ jobs:
 
           # Sign the generated setup installer
           powershell -ExecutionPolicy Bypass -File scripts/Sign-ReleaseBinaries.ps1 `
-            -Targets @("$outputDir\BSLab_Tool_PRO_v2.5_Setup.exe")
+            -Targets @("$outputDir\BSLab_Tool_PRO_v$env:BSLAB_VERSION`_Setup.exe")
 
           Get-ChildItem -Path $outputDir | Select-Object Name, Length
 
@@ -177,7 +190,7 @@ jobs:
 
           # 1. Full Standalone Portable Zip
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $portableZip = Join-Path $outputDir "BSLab_Tool_v2.5_PRO_Portable_x64.zip"
+          $portableZip = Join-Path $outputDir "BSLab_Tool_v$($env:BSLAB_VERSION)_PRO_Portable_x64.zip"
           [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $portableZip, [System.IO.Compression.CompressionLevel]::Fastest, $false)
 
           # 2. Fast Delta OTA Update Bundle
@@ -217,8 +230,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            C:\installer_output\BSLab_Tool_PRO_v2.5_Setup.exe
-            C:\installer_output\BSLab_Tool_v2.5_PRO_Portable_x64.zip
+            C:\installer_output\BSLab_Tool_PRO_v*_Setup.exe
+            C:\installer_output\BSLab_Tool_v*_PRO_Portable_x64.zip
             C:\installer_output\BSLab_Update.zip
             C:\installer_output\BSLabCore.dll
             C:\installer_output\SHA256SUMS.txt

@@ -1,6 +1,8 @@
 ; ==============================================================================
-; BS Lab Tool v2.6.0 PRO - Enterprise Official Windows Master Installer Script
+; BS Lab Tool v2.7.0 PRO - Enterprise Official Windows Master Installer Script
 ; Features:
+;   - Temp Root (AI) Workspace: 16 loaders, 104 device profiles, SHA256-verified
+;     APK download, ADB-only install, and uid=0 root verification (NEW in v2.7.0)
 ;   - Cloud User Profile, Server Credits & Reseller Hub (CloudResellerPortalWindow)
 ;   - Direct ISP eMMC / UFS JTAG Flasher & Live Voltage Guard (DirectIspJtagFlasherWindow)
 ;   - Virtual Phone Hardware Simulator & Loopback Bus (VirtualDeviceSimulatorWindow)
@@ -65,7 +67,8 @@ Name: "whitelistedefender"; Description: "Auto-whitelist BS Lab Tool in Windows 
 Source: "C:\BSLab_Tool\resources\certs\BSLabTool_RootCA.cer"; DestDir: "{tmp}"; Flags: ignoreversion deleteafterinstall
 
 ; Main application binaries, native C++20 core, resources, databases, docs, and drivers
-Source: "C:\BSLab_Tool\dist_release_v2.5\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Staged by scripts/build_release.ps1 into dist_release_v2.7.0 before ISCC runs.
+Source: "C:\BSLab_Tool\dist_release_v2.7.0\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\resources\icons\app_icon.ico"

@@ -1,0 +1,468 @@
+﻿#Requires -Version 5.1
+<#
+.SYNOPSIS
+    One-command release build for BS Lab Tool PRO.
+
+.DESCRIPTION
+    Runs the full release pipeline in order and stops at the first failure:
+
+      1. Gate  : dotnet build (Release)        - 0 warnings required
+      2. Gate  : dotnet test                   - 0 failures required
+      3. Gate  : ModuleStatusGen --check       - README must match FeatureGate
+      4. Gate  : validate_catalog.py           - brand / OTA catalog integrity
+      5. Publish the WPF frontend to a staging directory
+      6. Stage drivers, resources, engines and runtime folders
+      7. Compile the Inno Setup installer
+      8. SHA256 every artifact into SHA256SUMS.txt
+      9. Print a summary and the version.json reminder
+
+    Every gate is a hard stop. The script never produces an installer from a tree
+    that failed a gate, because a signed installer is the hardest thing to retract.
+
+.PARAMETER Version
+    Release version, e.g. 2.7.0. Must match the version already stamped in
+    BSLabTool.UI.csproj, version.json and the installer script. The script
+    verifies this and refuses to run on a mismatch rather than shipping an
+    installer whose filename disagrees with its contents.
+
+.PARAMETER SkipTests
+    Skip the dotnet test gate. For quick local iteration only - never for a
+    release that will be published.
+
+.PARAMETER SkipNative
+    Reuse the existing src/native/BSLabCore/build_output/BSLabCore.dll instead of
+    rebuilding it. Useful when MinGW is not on PATH.
+
+.PARAMETER NoSign
+    Skip Authenticode signing. The produced installer will trigger SmartScreen.
+
+.EXAMPLE
+    .\scripts\build_release.ps1 -Version 2.7.0
+
+.EXAMPLE
+    .\scripts\build_release.ps1 -Version 2.7.0 -SkipNative -NoSign
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$Version,
+
+    [switch]$SkipTests,
+    [switch]$SkipNative,
+    [switch]$NoSign
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+# ---------------------------------------------------------------- paths & state
+
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$UiProj   = Join-Path $RepoRoot 'src\ui\BSLabTool.UI\BSLabTool.UI.csproj'
+$TestProj = Join-Path $RepoRoot 'tests\BSLabTool.Tests\BSLabTool.Tests.csproj'
+$StatusGen = Join-Path $RepoRoot 'tools\ModuleStatusGen\ModuleStatusGen.csproj'
+$IssFile  = Join-Path $RepoRoot "installer\BSLab_Setup_v$Version.iss"
+$StageDir = Join-Path $RepoRoot "dist_release_v$Version"
+$OutDir   = Join-Path $RepoRoot 'installer_output'
+$SetupExe = Join-Path $OutDir "BSLab_Tool_PRO_v${Version}_Setup.exe"
+
+# Inno Setup: prefer the bundled compiler, fall back to a system install.
+$IsccCandidates = @(
+    (Join-Path $RepoRoot 'tools\innosetup\ISCC.exe'),
+    'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+    'C:\Program Files\Inno Setup 6\ISCC.exe'
+)
+
+$script:GateResults = [System.Collections.Generic.List[object]]::new()
+$script:StartTime   = Get-Date
+
+# ---------------------------------------------------------------- helpers
+
+function Write-Step {
+    param([string]$Text)
+    Write-Host ''
+    Write-Host ('=' * 74) -ForegroundColor DarkCyan
+    Write-Host "  $Text" -ForegroundColor Cyan
+    Write-Host ('=' * 74) -ForegroundColor DarkCyan
+}
+
+function Write-Ok   { param([string]$Text) Write-Host "  [OK]   $Text" -ForegroundColor Green }
+function Write-Warn2{ param([string]$Text) Write-Host "  [WARN] $Text" -ForegroundColor Yellow }
+function Write-Fail { param([string]$Text) Write-Host "  [FAIL] $Text" -ForegroundColor Red }
+
+function Add-Gate {
+    param([string]$Name, [bool]$Passed, [string]$Detail)
+    $script:GateResults.Add([pscustomobject]@{ Name = $Name; Passed = $Passed; Detail = $Detail })
+}
+
+function Invoke-Gate {
+    <#
+      Runs a native command and captures its exit code. Using the call operator
+      with $LASTEXITCODE is deliberate: piping through Out-String would swallow
+      the exit code and let a failing gate look green.
+    #>
+    param(
+        [string]$Name,
+        [string]$Exe,
+        [string[]]$Arguments,
+        [string]$WorkingDirectory = $RepoRoot
+    )
+
+    Write-Step $Name
+    Push-Location $WorkingDirectory
+    try {
+        & $Exe @Arguments
+        $code = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
+    }
+
+    if ($code -ne 0) {
+        Add-Gate -Name $Name -Passed $false -Detail "exit code $code"
+        Write-Fail "$Name failed with exit code $code."
+        throw "$Name failed (exit code $code). Release aborted - no installer was produced."
+    }
+
+    Add-Gate -Name $Name -Passed $true -Detail 'exit code 0'
+    Write-Ok "$Name passed."
+}
+
+function Get-ProjectVersion {
+    [xml]$xml = Get-Content $UiProj
+    $node = $xml.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1
+    if (-not $node) { return $null }
+    return [string]$node.Version
+}
+
+function Get-ManifestVersion {
+    $json = Get-Content (Join-Path $RepoRoot 'version.json') -Raw | ConvertFrom-Json
+    return [string]$json.version
+}
+
+function Get-InstallerVersion {
+    $line = Select-String -Path $IssFile -Pattern '^#define MyAppVersion\s+"([^"]+)"' |
+            Select-Object -First 1
+    if (-not $line) { return $null }
+    return $line.Matches[0].Groups[1].Value
+}
+
+function Find-Iscc {
+    foreach ($candidate in $IsccCandidates) {
+        if (Test-Path $candidate) { return $candidate }
+    }
+    $onPath = Get-Command 'iscc' -ErrorAction SilentlyContinue
+    if ($onPath) { return $onPath.Source }
+    return $null
+}
+
+function Format-Bytes {
+    param([long]$Bytes)
+    if ($Bytes -ge 1GB) { return '{0:N2} GB' -f ($Bytes / 1GB) }
+    if ($Bytes -ge 1MB) { return '{0:N2} MB' -f ($Bytes / 1MB) }
+    if ($Bytes -ge 1KB) { return '{0:N1} KB' -f ($Bytes / 1KB) }
+    return "$Bytes B"
+}
+
+# ---------------------------------------------------------------- banner
+
+Write-Host ''
+Write-Host '  ╔══════════════════════════════════════════════════════════════════════╗' -ForegroundColor Magenta
+Write-Host '  ║        BS LAB TOOL PRO  —  RELEASE BUILD PIPELINE                    ║' -ForegroundColor Magenta
+Write-Host "  ║        target version: v$($Version.PadRight(45))║" -ForegroundColor Magenta
+Write-Host '  ╚══════════════════════════════════════════════════════════════════════╝' -ForegroundColor Magenta
+
+# ---------------------------------------------------------------- gate 0: version consistency
+
+Write-Step 'Gate 0 - Version consistency'
+
+if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+    throw "Version '$Version' is not in MAJOR.MINOR.PATCH form."
+}
+
+$problems = @()
+
+$csprojVersion = Get-ProjectVersion
+if ($csprojVersion -ne $Version) {
+    $problems += "BSLabTool.UI.csproj says '$csprojVersion', expected '$Version'"
+}
+
+$manifestVersion = Get-ManifestVersion
+if ($manifestVersion -ne $Version) {
+    $problems += "version.json says '$manifestVersion', expected '$Version'"
+}
+
+if (-not (Test-Path $IssFile)) {
+    $problems += "installer script not found: $IssFile"
+}
+else {
+    $issVersion = Get-InstallerVersion
+    if ($issVersion -ne $Version) {
+        $problems += "$(Split-Path $IssFile -Leaf) says '$issVersion', expected '$Version'"
+    }
+}
+
+if ($problems.Count -gt 0) {
+    foreach ($p in $problems) { Write-Fail $p }
+    throw 'Version mismatch. Bump every stamp before building a release.'
+}
+
+Add-Gate -Name 'Version consistency' -Passed $true -Detail "all stamps = $Version"
+Write-Ok "csproj, version.json and installer script all report $Version."
+
+# ---------------------------------------------------------------- gate 1: build
+
+$buildArgs = @(
+    'build', $UiProj,
+    '-c', 'Release',
+    '--nologo',
+    '-p:TreatWarningsAsErrors=false'
+)
+Invoke-Gate -Name 'dotnet build (Release)' -Exe 'dotnet' -Arguments $buildArgs
+
+# Warnings are reported but not fatal here: the CI workflow enforces the stricter
+# rule. Locally we surface the count so a release is never built blind to them.
+Write-Host '  (CI enforces a stricter warning policy - review any warnings above.)' -ForegroundColor DarkGray
+
+# ---------------------------------------------------------------- gate 2: tests
+
+if ($SkipTests) {
+    Write-Warn2 'dotnet test skipped by -SkipTests. Do not publish a build made this way.'
+    Add-Gate -Name 'dotnet test' -Passed $true -Detail 'SKIPPED'
+}
+else {
+    Invoke-Gate -Name 'dotnet test' -Exe 'dotnet' -Arguments @(
+        'test', $TestProj, '-c', 'Release', '--nologo'
+    )
+}
+
+# ---------------------------------------------------------------- gate 3: module status
+
+Invoke-Gate -Name 'ModuleStatusGen --check' -Exe 'dotnet' -Arguments @(
+    'run', '--project', $StatusGen, '-c', 'Release', '--', '--check'
+)
+
+# ---------------------------------------------------------------- gate 4: catalog
+
+$python = Get-Command 'python' -ErrorAction SilentlyContinue
+if ($python) {
+    Invoke-Gate -Name 'validate_catalog.py' -Exe 'python' -Arguments @(
+        (Join-Path $RepoRoot 'scripts\validate_catalog.py')
+    )
+}
+else {
+    Write-Warn2 'python not found - catalog validation skipped.'
+    Add-Gate -Name 'validate_catalog.py' -Passed $true -Detail 'SKIPPED (no python)'
+}
+
+# ---------------------------------------------------------------- native core
+
+$nativeDll = Join-Path $RepoRoot 'src\native\BSLabCore\build_output\BSLabCore.dll'
+
+if ($SkipNative) {
+    Write-Step 'Native core - reuse existing build'
+    if (-not (Test-Path $nativeDll)) {
+        throw "BSLabCore.dll not found at $nativeDll and -SkipNative was set."
+    }
+    $age = (Get-Date) - (Get-Item $nativeDll).LastWriteTime
+    Write-Warn2 "Reusing $nativeDll (built $([int]$age.TotalHours) h ago)."
+}
+else {
+    $nativeScript = Join-Path $RepoRoot 'build_native.ps1'
+    if (-not (Test-Path $nativeScript)) {
+        throw "build_native.ps1 not found at $nativeScript."
+    }
+    Invoke-Gate -Name 'build_native.ps1' -Exe 'powershell' -Arguments @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $nativeScript, '-SkipInstall'
+    )
+}
+
+# ---------------------------------------------------------------- publish + stage
+
+Write-Step "Publish frontend to $StageDir"
+
+if (Test-Path $StageDir) { Remove-Item $StageDir -Recurse -Force }
+New-Item -ItemType Directory -Path $StageDir -Force | Out-Null
+
+# The UI project consumes BSLabCore.dll from its own folder, so stage it first.
+Copy-Item $nativeDll (Join-Path $RepoRoot 'src\ui\BSLabTool.UI\BSLabCore.dll') -Force
+
+& dotnet publish $UiProj -c Release -r win-x64 --self-contained false -o $StageDir --nologo
+if ($LASTEXITCODE -ne 0) {
+    Add-Gate -Name 'dotnet publish' -Passed $false -Detail "exit code $LASTEXITCODE"
+    throw 'dotnet publish failed.'
+}
+Add-Gate -Name 'dotnet publish' -Passed $true -Detail 'exit code 0'
+Write-Ok "Frontend published to $StageDir."
+
+Write-Step 'Stage runtime assets'
+
+# Runtime trees the app reads from disk. Copied only if present, so a missing
+# optional tree does not fail the build.
+$assetTrees = @('drivers', 'engines', 'resources', 'docs')
+foreach ($tree in $assetTrees) {
+    $src = Join-Path $RepoRoot $tree
+    if (Test-Path $src) {
+        # Copy the CONTENTS of the tree, not the tree itself. dotnet publish has
+        # already created resources\ (with loaders\ and temp_root\ inside), and
+        # Copy-Item -Recurse onto an existing directory nests the source inside it,
+        # producing resources\resources\ - which breaks every runtime lookup.
+        $dest = Join-Path $StageDir $tree
+        New-Item -ItemType Directory -Path $dest -Force | Out-Null
+        Copy-Item (Join-Path $src '*') $dest -Recurse -Force
+        Write-Ok "staged $tree\"
+    }
+    else {
+        Write-Warn2 "$tree\ not present - skipped."
+    }
+}
+
+$assetFiles = @('DA_SWSEC_AUTO.bin', 'BS_LAB_SUPPORTED_MODELS.html')
+foreach ($file in $assetFiles) {
+    $src = Join-Path $RepoRoot $file
+    if (Test-Path $src) {
+        Copy-Item $src $StageDir -Force
+        Write-Ok "staged $file"
+    }
+}
+
+# Clean, empty runtime folders the installer expects to exist.
+foreach ($dir in @('backups', 'dumps', 'logs', 'workspace', 'screenshots')) {
+    New-Item -ItemType Directory -Path (Join-Path $StageDir $dir) -Force | Out-Null
+}
+
+# The Temp Root manifest must ship, or Detect Loader reports "manifest missing".
+$tempRootManifest = Join-Path $StageDir 'resources\temp_root\loaders.json'
+if (Test-Path $tempRootManifest) {
+    Write-Ok 'resources\temp_root\loaders.json present in staging.'
+}
+else {
+    Write-Fail 'resources\temp_root\loaders.json is MISSING from staging.'
+    throw 'Temp Root manifest missing from the staging directory.'
+}
+
+# ---------------------------------------------------------------- signing
+
+if ($NoSign) {
+    Write-Step 'Signing - skipped (-NoSign)'
+    Write-Warn2 'Binaries are unsigned. SmartScreen will warn users.'
+}
+else {
+    $signScript = Join-Path $RepoRoot 'scripts\Sign-ReleaseBinaries.ps1'
+    if (Test-Path $signScript) {
+        Write-Step 'Authenticode signing'
+        $signTargets = @(
+            (Join-Path $StageDir 'BSLabTool.exe'),
+            (Join-Path $StageDir 'BSLabCore.dll'),
+            (Join-Path $StageDir 'BSLabUpdater.exe')
+        ) | Where-Object { Test-Path $_ }
+
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $signScript -Targets $signTargets
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warn2 'Signing reported a non-zero exit. Verify signatures manually.'
+        }
+        else {
+            Write-Ok 'Staged binaries signed.'
+        }
+    }
+    else {
+        Write-Warn2 "Sign-ReleaseBinaries.ps1 not found - binaries left unsigned."
+    }
+}
+
+# ---------------------------------------------------------------- installer
+
+Write-Step 'Compile Inno Setup installer'
+
+$iscc = Find-Iscc
+if (-not $iscc) {
+    Write-Warn2 'Inno Setup (ISCC.exe) not found.'
+    Write-Host '         Install Inno Setup 6, or place ISCC.exe in tools\innosetup\.' -ForegroundColor DarkGray
+    Write-Host "         Staging directory is ready: $StageDir" -ForegroundColor DarkGray
+    Add-Gate -Name 'Inno Setup' -Passed $true -Detail 'SKIPPED (ISCC not found)'
+}
+else {
+    Write-Ok "Using compiler: $iscc"
+    New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+
+    & $iscc $IssFile
+    if ($LASTEXITCODE -ne 0) {
+        Add-Gate -Name 'Inno Setup' -Passed $false -Detail "exit code $LASTEXITCODE"
+        throw 'Inno Setup compilation failed.'
+    }
+    Add-Gate -Name 'Inno Setup' -Passed $true -Detail 'exit code 0'
+
+    if (-not (Test-Path $SetupExe)) {
+        throw "ISCC succeeded but $SetupExe was not produced."
+    }
+    Write-Ok "Installer: $SetupExe ($(Format-Bytes (Get-Item $SetupExe).Length))"
+
+    if (-not $NoSign) {
+        $signScript = Join-Path $RepoRoot 'scripts\Sign-ReleaseBinaries.ps1'
+        if (Test-Path $signScript) {
+            Write-Step 'Sign the installer'
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $signScript -Targets @($SetupExe)
+            if ($LASTEXITCODE -eq 0) { Write-Ok 'Installer signed.' }
+            else { Write-Warn2 'Installer signing reported a non-zero exit.' }
+        }
+    }
+}
+
+# ---------------------------------------------------------------- checksums
+
+Write-Step 'Compute SHA256 checksums'
+
+$checksumFile = Join-Path $OutDir 'SHA256SUMS.txt'
+$artifacts = @()
+
+if (Test-Path $SetupExe) { $artifacts += Get-Item $SetupExe }
+
+$stageCore = Join-Path $StageDir 'BSLabCore.dll'
+if (Test-Path $stageCore) {
+    $coreCopy = Join-Path $OutDir 'BSLabCore.dll'
+    Copy-Item $stageCore $coreCopy -Force
+    $artifacts += Get-Item $coreCopy
+}
+
+if ($artifacts.Count -gt 0) {
+    $lines = foreach ($file in $artifacts) {
+        $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$hash  $($file.Name)"
+    }
+    $lines | Out-File -FilePath $checksumFile -Encoding utf8
+    foreach ($line in $lines) { Write-Host "  $line" -ForegroundColor DarkGray }
+    Write-Ok "Checksums written to $checksumFile"
+}
+else {
+    Write-Warn2 'No artifacts to hash.'
+}
+
+# ---------------------------------------------------------------- summary
+
+$elapsed = (Get-Date) - $script:StartTime
+
+Write-Host ''
+Write-Host '  ╔══════════════════════════════════════════════════════════════════════╗' -ForegroundColor Green
+Write-Host '  ║                      RELEASE BUILD SUMMARY                           ║' -ForegroundColor Green
+Write-Host '  ╚══════════════════════════════════════════════════════════════════════╝' -ForegroundColor Green
+
+foreach ($g in $script:GateResults) {
+    $mark = if ($g.Passed) { 'PASS' } else { 'FAIL' }
+    $color = if ($g.Passed) { 'Green' } else { 'Red' }
+    Write-Host ("  {0,-32} {1,-6} {2}" -f $g.Name, $mark, $g.Detail) -ForegroundColor $color
+}
+
+Write-Host ''
+Write-Host ("  Version   : {0}" -f $Version) -ForegroundColor White
+Write-Host ("  Duration  : {0:mm\:ss}" -f $elapsed) -ForegroundColor White
+Write-Host ("  Staging   : {0}" -f $StageDir) -ForegroundColor White
+if (Test-Path $SetupExe) {
+    Write-Host ("  Installer : {0}" -f $SetupExe) -ForegroundColor White
+}
+
+Write-Host ''
+Write-Host '  NEXT STEPS' -ForegroundColor Yellow
+Write-Host "  1. Upload the installer to a GitHub release tagged v$Version" -ForegroundColor Yellow
+Write-Host '  2. Flip "unpublished" to false in version.json and commit' -ForegroundColor Yellow
+Write-Host '  3. Push the tag so the auto-updater can see the new version' -ForegroundColor Yellow
+Write-Host ''

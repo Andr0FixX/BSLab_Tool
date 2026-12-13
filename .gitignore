@@ -19,8 +19,11 @@ dist/
 dist_clean/
 dist_new/
 dist_release/
+# Versioned staging produced by scripts/build_release.ps1. The version-specific
+# entries below are kept for older checkouts; the glob covers every future release.
+dist_release_v*/
 dist_release_v2.5/
-BSLab_Tool_v2.5_PRO_dist_new_*/
+BSLab_Tool_v*_PRO_dist_new_*/
 installer_output/
 test_install_verify/
 

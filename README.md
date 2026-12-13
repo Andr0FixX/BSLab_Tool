@@ -32,6 +32,7 @@ Whether interacting with **MediaTek BROM**, **Qualcomm Sahara/Firehose EDL & Dia
 |---|---|
 | [Driver Setup](docs/DRIVER_SETUP.md) | Which driver each chipset needs, one-click install, the unsigned-INF situation, and recovering from a Zadig/libwdi overwrite. |
 | [Supported Devices](docs/SUPPORTED_DEVICES.md) | All 69 Unisoc loader profiles across 7 chipsets, generated from the real manifest, plus the universal and `.dangerous` profiles. |
+| [Temp Root Guide](docs/TEMP_ROOT_GUIDE.md) | The ADB-only temporary-root workspace: device probe, loader matching rules, SHA256-verified install, and how to read the result honestly. |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Symptom → cause → fix, using the real error codes the tool emits. |
 | [Changelog](CHANGELOG.md) | Every fix, with the defect it removed. |
 
@@ -282,9 +283,16 @@ dotnet publish src/ui/BSLabTool.UI/BSLabTool.UI.csproj -c Release -r win-x64 --s
 
 ### 3. Compile Master Installer Package
 ```powershell
-& "tools\innosetup\ISCC.exe" "installer\BSLab_Setup_v2.5.iss"
+.\scripts\build_release.ps1 -Version 2.7.0
 ```
-The compiled installer will be generated in `installer_output\BSLab_Tool_PRO_v2.5_Setup.exe`.
+The script stages the publish output into `dist_release_v2.7.0\` and compiles
+`installer\BSLab_Setup_v2.7.0.iss`. The installer is written to
+`installer_output\BSLab_Tool_PRO_v2.7.0_Setup.exe`.
+
+To compile the installer alone (assuming staging already exists):
+```powershell
+& "tools\innosetup\ISCC.exe" "installer\BSLab_Setup_v2.7.0.iss"
+```
 
 ---
 
@@ -305,10 +313,13 @@ BSLab_Tool/
 ├── docs/                          # Operator and support documentation
 │   ├── DRIVER_SETUP.md            # Driver installation and unsigned-package notes
 │   ├── SUPPORTED_DEVICES.md       # Chipset and device coverage
+│   ├── TEMP_ROOT_GUIDE.md         # Temporary-root workspace and loader catalog
 │   └── TROUBLESHOOTING.md         # Symptom-to-cause troubleshooting guide
 ├── installer/                     # Inno Setup master compilation scripts
-│   ├── BSLab_Setup_v2.5.iss       # Production v2.5 PRO installer script
+│   ├── BSLab_Setup_v2.7.0.iss     # Production v2.7.0 PRO installer script
 │   └── BSLab_Setup.iss            # Legacy v2.0 script
+├── scripts/                       # Release and maintenance automation
+│   └── build_release.ps1          # One-command release build (staging + installer)
 ├── loaders/                       # Unisoc loader tree published for Cloud Loader Sync
 │   └── spd/                       # Per-chipset / per-device FDL1, FDL2 and exploit files
 │       ├── loader_manifest.json   # Device manifest the app downloads (SHA256 per file)
