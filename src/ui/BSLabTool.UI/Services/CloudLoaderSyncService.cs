@@ -312,6 +312,25 @@ namespace BSLabTool.UI.Services
         }
 
         /// <summary>
+        /// Turns a manifest fetch failure into a sentence that names the URL and the
+        /// likely cause. The 404 case is called out because it means "the file is not
+        /// published", which is a different problem from "the network is down" and is
+        /// fixed by publishing the manifest, not by retrying.
+        /// </summary>
+        public static string DescribeManifestFailure(string url, Exception error)
+        {
+            if (error is HttpRequestException http && http.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return "Manifest not found (HTTP 404) at " + url +
+                       ". The loader binaries may exist, but the manifest itself has not been " +
+                       "published at that path. Upload loader_manifest.json to the repository " +
+                       "branch the app reads, then retry.";
+            }
+
+            return $"Manifest download failed after {DownloadAttempts} attempt(s) from {url}: {error.Message}";
+        }
+
+        /// <summary>
         /// Local path for one entry: loadersRoot + file name. Returns an empty
         /// string when the name is not a plain file name or the root is missing,
         /// so the caller can report the entry instead of writing outside the tree.
@@ -455,7 +474,12 @@ namespace BSLabTool.UI.Services
                 }
                 catch (Exception ex)
                 {
-                    report.Message = $"Manifest download failed after {DownloadAttempts} attempt(s): " + ex.Message;
+                    // A 404 here means the manifest is not published at that path, which is
+                    // the single most common setup mistake. Say so, and name the exact URL,
+                    // instead of passing on a bare "Response status code does not indicate
+                    // success: 404 (Not Found)" that gives the user nothing to act on.
+                    report.Message = DescribeManifestFailure(url, ex);
+                    log?.Invoke("[-] " + report.Message);
                     return report;
                 }
                 report.ManifestFetched = true;
@@ -746,6 +770,14 @@ namespace BSLabTool.UI.Services
                 }
                 catch (Exception ex)
                 {
+                    // A 404 is not a transient fault: the file is simply not there, and
+                    // retrying cannot make it appear. Fail at once so the caller reports
+                    // "not published" instead of waiting out two pointless backoffs.
+                    if (ex is HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound })
+                    {
+                        throw;
+                    }
+
                     last = ex;
                     if (attempt < DownloadAttempts)
                     {

@@ -4,7 +4,7 @@
 
 ![BS Lab Tool Banner](resources/branding/bs_lab_cover_photo.jpg)
 
-[![Version](https://img.shields.io/badge/version-2.5.0%20PRO-00E5FF.svg?style=for-the-badge&logo=android)](https://github.com/Andr0FixX/BSLab_Tool)
+[![Version](https://img.shields.io/badge/version-2.6.4%20PRO-00E5FF.svg?style=for-the-badge&logo=android)](https://github.com/Andr0FixX/BSLab_Tool/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20(x64)-0078D6.svg?style=for-the-badge&logo=windows)](https://github.com/Andr0FixX/BSLab_Tool)
 [![Language](https://img.shields.io/badge/core-Native%20C%2B%2B20-00599C.svg?style=for-the-badge&logo=c%2B%2B)](https://github.com/Andr0FixX/BSLab_Tool)
 [![UI](https://img.shields.io/badge/frontend-.NET%208.0%20%7C%20WPF-512BD4.svg?style=for-the-badge&logo=dotnet)](https://github.com/Andr0FixX/BSLab_Tool)
@@ -13,16 +13,32 @@
 
 **An ultra-high-performance, native C++20 multi-chipset Android servicing, partition forensics, and low-level firmware engineering platform.**
 
-[Features](#-key-features) • [Architecture](#-system-architecture) • [Supported Chipsets](#-supported-chipsets--protocols) • [Quick Start](#-quick-start--installation) • [Build Guide](#-compiling-from-source) • [Directory Structure](#-repository-layout)
+[Features](#-key-features) • [Architecture](#-system-architecture) • [Supported Chipsets](#-supported-chipsets--protocols) • [Quick Start](#-quick-start--installation) • [Build Guide](#-compiling-from-source) • [Directory Structure](#-repository-layout) • [Docs](docs/)
 
 ---
 </div>
 
 ## 📌 Executive Overview
 
-**BS Lab Tool PRO (v2.5)** is an enterprise-grade desktop solution engineered for mobile repair technicians, reverse engineers, and embedded firmware specialists. Rebuilt from the ground up to eliminate all external runtime bottlenecks, BS Lab Tool executes all low-level hardware communication protocols through a high-throughput **Native C++20 Engine (`BSLabCore.dll`)**, completely bypassing dongle requirements, Python interpreter overhead, and third-party dependencies.
+**BS Lab Tool PRO (v2.6.4)** is an enterprise-grade desktop solution engineered for mobile repair technicians, reverse engineers, and embedded firmware specialists. Rebuilt from the ground up to eliminate all external runtime bottlenecks, BS Lab Tool executes all low-level hardware communication protocols through a high-throughput **Native C++20 Engine (`BSLabCore.dll`)**, completely bypassing dongle requirements, Python interpreter overhead, and third-party dependencies.
 
 Whether interacting with **MediaTek BROM**, **Qualcomm Sahara/Firehose EDL & Diag**, **Samsung Odin Loke**, **Unisoc BSL**, or **Fastboot Dynamic Partitions**, BS Lab Tool provides direct register-level I/O over USB with microsecond-level precision.
+
+---
+
+## 📚 Documentation
+
+| Guide | What it covers |
+|---|---|
+| [Driver Setup](docs/DRIVER_SETUP.md) | Which driver each chipset needs, one-click install, the unsigned-INF situation, and recovering from a Zadig/libwdi overwrite. |
+| [Supported Devices](docs/SUPPORTED_DEVICES.md) | All 69 Unisoc loader profiles across 7 chipsets, generated from the real manifest, plus the universal and `.dangerous` profiles. |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Symptom → cause → fix, using the real error codes the tool emits. |
+| [Changelog](CHANGELOG.md) | Every fix, with the defect it removed. |
+
+> [!NOTE]
+> The auto-updater reads [`version.json`](version.json) at the repository root. If that
+> file is missing or unreachable the updater reports **UPDATE STATE UNKNOWN** rather
+> than claiming you are up to date — no comparison happened, so no claim is made.
 
 ---
 
@@ -192,13 +208,17 @@ flowchart TD
 ## 🚀 Quick Start & Installation
 
 ### Option A: Official Windows Installer (Recommended)
-1. Download **`BSLab_Tool_PRO_v2.5_Setup.exe`** from [Releases](https://github.com/Andr0FixX/BSLab_Tool/releases).
+1. Download **`BSLab_Tool_PRO_v2.6.4_Setup.exe`** from [Releases](https://github.com/Andr0FixX/BSLab_Tool/releases/latest).
 2. Launch the setup with Administrator privileges.
 3. When prompted, enter the setup master password:
    ```text
    BsLab
    ```
 4. Check the box to auto-install all hardware USB drivers (MediaTek, Qualcomm 9008, Unisoc, Samsung, UsbDk).
+   > [!WARNING]
+   > The INF packages currently shipped are unsigned and will be rejected by Windows
+   > unless Driver Signature Enforcement is off. See [Driver Setup](docs/DRIVER_SETUP.md#3-️-important-the-shipped-infs-are-unsigned)
+   > before relying on this step.
 5. Launch **BS Lab Tool PRO** from the Desktop shortcut.
 
 ### Option B: Standalone Portable Package
@@ -281,11 +301,26 @@ BSLab_Tool/
 │   ├── samsung/                   # Samsung USB Modem drivers
 │   ├── unisoc/                    # Unisoc / Spreadtrum USB drivers
 │   └── usbdk/                     # UsbDk 64-bit USB capture subsystem
+├── docs/                          # Operator and support documentation
+│   ├── DRIVER_SETUP.md            # Driver installation and unsigned-package notes
+│   ├── SUPPORTED_DEVICES.md       # Chipset and device coverage
+│   └── TROUBLESHOOTING.md         # Symptom-to-cause troubleshooting guide
 ├── installer/                     # Inno Setup master compilation scripts
 │   ├── BSLab_Setup_v2.5.iss       # Production v2.5 PRO installer script
 │   └── BSLab_Setup.iss            # Legacy v2.0 script
+├── loaders/                       # Unisoc loader tree published for Cloud Loader Sync
+│   └── spd/                       # Per-chipset / per-device FDL1, FDL2 and exploit files
+│       ├── loader_manifest.json   # Device manifest the app downloads (SHA256 per file)
+│       ├── sc9863a/               # Spreadtrum SC9863A device folders
+│       ├── ums512/                # Unisoc UMS512 / T610 device folders
+│       ├── ums9230/               # Unisoc UMS9230 / T612 device folders
+│       ├── ums9230e/              # Unisoc UMS9230E device folders
+│       ├── ums9620/               # Unisoc UMS9620 device folders
+│       ├── ud710/                 # Unisoc UD710 device folders
+│       └── ums312/                # Unisoc UMS312 device folders
 ├── resources/                     # Bundled firmware databases & diagnostic tools
 │   ├── branding/                  # Official cover photos & high-res profile icons
+│   ├── drivers/                   # OEM INF packages the Driver Doctor installs
 │   ├── icons/                     # Application multi-resolution icons (.ico / .png)
 │   ├── loaders/                  # Bundled preloaders & Firehose files (not individually validated)
 │   │   ├── mtk/                   # 853 MediaTek hardware preloaders
@@ -307,9 +342,11 @@ BSLab_Tool/
 │   ├── innosetup/                 # Inno Setup 7 command-line compiler
 │   └── w64devkit/                 # MinGW-w64 C++20 native toolchain
 ├── CONTRIBUTING.md                # Developer contribution guidelines
+├── CHANGELOG.md                   # Release history and fixed defects
 ├── LICENSE                        # Licensing terms & commercial rights
 ├── README.md                      # Repository master documentation
-└── SECURITY.md                    # Security vulnerability reporting policy
+├── SECURITY.md                    # Security vulnerability reporting policy
+└── version.json                   # Published version the auto-updater reads
 ```
 
 ---

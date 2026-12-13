@@ -1,0 +1,177 @@
+using BSLabTool.UI.Services;
+using FluentAssertions;
+using Xunit;
+
+namespace BSLabTool.Tests.Unit
+{
+    /// <summary>
+    /// The auto-updater used to compare a hardcoded current version with a hardcoded
+    /// latest tag, so it reported UP TO DATE unconditionally. These tests pin the
+    /// real comparison that replaced it.
+    /// </summary>
+    public class UpdateServiceTests
+    {
+        [Theory]
+        [InlineData("2.6.5", "2.6.4", 1)]
+        [InlineData("2.6.4", "2.6.5", -1)]
+        [InlineData("2.6.4", "2.6.4", 0)]
+        [InlineData("v2.6.5", "2.6.4", 1)]
+        [InlineData("2.7", "2.6.9", 1)]
+        [InlineData("3.0", "2.99.99", 1)]
+        [InlineData("2.6.4.1", "2.6.4", 1)]
+        public void CompareVersions_OrdersRealVersions(string left, string right, int expected)
+        {
+            UpdateService.CompareVersions(left, right).Should().Be(expected);
+        }
+
+        [Fact]
+        public void CompareVersions_TreatsMissingComponentsAsZero()
+        {
+            // "2.6" and "2.6.0" are the same release, not a downgrade.
+            UpdateService.CompareVersions("2.6", "2.6.0").Should().Be(0);
+            UpdateService.CompareVersions("2.6.0", "2.6").Should().Be(0);
+        }
+
+        [Fact]
+        public void CompareVersions_IgnoresPreReleaseSuffix()
+        {
+            // A "-beta" tag still orders by its numeric core.
+            UpdateService.CompareVersions("2.6.5-beta", "2.6.4").Should().Be(1);
+            UpdateService.CompareVersions("2.6.4-beta", "2.6.4").Should().Be(0);
+        }
+
+        [Theory]
+        [InlineData("v2.6.4", new[] { 2, 6, 4 })]
+        [InlineData("2.6.4", new[] { 2, 6, 4 })]
+        [InlineData("  V2.6.4  ", new[] { 2, 6, 4 })]
+        [InlineData("2.6.4+build.7", new[] { 2, 6, 4 })]
+        [InlineData("2.6.4-beta.1", new[] { 2, 6, 4 })]
+        public void ParseVersionParts_ReadsTheNumericCore(string input, int[] expected)
+        {
+            UpdateService.ParseVersionParts(input).Should().Equal(expected);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData(null)]
+        [InlineData("latest")]
+        [InlineData("v")]
+        public void ParseVersionParts_ReturnsEmptyForNonVersions(string? input)
+        {
+            UpdateService.ParseVersionParts(input).Should().BeEmpty();
+            UpdateService.IsVersionLike(input).Should().BeFalse();
+        }
+
+        [Fact]
+        public void DetermineState_ReportsUpdateAvailableWhenPublishedIsNewer()
+        {
+            UpdateService.DetermineState("2.6.4", "2.6.5").Should().Be(UpdateState.UpdateAvailable);
+        }
+
+        [Fact]
+        public void DetermineState_ReportsUpToDateWhenEqual()
+        {
+            UpdateService.DetermineState("2.6.4", "v2.6.4").Should().Be(UpdateState.UpToDate);
+        }
+
+        [Fact]
+        public void DetermineState_ReportsAheadWhenThisBuildIsNewer()
+        {
+            // A development build must not be offered a "downgrade update".
+            UpdateService.DetermineState("2.7.0", "2.6.4").Should().Be(UpdateState.AheadOfPublished);
+        }
+
+        [Fact]
+        public void DetermineState_IsUnknownWhenEitherVersionIsUnreadable()
+        {
+            // The critical honesty rule: no comparison means no "up to date" claim.
+            UpdateService.DetermineState(string.Empty, "2.6.5").Should().Be(UpdateState.Unknown);
+            UpdateService.DetermineState("2.6.4", string.Empty).Should().Be(UpdateState.Unknown);
+            UpdateService.DetermineState("garbage", "2.6.5").Should().Be(UpdateState.Unknown);
+            UpdateService.DetermineState(null, null).Should().Be(UpdateState.Unknown);
+        }
+
+        [Fact]
+        public void TryParseReleaseInfo_ReadsTheDocumentedKeys()
+        {
+            const string json = """
+            {
+              "version": "2.6.4",
+              "download_url": "https://example.test/BSLabTool_Setup.exe",
+              "release_notes": "Latest fixes and improvements..."
+            }
+            """;
+
+            UpdateService.TryParseReleaseInfo(json, out ReleaseInfo info, out string error)
+                .Should().BeTrue(error);
+            info.Version.Should().Be("2.6.4");
+            info.DownloadUrl.Should().Be("https://example.test/BSLabTool_Setup.exe");
+            info.ReleaseNotes.Should().Be("Latest fixes and improvements...");
+            info.Unpublished.Should().BeFalse();
+        }
+
+        [Fact]
+        public void TryParseReleaseInfo_RejectsADocumentWithoutAVersion()
+        {
+            UpdateService.TryParseReleaseInfo("""{"download_url":"https://x/y.exe"}""", out _, out string error)
+                .Should().BeFalse();
+            error.Should().Contain("version");
+        }
+
+        [Fact]
+        public void TryParseReleaseInfo_RejectsBrokenJson()
+        {
+            UpdateService.TryParseReleaseInfo("{not json", out _, out string error).Should().BeFalse();
+            error.Should().Contain("not valid JSON");
+        }
+
+        [Fact]
+        public void TryParseReleaseInfo_RejectsAnEmptyDocument()
+        {
+            UpdateService.TryParseReleaseInfo("   ", out _, out string error).Should().BeFalse();
+            error.Should().Contain("empty");
+        }
+
+        [Fact]
+        public void TryParseReleaseInfo_ReadsTheUnpublishedFlag()
+        {
+            // A version can be announced before its installer is uploaded. The updater
+            // must see that and refuse to offer a download that would 404.
+            const string json = """
+            {
+              "version": "2.6.5",
+              "download_url": "https://example.test/BSLabTool_Setup.exe",
+              "unpublished": true
+            }
+            """;
+
+            UpdateService.TryParseReleaseInfo(json, out ReleaseInfo info, out _).Should().BeTrue();
+            info.Unpublished.Should().BeTrue();
+            UpdateService.HasDownloadableInstaller(info).Should().BeFalse();
+        }
+
+        [Fact]
+        public void HasDownloadableInstaller_RequiresAnAbsoluteUrl()
+        {
+            var good = new ReleaseInfo { Version = "2.6.4", DownloadUrl = "https://example.test/a.exe" };
+            var relative = new ReleaseInfo { Version = "2.6.4", DownloadUrl = "a.exe" };
+            var missing = new ReleaseInfo { Version = "2.6.4", DownloadUrl = "" };
+
+            UpdateService.HasDownloadableInstaller(good).Should().BeTrue();
+            UpdateService.HasDownloadableInstaller(relative).Should().BeFalse();
+            UpdateService.HasDownloadableInstaller(missing).Should().BeFalse();
+            UpdateService.HasDownloadableInstaller(null).Should().BeFalse();
+        }
+
+        [Fact]
+        public void ReadRunningVersion_ReturnsSomethingComparable()
+        {
+            // The build stamps a real version, so the updater has a real "current" side.
+            // If this ever returns empty, every check would report UNKNOWN.
+            string version = UpdateService.ReadRunningVersion();
+            UpdateService.IsVersionLike(version).Should().BeTrue(
+                "the UI project must stamp a version so update checks can compare it");
+        }
+    }
+}

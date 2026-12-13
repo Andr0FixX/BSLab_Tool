@@ -9,6 +9,14 @@
     <AssemblyName>BSLabTool</AssemblyName>
     <RootNamespace>BSLabTool.UI</RootNamespace>
     <PlatformTarget>x64</PlatformTarget>
+    <!--
+      Single source of truth for the running version. The auto-updater reads this
+      assembly version and compares it against the published version.json, so a
+      build that is not bumped here will report itself as already up to date.
+    -->
+    <Version>2.6.4</Version>
+    <AssemblyVersion>2.6.4.0</AssemblyVersion>
+    <FileVersion>2.6.4.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

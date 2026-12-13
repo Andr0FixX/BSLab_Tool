@@ -14,19 +14,38 @@ namespace BSLabTool.UI.Views
 {
     public partial class AutoUpdaterDialogWindow : Window
     {
-        private const string CurrentVersion = "v2.6.4";
         private const string RepoOwner = "Andr0FixX";
         private const string RepoName = "BSLab_Tool";
+
+        /// <summary>
+        /// Published release descriptor. This is the same file the README and the
+        /// website quote, so the dialog and the docs cannot drift apart.
+        /// </summary>
+        private const string VersionManifestUrl =
+            "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/version.json";
+
+        private const string LatestReleaseApiUrl =
+            "https://api.github.com/repos/Andr0FixX/BSLab_Tool/releases/latest";
+
+        /// <summary>
+        /// The version this build actually is, read from the assembly. It is not a
+        /// constant: a hardcoded value here is exactly what made the old dialog report
+        /// UP TO DATE no matter what had been published.
+        /// </summary>
+        private readonly string _currentVersion = UpdateService.ReadRunningVersion();
+
         // Only a real release asset sets this; no guessed/hardcoded installer URL.
         private string _downloadUrl = string.Empty;
-        private string _latestTag = "v2.6.4";
+        private string _latestTag = string.Empty;
         private string _downloadedFilePath = "";
         private bool _isBusy = false;
 
         public AutoUpdaterDialogWindow()
         {
             InitializeComponent();
-            TxtCurrentVersion.Text = $"{CurrentVersion}-PRO";
+            TxtCurrentVersion.Text = string.IsNullOrEmpty(_currentVersion)
+                ? "unknown build"
+                : $"{_currentVersion}-PRO";
             PopulateChangelog();
             CheckLatestReleaseAsync();
         }
@@ -71,84 +90,188 @@ namespace BSLabTool.UI.Views
 
         private async void CheckLatestReleaseAsync()
         {
-            TxtDownloadStatus.Text = "Querying GitHub CDN and release manifest for latest patches...";
+            TxtDownloadStatus.Text = "Querying GitHub release manifest and CDN for the latest version...";
             try
             {
                 using var client = new HttpClient();
                 client.DefaultRequestHeaders.Add("User-Agent", "BSLabTool-PRO-AutoUpdater");
-                client.Timeout = TimeSpan.FromSeconds(6);
+                client.Timeout = TimeSpan.FromSeconds(8);
 
-                string apiUrl = $"https://api.github.com/repos/{RepoOwner}/{RepoName}/releases/latest";
-                string json = await client.GetStringAsync(apiUrl);
+                // The published version.json is the authority: it is small, cache-free
+                // and names the installer explicitly. The GitHub API is a fallback for
+                // when that file is unreachable.
+                ReleaseInfo? release = await TryReadVersionManifestAsync(client);
+                string? releaseBody = null;
 
-                using var doc = JsonDocument.Parse(json);
-                var root = doc.RootElement;
-
-                string tagName = root.GetProperty("tag_name").GetString() ?? CurrentVersion;
-                _latestTag = tagName;
-                _downloadUrl = string.Empty;
-                TxtLatestVersion.Text = tagName;
-
-                string? releaseBody = root.TryGetProperty("body", out var bodyEl) && bodyEl.ValueKind == JsonValueKind.String
-                    ? bodyEl.GetString()
-                    : null;
-                SetChangelogFromRelease(releaseBody, tagName);
-
-                // Check assets for direct .exe setup download URL
-                if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                if (release != null)
                 {
-                    foreach (var asset in assets.EnumerateArray())
-                    {
-                        if (asset.TryGetProperty("browser_download_url", out var dlUrl))
-                        {
-                            string urlStr = dlUrl.GetString() ?? "";
-                            if (urlStr.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                            {
-                                _downloadUrl = urlStr;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                if (string.Equals(tagName.TrimStart('v', 'V'), CurrentVersion.TrimStart('v', 'V'), StringComparison.OrdinalIgnoreCase))
-                {
-                    TxtStatusBadge.Text = "UP TO DATE";
-                    TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-                    DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00FFA3"));
-                    TxtDownloadStatus.Text = $"Installed {CurrentVersion}; latest published release is {tagName}.";
-                    BtnDownloadUpdate.Content = "↻ Re-Download Installer";
+                    _latestTag = NormalizeTag(release.Version);
+                    _downloadUrl = release.DownloadUrl;
+                    SetChangelogFromRelease(release.ReleaseNotes, _latestTag);
                 }
                 else
                 {
-                    TxtStatusBadge.Text = $"UPDATE AVAILABLE ({tagName})";
-                    TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB800"));
-                    DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB800"));
+                    (string tag, string? body, string? assetUrl) = await TryReadLatestReleaseAsync(client);
+                    if (string.IsNullOrWhiteSpace(tag))
+                    {
+                        // Neither source answered with a version. That is UNKNOWN, not
+                        // "up to date": we have no evidence either way.
+                        ShowUnknownState("Neither version.json nor the GitHub releases API could be read.");
+                        return;
+                    }
 
-                    if (string.IsNullOrWhiteSpace(_downloadUrl))
-                    {
-                        TxtDownloadStatus.Text = $"Release {tagName} exists but publishes no .exe installer asset — download from the release page.";
-                        BtnDownloadUpdate.Content = "No installer asset";
-                    }
-                    else
-                    {
-                        TxtDownloadStatus.Text = $"New release [{tagName}] is available with a downloadable installer.";
-                        BtnDownloadUpdate.Content = $"⚡ Download update {tagName}";
-                    }
+                    _latestTag = NormalizeTag(tag);
+                    _downloadUrl = assetUrl ?? string.Empty;
+                    releaseBody = body;
+                    SetChangelogFromRelease(releaseBody, _latestTag);
+                }
+
+                TxtLatestVersion.Text = _latestTag;
+
+                UpdateState state = UpdateService.DetermineState(_currentVersion, _latestTag);
+                switch (state)
+                {
+                    case UpdateState.UpToDate:
+                        SetBadge("UP TO DATE", "#00FFA3");
+                        TxtDownloadStatus.Text =
+                            $"Installed {_currentVersion}; the latest published release is {_latestTag}.";
+                        BtnDownloadUpdate.Content = "↻ Re-Download Installer";
+                        break;
+
+                    case UpdateState.AheadOfPublished:
+                        // A local or development build can be newer than the release.
+                        // Saying "update available" here would offer a downgrade.
+                        SetBadge("AHEAD OF RELEASE", "#00FFA3");
+                        TxtDownloadStatus.Text =
+                            $"This build ({_currentVersion}) is newer than the latest published release " +
+                            $"({_latestTag}). There is nothing to update to.";
+                        BtnDownloadUpdate.Content = "No newer release";
+                        BtnDownloadUpdate.IsEnabled = false;
+                        break;
+
+                    case UpdateState.UpdateAvailable:
+                        SetBadge($"UPDATE AVAILABLE ({_latestTag})", "#FFB800");
+                        if (string.IsNullOrWhiteSpace(_downloadUrl))
+                        {
+                            TxtDownloadStatus.Text =
+                                $"Release {_latestTag} is newer than {_currentVersion}, but it publishes " +
+                                "no installer asset. Download it from the release page.";
+                            BtnDownloadUpdate.Content = "No installer asset";
+                            BtnDownloadUpdate.IsEnabled = false;
+                        }
+                        else
+                        {
+                            TxtDownloadStatus.Text =
+                                $"Update available: {_currentVersion} → {_latestTag}, with a downloadable installer.";
+                            BtnDownloadUpdate.Content = $"⚡ Download update {_latestTag}";
+                            BtnDownloadUpdate.IsEnabled = true;
+                        }
+                        break;
+
+                    default:
+                        ShowUnknownState(
+                            string.IsNullOrEmpty(_currentVersion)
+                                ? "This build carries no version stamp, so it cannot be compared to a release."
+                                : "The published version could not be read.");
+                        break;
                 }
             }
             catch (Exception ex)
             {
                 // An unreachable/rate-limited API is not proof that the app is up to date.
-                TxtLatestVersion.Text = CurrentVersion;
-                TxtStatusBadge.Text = "UPDATE CHECK FAILED";
-                TxtStatusBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
-                DotStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
-                TxtDownloadStatus.Text = $"Could not reach GitHub releases ({ex.Message}). Update state is UNKNOWN.";
-                BtnDownloadUpdate.Content = "⟳ Retry update check";
-                BtnDownloadUpdate.IsEnabled = false;
-                TxtChangelog.Text = "No release notes: the GitHub API could not be read.";
+                ShowUnknownState($"Could not reach GitHub releases ({ex.Message}).");
             }
+        }
+
+        /// <summary>Reads version.json, returning null when it cannot be used.</summary>
+        private static async Task<ReleaseInfo?> TryReadVersionManifestAsync(HttpClient client)
+        {
+            try
+            {
+                string json = await client.GetStringAsync(VersionManifestUrl);
+                return UpdateService.TryParseReleaseInfo(json, out ReleaseInfo info, out _) ? info : null;
+            }
+            catch
+            {
+                // Missing or unreachable manifest is reported by the caller as UNKNOWN.
+                return null;
+            }
+        }
+
+        /// <summary>Reads the latest GitHub release, returning empty values when unreadable.</summary>
+        private static async Task<(string Tag, string? Body, string? AssetUrl)> TryReadLatestReleaseAsync(HttpClient client)
+        {
+            try
+            {
+                string json = await client.GetStringAsync(LatestReleaseApiUrl);
+                using var doc = JsonDocument.Parse(json);
+                JsonElement root = doc.RootElement;
+
+                string tag = root.TryGetProperty("tag_name", out var tagEl) && tagEl.ValueKind == JsonValueKind.String
+                    ? tagEl.GetString() ?? string.Empty
+                    : string.Empty;
+                string? body = root.TryGetProperty("body", out var bodyEl) && bodyEl.ValueKind == JsonValueKind.String
+                    ? bodyEl.GetString()
+                    : null;
+
+                string? assetUrl = null;
+                if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (JsonElement asset in assets.EnumerateArray())
+                    {
+                        if (!asset.TryGetProperty("browser_download_url", out var urlEl) ||
+                            urlEl.ValueKind != JsonValueKind.String)
+                        {
+                            continue;
+                        }
+
+                        string url = urlEl.GetString() ?? string.Empty;
+                        if (url.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                        {
+                            assetUrl = url;
+                            break;
+                        }
+                    }
+                }
+                return (tag, body, assetUrl);
+            }
+            catch
+            {
+                return (string.Empty, null, null);
+            }
+        }
+
+        /// <summary>Adds the leading "v" so the badge reads consistently.</summary>
+        private static string NormalizeTag(string version)
+        {
+            string trimmed = (version ?? string.Empty).Trim();
+            if (trimmed.Length == 0)
+            {
+                return string.Empty;
+            }
+            return trimmed.StartsWith("v", StringComparison.OrdinalIgnoreCase) ? trimmed : "v" + trimmed;
+        }
+
+        private void SetBadge(string text, string colour)
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colour));
+            TxtStatusBadge.Text = text;
+            TxtStatusBadge.Foreground = brush;
+            DotStatus.Fill = brush;
+        }
+
+        /// <summary>
+        /// Reports that the update state could not be determined. The wording never
+        /// implies the app is current, because no comparison actually took place.
+        /// </summary>
+        private void ShowUnknownState(string reason)
+        {
+            TxtLatestVersion.Text = string.IsNullOrEmpty(_currentVersion) ? "unknown" : _currentVersion;
+            SetBadge("UPDATE STATE UNKNOWN", "#EF4444");
+            TxtDownloadStatus.Text = reason + " Update state is UNKNOWN, not up to date.";
+            BtnDownloadUpdate.Content = "⟳ Retry update check";
+            BtnDownloadUpdate.IsEnabled = false;
+            TxtChangelog.Text = "No release notes: the published version could not be read.";
         }
 
         private void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)

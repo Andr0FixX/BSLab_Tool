@@ -1,0 +1,7 @@
+{
+  "version": "2.6.4",
+  "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.6.4/BSLab_Tool_PRO_v2.6.4_Setup.exe",
+  "release_notes": "BS Lab Tool PRO v2.6.4 Enterprise. Native Samsung Odin LOKE protocol flashing, multi-file firmware support (BL/AP/CP/CSC/USERDATA), PIT partition handling, and the honesty fixes that replaced silent successes with real protocol evidence.",
+  "published_at": "2026-11-26T18:59:44Z",
+  "unpublished": false
+}

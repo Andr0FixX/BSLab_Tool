@@ -1,5 +1,152 @@
 # Changelog
 
+## 2026-12-13 — Real auto-updater, cloud loader fix, and repository documentation
+
+### 1. The auto-updater no longer always says "up to date"
+
+**Before:** `AutoUpdaterDialogWindow` held `private const string CurrentVersion = "v2.6.4"`
+and `private string _latestTag = "v2.6.4"`. Both sides of the comparison were
+hardcoded to the same value, so the dialog reported `UP TO DATE` no matter what had
+actually been published.
+
+**After:**
+
+- The running version is read from the assembly (`UpdateService.ReadRunningVersion()`),
+  and `BSLabTool.UI.csproj` now stamps `<Version>2.6.4</Version>` so that value is real.
+- `Services/UpdateService.cs` performs real semantic comparison: missing components
+  count as zero (`2.6` == `2.6.0`), pre-release suffixes are ignored, and four states
+  are distinguished — `UpToDate`, `UpdateAvailable`, `AheadOfPublished`, `Unknown`.
+- `AheadOfPublished` is new: a development build newer than the latest release is no
+  longer offered a "downgrade update".
+- `Unknown` is reported explicitly when either version cannot be read. An unreachable
+  API is **not** treated as "current" — that was the original honesty failure.
+
+### 2. `version.json` is now the authority for the latest release
+
+- New file at the repository root. The updater reads it first (small, cache-free,
+  names the installer explicitly) and falls back to the GitHub releases API.
+- The published `download_url` points at the **real** asset,
+  `BSLab_Tool_PRO_v2.6.4_Setup.exe`. The previously assumed name `BSLabTool_Setup.exe`
+  returns HTTP 404 — verified, not assumed.
+- An `unpublished` flag lets a version be announced before its installer exists, so
+  the updater reports "no installer asset" instead of offering a download that fails.
+
+### 3. Cloud Loader 404 explained and handled
+
+The 404 was **not** a wrong URL. `CloudLoaderSyncService.DefaultManifestUrl` already
+pointed at `loaders/spd/loader_manifest.json`; the problem was that the manifest had
+never been published there. Verified states:
+
+| Path | Result |
+|---|---|
+| `loaders/spd/loader_manifest.json` | 404 — manifest not published |
+| `loaders/spd/<chipset>/<device>/fdl*.bin` | 200 — the 157 binaries are present |
+| `resources/loaders/spd/loader_manifest.json` | 200 — but a stale v1 listing only 3 files |
+
+Changes:
+
+- **404 is no longer retried.** It is not a transient fault; retrying cannot make a
+  missing file appear. The failure is reported at once.
+- **New `DescribeManifestFailure`** turns a 404 into an actionable sentence naming the
+  URL and the cause, instead of passing on
+  `Response status code does not indicate success: 404 (Not Found)`.
+- Verified that `BuildUrl` correctly percent-encodes device folders containing `@`
+  and `+` (5 real profiles do). Spot-checked 4 random loader URLs on GitHub: all 200.
+
+### 4. Repository history merged
+
+- Local `main` and GitHub `main` had diverged by 17 and 5 commits respectively from a
+  common ancestor. Merged. The only conflict was
+  `resources/loaders/spd/loader_manifest.json`, resolved in favour of the real
+  69-device manifest over the stale 3-file v1 listing.
+
+### 5. Documentation
+
+- `docs/DRIVER_SETUP.md` — driver matrix, one-click install, the unsigned-INF
+  situation, Zadig/libwdi recovery, ghost-port cleanup.
+- `docs/SUPPORTED_DEVICES.md` — **generated from the real manifest**: 69 device
+  profiles across 7 chipsets, 157 loader files. Includes a warning for
+  `ums9230_universal_unlock_UFS.dangerous`.
+- `docs/TROUBLESHOOTING.md` — symptom → cause → fix, using the real error codes the
+  code emits (`CHIPSET_LOADERS_MISSING`, `LOADER_NOT_FOUND`, Win32 1223, `0xE000024B`).
+- `README.md` repository layout updated with `loaders/`, `docs/`, `resources/drivers/`
+  and `version.json`.
+
+### 6. Tests
+
+- `UpdateServiceTests` — 30 tests covering version ordering, pre-release handling,
+  the four update states, `version.json` parsing, the `unpublished` flag, and the
+  requirement that the running build carries a comparable version.
+- Suite total: **267 → 297 passing, 0 failing.**
+
+---
+
+## 2026-12-13 — Pillars 1–4: driver manager, cloud sync, universal abort, bridge safety
+
+### Pillar 1 — Driver Manager (no Zadig)
+
+- New services: `DriverPackageInspector` (real INF parsing, `pnputil /enum-drivers`
+  parsing, honest install-outcome classification, libwdi/SPRD conflict detection),
+  `ElevationHelper` (UAC `runas`; Win32 1223 = prompt cancelled),
+  `DriverPackageLocator` (resolves `<baseDir>\resources\drivers` first),
+  `ProcessRunner` (cancellable process run).
+- `UsbDriverDoctorWindow` rewritten: real scan on load, 1-click install all via
+  elevated `pnputil /add-driver … /install`, working cancel button, per-INF exit-code
+  reporting, and `UNKNOWN` rather than "absent" when the driver store cannot be read.
+- Native `UnisocEngine::Connect` now tries the official SPRD COM port (`usb2ser.sys`)
+  **first**, falling back to WinUSB bulk only when that fails.
+- New `IBslTransport` abstraction plus `WinUsbBulkTransport`, so the BSL and FDL
+  engines can speak over either transport.
+
+### Pillar 2 — Cloud Loader (multi-device)
+
+- Device dropdown populated from the real manifest (69 devices). Rows are keyed
+  `DeviceKey|FileName`, because file names repeat across devices.
+- **Bug fixed:** an existing file was skipped without being hashed. A SHA256 mismatch
+  now forces a re-download instead of being trusted.
+- **Bug fixed:** `ResolveLocalPath` accepted absolute paths and traversal segments.
+  Rooted paths and invalid file-name characters are now rejected.
+
+### Pillar 3 — UI honesty and safety
+
+- Emergency abort now signals all seven native engines (Unisoc, QC, QC_Diag, MTK,
+  Samsung, Huawei, Unpacker), each guarded independently.
+- Unisoc handshake is abortable mid-sync via a `Task.WhenAny` loop.
+- **Native bug fixed:** `QcFirehose::FlashPartition` and `ErasePartition` never
+  cleared the QC abort flag, so a single abort made every later flash and erase fail
+  instantly. `QcClearAbort()` added at both entry points.
+- Empty click handlers now call `ReportUnsupportedAsync` instead of silently doing
+  nothing.
+
+### Pillar 4 — Bridge safety
+
+- `GC.KeepAlive` on both locally created progress delegates, so the GC cannot collect
+  the function pointer while native code still holds it.
+- Wired the `payload.bin` exports so A/B OTA unpacking is real.
+- 31 orphaned P/Invokes formally retired with `RetiredExportAttribute` and a comment
+  naming the reason. No C++ function was deleted, preserving ABI stability.
+
+### Finding — the shipped driver INFs are unsigned
+
+All 9 INFs under `resources/drivers` declare a `CatalogFile` but ship no `.cat`, and
+no vendor `.sys` files either (they bind to in-box `usbser.sys` / `winusb.sys`).
+`pnputil` therefore rejects them unless Driver Signature Enforcement is off. The UI
+detects this before running `pnputil` and logs it per INF. **Driver signing itself is
+still open** — see `docs/DRIVER_SETUP.md`.
+
+- **Bug fixed:** `TryReadPackage` treated any `.cat` in the folder as this INF's
+  catalogue. It now resolves the exact file named in `CatalogFile=`.
+
+### Housekeeping
+
+- `github_upload/` is its own 650 MB git repository and is now ignored here; it is
+  pushed separately. `.workbuddy-ai/` local state is ignored.
+- `loaders/spd/loader_manifest.json` is the published manifest;
+  `resources/loaders/spd/loader_manifest.json` is the in-app mirror, kept identical.
+- `Extract_Loaders.ps1` and `scripts/generate_loader_manifest.py` added.
+
+---
+
 ## 2026-12-12 — Loader deployment and generic loader resolution
 
 ### 1. Loaders are deployed to the runtime folder
