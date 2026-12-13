@@ -13,6 +13,8 @@
 
 namespace BSLab {
 
+class WinUsbBulkTransport;
+
 struct UnisocPortInfo {
     std::string port;
     std::string description;
@@ -189,6 +191,21 @@ public:
 
 private:
     void Log(int level, const std::string& msg);
+
+    //
+    // The Unisoc BootROM can answer on two different transports:
+    //  - raw USB bulk endpoints (WinUSB), used by the UMS9230 BROM, and
+    //  - a classic COM port, used by older Unisoc chips.
+    // Only one of them is open at a time; Port() returns the active one.
+    //
+    IBslTransport& Port();
+    bool IsTransportOpen() const;
+    void CloseTransports();
+    // Tries the USB bulk transport first. Returns false (with a log line that
+    // says why) when the device is absent or not bound to WinUSB.
+    bool OpenUsbBulk();
+
+    std::unique_ptr<WinUsbBulkTransport> m_usb;
 
     // Builds an FDL engine on the live port with the trailer mode the current
     // session expects (CRC16 in BROM, checksum once FDL1 is executing) and this

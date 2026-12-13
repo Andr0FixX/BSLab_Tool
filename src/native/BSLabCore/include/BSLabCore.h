@@ -436,6 +436,14 @@ BSLAB_API bool BSLab_Unisoc_ScanPorts(
 );
 
 /**
+ * Reports whether a Unisoc USB device (VID_1782&PID_4D00) is plugged in.
+ * Returns 1 when present, 0 when absent. Presence only: whether WinUSB owns the
+ * device is reported by BSLab_Unisoc_Connect, because opening it here could
+ * disturb the BootROM state.
+ */
+BSLAB_API int BSLab_Unisoc_UsbBulkPresence(void);
+
+/**
  * Parses a Unisoc .PAC firmware archive.
  * Returns JSON object with version, product name, and partitions in out_json_buffer.
  */

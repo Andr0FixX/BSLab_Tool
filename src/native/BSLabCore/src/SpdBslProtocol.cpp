@@ -156,7 +156,7 @@ std::vector<uint8_t> SpdBslProtocol::FramePacket(
 }
 
 bool SpdBslProtocol::Transact(
-    WinSerialPort& port,
+    IBslTransport& port,
     uint16_t cmdType,
     const uint8_t* payload,
     size_t payloadLen,
@@ -241,7 +241,7 @@ bool SpdBslProtocol::Transact(
 }
 
 bool SpdBslProtocol::SendCommand(
-    WinSerialPort& port,
+    IBslTransport& port,
     uint16_t cmdType,
     const uint8_t* payload,
     size_t payloadLen,
@@ -272,7 +272,7 @@ std::vector<std::string> SpdBslProtocol::ExploitSearchDirs() {
 }
 
 SpdBslProtocol::ExploitResult SpdBslProtocol::SendExploitPayload(
-    WinSerialPort& port,
+    IBslTransport& port,
     const std::string& payloadPath,
     uint32_t address,
     LogCallback log
@@ -327,7 +327,7 @@ SpdBslProtocol::ExploitResult SpdBslProtocol::SendExploitPayload(
                     " (" + std::to_string(payload.size()) + " bytes)...");
 
     if (!port.IsOpen()) {
-        result.error = "serial port is not open";
+        result.error = "BSL transport is not open";
         return result;
     }
 
@@ -384,7 +384,7 @@ SpdBslProtocol::ExploitResult SpdBslProtocol::SendExploitPayload(
 }
 
 int SpdBslProtocol::SyncDevice(
-    WinSerialPort& port,
+    IBslTransport& port,
     int attempts,
     size_t* outBytesReceived,
     int baudRate,

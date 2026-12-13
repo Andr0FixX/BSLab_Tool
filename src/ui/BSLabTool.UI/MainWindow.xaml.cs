@@ -12834,6 +12834,23 @@ namespace BSLabTool.UI
                         break;
                     }
 
+                    // Check 4: Unisoc USB device without a COM port. This is the
+                    // case where WinUSB (Zadig) owns the BROM: it answers on bulk
+                    // endpoints only, so no COM port appears at all.
+                    if (string.IsNullOrEmpty(detectedPort))
+                    {
+                        try
+                        {
+                            if (BSLabBridge.BSLab_Unisoc_UsbBulkPresence() != 0)
+                            {
+                                detectedPort = "USB_BULK";
+                                detectedDesc = "USB bulk device VID_1782&PID_4D00";
+                                break;
+                            }
+                        }
+                        catch { }
+                    }
+
 
                     if (!string.IsNullOrEmpty(detectedPort))
                     {
@@ -12869,6 +12886,23 @@ namespace BSLabTool.UI
                     return "FASTBOOT";
                 }
 
+
+                if (detectedPort == "USB_BULK")
+                {
+                    AppendUnisocLog("[+] Unisoc USB device found (VID_1782&PID_4D00) with no COM port.");
+                    AppendUnisocLog("[*] The native engine opens it through WinUSB and uses bulk OUT 0x02 / IN 0x81.");
+                    UpdateLiveHardwareNotificationUi(new HardwareRadarResult
+                    {
+                        HasCom = false,
+                        ComPort = "NONE",
+                        ComDesc = "none (WinUSB bulk)",
+                        HasUsb = true,
+                        UsbName = "Unisoc Tiger BootROM (0x1782, bulk)",
+                        UsbMode = "UNISOC BROM"
+                    }
+);
+                    return "USB_BULK";
+                }
 
                 int elapsedMs = (int)(DateTime.Now - startTime).TotalMilliseconds;
                 string shownDesc = string.IsNullOrWhiteSpace(detectedDesc) ? "no PnP description" : detectedDesc;
@@ -13393,25 +13427,82 @@ namespace BSLabTool.UI
             AppendUnisocLog("[UNISOC] Sending bytes: 7E 7E 7E 7E 7E 7E 7E 7E (burst of 8, 5 sync rounds with a 2 s pause between rounds).");
             AppendUnisocLog("[UNISOC] Waiting for reply (~10 s per baud rate). Native engine owns the COM port; C# has no direct byte access.");
             bool ok = false;
+            _isOperationCancelled = false;
+
+            // The native engine polls its own abort flag inside the 0x7E sync loop, so the
+            // handshake must run on a worker thread that the UI can wait on *and* observe.
+            // Otherwise Abort would set the flag while this thread sat blocked with no
+            // chance to notice that the user asked to stop.
+            Task<bool> handshake = Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null, 115200));
             try
             {
-                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null, 115200));
+                while (!handshake.IsCompleted)
+                {
+                    if (_isOperationCancelled)
+                    {
+                        BSLabBridge.BSLab_Unisoc_Abort();
+                        AppendUnisocLog("[⛔] Abort requested during the 0x7E handshake. Signalled the native engine; waiting for it to release the port...");
+                        break;
+                    }
+
+                    await Task.WhenAny(handshake, Task.Delay(150));
+                }
+
+                if (handshake.IsCompleted)
+                {
+                    ok = await handshake;
+                }
             }
             catch (Exception ex)
             {
                 AppendUnisocLog($"[-] Native handshake threw: {ex.Message}");
             }
 
+            if (_isOperationCancelled)
+            {
+                // Give the native sync loop time to return so the COM port is closed
+                // before anything else touches it.
+                await Task.WhenAny(handshake, Task.Delay(5000));
+                AppendUnisocLog("[⛔] Unisoc handshake aborted by technician. No FDL was loaded and no partition was touched.");
+                AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                return;
+            }
+
             if (!ok)
             {
                 AppendUnisocLog("[UNISOC] Retrying handshake at 921600...");
+                _isOperationCancelled = false;
+                Task<bool> retry = Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null, 921600));
                 try
                 {
-                    ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_Connect(port, pacPath, null, 921600));
+                    while (!retry.IsCompleted)
+                    {
+                        if (_isOperationCancelled)
+                        {
+                            BSLabBridge.BSLab_Unisoc_Abort();
+                            AppendUnisocLog("[⛔] Abort requested during the 921600 retry.");
+                            break;
+                        }
+
+                        await Task.WhenAny(retry, Task.Delay(150));
+                    }
+
+                    if (retry.IsCompleted)
+                    {
+                        ok = await retry;
+                    }
                 }
                 catch (Exception ex)
                 {
                     AppendUnisocLog($"[-] Native handshake threw: {ex.Message}");
+                }
+
+                if (_isOperationCancelled)
+                {
+                    await Task.WhenAny(retry, Task.Delay(5000));
+                    AppendUnisocLog("[⛔] Unisoc handshake aborted by technician at 921600. No FDL was loaded.");
+                    AppendUnisocLog("══════════════════════════════════════════════════════════════");
+                    return;
                 }
             }
 
@@ -13532,6 +13623,11 @@ namespace BSLabTool.UI
                     AppendUnisocLog($"[!] UNISOC FAILED: the native engine threw: {ex.Message}");
                 }
             }
+
+            // The native engine keeps the function pointer for the whole call. Without
+            // KeepAlive the GC could collect the delegate once the last C# use is over
+            // and the next progress tick would call into freed memory.
+            GC.KeepAlive(progressCb);
 
             if (!connected)
             {
@@ -14869,6 +14965,13 @@ namespace BSLabTool.UI
             catch (Exception ex)
             {
                 AppendUnisocLog($"[-] Native flash engine threw: {ex.Message}");
+            }
+            finally
+            {
+                // The native engine holds this function pointer for the whole flash. Keeping
+                // the delegate alive until the call has really returned prevents the GC from
+                // collecting it under a running native progress callback.
+                GC.KeepAlive(progress);
             }
 
             if (_isOperationCancelled)
@@ -20673,19 +20776,26 @@ namespace BSLabTool.UI
 
 
 
-        private void OnAutoHubSubTabAiClicked(object sender, RoutedEventArgs e)
-
+        private async void OnAutoHubSubTabAiClicked(object sender, RoutedEventArgs e)
         {
-
+            // No sub-tab view is bound to this handler yet. Saying so is honest; doing
+            // nothing would look like a working switch that silently failed.
+            await ReportUnsupportedAsync(
+                "AutoHub.SubTab.Ai",
+                "The AI sub-tab view is not built yet, so nothing was shown.",
+                ExtractComPort(TxtPort?.Text),
+                "AUTOHUB");
         }
 
 
 
-
-        private void OnAutoHubSubTabGptClicked(object sender, RoutedEventArgs e)
-
+        private async void OnAutoHubSubTabGptClicked(object sender, RoutedEventArgs e)
         {
-
+            await ReportUnsupportedAsync(
+                "AutoHub.SubTab.Gpt",
+                "The GPT sub-tab view is not built yet, so nothing was shown.",
+                ExtractComPort(TxtPort?.Text),
+                "AUTOHUB");
         }
 
 
@@ -25886,6 +25996,17 @@ namespace BSLabTool.UI
 
                 try { BSLabBridge.BSLab_Unisoc_Abort(); } catch { }
 
+                // Every other native engine keeps its own abort flag; if only Unisoc were
+                // signalled, a Qualcomm, MTK, Samsung or Huawei operation would keep
+                // running after the technician pressed Abort. Each call is guarded so one
+                // missing export cannot stop the others from being signalled.
+                try { BSLabBridge.BSLab_QC_Abort(); } catch { }
+                try { BSLabBridge.BSLab_QC_Diag_Abort(); } catch { }
+                try { BSLabBridge.BSLab_MTK_RequestAbort(); } catch { }
+                try { BSLabBridge.BSLab_Samsung_Abort(); } catch { }
+                try { BSLabBridge.BSLab_Huawei_Abort(); } catch { }
+                try { BSLabBridge.BSLab_Unpacker_Abort(); } catch { }
+
                 // Update Cockpit & Module Progress HUDs
                 if (TxtAutoHubProgressStatus != null) TxtAutoHubProgressStatus.Text = "⛔ OPERATION ABORTED BY TECHNICIAN";
                 if (TxtAutoHubProgressPct != null) TxtAutoHubProgressPct.Text = "ABORTED";
@@ -26562,8 +26683,8 @@ namespace BSLabTool.UI
             {
                 var dlg = new OpenFileDialog
                 {
-                    Title = "Select Android Sparse Image To Unpack (super.img / system.img / vendor.img)",
-                    Filter = "Android Sparse Image (*.img;*.bin;*.sparse)|*.img;*.bin;*.sparse|All Files (*.*)|*.*",
+                    Title = "Select Android Sparse Image To Unpack (super.img / system.img / vendor.img / payload.bin)",
+                    Filter = "Android Image (*.img;*.bin;*.sparse)|*.img;*.bin;*.sparse|A/B OTA payload (payload.bin)|payload.bin|All Files (*.*)|*.*",
                     InitialDirectory = Path.Combine(AppPaths.BaseDirectory, @"backups\dumps")
                 };
                 if (dlg.ShowDialog() == true)
@@ -26592,6 +26713,78 @@ namespace BSLabTool.UI
                     int typeId = BSLabBridge.BSLab_Unpacker_IdentifyType(srcFile, typeNameBuf, typeNameBuf.Capacity);
                     bool isRawSuper = typeId == 3;        // ANDROID_SUPER
                     bool isSparseContainer = typeId == 2; // ANDROID_SPARSE
+
+                    // An A/B OTA payload.bin is not a super image and not a sparse image:
+                    // it is a zip of bz2/xz operation streams. The native unpacker reads its
+                    // real partition list, so the UI reports what the file actually contains.
+                    if (string.Equals(Path.GetFileName(srcFile), "payload.bin", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string payloadOutDir = Path.Combine(
+                            Path.GetDirectoryName(srcFile) ?? Path.Combine(AppPaths.BaseDirectory, @"backups\dumps"),
+                            Path.GetFileNameWithoutExtension(srcFile) + "_payload_unpacked");
+
+                        var inspectJson = new System.Text.StringBuilder(65536);
+                        int partitionCount = 0;
+                        bool inspected = BSLabBridge.BSLab_Unpacker_InspectPayloadBin(
+                            srcFile, inspectJson, inspectJson.Capacity, out partitionCount);
+
+                        if (!inspected)
+                        {
+                            Dispatcher.Invoke(() =>
+                            {
+                                AppendAutoHubLog("[-] payload.bin inspection failed: the manifest header is missing or unsupported.");
+                                AppendAutoHubLog("[-] Nothing was written; the source file was left untouched.");
+                            });
+                            return;
+                        }
+
+                        Dispatcher.Invoke(() =>
+                        {
+                            AppendAutoHubLog($"[+] payload.bin is valid: {partitionCount} partition(s) listed in its manifest.");
+                            AppendAutoHubLog("[*] Extracting every partition with the native payload unpacker...");
+                        });
+
+                        var payloadJson = new System.Text.StringBuilder(65536);
+                        int fileCount = 0;
+                        bool payloadOk = BSLabBridge.BSLab_Unpacker_UnpackPayloadBin(
+                            srcFile, payloadOutDir, "", payloadJson, payloadJson.Capacity, out fileCount,
+                            (overall, file, part, status) =>
+                            {
+                                Dispatcher.Invoke(() =>
+                                {
+                                    ProgressBarAutoHub.Value = overall;
+                                    TxtAutoHubProgressStatus.Text = status;
+                                });
+                            });
+
+                        Dispatcher.Invoke(() =>
+                        {
+                            if (payloadOk && fileCount > 0)
+                            {
+                                ProgressBarAutoHub.Value = 100;
+                                TxtAutoHubProgressStatus.Text = "payload.bin Unpack Complete";
+                                AppendAutoHubLog($"[+] ✅ payload.bin unpacked: {fileCount} partition image(s)");
+                                AppendAutoHubLog($"[+] Output Folder: {payloadOutDir}");
+                                try
+                                {
+                                    foreach (string imgFile in Directory.GetFiles(payloadOutDir))
+                                    {
+                                        AppendAutoHubLog($"    • {Path.GetFileName(imgFile)} ({new FileInfo(imgFile).Length / (1024 * 1024)} MB)");
+                                    }
+                                }
+                                catch (Exception listEx)
+                                {
+                                    AppendAutoHubLog($"[-] Could not list output folder: {listEx.Message}");
+                                }
+                            }
+                            else
+                            {
+                                AppendAutoHubLog("[-] payload.bin extraction failed: see the native log for the failing operation.");
+                                AppendAutoHubLog("[-] Partitions already written stay in the output folder.");
+                            }
+                        });
+                        return;
+                    }
 
                     if (isRawSuper || isSparseContainer)
                     {

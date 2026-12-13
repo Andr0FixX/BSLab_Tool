@@ -50,6 +50,19 @@ namespace BSLabTool.UI.Native
         public string FullPath { get; set; } = string.Empty;
     }
 
+    /// <summary>
+    /// Marks a P/Invoke whose native export is intentionally unused in this build.
+    /// The C++ function stays in BSLabCore.dll for ABI stability, but no UI code may
+    /// call it: <c>NativeAbortAndCallbackGuardTests</c> fails the build if one is used
+    /// without first deleting this attribute and wiring the export deliberately.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Method)]
+    internal sealed class RetiredExportAttribute : Attribute
+    {
+        public RetiredExportAttribute(string reason) => Reason = reason;
+        public string Reason { get; }
+    }
+
     public static class BSLabBridge
     {
         private const string DllName = "BSLabCore.dll";
@@ -130,8 +143,14 @@ namespace BSLabTool.UI.Native
             BSLabProgressCallback progressCb
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by BSLab_MTK_FlashFirmwareEx, which carries the selected-partition CSV and the
+        // DA path. The old overload cannot express a partial flash, so it must not be used.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_MTK_FlashFirmware: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_MTK_FlashFirmware(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string scatterPath,
@@ -209,8 +228,13 @@ namespace BSLabTool.UI.Native
             BSLabProgressCallback progressCb
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. Kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_MTK_ForceBROM: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_MTK_ForceBROM(
             [MarshalAs(UnmanagedType.LPStr)] string portName
         );
@@ -303,16 +327,28 @@ namespace BSLabTool.UI.Native
         // PHASE 5: SAMSUNG ODIN & MODEM PROTOCOL NATIVE ENGINE
         // ====================================================================
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_ScanDevices: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_ScanDevices(
             [Out] StringBuilder outJsonBuffer,
             int maxBufferLen,
             out int outDeviceCount
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_VerifyTarMd5: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_VerifyTarMd5(
             [MarshalAs(UnmanagedType.LPStr)] string filePath,
             BSLabProgressCallback progressCb,
@@ -320,8 +356,14 @@ namespace BSLabTool.UI.Native
             int maxMsgLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_InspectTar: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_InspectTar(
             [MarshalAs(UnmanagedType.LPStr)] string filePath,
             [Out] StringBuilder outJsonBuffer,
@@ -338,14 +380,26 @@ namespace BSLabTool.UI.Native
             out int outEntryCount
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_Handshake: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_Handshake(
             [MarshalAs(UnmanagedType.LPStr)] string portName
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_FlashFirmware: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_FlashFirmware(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string blPath,
@@ -361,8 +415,14 @@ namespace BSLabTool.UI.Native
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         public static extern void BSLab_Samsung_Abort();
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_LaunchOfficialOdin: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_LaunchOfficialOdin(
             [MarshalAs(UnmanagedType.LPStr)] string blPath,
             [MarshalAs(UnmanagedType.LPStr)] string apPath,
@@ -373,30 +433,54 @@ namespace BSLabTool.UI.Native
             [MarshalAs(UnmanagedType.I1)] bool autoReboot
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_Modem_ReadInfo: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_Modem_ReadInfo(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [Out] StringBuilder outJsonBuffer,
             int maxBufferLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_Modem_RebootDownload: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_Modem_RebootDownload(
             [MarshalAs(UnmanagedType.LPStr)] string portName
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_Modem_ChangeCSC: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_Modem_ChangeCSC(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string targetCsc,
             [MarshalAs(UnmanagedType.I1)] bool rebootAfter
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Superseded by the managed Samsung Odin engine (Core.SamsungOdinLokeFlasher / SamsungPitReader).
+        // The C# engine handles PIT parsing, tar/MD5 verification and the Loke flash handshake in-process.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Samsung_Modem_ReadKnoxSecurity: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Samsung_Modem_ReadKnoxSecurity(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [Out] StringBuilder outJsonBuffer,
@@ -407,16 +491,35 @@ namespace BSLabTool.UI.Native
         // PHASE 4: UNISOC / SPREADTRUM (SPD) HIGH-SPEED BSL ENGINE
         // ====================================================================
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Unisoc path uses BSLab_Unisoc_Connect / _FlashSelected /
+        // _ReadGPT; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Unisoc_ScanPorts: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Unisoc_ScanPorts(
             [Out] StringBuilder outJsonBuffer,
             int maxBufferLen,
             out int outPortCount
         );
 
+        /// <summary>
+        /// 1 when a Unisoc USB device (VID_1782&amp;PID_4D00) is plugged in, else 0.
+        /// Presence only; the connect log says whether WinUSB owns the device.
+        /// </summary>
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int BSLab_Unisoc_UsbBulkPresence();
+
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Unisoc path uses BSLab_Unisoc_Connect / _FlashSelected /
+        // _ReadGPT; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Unisoc_ParsePac: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Unisoc_ParsePac(
             [MarshalAs(UnmanagedType.LPStr)] string pacPath,
             [Out] StringBuilder outJsonBuffer,
@@ -440,8 +543,14 @@ namespace BSLabTool.UI.Native
             [MarshalAs(UnmanagedType.LPStr)] string fdl2Path
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Unisoc path uses BSLab_Unisoc_Connect / _FlashSelected /
+        // _ReadGPT; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Unisoc_FlashFirmware: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Unisoc_FlashFirmware(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string pacPath,
@@ -475,8 +584,14 @@ namespace BSLabTool.UI.Native
             BSLabProgressCallback? progressCb
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Unisoc path uses BSLab_Unisoc_Connect / _FlashSelected /
+        // _ReadGPT; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Unisoc_Reboot: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Unisoc_Reboot(
             [MarshalAs(UnmanagedType.LPStr)] string portName
         );
@@ -531,32 +646,56 @@ namespace BSLabTool.UI.Native
         // PHASE 5: HUAWEI / HISILICON KIRIN RESCUE & MANUFACTURE MODE ENGINE
         // ====================================================================
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_ScanPorts: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_ScanPorts(
             [Out] StringBuilder outJsonBuffer,
             int maxBufferLen,
             out int outPortCount
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_Kirin_BootRescue: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_Kirin_BootRescue(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string chipsetHint,
             BSLabProgressCallback progressCb
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_PCUI_ReadInfo: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_PCUI_ReadInfo(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [Out] StringBuilder outJsonBuffer,
             int maxBufferLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_PCUI_SendAt: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_PCUI_SendAt(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [MarshalAs(UnmanagedType.LPStr)] string atCommand,
@@ -564,20 +703,38 @@ namespace BSLabTool.UI.Native
             int maxBufferLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_PCUI_RebootFastboot: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_PCUI_RebootFastboot(
             [MarshalAs(UnmanagedType.LPStr)] string portName
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_Fastboot_ResetFRP: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_Fastboot_ResetFRP(
             [MarshalAs(UnmanagedType.LPStr)] string targetSerial
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_Fastboot_GetVar: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_Fastboot_GetVar(
             [MarshalAs(UnmanagedType.LPStr)] string varName,
             [MarshalAs(UnmanagedType.LPStr)] string targetSerial,
@@ -585,8 +742,14 @@ namespace BSLabTool.UI.Native
             int maxBufferLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
+        // wrapper; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Huawei_Fastboot_Reboot: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_Fastboot_Reboot(
             [MarshalAs(UnmanagedType.LPStr)] string targetSerial
         );
@@ -613,8 +776,14 @@ namespace BSLabTool.UI.Native
             [MarshalAs(UnmanagedType.LPStr)] string partitionName
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. Partition Doctor uses the GPT parser and the native unpacker;
+        // this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_PartitionDoctor_InspectHeader: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_PartitionDoctor_InspectHeader(
             [MarshalAs(UnmanagedType.LPStr)] string partitionName,
             byte[] headerBuffer,
@@ -640,8 +809,14 @@ namespace BSLabTool.UI.Native
             int maxJsonLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. Partition Doctor uses the GPT parser and the native unpacker;
+        // this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_PartitionDoctor_ExtractSingleImage: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_PartitionDoctor_ExtractSingleImage(
             [MarshalAs(UnmanagedType.LPStr)] string sourcePath,
             [MarshalAs(UnmanagedType.LPStr)] string targetPartition,
@@ -652,8 +827,14 @@ namespace BSLabTool.UI.Native
             int maxErrorLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. Partition Doctor uses the GPT parser and the native unpacker;
+        // this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_PartitionDoctor_SurgicalFlashFastboot: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_PartitionDoctor_SurgicalFlashFastboot(
             [MarshalAs(UnmanagedType.LPStr)] string targetPartition,
             [MarshalAs(UnmanagedType.LPStr)] string imagePath,
@@ -678,16 +859,28 @@ namespace BSLabTool.UI.Native
             int maxErrLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. QCN/IMEI work is done by the native QcDiagQcnEngine through the
+        // wired exports; this helper is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_QC_Diag_EncodeImeiBcd: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_QC_Diag_EncodeImeiBcd(
             [MarshalAs(UnmanagedType.LPStr)] string imei15,
             byte[] outBcd9,
             int maxBcdLen
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. QCN/IMEI work is done by the native QcDiagQcnEngine through the
+        // wired exports; this helper is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_QC_Diag_DecodeImeiBcd: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_QC_Diag_DecodeImeiBcd(
             byte[] bcd9,
             int bcdLen,
@@ -704,8 +897,14 @@ namespace BSLabTool.UI.Native
             out int outRecordCount
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. QCN/IMEI work is done by the native QcDiagQcnEngine through the
+        // wired exports; this helper is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_QC_Diag_PatchQcnFile: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_QC_Diag_PatchQcnFile(
             [MarshalAs(UnmanagedType.LPStr)] string inQcnPath,
             [MarshalAs(UnmanagedType.LPStr)] string outQcnPath,
@@ -820,8 +1019,14 @@ namespace BSLabTool.UI.Native
             BSLabProgressCallback progressCb
         );
 
+        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
+        // Orphaned: no C# caller in this build.
+        // Not called by the UI. The unpacker is driven through IdentifyType / UnpackSuper /
+        // UnpackPayloadBin / UnsparseImage; this export is kept for ABI compatibility only.
+        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        [RetiredExport("BSLab_Unpacker_UnpackHuaweiApp: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Unpacker_UnpackHuaweiApp(
             [MarshalAs(UnmanagedType.LPStr)] string appPath,
             [MarshalAs(UnmanagedType.LPStr)] string outDir,

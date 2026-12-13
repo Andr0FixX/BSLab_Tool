@@ -1,4 +1,5 @@
 #include "UnisocEngine.h"
+#include "WinUsbBulkTransport.h"
 #include "GptParser.h"
 #include "UniversalUnpackerEngine.h"
 #include <windows.h>
@@ -146,9 +147,55 @@ UnisocEngine::UnisocEngine(LogCallback logger)
 UnisocEngine::~UnisocEngine() {
     // Destructor owns the port: the worker that used it must already be gone.
     Abort();
+    CloseTransports();
+}
+
+IBslTransport& UnisocEngine::Port() {
+    if (m_usb && m_usb->IsOpen()) {
+        return *m_usb;
+    }
+    return m_serial;
+}
+
+bool UnisocEngine::IsTransportOpen() const {
+    if (m_usb && m_usb->IsOpen()) return true;
+    return m_serial.IsOpen();
+}
+
+void UnisocEngine::CloseTransports() {
+    if (m_usb && m_usb->IsOpen()) {
+        m_usb->Close();
+    }
     if (m_serial.IsOpen()) {
         m_serial.Close();
     }
+}
+
+bool UnisocEngine::OpenUsbBulk() {
+    if (m_usb && m_usb->IsOpen()) return true;
+
+    if (!WinUsbBulkTransport::IsDevicePresent()) {
+        // Nothing to open. This is the normal case for older Unisoc chips that
+        // really do speak serial, so it is an info line, not an error.
+        Log(0, "[UNISOC] No USB device " + WinUsbBulkTransport::DeviceLabel() +
+               " is present on WinUSB. Trying the COM port.");
+        return false;
+    }
+
+    auto usb = std::make_unique<WinUsbBulkTransport>();
+    std::string error;
+    if (!usb->Open(&error)) {
+        Log(4, "[UNISOC] Device " + WinUsbBulkTransport::DeviceLabel() +
+               " was found, but WinUSB could not open it: " + error);
+        Log(4, "WinUSB bulk transport unavailable. The device is not bound to WinUSB "
+               "(install the official SPRD COM driver, or WinUSB via the Driver Doctor).");
+        return false;
+    }
+
+    Log(2, "[UNISOC] Using USB bulk transport (libusb/WinUSB) for BROM handshake.");
+    Log(0, "[UNISOC] Bulk endpoints: " + usb->EndpointSummary());
+    m_usb = std::move(usb);
+    return true;
 }
 
 void UnisocEngine::Log(int level, const std::string& msg) {
@@ -166,7 +213,7 @@ void UnisocEngine::Abort() {
 }
 
 std::unique_ptr<SpdFdlEngine> UnisocEngine::CreateFdl() {
-    auto fdl = std::make_unique<SpdFdlEngine>(m_serial, [this](int lvl, const std::string& msg) {
+    auto fdl = std::make_unique<SpdFdlEngine>(Port(), [this](int lvl, const std::string& msg) {
         Log(lvl, msg);
     });
     fdl->SetFrameCheck(m_fdlActive.load()
@@ -223,20 +270,34 @@ bool UnisocEngine::Connect(
     m_abortRequested.store(false);
     m_fdlActive.store(false);
 
-    if (m_serial.IsOpen()) {
-        m_serial.Close();
-    }
+    CloseTransports();
 
     Log(0, "Connecting to Unisoc Port: " + portName + " at " + std::to_string(baudRate) + " baud...");
-    if (!m_serial.Open(portName, static_cast<uint32_t>(baudRate))) {
-        Log(4, "Failed to open port: " + portName);
-        return false;
+
+    // Transport order is fixed and reported: the official SPRD USB-serial driver
+    // (usb2ser.sys) exposes the BROM as a COM port and is tried first. WinUSB bulk
+    // (Zadig / libwdi) is the fallback for a BROM bound to WinUSB instead.
+    //
+    // 1) Official SPRD COM driver first.
+    const bool comOpened = m_serial.Open(portName, static_cast<uint32_t>(baudRate));
+    if (comOpened) {
+        Log(2, "[UNISOC] Using the official SPRD COM driver port " + portName +
+               " (usb2ser.sys). This is the preferred transport.");
+        m_serial.SetDtr(true);
+        m_serial.SetRts(true);
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    } else {
+        Log(0, "[UNISOC] COM port " + portName + " could not be opened; trying the WinUSB bulk transport.");
+        // 2) Fallback: WinUSB bulk endpoints.
+        if (!OpenUsbBulk()) {
+            Log(4, "Failed to open port: " + portName +
+                   " (no SPRD COM port and no usable WinUSB device).");
+            return false;
+        }
     }
 
-    m_serial.SetDtr(true);
-    m_serial.SetRts(true);
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    m_serial.Purge();
+    Port().SetBaudRate(static_cast<uint32_t>(baudRate));
+    Port().Purge();
 
     // 1. Trap BSL 0x7E sync frames
     Log(0, "Sending BSL Sync Frames (0x7E) to trap Unisoc Bootloader...");
@@ -244,13 +305,13 @@ bool UnisocEngine::Connect(
 
     size_t syncBytes = 0;
     // The logger is passed through so the CVE-2022-38694 exploit lines reach the UI.
-    if (!SpdBslProtocol::SyncDevice(m_serial, 30, &syncBytes, baudRate,
+    if (!SpdBslProtocol::SyncDevice(Port(), 30, &syncBytes, baudRate,
                                     [this](int lvl, const std::string& msg) { Log(lvl, msg); },
                                     [this]() { return m_abortRequested.load(); })) {
         // An Abort is not a hardware failure: report it as a stop, not a timeout.
         if (m_abortRequested.load()) {
-            Log(3, "Handshake stopped by user. The COM port is now closed.");
-            m_serial.Close();
+            Log(3, "Handshake stopped by user. The transport is now closed.");
+            CloseTransports();
             return false;
         }
         if (syncBytes == 0) {
@@ -262,13 +323,13 @@ bool UnisocEngine::Connect(
             Log(4, "BSL 0x7E sync failed: " + std::to_string(syncBytes) +
                    " byte(s) came back, but none carried a 0x7E frame delimiter.");
         }
-        m_serial.Close();
+        CloseTransports();
         return false;
     }
 
     if (m_abortRequested.load()) {
         Log(3, "Aborted by user after the 0x7E ACK. No FDL was loaded.");
-        m_serial.Close();
+        CloseTransports();
         return false;
     }
 
@@ -277,18 +338,19 @@ bool UnisocEngine::Connect(
     // 2. Connect Command (BROM framing: CRC16 trailer)
     uint16_t respType = 0;
     std::vector<uint8_t> respPayload;
-    if (!SpdBslProtocol::SendCommand(m_serial, SpdBslProtocol::CMD_CONNECT, nullptr, 0, respType, respPayload, 4000)) {
+    if (!SpdBslProtocol::SendCommand(Port(), SpdBslProtocol::CMD_CONNECT, nullptr, 0, respType, respPayload, 4000)) {
         Log(3, "BSL Connect Command reported warning or no ACK.");
     }
 
     // 3. If PAC provided, extract and load FDL1 & FDL2
     if (!pacPath.empty()) {
+        // Done with the BROM session: FDL1/FDL2 carry the rest of the flow.
         Log(0, "Parsing PAC Archive: " + pacPath + "...");
         SpdPacInfo pacInfo;
         std::string err;
         if (!SpdPacParser::Parse(pacPath, pacInfo, err)) {
             Log(4, "PAC Parse Error: " + err);
-            m_serial.Close();
+            CloseTransports();
             return false;
         }
 
@@ -307,7 +369,7 @@ bool UnisocEngine::Connect(
             std::vector<uint8_t> fdl1Data;
             if (!SpdPacParser::ExtractPartition(pacPath, *fdl1Part, fdl1Data, err)) {
                 Log(4, "Failed to extract FDL1: " + err);
-                m_serial.Close();
+                CloseTransports();
                 return false;
             }
             if (progressCb) progressCb(30, 0, "FDL1", "Streaming FDL1 to RAM...");
@@ -315,7 +377,7 @@ bool UnisocEngine::Connect(
             auto fdl = CreateFdl(); // BROM session: CRC16 trailer
             if (!fdl->LoadFdl(fdl1Data.data(), fdl1Data.size(), SpdFdlEngine::FDL1_ADDR_TIGER, "FDL1")) {
                 Log(4, "FDL1 execution failed.");
-                m_serial.Close();
+                CloseTransports();
                 return false;
             }
             // FDL1 is now executing: every later command needs the checksum trailer.
@@ -326,7 +388,7 @@ bool UnisocEngine::Connect(
             std::vector<uint8_t> fdl2Data;
             if (!SpdPacParser::ExtractPartition(pacPath, *fdl2Part, fdl2Data, err)) {
                 Log(4, "Failed to extract FDL2: " + err);
-                m_serial.Close();
+                CloseTransports();
                 return false;
             }
             if (progressCb) progressCb(60, 0, "FDL2", "Streaming FDL2 to RAM...");
@@ -334,7 +396,7 @@ bool UnisocEngine::Connect(
             auto fdl = CreateFdl(); // FDL1 session: checksum trailer
             if (!fdl->LoadFdl(fdl2Data.data(), fdl2Data.size(), SpdFdlEngine::FDL2_ADDR_TIGER, "FDL2")) {
                 Log(4, "FDL2 execution failed.");
-                m_serial.Close();
+                CloseTransports();
                 return false;
             }
             m_fdlActive.store(true);
@@ -344,7 +406,7 @@ bool UnisocEngine::Connect(
     } else if (!m_standaloneFdl1Path.empty() || !m_standaloneFdl2Path.empty()) {
         // No PAC: use the standalone loader files the caller registered.
         if (!LoadStandaloneFdl(progressCb)) {
-            m_serial.Close();
+            CloseTransports();
             return false;
         }
     }
@@ -624,7 +686,7 @@ bool UnisocEngine::EnsureSession(
     const std::string& pacPath,
     ProgressCallback progressCb
 ) {
-    if (m_serial.IsOpen() && m_fdlActive.load()) {
+    if (IsTransportOpen() && m_fdlActive.load()) {
         Log(0, "Reusing the active FDL session on the already-open port.");
         return true;
     }
@@ -992,16 +1054,20 @@ bool UnisocEngine::BackupSecurity(
 }
 
 bool UnisocEngine::Reboot(const std::string& portName) {
-    if (m_serial.IsOpen()) {
-        auto fdl = CreateFdl();
-        return fdl->RebootDevice();
-    } else {
-        if (!m_serial.Open(portName, 115200)) return false;
-        auto fdl = CreateFdl();
-        bool ok = fdl->RebootDevice();
-        m_serial.Close();
-        return ok;
+    if (IsTransportOpen()) {
+        return CreateFdl()->RebootDevice();
     }
+
+    if (OpenUsbBulk()) {
+        return CreateFdl()->RebootDevice();
+    }
+
+    if (!m_serial.Open(portName, 115200)) return false;
+    Log(2, "[UNISOC] Using COM serial fallback.");
+    auto fdl = CreateFdl();
+    const bool ok = fdl->RebootDevice();
+    CloseTransports();
+    return ok;
 }
 
 } // namespace BSLab

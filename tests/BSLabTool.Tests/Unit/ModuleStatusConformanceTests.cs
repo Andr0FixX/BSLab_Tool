@@ -33,7 +33,6 @@ namespace BSLabTool.Tests.Unit
             "NetworkBasebandSuiteWindow.xaml.cs",
             "PartitionManagerSuiteWindow.xaml.cs",
             "UniversalFrpWizardWindow.xaml.cs",
-            "UsbDriverDoctorWindow.xaml.cs",
             "VirtualDeviceSimulatorWindow.xaml.cs",
             "VisualTestPointWindow.xaml.cs",
             "WorkshopPosBillingWindow.xaml.cs",

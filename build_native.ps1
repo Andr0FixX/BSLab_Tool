@@ -31,6 +31,7 @@ if (-not (Test-Path $BuildOutputDir)) {
 $Sources = @(
     (Join-Path $NativeSrcDir "BSLabCore.cpp"),
     (Join-Path $NativeSrcDir "WinSerialPort.cpp"),
+    (Join-Path $NativeSrcDir "WinUsbBulkTransport.cpp"),
     (Join-Path $NativeSrcDir "MtkEngine.cpp"),
     (Join-Path $NativeSrcDir "DaParser.cpp"),
     (Join-Path $NativeSrcDir "GptParser.cpp"),
@@ -166,6 +167,7 @@ if ($compilerInfo.Type -in @("GCC", "Clang")) {
     $compileArgs += "-luser32"
     $compileArgs += "-ladvapi32"
     $compileArgs += "-lsetupapi"
+    $compileArgs += "-lwinusb"
 
     Write-Host "[*] Executing: $compilerExe $($compileArgs -join ' ')"
     & $compilerExe @compileArgs
@@ -191,6 +193,7 @@ elseif ($compilerInfo.Type -eq "MSVC") {
     $compileArgs += "user32.lib"
     $compileArgs += "advapi32.lib"
     $compileArgs += "setupapi.lib"
+    $compileArgs += "winusb.lib"
 
     $process = Start-Process -FilePath $compilerInfo.Path -ArgumentList $compileArgs -WorkingDirectory $BuildOutputDir -NoNewWindow -PassThru -Wait
     if ($process.ExitCode -ne 0) {

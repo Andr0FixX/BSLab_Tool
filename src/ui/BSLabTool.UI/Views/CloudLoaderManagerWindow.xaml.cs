@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Windows;
@@ -32,6 +33,15 @@ namespace BSLabTool.UI.Views
         private long _syncBytes;
         private readonly Dictionary<string, int> _loggedPercent =
             new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>DeviceKey currently selected in the dropdown; empty means "all devices".</summary>
+        private string _selectedDeviceKey = string.Empty;
+
+        /// <summary>Entry keys shown in the list: "chipset/device/file", unique per row.</summary>
+        private readonly Dictionary<string, CloudLoaderEntry> _rowEntries =
+            new(StringComparer.OrdinalIgnoreCase);
+
+        private const string AllDevicesLabel = "All devices (whole catalogue)";
 
         public CloudLoaderManagerWindow()
         {
@@ -140,6 +150,7 @@ namespace BSLabTool.UI.Views
                 AppendLog($"[+] Manifest OK: {_entries.Count} loader entr(ies).");
                 SetManifestState("LOADED", "#10B981");
                 SetHealth("MANIFEST LOADED", "#10B981");
+                PopulateDeviceDropdown();
                 BuildPackageRows();
             }
             catch (Exception ex)
@@ -174,6 +185,7 @@ namespace BSLabTool.UI.Views
             PnlPackages.Children.Clear();
             _statusBlocks.Clear();
             _downloadButtons.Clear();
+            _rowEntries.Clear();
 
             if (_entries.Count == 0)
             {
@@ -181,10 +193,96 @@ namespace BSLabTool.UI.Views
                 return;
             }
 
-            foreach (CloudLoaderEntry entry in _entries)
+            List<CloudLoaderEntry> visible = VisibleEntries();
+            if (visible.Count == 0)
+            {
+                ShowPackageMessage(_selectedDeviceKey.Length == 0
+                    ? "The manifest lists no loader. Nothing can be downloaded."
+                    : $"The manifest has no loader for '{_selectedDeviceKey}'.");
+                return;
+            }
+
+            foreach (CloudLoaderEntry entry in visible)
             {
                 PnlPackages.Children.Add(BuildPackageRow(entry));
             }
+        }
+
+        /// <summary>Entries of the selected device, or the whole catalogue when none is picked.</summary>
+        private List<CloudLoaderEntry> VisibleEntries()
+        {
+            if (_selectedDeviceKey.Length == 0)
+            {
+                return _entries;
+            }
+
+            return _entries
+                .Where(e => string.Equals(e.DeviceKey, _selectedDeviceKey, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Fills the device dropdown from the real manifest: one row per device that
+        /// actually has files, plus an "all devices" entry.
+        /// </summary>
+        private void PopulateDeviceDropdown()
+        {
+            if (CmbDevice == null)
+            {
+                return;
+            }
+
+            string previous = _selectedDeviceKey;
+            CmbDevice.Items.Clear();
+            CmbDevice.Items.Add(AllDevicesLabel);
+
+            IReadOnlyList<(string DeviceKey, int FileCount)> devices =
+                CloudLoaderSyncService.ListDevices(_entries);
+            foreach ((string deviceKey, int fileCount) in devices)
+            {
+                CmbDevice.Items.Add($"{deviceKey}  ({fileCount} file{(fileCount == 1 ? "" : "s")})");
+            }
+
+            // Restore the previous selection when it still exists in the new manifest.
+            int restored = -1;
+            if (previous.Length > 0)
+            {
+                for (int i = 0; i < devices.Count; i++)
+                {
+                    if (string.Equals(devices[i].DeviceKey, previous, StringComparison.OrdinalIgnoreCase))
+                    {
+                        restored = i + 1;
+                        break;
+                    }
+                }
+            }
+
+            CmbDevice.SelectedIndex = restored >= 0 ? restored : 0;
+            AppendLog($"[+] Device list: {devices.Count} device(s) available in the manifest.");
+        }
+
+        private void OnDeviceSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (CmbDevice == null || _isDownloading)
+            {
+                return;
+            }
+
+            string text = CmbDevice.SelectedItem as string ?? string.Empty;
+            if (text == AllDevicesLabel || text.Length == 0)
+            {
+                _selectedDeviceKey = string.Empty;
+                AppendLog("[*] Device filter cleared: the whole catalogue is listed.");
+            }
+            else
+            {
+                // Items look like "<chipset> / <device>  (3 files)"; the count is display-only.
+                int cut = text.LastIndexOf("  (", StringComparison.Ordinal);
+                _selectedDeviceKey = cut > 0 ? text[..cut].Trim() : text.Trim();
+                AppendLog($"[*] Device selected: {_selectedDeviceKey}");
+            }
+
+            BuildPackageRows();
         }
 
         private Border BuildPackageRow(CloudLoaderEntry entry)
@@ -225,6 +323,22 @@ namespace BSLabTool.UI.Views
                 TextWrapping = TextWrapping.Wrap
             });
 
+            // The device folder is what tells two identical file names apart.
+            if (!string.IsNullOrEmpty(entry.Device))
+            {
+                text.Children.Add(new TextBlock
+                {
+                    Text = entry.DeviceKey,
+                    FontSize = 9,
+                    Foreground = Brush("#64748B"),
+                    Margin = new Thickness(0, 0, 0, 2),
+                    TextWrapping = TextWrapping.Wrap
+                });
+            }
+
+            string rowKey = RowKey(entry);
+            _rowEntries[rowKey] = entry;
+
             string status = DescribeLocalState(entry, out bool canDownload);
             var statusBlock = new TextBlock
             {
@@ -234,7 +348,7 @@ namespace BSLabTool.UI.Views
                 TextWrapping = TextWrapping.Wrap
             };
             text.Children.Add(statusBlock);
-            _statusBlocks[entry.FileName] = statusBlock;
+            _statusBlocks[rowKey] = statusBlock;
 
             Grid.SetColumn(text, 1);
             grid.Children.Add(text);
@@ -243,12 +357,12 @@ namespace BSLabTool.UI.Views
             {
                 Content = canDownload ? "⬇️ Download" : "✓ On disk",
                 Style = (Style)FindResource("CloudDownloadButton"),
-                Tag = entry.FileName,
+                Tag = rowKey,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsEnabled = canDownload && !_isDownloading
             };
             button.Click += OnDownloadPackageClicked;
-            _downloadButtons[entry.FileName] = button;
+            _downloadButtons[rowKey] = button;
 
             Grid.SetColumn(button, 2);
             grid.Children.Add(button);
@@ -264,6 +378,13 @@ namespace BSLabTool.UI.Views
                 Child = grid
             };
         }
+
+        /// <summary>
+        /// Unique key for one manifest row. Two devices ship the same file names
+        /// (fdl1-dl.bin appears 69 times), so the device folder must be part of the key.
+        /// </summary>
+        private static string RowKey(CloudLoaderEntry entry)
+            => entry.DeviceKey + "|" + entry.FileName;
 
         /// <summary>
         /// Real state of the file on disk: size and the SHA256 of the bytes that are
@@ -294,31 +415,27 @@ namespace BSLabTool.UI.Views
                 return "On disk, but its size cannot be read: " + ex.Message;
             }
 
-            if (string.IsNullOrWhiteSpace(entry.Sha256))
+            LocalFileState state = CloudLoaderSyncService.VerifyLocalFile(path, entry.Sha256);
+            switch (state)
             {
-                canDownload = false;
-                return $"On disk ({length} bytes) — the manifest has no SHA256, so it is not verified";
-            }
+                case LocalFileState.Verified:
+                    canDownload = false;
+                    return $"On disk ({length} bytes) — SHA256 verified";
 
-            string actual;
-            try
-            {
-                using FileStream stream = File.OpenRead(path);
-                actual = Convert.ToHexString(SHA256.HashData(stream));
-            }
-            catch (Exception ex)
-            {
-                canDownload = false;
-                return $"On disk ({length} bytes) — hash read failed: {ex.Message}";
-            }
+                case LocalFileState.NoHash:
+                    canDownload = false;
+                    return $"On disk ({length} bytes) — the manifest has no SHA256, so it is not verified";
 
-            if (string.Equals(actual, entry.Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
-            {
-                canDownload = false;
-                return $"On disk ({length} bytes) — SHA256 verified";
-            }
+                case LocalFileState.Mismatch:
+                    return $"On disk ({length} bytes) — SHA256 MISMATCH, download again";
 
-            return $"On disk ({length} bytes) — SHA256 MISMATCH, download again";
+                case LocalFileState.Unreadable:
+                    canDownload = false;
+                    return $"On disk ({length} bytes) — the file cannot be hashed, so it is not verified";
+
+                default:
+                    return "Missing on disk — not downloaded";
+            }
         }
 
         #endregion
@@ -327,16 +444,16 @@ namespace BSLabTool.UI.Views
 
         private async void OnDownloadPackageClicked(object sender, RoutedEventArgs e)
         {
-            if (sender is Button btn && btn.Tag is string fileName)
+            if (sender is Button btn && btn.Tag is string rowKey && _rowEntries.TryGetValue(rowKey, out CloudLoaderEntry? entry))
             {
-                await RunSyncAsync(fileName);
+                await RunSyncAsync(entry);
             }
         }
 
         private async void OnDownloadAllClicked(object sender, RoutedEventArgs e)
             => await RunSyncAsync(null);
 
-        private async System.Threading.Tasks.Task RunSyncAsync(string? onlyFileName)
+        private async System.Threading.Tasks.Task RunSyncAsync(CloudLoaderEntry? onlyEntry)
         {
             if (_isDownloading)
             {
@@ -361,7 +478,11 @@ namespace BSLabTool.UI.Views
             _loggedPercent.Clear();
             SetButtonsEnabled(false);
 
-            string what = onlyFileName ?? "all missing loaders";
+            string what = onlyEntry != null
+                ? $"{onlyEntry.DeviceKey} / {onlyEntry.FileName}"
+                : (_selectedDeviceKey.Length > 0
+                    ? $"all missing loaders for {_selectedDeviceKey}"
+                    : "all missing loaders");
             TxtDownloadTaskTitle.Text = $"Downloading: {what}";
             TxtDownloadPercent.Text = "...";
             TxtDownloadBytes.Text = "0 MB / size unknown";
@@ -381,9 +502,13 @@ namespace BSLabTool.UI.Views
                     CloudLoaderSyncService.LoadersRoot,
                     Http,
                     System.Threading.CancellationToken.None,
-                    onlyFileName == null ? null : new[] { onlyFileName },
+                    onlyEntry == null ? null : new[] { onlyEntry.FileName },
                     LogFromWorker,
-                    progress);
+                    progress,
+                    // A single file is addressed by its exact device folder; "download all"
+                    // honours the dropdown filter so a Realme Note 50 sync cannot pull the
+                    // loaders of 68 other phones.
+                    deviceKey: onlyEntry?.DeviceKey ?? (_selectedDeviceKey.Length > 0 ? _selectedDeviceKey : null));
 
                 foreach (string line in report.Downloaded)
                     AppendLog($"[+] Downloaded {line}");
@@ -504,6 +629,10 @@ namespace BSLabTool.UI.Views
         {
             BtnDownloadAll.IsEnabled = enabled;
             BtnCheckUpdates.IsEnabled = enabled;
+            if (CmbDevice != null)
+            {
+                CmbDevice.IsEnabled = enabled;
+            }
             foreach (Button button in _downloadButtons.Values)
             {
                 button.IsEnabled = enabled;

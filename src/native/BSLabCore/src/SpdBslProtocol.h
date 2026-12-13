@@ -6,6 +6,7 @@
 #include <string>
 #include <functional>
 #include "WinSerialPort.h"
+#include "IBslTransport.h"
 
 namespace BSLab {
 
@@ -101,7 +102,7 @@ public:
      * decides what the reply type means.
      */
     static bool Transact(
-        WinSerialPort& port,
+        IBslTransport& port,
         uint16_t cmdType,
         const uint8_t* payload,
         size_t payloadLen,
@@ -116,7 +117,7 @@ public:
      * Kept for the existing BROM-side call sites; delegates to Transact.
      */
     static bool SendCommand(
-        WinSerialPort& port,
+        IBslTransport& port,
         uint16_t cmdType,
         const uint8_t* payload,
         size_t payloadLen,
@@ -143,7 +144,7 @@ public:
     // abortRequested is polled between sync rounds, so a user Abort or app close
     // stops the handshake within ~200 ms instead of after a 2 s sleep.
     static int SyncDevice(
-        WinSerialPort& port,
+        IBslTransport& port,
         int attempts = 30,
         size_t* outBytesReceived = nullptr,
         int baudRate = 115200,
@@ -188,7 +189,7 @@ public:
      * acknowledged every step.
      */
     static ExploitResult SendExploitPayload(
-        WinSerialPort& port,
+        IBslTransport& port,
         const std::string& payloadPath = std::string(),
         uint32_t address = EXPLOIT_NO_VERIFY_ADDR_PRIMARY,
         LogCallback log = nullptr

@@ -10,13 +10,33 @@ using System.Threading.Tasks;
 
 namespace BSLabTool.UI.Services
 {
+    /// <summary>Real state of a loader file that is already on disk.</summary>
+    public enum LocalFileState
+    {
+        Missing,
+        NoHash,
+        Verified,
+        Mismatch,
+        Unreadable
+    }
+
     /// <summary>One loader entry of the cloud manifest.</summary>
     public sealed class CloudLoaderEntry
     {
         public string Chipset { get; init; } = string.Empty;
+        /// <summary>Device folder. Empty for the older flat manifest.</summary>
+        public string Device { get; init; } = string.Empty;
+        /// <summary>Path below the loader root: chipset/device/file, or just file.</summary>
+        public string RelativePath { get; init; } = string.Empty;
         public string FileName { get; init; } = string.Empty;
         public string Url { get; init; } = string.Empty;
         public string? Sha256 { get; init; }
+        public long? Size { get; init; }
+
+        /// <summary>Text that groups the entries of one device, e.g. "ums9230 / ums9230_moto_g04".</summary>
+        public string DeviceKey => string.IsNullOrEmpty(Device)
+            ? Chipset
+            : (string.IsNullOrEmpty(Chipset) ? Device : Chipset + " / " + Device);
     }
 
     /// <summary>
@@ -68,16 +88,17 @@ namespace BSLabTool.UI.Services
 
         /// <summary>Manifest published by this project. Change it to use another source.</summary>
         public const string DefaultManifestUrl =
-            "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/loader_manifest.json";
+            "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/loaders/spd/loader_manifest.json";
 
         /// <summary>Folder that receives the loaders: &lt;app dir&gt;\resources\loaders\spd.</summary>
         public static string LoadersRoot =>
             Path.Combine(AppPaths.BaseDirectory, "resources", "loaders", "spd");
 
         /// <summary>
-        /// Reads the manifest text. Accepts either {"loaders":[...]} or a bare [...]
-        /// array. Bad JSON returns false and an error text; it is never treated as
-        /// an empty manifest.
+        /// Reads the manifest text. Accepts the per-device form
+        /// {"devices":[{"chipset":"ums9230","device":"...","files":[...]}]}
+        /// and the older flat form {"loaders":[...]} or a bare [...]. Bad JSON
+        /// returns false and an error text; it is never treated as an empty manifest.
         /// </summary>
         public static bool TryParseManifest(string? json, out List<CloudLoaderEntry> entries, out string error)
         {
@@ -103,19 +124,103 @@ namespace BSLabTool.UI.Services
 
             using (document)
             {
-                JsonElement list;
-                if (document.RootElement.ValueKind == JsonValueKind.Array)
+                JsonElement root = document.RootElement;
+                string baseUrl = root.ValueKind == JsonValueKind.Object
+                    ? ReadString(root, "base") ?? string.Empty
+                    : string.Empty;
+
+                int skipped = 0;
+
+                // New form: one object per device, each with its own file list.
+                if (root.ValueKind == JsonValueKind.Object &&
+                    root.TryGetProperty("devices", out var devices))
                 {
-                    list = document.RootElement;
+                    if (devices.ValueKind != JsonValueKind.Array)
+                    {
+                        error = "'devices' is not an array";
+                        return false;
+                    }
+
+                    foreach (var device in devices.EnumerateArray())
+                    {
+                        if (device.ValueKind != JsonValueKind.Object)
+                        {
+                            skipped++;
+                            continue;
+                        }
+
+                        string chipset = ReadString(device, "chipset") ?? string.Empty;
+                        string deviceName = ReadString(device, "device") ?? string.Empty;
+                        if (!IsSafeSegment(chipset) || !IsSafeSegment(deviceName) ||
+                            !device.TryGetProperty("files", out var files) ||
+                            files.ValueKind != JsonValueKind.Array)
+                        {
+                            skipped++;
+                            continue;
+                        }
+
+                        foreach (var file in files.EnumerateArray())
+                        {
+                            if (file.ValueKind != JsonValueKind.Object)
+                            {
+                                skipped++;
+                                continue;
+                            }
+
+                            string name = ReadString(file, "name") ?? ReadString(file, "file") ?? string.Empty;
+                            if (!IsSafeFileName(name))
+                            {
+                                skipped++;
+                                continue;
+                            }
+
+                            string relative = chipset + "/" + deviceName + "/" + name;
+                            string url = ReadString(file, "url") ?? BuildUrl(baseUrl, relative);
+                            if (string.IsNullOrWhiteSpace(url))
+                            {
+                                skipped++;
+                                continue;
+                            }
+
+                            entries.Add(new CloudLoaderEntry
+                            {
+                                Chipset = chipset,
+                                Device = deviceName,
+                                RelativePath = relative,
+                                FileName = name,
+                                Url = url,
+                                Sha256 = ReadString(file, "sha256"),
+                                Size = ReadLong(file, "size")
+                            });
+                        }
+                    }
+
+                    if (entries.Count == 0)
+                    {
+                        error = "manifest lists no usable device entry";
+                        return false;
+                    }
+
+                    if (skipped > 0)
+                    {
+                        error = skipped + " manifest entry(ies) skipped (missing or unsafe path)";
+                    }
+                    return true;
                 }
-                else if (document.RootElement.ValueKind == JsonValueKind.Object &&
-                         document.RootElement.TryGetProperty("loaders", out var loaders))
+
+                JsonElement list;
+                if (root.ValueKind == JsonValueKind.Array)
+                {
+                    list = root;
+                }
+                else if (root.ValueKind == JsonValueKind.Object &&
+                         root.TryGetProperty("loaders", out var loaders))
                 {
                     list = loaders;
                 }
                 else
                 {
-                    error = "manifest has no 'loaders' array";
+                    error = "manifest has no 'devices' or 'loaders' array";
                     return false;
                 }
 
@@ -125,7 +230,6 @@ namespace BSLabTool.UI.Services
                     return false;
                 }
 
-                int skipped = 0;
                 foreach (var item in list.EnumerateArray())
                 {
                     if (item.ValueKind != JsonValueKind.Object)
@@ -146,8 +250,10 @@ namespace BSLabTool.UI.Services
                     {
                         Chipset = ReadString(item, "chipset") ?? string.Empty,
                         FileName = fileName,
+                        RelativePath = fileName,
                         Url = url,
-                        Sha256 = ReadString(item, "sha256")
+                        Sha256 = ReadString(item, "sha256"),
+                        Size = ReadLong(item, "size")
                     });
                 }
 
@@ -163,6 +269,27 @@ namespace BSLabTool.UI.Services
                 }
                 return true;
             }
+        }
+
+        /// <summary>
+        /// A folder name from the manifest must be one plain name, never a path.
+        /// A space or an "@" is allowed: real device folders use them.
+        /// </summary>
+        public static bool IsSafeSegment(string? name)
+            => IsSafeFileName(name) && name != "." && name != "..";
+
+        /// <summary>Turns "ums9230/device/fdl1-dl.bin" into an absolute URL.</summary>
+        public static string BuildUrl(string? baseUrl, string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(relativePath))
+            {
+                return string.Empty;
+            }
+
+            var encoded = relativePath
+                .Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Select(Uri.EscapeDataString);
+            return baseUrl!.TrimEnd('/') + "/" + string.Join("/", encoded);
         }
 
         /// <summary>A loader file name must be one plain file name, never a path.</summary>
@@ -191,11 +318,109 @@ namespace BSLabTool.UI.Services
         /// </summary>
         public static string ResolveLocalPath(string? loadersRoot, CloudLoaderEntry? entry)
         {
-            if (string.IsNullOrWhiteSpace(loadersRoot) || entry == null || !IsSafeFileName(entry.FileName))
+            if (string.IsNullOrWhiteSpace(loadersRoot) || entry == null)
             {
                 return string.Empty;
             }
-            return Path.Combine(loadersRoot!, entry.FileName);
+
+            string relative = string.IsNullOrEmpty(entry.RelativePath) ? entry.FileName : entry.RelativePath;
+
+            // The fallback FileName must be a plain file name: it is written straight into
+            // the loader folder, so any directory component would let a manifest place a
+            // file in a nested (or absolute) location.
+            if (string.IsNullOrEmpty(entry.RelativePath) && !IsSafeFileName(entry.FileName))
+            {
+                return string.Empty;
+            }
+
+            // An absolute or drive-rooted path is never a relative path, whatever the
+            // segment check below would say about its pieces.
+            if (Path.IsPathRooted(relative) || relative.StartsWith('/') || relative.StartsWith('\\'))
+            {
+                return string.Empty;
+            }
+
+            string[] segments = relative.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length == 0 || segments.Any(segment => !IsSafeSegment(segment)))
+            {
+                return string.Empty;
+            }
+
+            // Every segment must also survive the separator of the current platform, so a
+            // manifest that uses "\" cannot smuggle a directory level past the "/" split.
+            if (segments.Any(segment => segment.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0))
+            {
+                return string.Empty;
+            }
+
+            string root = Path.GetFullPath(loadersRoot!);
+            string full = Path.GetFullPath(Path.Combine(new[] { root }.Concat(segments).ToArray()));
+            string rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
+                ? root
+                : root + Path.DirectorySeparatorChar;
+            return full.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase) ? full : string.Empty;
+        }
+
+        /// <summary>
+        /// Compares the SHA256 of a file that is already on disk with the manifest hash.
+        /// A file is only trusted when the manifest provides a hash and it matches; a
+        /// truncated or corrupted loader must be downloaded again, never reused.
+        /// </summary>
+        /// <returns>
+        /// <c>Verified</c> — hash matches; <c>Mismatch</c> — hash differs (must re-download);
+        /// <c>NoHash</c> — the manifest has no SHA256, so nothing can be verified;
+        /// <c>Missing</c> — the file is not on disk; <c>Unreadable</c> — the file cannot be hashed.
+        /// </returns>
+        public static LocalFileState VerifyLocalFile(string? path, string? expectedSha256)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                return LocalFileState.Missing;
+            }
+
+            if (string.IsNullOrWhiteSpace(expectedSha256))
+            {
+                return LocalFileState.NoHash;
+            }
+
+            try
+            {
+                using FileStream stream = File.OpenRead(path!);
+                string actual = Convert.ToHexString(SHA256.HashData(stream));
+                return string.Equals(actual, expectedSha256!.Trim(), StringComparison.OrdinalIgnoreCase)
+                    ? LocalFileState.Verified
+                    : LocalFileState.Mismatch;
+            }
+            catch (IOException)
+            {
+                return LocalFileState.Unreadable;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return LocalFileState.Unreadable;
+            }
+        }
+
+        /// <summary>Device names in manifest order, each with the count of its files.</summary>
+        public static IReadOnlyList<(string DeviceKey, int FileCount)> ListDevices(IEnumerable<CloudLoaderEntry>? entries)
+        {
+            var order = new List<string>();
+            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in entries ?? Enumerable.Empty<CloudLoaderEntry>())
+            {
+                string key = entry.DeviceKey;
+                if (key.Length == 0)
+                {
+                    continue;
+                }
+                if (!counts.ContainsKey(key))
+                {
+                    order.Add(key);
+                    counts[key] = 0;
+                }
+                counts[key]++;
+            }
+            return order.Select(key => (key, counts[key])).ToList();
         }
 
         /// <summary>
@@ -210,7 +435,8 @@ namespace BSLabTool.UI.Services
             CancellationToken cancellationToken = default,
             IReadOnlyCollection<string>? onlyFileNames = null,
             Action<string>? log = null,
-            IProgress<LoaderSyncProgress>? progress = null)
+            IProgress<LoaderSyncProgress>? progress = null,
+            string? deviceKey = null)
         {
             var report = new LoaderSyncReport();
             string url = string.IsNullOrWhiteSpace(manifestUrl) ? DefaultManifestUrl : manifestUrl!;
@@ -247,6 +473,18 @@ namespace BSLabTool.UI.Services
 
                 Directory.CreateDirectory(root);
 
+                if (!string.IsNullOrWhiteSpace(deviceKey))
+                {
+                    entries = entries
+                        .Where(entry => string.Equals(entry.DeviceKey, deviceKey!.Trim(), StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                    if (entries.Count == 0)
+                    {
+                        report.Message = "The manifest has no entry for the selected device.";
+                        return report;
+                    }
+                }
+
                 if (onlyFileNames != null && onlyFileNames.Count > 0)
                 {
                     var wanted = new HashSet<string>(onlyFileNames, StringComparer.OrdinalIgnoreCase);
@@ -277,9 +515,32 @@ namespace BSLabTool.UI.Services
                     if (File.Exists(localPath))
                     {
                         long existingBytes = new FileInfo(localPath).Length;
-                        report.Skipped.Add($"{entry.FileName}: already present");
-                        log?.Invoke($"[*] {entry.FileName}: already present ({existingBytes} bytes). Not downloaded.");
-                        continue;
+
+                        // A file already on disk is only trusted when its SHA256 matches
+                        // the manifest. A truncated or corrupted loader is downloaded again
+                        // instead of being silently reused.
+                        LocalFileState state = VerifyLocalFile(localPath, entry.Sha256);
+                        if (state == LocalFileState.Verified)
+                        {
+                            report.Skipped.Add($"{entry.FileName}: already present (SHA256 verified)");
+                            log?.Invoke($"[*] {entry.FileName}: already present ({existingBytes} bytes), SHA256 verified. Not downloaded.");
+                            continue;
+                        }
+
+                        if (state == LocalFileState.Mismatch)
+                        {
+                            log?.Invoke($"[!] {entry.FileName}: on disk ({existingBytes} bytes) but SHA256 does NOT match the manifest. Downloading again.");
+                        }
+                        else if (state == LocalFileState.NoHash)
+                        {
+                            report.Skipped.Add($"{entry.FileName}: already present (manifest has no SHA256)");
+                            log?.Invoke($"[!] {entry.FileName}: already present ({existingBytes} bytes); the manifest has no SHA256, so it cannot be verified. Not downloaded.");
+                            continue;
+                        }
+                        else
+                        {
+                            log?.Invoke($"[!] {entry.FileName}: on disk but unreadable ({existingBytes} bytes). Downloading again.");
+                        }
                     }
 
                     log?.Invoke($"[>] ({index}/{entries.Count}) {entry.FileName} — {entry.Url}");
@@ -292,6 +553,12 @@ namespace BSLabTool.UI.Services
                         if (File.Exists(tempPath))
                         {
                             File.Delete(tempPath);
+                        }
+
+                        string? folder = Path.GetDirectoryName(localPath);
+                        if (!string.IsNullOrEmpty(folder))
+                        {
+                            Directory.CreateDirectory(folder);
                         }
 
                         int entryIndex = index;
@@ -488,6 +755,15 @@ namespace BSLabTool.UI.Services
                 }
             }
             throw last ?? new InvalidOperationException("download failed");
+        }
+
+        private static long? ReadLong(JsonElement item, string name)
+        {
+            if (!item.TryGetProperty(name, out var value))
+            {
+                return null;
+            }
+            return value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out long number) ? number : null;
         }
 
         private static string? ReadString(JsonElement item, string name)

@@ -6,6 +6,7 @@
 #include <functional>
 #include <atomic>
 #include "WinSerialPort.h"
+#include "IBslTransport.h"
 #include "SpdBslProtocol.h"
 
 namespace BSLab {
@@ -30,7 +31,7 @@ public:
     // Largest partition a caller may pull into RAM through ReadPartitionToBuffer.
     static constexpr uint64_t MAX_PARTITION_READ_BUFFER = 64ull * 1024ull * 1024ull;
 
-    explicit SpdFdlEngine(WinSerialPort& serialPort, LogCallback logger = nullptr);
+    explicit SpdFdlEngine(IBslTransport& serialPort, LogCallback logger = nullptr);
     ~SpdFdlEngine() = default;
 
     /**
@@ -144,7 +145,7 @@ private:
     static void AppendLe32(std::vector<uint8_t>& out, uint32_t value);
     static std::string Hex16(uint16_t value);
 
-    WinSerialPort& m_port;
+    IBslTransport& m_port;
     LogCallback m_logger;
     SpdBslProtocol::FrameCheck m_checkMode = SpdBslProtocol::FrameCheck::Crc16;
     const std::atomic<bool>* m_abortFlag = nullptr;

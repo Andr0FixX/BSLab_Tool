@@ -1,24 +1,1206 @@
 {
-  "version": 1,
-  "updated": "2026-12-12",
-  "loaders": [
+  "version": 2,
+  "updated": "2026-12-13",
+  "base": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/loaders/spd/",
+  "devices": [
     {
-      "chipset": "UMS9230 / Tiger T612",
-      "file": "custom_exec_no_verify_65015f08.bin",
-      "url": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/custom_exec_no_verify_65015f08.bin",
-      "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+      "chipset": "sc9863a",
+      "device": "sc9863a_Hisense_v40_HLTE229",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51988,
+          "sha256": "8B7F39791531CBE459536D338F6C4DEB859EAA3955763A8E67D4B368D5AAE49E"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 618852,
+          "sha256": "17F7D96595751B1F4E5F70640942B3A2CD3FE1F452253A7120F68B1294BC742F"
+        }
+      ]
     },
     {
-      "chipset": "Tiger T606 / T610 / T612 / T616 / T700",
-      "file": "fdl1_tiger.bin",
-      "url": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/fdl1_tiger.bin",
-      "sha256": "8E77B1424131BB67B898DA91DE7B2740E9E608C72687E935B99B27478A027D4C"
+      "chipset": "sc9863a",
+      "device": "sc9863a_Itel_Vision_3",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51940,
+          "sha256": "9FF362F4BFF3BD3BB91725291D4DED000414B60789DC22496176296DF33D5384"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 717044,
+          "sha256": "EC087B5DFEA37874CD81D5EDBC689739F60299841F6FB5622065555DCBEBF294"
+        }
+      ]
     },
     {
-      "chipset": "Tiger T606 / T610 / T612 / T616 / T700",
-      "file": "fdl2_tiger.bin",
-      "url": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/spd/fdl2_tiger.bin",
-      "sha256": "0C7D5296BB99E83876669118BFAD542EB4D47B4878E55536C6654BA43EDB2400"
+      "chipset": "sc9863a",
+      "device": "sc9863a_Nokia_C3_by@HikariCalyxTech",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51428,
+          "sha256": "1AE9975131E340AAA56E6310A44FE5FBD64C256C4136BE98D7AF13809366D75B"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 843572,
+          "sha256": "5E2E8FA3E0772DD90177A530E5B83CD82A8E58908477E9D1EF9A188FDEC61DAA"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_Realme_C11_2021_RMX3231_Narzo_50i_RMX3235",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51428,
+          "sha256": "1AE9975131E340AAA56E6310A44FE5FBD64C256C4136BE98D7AF13809366D75B"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 843572,
+          "sha256": "5E2E8FA3E0772DD90177A530E5B83CD82A8E58908477E9D1EF9A188FDEC61DAA"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_ZTE_Blade_A31",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 52324,
+          "sha256": "A70278A474E28D6F8983FD33C11DC801CCF3883A669C2E759A52EE10A419EFE0"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 776580,
+          "sha256": "DF74E6BC73F014EF0DC516795F9B95CEF0828D5C7850CB07D20A3FF5D39BFB57"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_ZTE_Blade_A51",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 52324,
+          "sha256": "A70278A474E28D6F8983FD33C11DC801CCF3883A669C2E759A52EE10A419EFE0"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 776580,
+          "sha256": "DF74E6BC73F014EF0DC516795F9B95CEF0828D5C7850CB07D20A3FF5D39BFB57"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_ZTE_Blade_A52",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 52324,
+          "sha256": "A70278A474E28D6F8983FD33C11DC801CCF3883A669C2E759A52EE10A419EFE0"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 780596,
+          "sha256": "574A11CD12F78621AF01F97EC2663AAB27428EB0D923A699C3FBC2B3C3C99EE7"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_ZTE_Blade_A5_2019",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51924,
+          "sha256": "410D0AE0159ADB5F38F0B054C6656C41B143010CEAE73E36DB3E84D45A3CDD9A"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 525412,
+          "sha256": "0F2EA1C4625C5EF213E14DC7B126E8093CCCF7FF805E5327080E4F77B96305D8"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_ZTE_Blade_A7_2019",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51556,
+          "sha256": "5D9C070C70243EEA7044EDC01869D81F6DB43286D4A9F3DA2726C279E13CEC06"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 522404,
+          "sha256": "0C28594EF115376B751415721E605D8466BBB94009E5A9554AB8DF9F86CCF66A"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_ZTE_Blade_v2020_smart",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51636,
+          "sha256": "8A98141D79B20888591386A97BA32FE0F8378792349A95BEA26DBF050E8678FB"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 636372,
+          "sha256": "7C93107FC4A56F90DBA052DEDCCA5D52E33569C00FD07B84864C626B3832E542"
+        }
+      ]
+    },
+    {
+      "chipset": "sc9863a",
+      "device": "sc9863a_ZTE_Voyage_40se_v4",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 52324,
+          "sha256": "A70278A474E28D6F8983FD33C11DC801CCF3883A669C2E759A52EE10A419EFE0"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 780596,
+          "sha256": "574A11CD12F78621AF01F97EC2663AAB27428EB0D923A699C3FBC2B3C3C99EE7"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_K-TouchBeeA7",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 57124,
+          "sha256": "57B3C8D9449DAB58D90CD7734E05A1843762277DA3AC385DFE9E2C65F49F162F"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_coolpad_x10",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 57124,
+          "sha256": "57B3C8D9449DAB58D90CD7734E05A1843762277DA3AC385DFE9E2C65F49F162F"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 641252,
+          "sha256": "E201C188C34631DF0472EDA39C0F6E70E9140C5C8DBAC04C50FDE12C1F7AEB9E"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_hisense_HNR551T",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 57124,
+          "sha256": "57B3C8D9449DAB58D90CD7734E05A1843762277DA3AC385DFE9E2C65F49F162F"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 648692,
+          "sha256": "86B3C942D4C287895FE0A474405290616888A8E9E9AB3CA4F570D2E879305230"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_hisense_a7",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 49236,
+          "sha256": "6000249E3EB218B63EA0A1A0BE42976FC9A184D5784B408854B6B6D76AB5CC94"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_hisense_a7cc",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 49236,
+          "sha256": "6000249E3EB218B63EA0A1A0BE42976FC9A184D5784B408854B6B6D76AB5CC94"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_tyyh2020",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 57124,
+          "sha256": "57B3C8D9449DAB58D90CD7734E05A1843762277DA3AC385DFE9E2C65F49F162F"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_tyyh2021",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 56372,
+          "sha256": "643C9AF616F5F053905E4D31AC524CF4C9497BB715CF229C47F9DD34118459EE"
+        }
+      ]
+    },
+    {
+      "chipset": "ud710",
+      "device": "ud710_xiaolajiao20",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 57124,
+          "sha256": "57B3C8D9449DAB58D90CD7734E05A1843762277DA3AC385DFE9E2C65F49F162F"
+        }
+      ]
+    },
+    {
+      "chipset": "ums312",
+      "device": "ums312_MeiBlue_10_10s",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 54804,
+          "sha256": "8C3F2BF363FEBEB7B28EBA69B9FF5F828CEA94DD6EDFC261D601632BCE53DB46"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 550276,
+          "sha256": "34EBD7FEFF45A7DF5DD4D7463756A2A8F8DCFC996275E35F36C7C672D3F12E59"
+        }
+      ]
+    },
+    {
+      "chipset": "ums312",
+      "device": "ums312_for_android9_10_MeiBlue_10_10s_repack",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 54804,
+          "sha256": "8C3F2BF363FEBEB7B28EBA69B9FF5F828CEA94DD6EDFC261D601632BCE53DB46"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 550276,
+          "sha256": "34EBD7FEFF45A7DF5DD4D7463756A2A8F8DCFC996275E35F36C7C672D3F12E59"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_GIONEE_GT9",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60004,
+          "sha256": "6C3FF03119F5DE11453C8EC31BAE161EA60A09BC72047ECD8048500EC07E1EC6"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 899108,
+          "sha256": "C899EB729ADD89E5EC69E9506018ECAB15DE7E79006220771653387DE37D9081"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_Motorola_Moto_G20",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59012,
+          "sha256": "8B014AD156492415A94F29EF64269A5692436E5F8E8E576115C3CCD4BD284077"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1131220,
+          "sha256": "AC64D0AEF44010D33D731239574DC57B295EDE85DB18394B1C95354506C55380"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_OYSIN_m60p_v5000",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60004,
+          "sha256": "6C3FF03119F5DE11453C8EC31BAE161EA60A09BC72047ECD8048500EC07E1EC6"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 986020,
+          "sha256": "41B201EF1CA0D0AC82D6252A05481D2E73012D98791475EECEAC51006D687D47"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_Realme_C21y_RMX3261_RMX3263",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59204,
+          "sha256": "C290AE3DD558031D4DF5394DDAB1EE430C36F042E2AEB9322AACF6984F865C74"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 888228,
+          "sha256": "1C5128CEADA7D847C673A3777DAFEF355AD98A30992FB1FCC270A4A56799F30E"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_Realme_C25y_RMX3269_by_tg@R0rt1z2",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 58980,
+          "sha256": "D54ADBADE11811A2968E648709F6A3AABDA8A86808B8A493A69F1A7549E0F07E"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 879252,
+          "sha256": "E2849D2C4DED34D06E0FEC0FAB4DF34B0D7136FD21F8C7219CA319CE107CF3A7"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_Umidigi_G1_Max",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60068,
+          "sha256": "367F85F177E17B5568677F18DA047E6F9BF320804591DD5E5AB32F9BEE03EC43"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 895364,
+          "sha256": "8EE9DDE679AEB0E6B3CF065BCC790364AA6B2B53535124716C56A0BEF777CE7C"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_ZTE_Axon20_4G_A2121E_P618A01",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60004,
+          "sha256": "6C3FF03119F5DE11453C8EC31BAE161EA60A09BC72047ECD8048500EC07E1EC6"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 986020,
+          "sha256": "41B201EF1CA0D0AC82D6252A05481D2E73012D98791475EECEAC51006D687D47"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_hisense_a5pro",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 53060,
+          "sha256": "976A5AF3701A292CED2FE20F45296BC8692AD9DA50B9859D4FC99C6E646F57A1"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_hisense_a5procc",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51444,
+          "sha256": "52CD4CC60D450CB7B62ABC15C075909F27A991DE3E05D73345B54F9BA12903D5"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_hisense_hi_reader",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51428,
+          "sha256": "0FB83380914F5707AC1451B4E78767B1BA1F37C3019A7A88CC8DAC1841D843B9"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 645028,
+          "sha256": "36BD085C95855ECA3E34E7CFF6E2B5D512186F9DEE2E81085CE2D3204F207A8C"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_hisense_q5",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 51396,
+          "sha256": "40412BEF285A8E2A43D5430F51BF0CE79C595BA199075BE8DD64D59C0C703B5B"
+        }
+      ]
+    },
+    {
+      "chipset": "ums512",
+      "device": "ums512_infinix_hot_12_play_nfc",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59380,
+          "sha256": "E68BD20002DFEADEE90F54891457C456C642192FB14BF23469C91F82706ECDC6"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 916356,
+          "sha256": "2B4830378B6045C37DE6165C11F70C020907D1ECCDAD35581C429B0D1D220345"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Baidu_Qinghe_V20",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 63416,
+          "sha256": "5A7CB7BEB01254C72AB4F168013740AB2B35BD0AE1987860EA685E54A13A739F"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 942936,
+          "sha256": "D61DE8DC23BABB5328A36BA075FAE109C596413ADFE97A459B388773B6E56CFE"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Blackview_A85",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 61640,
+          "sha256": "60B41A33854AAAB434B3DAC41986E1483593E252C7D7DD0245426689EB70D93D"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 936856,
+          "sha256": "7446B121B21971D6994B0EF44F398AFA2DB0BFC7325EB1179DFF4ACAD2B62F9A"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Doogee_T10_EMMC",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60200,
+          "sha256": "42C6FDE22843A7A30134C1FAACCCDFE8CDA2D2D25E1B24868C4FF494D6CA78C2"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1062104,
+          "sha256": "5ED23D93A56E035E952D2EF3161BC647C0C162B581907C4E7C38E63249007918"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Doogee_T10s",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60200,
+          "sha256": "42C6FDE22843A7A30134C1FAACCCDFE8CDA2D2D25E1B24868C4FF494D6CA78C2"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1034632,
+          "sha256": "DC0C4642AB402E33B4B9E231154977AD5C0E9D33F1AF010C9ADE3359D924FBCD"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_HMD_Pulse_series_by@HikariCalyxTech",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60856,
+          "sha256": "E70C77AB1B42A3EC3116EADA0AD07461FEA4EDFCCC4D96CA57BEFE64E9EF2F47"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1238312,
+          "sha256": "88713B79EDB476B9EE29DF1B35CD8073A7C87624427BCD1F1C88CCE9ADC692C6"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_IIIF150_B2",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60232,
+          "sha256": "FFE3AD5E4BA8F57963DA5F43C61979E7A7CA77E4BA9F99EF7D30F2148EE64797"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1040392,
+          "sha256": "8F3305086DC4176D37FC162814F86A2353F5214DF45C28FAFB9E134334193D8C"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Infinix_Hot_30i_base230522",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 61624,
+          "sha256": "56AC287969180294857814B142BDB2BCC275A9C1D580998C7021B4C7F2D47BB4"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1040008,
+          "sha256": "DD51088B4A43A3D18B52EBF9CBF215EEC8A133892F18E38D2E83BC9ED253E819"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Nokia_G21",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 58344,
+          "sha256": "5FE98CFEB3CD1BE71B3B9C8CA385450DE0D1FCA2FE1BC59214DFBCCF881E45BE"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1025304,
+          "sha256": "F300C2D3E59F4C14CA48E95185B6EE85627EEE35AEE51438ABF078AFFB650821"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_RYHT_X90",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60200,
+          "sha256": "42C6FDE22843A7A30134C1FAACCCDFE8CDA2D2D25E1B24868C4FF494D6CA78C2"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1062104,
+          "sha256": "5ED23D93A56E035E952D2EF3161BC647C0C162B581907C4E7C38E63249007918"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Realme_C31_RMX3501",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59816,
+          "sha256": "0930DED78542C6DC5436256FD7738ED44B9D3ACF91841A687B30F8CBDF671395"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 944632,
+          "sha256": "89630A29AC41D02E55E079909E7E42E4D79795E103007BDF0BFFD0B45DD97324"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Realme_C33_RMX3624",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59960,
+          "sha256": "2980BD9AF376AD16CB668228A5351CD6F41AEB31156C3FDDE8BD5454BA4AE02D"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 952888,
+          "sha256": "10D06C2E2BEC15EA14017088B4F2A2E4EF0FE884E4EEBD19F7C8E0B5F3752BF2"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Realme_Note_50_RMX3834 (1)",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59528,
+          "sha256": "6D67EB3C5F180A1F39F518C5CA4B66409DB682C01DB1E1BB11C7B3077FB433DD"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1620120,
+          "sha256": "3FAB3E9C7B364DB80B6DE3CDDBE6D9C77EC324FB4731C6E73CE0A51E9EA7A57D"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Realme_narzo_50i_prime_RMX3506",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59912,
+          "sha256": "F3B11CB956B2F3EC2EB9CE95B7B3F426B631BDCB016347FB96E51950B6CB6142"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 937192,
+          "sha256": "6F35FEFE9026ED34F0DD6FD06754B788AEF49D70DD02093411A874D8123AD488"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Umidigi_A15",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60232,
+          "sha256": "3AA63BDF28FD027C7E7CACAEC6FD4BA99CB9BAA2677AE75E44A315A878D4158C"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1036904,
+          "sha256": "30A390E234109DDCECAF699B85CF73F964CC3C2D4517FE047A615C88C1DAC87A"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_Umidigi_Active_T1",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60232,
+          "sha256": "BAE8E1DAF2557AA17815FD47E02B58FD4629B90ACB11F93E3545FB7E9C4F4C8E"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1036360,
+          "sha256": "1CE0A9DD93333974EC699B6690AA6C31D64DFE7C7E143E3A6B581DFD9364A401"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_alldocube_iplay_50_mini_EN_20230527_EMMC",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60200,
+          "sha256": "13C789453634F694922678E8B65E45753CC3D760A080888D2810A93B5780711F"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1039416,
+          "sha256": "D64C03FB52EEA1AEA078C3EB161B684BFEDC4422F160D11ACAD6D4A3773B53AC"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_i15pro",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60200,
+          "sha256": "42C6FDE22843A7A30134C1FAACCCDFE8CDA2D2D25E1B24868C4FF494D6CA78C2"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1062104,
+          "sha256": "5ED23D93A56E035E952D2EF3161BC647C0C162B581907C4E7C38E63249007918"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_itel_P40+_base230619_v2",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 58584,
+          "sha256": "BF8B92C02EA216780854841D781B9A8D4F65BC5DE5250C8B7488C8266D4528EF"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1060888,
+          "sha256": "4ED8D9C61B6C460173C4F74A1244F1EBDB6518C4CEFE15BF9B513BD518AF826E"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_itel_S23_base230605",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 61624,
+          "sha256": "CA58692B3F239D454907E2113AE54B3EEC1AD021253AC88B38BFC98FBE4B5C4A"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1037032,
+          "sha256": "51C65D79E7F8E004998CB9D63842DD77ACBCC8F070D88AA1AE3BDDE5C6E29804"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_itel_vision_3_plus",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59400,
+          "sha256": "8F9B87B8DC5D9DEE2D1BBB8809D8AB5DF956602C88FA9135D9379750DCF28240"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 914456,
+          "sha256": "A0A8A974C8F94C4806125032F86A5E892223A21626DAEC47FDFC6FD14AE7EB32"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_itel_vision_5_plus",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59848,
+          "sha256": "1DB8CC84E9DE484969D93B9DE269F84E5D275DAFF1721214D65E41DC359D6F97"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1031624,
+          "sha256": "BE98C540B20B974EB84B976A034D69802BC11D6A817327253B945BCCD60B7020"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_moto_e13_v2",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60024,
+          "sha256": "24B16CEAFF947E5A5E8C17EA734F0C9EB33F5FBCE39B102A477990DD3E2E34F5"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 2506152,
+          "sha256": "ABD96D442BF2518D34CF8A0EC5467525EF317CFC0C3841908AA91C05AC9E49B2"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_moto_g04",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60872,
+          "sha256": "5A3C91B4E9F066C24191CA6ABD09B74645F3CA9A5CF9EC25F8D452270C0B2A03"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 2051256,
+          "sha256": "71C705384F5714884D1B9B188DE569DF64588ADB544A33BC6A71D47264A8C821"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_moto_g14",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60984,
+          "sha256": "7471EEBE801B243A4D3C27618F3A91C27B32AC07CCE05FF4CBC9E9C2282EC301"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 2069368,
+          "sha256": "D24F716DD0C6D58F6CFA1361A5DD5E382D19195EAE87626C2953973FC65C76EC"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_tecno_spark_8c",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59736,
+          "sha256": "428C4027CDCC7E0392C0C5B452B99387C9E438B360DF3BF7BCC816AF29F329F2"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 944280,
+          "sha256": "2230119E1402B0378FD9C41B040218890EBDEC4F3DF3957E50FC399D8AB215C4"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_universal_unlock_EMMC",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60200,
+          "sha256": "42C6FDE22843A7A30134C1FAACCCDFE8CDA2D2D25E1B24868C4FF494D6CA78C2"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1062104,
+          "sha256": "5ED23D93A56E035E952D2EF3161BC647C0C162B581907C4E7C38E63249007918"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230",
+      "device": "ums9230_universal_unlock_UFS.dangerous",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 60200,
+          "sha256": "42C6FDE22843A7A30134C1FAACCCDFE8CDA2D2D25E1B24868C4FF494D6CA78C2"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 934088,
+          "sha256": "2F0A2E8D8B513214E59A2DECB8A28C0C55730498CC90670946F78FE06218D709"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9230e",
+      "device": "ums9230e_Tecno_KL4",
+      "files": [
+        {
+          "name": "custom_exec_no_verify_65015f08.bin",
+          "size": 96,
+          "sha256": "32D8B796FF484C168D7FC63D9ED75D056D0833B55C7D65FBDAF2C548474F3C62"
+        },
+        {
+          "name": "fdl1-dl.bin",
+          "size": 59528,
+          "sha256": "6D67EB3C5F180A1F39F518C5CA4B66409DB682C01DB1E1BB11C7B3077FB433DD"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1620120,
+          "sha256": "3FAB3E9C7B364DB80B6DE3CDDBE6D9C77EC324FB4731C6E73CE0A51E9EA7A57D"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_RG_556",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 55816,
+          "sha256": "ED9FB7EEC0696E3BA3A55A0B2802555669BAA1B2A92DDEAF9F37B6F4C10D7EB6"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1091576,
+          "sha256": "F028E89DE3C0045DBD737667B71616E60C935858AE2DCA17091C5B473F79A1D5"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_RG_CUBE",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 55816,
+          "sha256": "ED9FB7EEC0696E3BA3A55A0B2802555669BAA1B2A92DDEAF9F37B6F4C10D7EB6"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1091576,
+          "sha256": "F028E89DE3C0045DBD737667B71616E60C935858AE2DCA17091C5B473F79A1D5"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_ZTE_universal",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 62024,
+          "sha256": "4BEBF3D2F19610023CADD2C536E8C22911BA942DCFA10DC1AC2BD317E349CD07"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1035432,
+          "sha256": "95FD4ECAEAF0D7D762C45BE37771A58B2BC7A59339FBD76293C09D04378EEB61"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_bihee_a89_v3",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 54168,
+          "sha256": "352A013E9A010A399F8F4775C945236412DFD7EC67D013AE8A151EB0F9638D52"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1087480,
+          "sha256": "FEF33DE0648DCC0E3A9BF20F14E57FD4D3FF31C9348D067FD7DEE0FD28665A7E"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_hisense_h60",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 54168,
+          "sha256": "FF085040355358E91B654A6F06D65090A34CD6C062FE7A5D568E5B3A521413DD"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1016776,
+          "sha256": "F12A30C87F969D0156542B60DDC6C8B9ABD1E43C4F4C148F0D47D887A3202B07"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_tcl_t508n_v6",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 54168,
+          "sha256": "352A013E9A010A399F8F4775C945236412DFD7EC67D013AE8A151EB0F9638D52"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1897416,
+          "sha256": "BBD5E1D7ECDD057A02EB4C832439A6294F9F95CB84F534A17D5CDF47AFE2C8F2"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_universal_unlock_dramtype1",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 54168,
+          "sha256": "FF085040355358E91B654A6F06D65090A34CD6C062FE7A5D568E5B3A521413DD"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1091576,
+          "sha256": "F028E89DE3C0045DBD737667B71616E60C935858AE2DCA17091C5B473F79A1D5"
+        }
+      ]
+    },
+    {
+      "chipset": "ums9620",
+      "device": "ums9620_universal_unlock_dramtype2",
+      "files": [
+        {
+          "name": "fdl1-dl.bin",
+          "size": 54168,
+          "sha256": "833DB88FED4E7DD5E5029E55906CA128C093CF376D408C55F9BBB9D7E853E6F6"
+        },
+        {
+          "name": "fdl2-dl.bin",
+          "size": 1091576,
+          "sha256": "F028E89DE3C0045DBD737667B71616E60C935858AE2DCA17091C5B473F79A1D5"
+        }
+      ]
     }
   ]
 }

@@ -36,7 +36,7 @@ Anything that is not `REAL` or `BETA` cannot change device state, and every repo
 | :--- | :--- | :--- | :--- | :--- |
 | AI Co-pilot | `REAL` | — | Allowed | Opt-in API client that explains results; it never sends device commands on its own. |
 | Auto Updater | `REAL` | — | Allowed | Update package is verified (Authenticode / checksum) before anything is installed. |
-| Cloud Loader Manager | `REAL` | — | Allowed | No backend is configured in this build; nothing is fetched and nothing is written to a device. |
+| Cloud Loader Manager | `REAL` | — | Allowed | Downloads loader files from the public GitHub manifest (SHA256 verified, per-device folders). It only fetches files; no device is touched and no flash is started from this window. |
 | Partition Manager | `REAL` | — | Allowed | Flash and erase are read back and compared before success; FRP sector and factory reset need a typed confirmation. |
 | Visual Test Point | `REAL` | — | Allowed | Bundled board diagrams and test-point references; no device I/O. |
 | Workshop POS & Invoicing | `REAL` | — | Allowed | Local ticket and invoice records on this PC; no cloud sync. |

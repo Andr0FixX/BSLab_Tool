@@ -101,3 +101,10 @@ Desktop.ini
 # Android build toolchain (downloaded locally, not source)
 android/.toolchain/
 android/SnakeGame/build/
+
+# GitHub release staging tree. It is its own git repository (650 MB of loader
+# binaries) and is pushed separately; it must never be committed into this one.
+github_upload/
+
+# Local agent workspace state (session memory, scratch files)
+.workbuddy-ai/

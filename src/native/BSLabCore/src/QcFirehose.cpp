@@ -288,6 +288,8 @@ bool QcFirehose::FlashPartition(
     BSLab_ProgressCallback progress_cb,
     int physical_partition_lun
 ) {
+    // A flag left over from a previous abort must not kill this run before it starts.
+    QcClearAbort();
     Log(BSLAB_LOG_BROM, "[⚡ FIREHOSE] Preparing Zero-Copy streaming flash for " + partition_name + "...");
 
     // 1. Open Source Image File with OS sequential scan optimization
@@ -425,6 +427,8 @@ bool QcFirehose::ErasePartition(
     BSLab_ProgressCallback progress_cb,
     int physical_partition_lun
 ) {
+    // Same as FlashPartition: an abort from an earlier operation is not this one's.
+    QcClearAbort();
     Log(BSLAB_LOG_BROM, "[⚡ FIREHOSE] Erasing partition '" + partition_name + "' (Sectors: " + std::to_string(sector_count) + ")...");
 
     if (progress_cb) {

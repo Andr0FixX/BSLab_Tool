@@ -22,7 +22,7 @@ std::string ToLower(std::string value) {
 }
 } // namespace
 
-SpdFdlEngine::SpdFdlEngine(WinSerialPort& serialPort, LogCallback logger)
+SpdFdlEngine::SpdFdlEngine(IBslTransport& serialPort, LogCallback logger)
     : m_port(serialPort), m_logger(std::move(logger)) {}
 
 void SpdFdlEngine::Log(int level, const std::string& msg) {
@@ -103,7 +103,7 @@ bool SpdFdlEngine::LoadFdl(
     ProgressCallback progressCb
 ) {
     if (!fdlData || fdlSize == 0 || !m_port.IsOpen()) {
-        Log(4, fdlName + " Load Error: Empty data or closed COM port.");
+        Log(4, fdlName + " Load Error: empty data or the transport is closed.");
         return false;
     }
 
@@ -183,7 +183,7 @@ bool SpdFdlEngine::LoadFdl(
 
 std::string SpdFdlEngine::ReadChipInfo() {
     if (!m_port.IsOpen()) {
-        Log(4, "Chip type query skipped: serial port is not open.");
+        Log(4, "Chip type query skipped: the BSL transport is not open.");
         return std::string();
     }
 
@@ -307,7 +307,7 @@ bool SpdFdlEngine::ReadDevicePartitionTable(std::vector<SpdPartitionEntry>& outP
     outPartitions.clear();
 
     if (!m_port.IsOpen()) {
-        Log(4, "Partition table query skipped: serial port is not open.");
+        Log(4, "Partition table query skipped: the BSL transport is not open.");
         return false;
     }
 
@@ -411,7 +411,7 @@ bool SpdFdlEngine::ReadPartitionStream(
         return false;
     }
     if (!m_port.IsOpen()) {
-        Log(4, "Read of '" + partitionName + "' rejected: serial port is not open.");
+        Log(4, "Read of '" + partitionName + "' rejected: the BSL transport is not open.");
         return false;
     }
 

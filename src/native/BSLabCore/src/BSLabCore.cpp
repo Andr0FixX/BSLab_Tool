@@ -14,6 +14,7 @@
 #include "SpdPacParser.h"
 #include "SpdFdlEngine.h"
 #include "UnisocEngine.h"
+#include "WinUsbBulkTransport.h"
 #include "KirinRescueEngine.h"
 #include "HuaweiPcuiEngine.h"
 #include "HuaweiFastboot.h"
@@ -979,6 +980,12 @@ BSLAB_API bool BSLab_Samsung_Modem_ReadKnoxSecurity(
 // ============================================================================
 // PHASE 6: UNISOC / SPREADTRUM (SPD) PROTOCOL EXPORTS
 // ============================================================================
+
+BSLAB_API int BSLab_Unisoc_UsbBulkPresence(void) {
+    // Presence only. The real open happens in UnisocEngine::OpenUsbBulk(), which
+    // logs every reason a WinUSB open can fail.
+    return BSLab::WinUsbBulkTransport::IsDevicePresent() ? 1 : 0;
+}
 
 BSLAB_API bool BSLab_Unisoc_ScanPorts(
     char* out_json_buffer,

@@ -167,6 +167,15 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#0F172A" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="8,4" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📱 DEVICE" FontSize="9" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="CmbDevice" Width="230" Height="24" FontSize="10.5"
+                                          Background="#1E293B" Foreground="#F8FAFC" BorderBrush="#334155"
+                                          ToolTip="Pick the exact phone model. Only that model's FDL / exploit files are downloaded."
+                                          SelectionChanged="OnDeviceSelectionChanged"/>
+                            </StackPanel>
+                        </Border>
                         <Button x:Name="BtnCheckUpdates" Content="🔄 Reload Manifest" Style="{StaticResource CloudActionButton}" Click="OnCheckUpdatesClicked" Margin="0,0,8,0"/>
                         <Button x:Name="BtnDownloadAll" Content="📥 Download Missing Loaders" Style="{StaticResource CloudDownloadButton}" Click="OnDownloadAllClicked"/>
                     </StackPanel>

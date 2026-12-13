@@ -63,7 +63,8 @@ namespace BSLabTool.UI.Services
             new(
                 FeatureGate.CloudLoaderManager,
                 "Cloud Loader Manager",
-                "No backend is configured in this build; nothing is fetched and nothing is written to a device."),
+                "Downloads loader files from the public GitHub manifest (SHA256 verified, per-device folders). " +
+                "It only fetches files; no device is touched and no flash is started from this window."),
             new(
                 FeatureGate.CloudWallet,
                 "Cloud Wallet",

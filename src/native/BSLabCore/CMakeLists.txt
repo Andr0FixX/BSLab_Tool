@@ -14,6 +14,7 @@ include_directories(
 set(SOURCES
     src/BSLabCore.cpp
     src/WinSerialPort.cpp
+    src/WinUsbBulkTransport.cpp
     src/MtkEngine.cpp
     src/DaParser.cpp
     src/GptParser.cpp
@@ -41,7 +42,7 @@ set(SOURCES
 
 add_library(BSLabCore SHARED ${SOURCES})
 
-target_link_libraries(BSLabCore PRIVATE kernel32 user32 advapi32 setupapi)
+target_link_libraries(BSLabCore PRIVATE kernel32 user32 advapi32 setupapi winusb)
 
 # Post-build copy targets
 set(UI_TARGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../ui/BSLabTool.UI")
@@ -56,3 +57,5 @@ add_custom_command(TARGET BSLabCore POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:BSLabCore>" "${DIST_TARGET_DIR}/BSLabCore.dll"
     COMMENT "Deploying BSLabCore.dll to UI and dist_new directories"
 )
+
+add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
