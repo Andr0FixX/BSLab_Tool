@@ -1321,19 +1321,45 @@
 
             <!-- VIEW 0.5: AI ANALYSE (DEDICATED CO-PILOT & TELEMETRY LAB)          -->
             <!-- ================================================================ -->
+            <!-- ================================================================ -->
+            <!-- VIEW: AI ANALYSE — ZERO-SCROLL WORKSPACE                           -->
+            <!--                                                                 -->
+            <!-- Every panel is laid out with proportional Grid rows, so the    -->
+            <!-- whole workspace fits one screen at 1080p and at 1366x768 with -->
+            <!-- no vertical scrollbar. The only scrollable surface left is   -->
+            <!-- the AI response text itself, which is content, not chrome.   -->
+            <!-- ================================================================ -->
             <Grid x:Name="ViewAiAnalyse" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="480"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*"/>
+                    <!-- Proportional, not Auto: an Auto column sizes to the widest unwrapped
+                         row (the chip strip) and would starve the response column of width.
+                         The MaxWidth stops the controls from sprawling on a wide monitor and
+                         the MinWidth keeps them usable on a 1024px screen. -->
+                    <ColumnDefinition Width="1.05*" MinWidth="330" MaxWidth="560"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="1*" MinWidth="300"/> <!-- Right: telemetry + response -->
                 </Grid.ColumnDefinitions>
 
-                <!-- Left Column: AI Hardware Co-Pilot & Workflow Compiler -->
-                <Border Grid.Column="0" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="10">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel>
-                            <!-- AI Laboratory Banner Header -->
-                            <Border Background="#1E1B4B" BorderBrush="#4338CA" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,8">
+                <!-- ============================================================ -->
+                <!-- LEFT COLUMN — AI CO-PILOT CONTROLS (proportional rows)       -->
+                <!-- ============================================================ -->
+                <Border Grid.Column="0" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="9">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>  <!-- Row 0: AI lab banner + LLM engine -->
+                            <RowDefinition Height="Auto"/>  <!-- Row 1: Deep diagnose + health pills -->
+                            <RowDefinition Height="Auto"/>  <!-- Row 2: Prompt chips -->
+                            <RowDefinition Height="*"/>     <!-- Row 3: Prompt box + send (always visible) -->
+                        </Grid.RowDefinitions>
+
+                        <!-- ROW 0: AI LABORATORY BANNER + LLM ENGINE -->
+                        <Grid Grid.Row="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Background="#1E1B4B" BorderBrush="#4338CA" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,7">
                                 <DockPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="🤖 AI HARDWARE CO-PILOT" FontSize="11" FontWeight="ExtraBold" Foreground="#A5B4FC"/>
@@ -1345,31 +1371,31 @@
                                 </DockPanel>
                             </Border>
 
-                            <!-- Live LLM Engine (Freebuff / OpenAI-compatible) -->
-                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,8">
+                            <!-- Live LLM Engine -->
+                            <Border Grid.Row="1" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="8,6">
                                 <StackPanel>
                                     <DockPanel>
                                         <TextBlock Text="🧠 LIVE LLM ENGINE" FontSize="8.5" FontWeight="Bold" Foreground="#A78BFA" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="TxtAiLlmStatus" Text="● LLM NOT CONFIGURED" FontSize="8.5" FontWeight="Bold" Foreground="#F87171" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </DockPanel>
-                                    <TextBlock x:Name="TxtAiLlmModel" Text="Model: deepseek-v4-flash  |  Endpoint: https://freebuff.com/api/v1/paid" FontSize="7.5" Foreground="#64748B" Margin="0,2,0,5" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtAiLlmModel" Text="Model: —  |  Endpoint: —" FontSize="7.5" Foreground="#94A3B8" Margin="0,2,0,5" TextTrimming="CharacterEllipsis"/>
                                     <DockPanel>
                                         <Button x:Name="BtnAiLlmSettings" Content="⚙ Configure Key / Model" Height="22" Padding="8,0" Background="#1E1B4B" Foreground="#C7D2FE" FontSize="8.5" FontWeight="Bold" BorderThickness="1" BorderBrush="#4338CA" Cursor="Hand" Click="OnAiLlmSettingsClicked"/>
-                                        <CheckBox x:Name="ChkAiLlmAutoDiagnose" Content="Ask LLM on every prompt" IsChecked="True" Foreground="#94A3B8" FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip="When unchecked, the built-in rule-based co-pilot answers alone."/>
+                                        <CheckBox x:Name="ChkAiLlmAutoDiagnose" Content="Ask LLM on every prompt" IsChecked="True" Foreground="#CBD5E1" FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip="When unchecked, the built-in rule-based co-pilot answers alone."/>
                                     </DockPanel>
 
                                     <!-- Collapsible Key / Model Configuration -->
                                     <Border x:Name="PanelAiLlmSettings" Visibility="Collapsed" Background="#0B1020" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="7" Margin="0,6,0,0">
                                         <StackPanel>
-                                            <TextBlock Text="PROVIDER" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                                            <TextBlock Text="PROVIDER" FontSize="7.5" FontWeight="Bold" Foreground="#CBD5E1" Margin="0,0,0,3"/>
                                             <ComboBox x:Name="CmbAiProvider" Height="24" Background="#070A13" Foreground="#F8FAFC" BorderBrush="#1E293B" BorderThickness="1" FontSize="9.5" SelectionChanged="OnAiLlmProviderChanged">
                                                 <ComboBoxItem Content="Internal (offline)"/>
                                                 <ComboBoxItem Content="Free (Google Gemini)"/>
                                                 <ComboBoxItem Content="Paid (OpenAI)"/>
                                             </ComboBox>
-                                            <TextBlock Text="Env vars take precedence: OPENAI_API_KEY, GEMINI_API_KEY / GOOGLE_AI_API_KEY" FontSize="7" Foreground="#64748B" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                                            <TextBlock Text="Env vars take precedence: OPENAI_API_KEY, GEMINI_API_KEY / GOOGLE_AI_API_KEY" FontSize="7" Foreground="#94A3B8" Margin="0,4,0,6" TextWrapping="Wrap"/>
 
-                                            <ToggleButton x:Name="BtnAiManualEntry" Content="▸ Manual entry (optional)" Height="18" Background="Transparent" Foreground="#94A3B8" FontSize="7.5" FontWeight="Bold" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Left" Checked="OnAiManualEntryToggled" Unchecked="OnAiManualEntryToggled"/>
+                                            <ToggleButton x:Name="BtnAiManualEntry" Content="▸ Manual entry (optional)" Height="18" Background="Transparent" Foreground="#CBD5E1" FontSize="7.5" FontWeight="Bold" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Left" Checked="OnAiManualEntryToggled" Unchecked="OnAiManualEntryToggled"/>
                                             <Border x:Name="PanelAiManualEntry" Visibility="Collapsed" Margin="0,4,0,0">
                                                 <StackPanel>
                                                     <PasswordBox x:Name="PwdAiLlmApiKey" Height="22" Background="#070A13" Foreground="#F8FAFC" BorderBrush="#1E293B" BorderThickness="1" Padding="6,3" FontSize="9"/>
@@ -1377,7 +1403,7 @@
                                                     <TextBox x:Name="TxtAiLlmBaseUrlInput" Height="22" Background="#070A13" Foreground="#F8FAFC" BorderBrush="#1E293B" BorderThickness="1" Padding="6,3" FontSize="9" Margin="0,4,0,0"/>
                                                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                                         <Button Content="Save" Height="20" Padding="10,0" Background="#059669" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="OnAiLlmSaveSettingsClicked" Margin="0,0,6,0"/>
-                                                        <Button Content="Remove Key" Height="20" Padding="10,0" Background="#334155" Foreground="#CBD5E1" FontSize="8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="OnAiLlmClearKeyClicked"/>
+                                                        <Button Content="Remove Key" Height="20" Padding="10,0" Background="#334155" Foreground="#E2E8F0" FontSize="8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="OnAiLlmClearKeyClicked"/>
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Border>
@@ -1385,14 +1411,17 @@
                                     </Border>
                                 </StackPanel>
                             </Border>
+                        </Grid>
 
+                        <!-- ROW 1: DEEP DIAGNOSE HERO BUTTON + HEALTH PILLS -->
+                        <StackPanel Grid.Row="1" Margin="0,7,0,0">
                             <!-- 1-Click Deep Diagnose Hero Button -->
-                            <Border Background="#0F172A" BorderBrush="#6366F1" BorderThickness="1.5" CornerRadius="6" Padding="3" Margin="0,0,0,8">
-                                <Button x:Name="BtnAiDeepDiagnose" Content="⚡ 1-CLICK AI DEEP DIAGNOSE &amp; TELEMETRY SWEEP" Height="36" Background="#4F46E5" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnAiDiagnoseClicked"/>
+                            <Border Background="#0F172A" BorderBrush="#6366F1" BorderThickness="1.5" CornerRadius="6" Padding="3" Margin="0,0,0,7">
+                                <Button x:Name="BtnAiDeepDiagnose" Content="⚡ 1-CLICK AI DEEP DIAGNOSE &amp; TELEMETRY SWEEP" Height="34" Background="#4F46E5" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnAiDiagnoseClicked"/>
                             </Border>
 
                             <!-- 4 Visual Health Pills (Live Diagnostic Matrix) -->
-                            <Border Background="#161A26" CornerRadius="5" Padding="8" Margin="0,0,0,8" BorderBrush="#253248" BorderThickness="1">
+                            <Border Background="#161A26" CornerRadius="5" Padding="8" BorderBrush="#253248" BorderThickness="1">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
@@ -1407,7 +1436,7 @@
                                     <!-- Pill 1: ROM Integrity -->
                                     <Border Grid.Row="0" Grid.Column="0" Background="#0F172A" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
                                         <StackPanel>
-                                            <TextBlock Text="FIRMWARE INTEGRITY" FontSize="7.5" Foreground="#64748B"/>
+                                            <TextBlock Text="FIRMWARE INTEGRITY" FontSize="7.5" Foreground="#94A3B8"/>
                                             <TextBlock x:Name="TxtAiRomStatus" Text="Waiting Scan..." FontSize="9" FontWeight="Bold" Foreground="#38BDF8"/>
                                         </StackPanel>
                                     </Border>
@@ -1415,7 +1444,7 @@
                                     <!-- Pill 2: Modem & Baseband -->
                                     <Border Grid.Row="0" Grid.Column="2" Background="#0F172A" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
                                         <StackPanel>
-                                            <TextBlock Text="MODEM / BASEBAND" FontSize="7.5" Foreground="#64748B"/>
+                                            <TextBlock Text="MODEM / BASEBAND" FontSize="7.5" Foreground="#94A3B8"/>
                                             <TextBlock x:Name="TxtAiBasebandStatus" Text="Waiting Scan..." FontSize="9" FontWeight="Bold" Foreground="#38BDF8"/>
                                         </StackPanel>
                                     </Border>
@@ -1423,7 +1452,7 @@
                                     <!-- Pill 3: Bootloader & Knox -->
                                     <Border Grid.Row="1" Grid.Column="0" Background="#0F172A" CornerRadius="4" Padding="6,4">
                                         <StackPanel>
-                                            <TextBlock Text="BOOTLOADER &amp; KNOX" FontSize="7.5" Foreground="#64748B"/>
+                                            <TextBlock Text="BOOTLOADER &amp; KNOX" FontSize="7.5" Foreground="#94A3B8"/>
                                             <TextBlock x:Name="TxtAiBlStatus" Text="Waiting Scan..." FontSize="9" FontWeight="Bold" Foreground="#38BDF8"/>
                                         </StackPanel>
                                     </Border>
@@ -1431,109 +1460,73 @@
                                     <!-- Pill 4: Security Locks (FRP / KG) -->
                                     <Border Grid.Row="1" Grid.Column="2" Background="#0F172A" CornerRadius="4" Padding="6,4">
                                         <StackPanel>
-                                            <TextBlock Text="SECURITY / FRP LOCK" FontSize="7.5" Foreground="#64748B"/>
+                                            <TextBlock Text="SECURITY / FRP LOCK" FontSize="7.5" Foreground="#94A3B8"/>
                                             <TextBlock x:Name="TxtAiSecurityStatus" Text="Waiting Scan..." FontSize="9" FontWeight="Bold" Foreground="#38BDF8"/>
                                         </StackPanel>
                                     </Border>
                                 </Grid>
                             </Border>
-
-                            <!-- Technician Natural Language Prompt Section -->
-                            <Border Background="#161A26" CornerRadius="5" Padding="10" Margin="0,0,0,8" BorderBrush="#253248" BorderThickness="1">
-                                <StackPanel>
-                                    <TextBlock Text="[=] TECHNICIAN PROBLEM PROMPT (ROMAN URDU / ENGLISH):" FontSize="8.5" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
-
-                                    <!-- Quick Symptom Tags / Chips -->
-                                    <WrapPanel Margin="0,0,0,6">
-                                        <Button Content="⚡ ADB &amp; Fastboot Master" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🔄 Reboot Modes &amp; EDL/BROM" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🧬 All SoCs Architecture" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🛠️ Partition Doctor (Dump/Flash)" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="📶 Baseband / Null IMEI" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🔓 FRP / Google Lock" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🔄 Fix Bootloop" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🔑 Screen Lock (Keep Data)" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="☁️ Mi Cloud / Account" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="📦 Restore Official ROM" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🛡️ Knox / KG Bypass" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="📱 Vivo / Oppo Demo Remove" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                        <Button Content="🔴 Manufacture Mode Off" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
-                                    </WrapPanel>
-
-                                    <!-- Modern Glowing Prompt Input & Send Section -->
-                                    <Border Background="#0C1427" CornerRadius="6" BorderBrush="#2563EB" BorderThickness="1.5" Padding="8" Margin="0,0,0,6">
-                                        <StackPanel>
-                                            <DockPanel Margin="0,0,0,5">
-                                                <TextBlock Text="💬 TYPE PHONE ISSUE (ROMAN URDU / ENGLISH):" FontSize="8.5" FontWeight="ExtraBold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                    <Button Content="✕ Clear" Height="20" Padding="8,1" Background="#1E293B" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="OnAiClearPromptClicked" Margin="0,0,6,0"/>
-                                                    <Border Background="#064E3B" CornerRadius="3" Padding="5,1" VerticalAlignment="Center">
-                                                        <TextBlock Text="● AI CO-PILOT ONLINE" FontSize="7.5" FontWeight="Bold" Foreground="#34D399"/>
-                                                    </Border>
-                                                </StackPanel>
-                                            </DockPanel>
-
-                                            <!-- Prompt Textarea -->
-                                            <Border Background="#070A13" CornerRadius="4" BorderBrush="#1E293B" BorderThickness="1" Padding="6" Margin="0,0,0,6">
-                                                <TextBox x:Name="TxtAiTechnicianPrompt" Height="46" Background="Transparent" Foreground="#F8FAFC" BorderThickness="0" FontSize="10" FontWeight="Medium" TextWrapping="Wrap" AcceptsReturn="False" KeyDown="OnAiPromptKeyDown" Text="adb se read info lo"/>
-                                            </Border>
-
-                                            <!-- Prominent Full Width Send Button -->
-                                            <Button x:Name="BtnAiAskAndPlan" Content="🚀 SEND PROMPT &amp; COMPILE SURGICAL WORKFLOW (ENTER)" Height="34" Background="#4F46E5" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnAiAskAndPlanClicked"/>
-                                            <TextBlock Text="💡 Tip: Type problem and press [Enter] to instantly generate verified surgical repair steps" FontSize="7.5" Foreground="#64748B" Margin="0,4,0,0" HorizontalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Autonomous Surgical Workflow & Permission Card (Collapsible) -->
-                            <Border x:Name="BorderAiWorkflowCard" Visibility="Collapsed" Background="#0C1427" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,8">
-                                <StackPanel>
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock x:Name="TxtAiWorkflowTitle" Text="⚡ RECOMMENDED WORKFLOW: BASEBAND REPAIR" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                                        <Border Background="#064E3B" CornerRadius="3" Padding="4,1" HorizontalAlignment="Right">
-                                            <TextBlock x:Name="TxtAiWorkflowRisk" Text="🛡️ RISK: MINIMAL (ZERO DATA LOSS)" FontSize="8" FontWeight="Bold" Foreground="#34D399"/>
-                                        </Border>
-                                    </DockPanel>
-
-                                    <!-- Diagnosed Fault Callout Box -->
-                                    <Border Background="#161A26" CornerRadius="3" Padding="6,4" Margin="0,0,0,6" BorderBrush="#253248" BorderThickness="1">
-                                        <TextBlock x:Name="TxtAiWorkflowIssue" Text="Diagnosed Fault: Null baseband / modem partition corruption detected." FontSize="8" Foreground="#F59E0B" TextWrapping="Wrap"/>
-                                    </Border>
-
-                                    <!-- Step Checklist -->
-                                    <TextBlock x:Name="TxtAiWorkflowSteps" Text="1. Dump EFS/NVRAM partition backup&#x0a;2. Flush modem corrupt sectors&#x0a;3. Write verified factory modem calibration&#x0a;4. Soft-reboot device into verified state" FontSize="8.5" Foreground="#CBD5E1" Margin="0,0,0,6" LineHeight="14"/>
-
-                                    <Border Background="#1E293B" CornerRadius="3" Padding="6,4" Margin="0,0,0,6">
-                                        <TextBlock x:Name="TxtAiWorkflowSafety" Text="🛡️ Pre-Flight Guard: Automatic EFS / NVRAM backup will be committed to disk before write operations." FontSize="8" Foreground="#94A3B8"/>
-                                    </Border>
-
-                                    <!-- Permission Buttons -->
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Button x:Name="BtnAiExecuteWorkflow" Grid.Column="0" Content="⚡ AUTHORIZE &amp; EXECUTE WORKFLOW" Height="28" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnAiExecuteWorkflowClicked"/>
-                                        <Button x:Name="BtnAiDismissWorkflow" Grid.Column="2" Content="✕ Dismiss" Height="28" Width="60" Background="#334155" Foreground="#CBD5E1" FontWeight="Bold" FontSize="9" BorderThickness="0" Click="OnAiDismissWorkflowClicked"/>
-                                    </Grid>
-
-                                    <!-- Execution Progress HUD -->
-                                    <StackPanel x:Name="PanelAiWorkflowProgress" Visibility="Collapsed" Margin="0,4,0,0">
-                                        <DockPanel Margin="0,2">
-                                            <TextBlock x:Name="TxtAiWorkflowStepStatus" Text="Executing Step 1/4: Dumping EFS..." FontSize="8.5" Foreground="#38BDF8"/>
-                                            <TextBlock x:Name="TxtAiWorkflowPct" Text="25%" FontSize="8.5" FontWeight="Bold" Foreground="#34D399" HorizontalAlignment="Right"/>
-                                        </DockPanel>
-                                        <ProgressBar x:Name="ProgressBarAiWorkflow" Height="4" Background="#1E293B" Foreground="#34D399" Value="25" Maximum="100"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
-                    </ScrollViewer>
+
+                        <!-- ROW 2: QUICK SYMPTOM CHIPS -->
+                        <Border Grid.Row="2" Background="#161A26" CornerRadius="5" Padding="8" Margin="0,7,0,0" BorderBrush="#253248" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="QUICK SYMPTOM SHORTCUTS" FontSize="8.5" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,5"/>
+                                <WrapPanel>
+                                    <Button Content="⚡ ADB &amp; Fastboot" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🔄 Reboot / EDL" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🧬 SoC Arch" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🛠️ Partition Doctor" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="📶 Baseband" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🔓 FRP / Google" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🔄 Fix Bootloop" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🔑 Screen Lock" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="☁️ Mi Cloud" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="📦 Restore ROM" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🛡️ Knox / KG" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="📱 Vivo / Oppo" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                    <Button Content="🔴 Manufacture Mode" Style="{StaticResource CyberBulletButton}" Margin="0,0,4,4" Click="OnAiQuickChipClicked"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ROW 3: PROMPT BOX + SEND BUTTON — ALWAYS VISIBLE -->
+                        <Border Grid.Row="3" Background="#0C1427" CornerRadius="6" BorderBrush="#2563EB" BorderThickness="1.5" Padding="8" Margin="0,7,0,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0" Margin="0,0,0,5">
+                                    <TextBlock Text="💬 TYPE THE PHONE ISSUE (ROMAN URDU / ENGLISH):" FontSize="8.5" FontWeight="ExtraBold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="✕ Clear" Height="19" Padding="8,1" Background="#1E293B" Foreground="#CBD5E1" FontSize="8" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="OnAiClearPromptClicked" Margin="0,0,6,0"/>
+                                        <Border Background="#064E3B" CornerRadius="3" Padding="5,1" VerticalAlignment="Center">
+                                            <TextBlock Text="● CO-PILOT ONLINE" FontSize="7.5" FontWeight="Bold" Foreground="#34D399"/>
+                                        </Border>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <!-- Prompt Textarea: the one row that flexes so the send
+                                     button below is never pushed off-screen. -->
+                                <Border Grid.Row="1" Background="#070A13" CornerRadius="4" BorderBrush="#1E293B" BorderThickness="1" Padding="6" MinHeight="52">
+                                    <TextBox x:Name="TxtAiTechnicianPrompt" Background="Transparent" Foreground="#F8FAFC" BorderThickness="0" FontSize="10" FontWeight="Medium" TextWrapping="Wrap" AcceptsReturn="False" KeyDown="OnAiPromptKeyDown" Text="adb se read info lo"/>
+                                </Border>
+
+                                <Button Grid.Row="2" x:Name="BtnAiAskAndPlan" Content="🚀 SEND PROMPT &amp; COMPILE SURGICAL WORKFLOW (ENTER)" Height="32" Background="#4F46E5" Foreground="#FFFFFF" FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnAiAskAndPlanClicked" Margin="0,6,0,0"/>
+
+                                <TextBlock Grid.Row="3" Text="💡 Type the problem and press [Enter] to generate verified surgical repair steps" FontSize="7.5" Foreground="#94A3B8" Margin="0,4,0,0" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Border>
 
-                <!-- Right Column: Dedicated AI Response Viewport & Hardware Hub -->
+                <!-- ============================================================ -->
+                <!-- RIGHT COLUMN — TELEMETRY + AI RESPONSE (always visible)     -->
+                <!-- ============================================================ -->
                 <Grid Grid.Column="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/> <!-- Row 0: Banner -->
@@ -1543,15 +1536,28 @@
 
                     <!-- Row 0: Header Banner with Copy Props button -->
                     <Border Grid.Row="0" Background="#161A26" CornerRadius="5" Padding="10,6" Margin="0,0,0,6" BorderBrush="#253248" BorderThickness="1">
-                        <DockPanel>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtAiInspectorTitle" Text="🔬 AI HARDWARE TELEMETRY &amp; OS INTEGRITY REPORT" FontSize="10" FontWeight="Bold" Foreground="#38BDF8"/>
+                        <!-- Two columns instead of a DockPanel: the long title was sliding
+                             underneath the right-aligned button at narrow widths. -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtAiInspectorTitle" Text="🔬 AI HARDWARE TELEMETRY &amp; OS INTEGRITY REPORT"
+                                           FontSize="10" FontWeight="Bold" Foreground="#38BDF8"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                 <Border Background="#1E293B" CornerRadius="3" Padding="5,1" Margin="6,0,0,0">
-                                    <TextBlock x:Name="TxtAiInspectorModeBadge" Text="MODE: STANDBY" FontSize="8" FontWeight="Bold" Foreground="#94A3B8"/>
+                                    <TextBlock x:Name="TxtAiInspectorModeBadge" Text="MODE: STANDBY" FontSize="8" FontWeight="Bold" Foreground="#CBD5E1"/>
                                 </Border>
                             </StackPanel>
-                            <Button Content="📋 Copy Raw Props" Width="100" Height="22" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" HorizontalAlignment="Right" Click="OnAiCopyRawTelemetryClicked"/>
-                        </DockPanel>
+
+                            <Button Grid.Column="2" Content="📋 Copy Raw Props" Width="100" Height="22" Background="#1E293B"
+                                    Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0"
+                                    VerticalAlignment="Center" Click="OnAiCopyRawTelemetryClicked"/>
+                        </Grid>
                     </Border>
 
                     <!-- Row 1: 4 Rich Detail Cards in 2x2 Grid -->
@@ -1571,7 +1577,7 @@
                             <Border Grid.Row="0" Grid.Column="0" Background="#0F172A" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
                                 <StackPanel>
                                     <TextBlock Text="📱 DEVICE IDENTITY &amp; OS" FontSize="7.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                                    <TextBlock x:Name="TxtAiDetailIdentity" Text="Model: Waiting Scan... | OS: ? | CPU: ?" FontSize="8.5" Foreground="#CBD5E1"/>
+                                    <TextBlock x:Name="TxtAiDetailIdentity" Text="Model: Waiting Scan... | OS: ? | CPU: ?" FontSize="8.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
@@ -1579,7 +1585,7 @@
                             <Border Grid.Row="0" Grid.Column="2" Background="#0F172A" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
                                 <StackPanel>
                                     <TextBlock Text="🛡️ FIRMWARE INTEGRITY &amp; ROOT" FontSize="7.5" FontWeight="Bold" Foreground="#34D399"/>
-                                    <TextBlock x:Name="TxtAiDetailRom" Text="Build: Waiting Scan... | Type: ? | Root: ?" FontSize="8.5" Foreground="#CBD5E1"/>
+                                    <TextBlock x:Name="TxtAiDetailRom" Text="Build: Waiting Scan... | Type: ? | Root: ?" FontSize="8.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
@@ -1587,7 +1593,7 @@
                             <Border Grid.Row="1" Grid.Column="0" Background="#0F172A" CornerRadius="4" Padding="6,4">
                                 <StackPanel>
                                     <TextBlock Text="📡 RADIO, MODEM &amp; BASEBAND" FontSize="7.5" FontWeight="Bold" Foreground="#F59E0B"/>
-                                    <TextBlock x:Name="TxtAiDetailBaseband" Text="Baseband: Waiting Scan... | SIM: ? | RIL: ?" FontSize="8.5" Foreground="#CBD5E1"/>
+                                    <TextBlock x:Name="TxtAiDetailBaseband" Text="Baseband: Waiting Scan... | SIM: ? | RIL: ?" FontSize="8.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
@@ -1595,7 +1601,7 @@
                             <Border Grid.Row="1" Grid.Column="2" Background="#0F172A" CornerRadius="4" Padding="6,4">
                                 <StackPanel>
                                     <TextBlock Text="🔐 BOOTLOADER, KNOX &amp; FRP" FontSize="7.5" FontWeight="Bold" Foreground="#F43F5E"/>
-                                    <TextBlock x:Name="TxtAiDetailSecurity" Text="Bootloader: ? | Knox: ? | FRP: ?" FontSize="8.5" Foreground="#CBD5E1"/>
+                                    <TextBlock x:Name="TxtAiDetailSecurity" Text="Bootloader: ? | Knox: ? | FRP: ?" FontSize="8.5" Foreground="#E2E8F0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -1613,12 +1619,12 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnAiSubTabResponse" Content="🤖 AI EXPERT RESPONSE" Height="26" Padding="12,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnAiSubTabResponseClicked" Margin="0,0,4,0"/>
-                                    <Button x:Name="BtnAiSubTabTerminal" Content="⚡ EXECUTION LOGS" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnAiSubTabTerminalClicked" Margin="0,0,4,0"/>
-                                    <Button x:Name="BtnAiSubTabProps" Content="🔬 RAW TELEMETRY" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnAiSubTabPropsClicked"/>
+                                    <Button x:Name="BtnAiSubTabTerminal" Content="⚡ EXECUTION LOGS" Height="26" Padding="12,0" Background="#1E293B" Foreground="#CBD5E1" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnAiSubTabTerminalClicked" Margin="0,0,4,0"/>
+                                    <Button x:Name="BtnAiSubTabProps" Content="🔬 RAW TELEMETRY" Height="26" Padding="12,0" Background="#1E293B" Foreground="#CBD5E1" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnAiSubTabPropsClicked"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button x:Name="BtnAiCopyContent" Content="📋 Copy Content" Width="95" Height="22" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Click="OnAiCopyContentClicked" Margin="0,0,6,0"/>
-                                    <Button x:Name="BtnAiClearContent" Content="✕ Clear View" Width="80" Height="22" Background="#1E293B" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Click="OnAiClearContentClicked"/>
+                                    <Button x:Name="BtnAiCopyContent" Content="📋 Copy" Width="72" Height="22" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Click="OnAiCopyContentClicked" Margin="0,0,6,0"/>
+                                    <Button x:Name="BtnAiClearContent" Content="✕ Clear" Width="72" Height="22" Background="#1E293B" Foreground="#CBD5E1" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Click="OnAiClearContentClicked"/>
                                 </StackPanel>
                             </DockPanel>
 
@@ -1630,155 +1636,324 @@
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
                                     <DockPanel Grid.Row="0" Margin="0,0,0,6">
-                                        <TextBlock x:Name="TxtAiResponseHeader" Text="🤖 BS LAB AI EXPERT ASSISTANT — INTELLIGENT HARDWARE &amp; GSM ADVICE" FontSize="9.5" FontWeight="ExtraBold" Foreground="#38BDF8"/>
-                                        <Border Background="#064E3B" CornerRadius="3" Padding="6,1" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="TxtAiResponseHeader" Text="🤖 BS LAB AI EXPERT ASSISTANT — INTELLIGENT HARDWARE &amp; GSM ADVICE" FontSize="9.5" FontWeight="ExtraBold" Foreground="#38BDF8" TextTrimming="CharacterEllipsis"/>
+                                        <Border Background="#064E3B" CornerRadius="3" Padding="6,1" HorizontalAlignment="Right" Margin="10,0,0,0">
                                             <TextBlock Text="● NEURAL ENGINE ACTIVE" FontSize="8" FontWeight="Bold" Foreground="#34D399"/>
                                         </Border>
                                     </DockPanel>
-                                    <TextBox x:Name="TxtAiAssistantResponse" Grid.Row="1" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#0A0E1A" Foreground="#38BDF8" FontFamily="Consolas, Segoe UI" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="4" TextWrapping="Wrap" Text="[*] AI Co-Pilot Online &amp; Ready.&#x0a;Type any phone issue, terminal question, or hardware pinout query on the left and press [ENTER] or click [SEND PROMPT &amp; COMPILE SURGICAL WORKFLOW].&#x0a;&#x0a;The AI will immediately deliver complete step-by-step guidance, verified terminal commands, SoC protocols, and anti-brick safety precautions right here."/>
+                                    <TextBox x:Name="TxtAiAssistantResponse" Grid.Row="1" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#0A0E1A" Foreground="#7DD3FC" FontFamily="Consolas, Segoe UI" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="4" TextWrapping="Wrap" Text="[*] AI Co-Pilot Online &amp; Ready.&#x0a;Type any phone issue, terminal question, or hardware pinout query on the left and press [ENTER] or click [SEND PROMPT &amp; COMPILE SURGICAL WORKFLOW].&#x0a;&#x0a;The AI will immediately deliver complete step-by-step guidance, verified terminal commands, SoC protocols, and anti-brick safety precautions right here."/>
                                 </Grid>
                             </Border>
 
                             <!-- View 2: Execution Logs Terminal Console -->
                             <Border x:Name="PanelAiTerminalView" Grid.Row="1" Background="#070709" CornerRadius="4" Padding="6" Visibility="Collapsed">
-                                <TextBox x:Name="TxtAiAnalyseConsole" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#070709" Foreground="#A5B4FC" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" TextWrapping="Wrap"/>
+                                <TextBox x:Name="TxtAiAnalyseConsole" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#070709" Foreground="#C7D2FE" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" TextWrapping="Wrap"/>
                             </Border>
 
                             <!-- View 3: Raw Telemetry Getprop Viewer -->
                             <Border x:Name="PanelAiPropsView" Grid.Row="1" Background="#070709" CornerRadius="4" Padding="6" Visibility="Collapsed">
-                                <TextBox x:Name="TxtAiRawTelemetry" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#070709" Foreground="#94A3B8" BorderThickness="0" FontFamily="Consolas" FontSize="9.5" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Text="[*] AI Telemetry Harvester Ready. Connect phone in ADB, Fastboot or EDL/BROM and click [1-CLICK AI DEEP DIAGNOSE]."/>
+                                <TextBox x:Name="TxtAiRawTelemetry" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#070709" Foreground="#CBD5E1" BorderThickness="0" FontFamily="Consolas" FontSize="9.5" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Text="[*] AI Telemetry Harvester Ready. Connect phone in ADB, Fastboot or EDL/BROM and click [1-CLICK AI DEEP DIAGNOSE]."/>
                             </Border>
                         </Grid>
                     </Border>
                 </Grid>
+
+                <!-- ============================================================ -->
+                <!-- AUTONOMOUS WORKFLOW CARD — floats over the response area so    -->
+                <!-- it can never push the layout into a scrollbar.                -->
+                <!-- ============================================================ -->
+                <Border x:Name="BorderAiWorkflowCard" Grid.Column="1" Grid.ColumnSpan="2" Visibility="Collapsed"
+                        VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="460" MaxHeight="330"
+                        Background="#0C1427" BorderBrush="#38BDF8" BorderThickness="1.5" CornerRadius="8"
+                        Padding="11" Margin="0,0,0,10">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#38BDF8" BlurRadius="22" ShadowDepth="2" Opacity="0.4"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,5">
+                            <TextBlock x:Name="TxtAiWorkflowTitle" Text="⚡ RECOMMENDED WORKFLOW" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                            <Border Background="#064E3B" CornerRadius="3" Padding="4,1" HorizontalAlignment="Right">
+                                <TextBlock x:Name="TxtAiWorkflowRisk" Text="🛡️ RISK: MINIMAL" FontSize="8" FontWeight="Bold" Foreground="#34D399"/>
+                            </Border>
+                        </DockPanel>
+
+                        <!-- Diagnosed Fault Callout Box -->
+                        <Border Grid.Row="1" Background="#161A26" CornerRadius="3" Padding="6,4" Margin="0,0,0,5" BorderBrush="#253248" BorderThickness="1">
+                            <TextBlock x:Name="TxtAiWorkflowIssue" Text="Diagnosed Fault: —" FontSize="8" Foreground="#F59E0B" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- Step Checklist -->
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="120">
+                            <TextBlock x:Name="TxtAiWorkflowSteps" Text="1. —" FontSize="8.5" Foreground="#E2E8F0" LineHeight="14" TextWrapping="Wrap"/>
+                        </ScrollViewer>
+
+                        <Border Grid.Row="3" Background="#1E293B" CornerRadius="3" Padding="6,4" Margin="0,5,0,0">
+                            <TextBlock x:Name="TxtAiWorkflowSafety" Text="🛡️ Pre-Flight Guard: —" FontSize="8" Foreground="#CBD5E1" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- Permission Buttons -->
+                        <Grid Grid.Row="4" Margin="0,7,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnAiExecuteWorkflow" Grid.Column="0" Content="⚡ AUTHORIZE &amp; EXECUTE WORKFLOW" Height="28" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnAiExecuteWorkflowClicked"/>
+                            <Button x:Name="BtnAiDismissWorkflow" Grid.Column="2" Content="✕ Dismiss" Height="28" Width="60" Background="#334155" Foreground="#E2E8F0" FontWeight="Bold" FontSize="9" BorderThickness="0" Click="OnAiDismissWorkflowClicked"/>
+                        </Grid>
+
+                        <!-- Execution Progress HUD -->
+                        <StackPanel x:Name="PanelAiWorkflowProgress" Grid.Row="4" Visibility="Collapsed" Margin="0,7,0,0">
+                            <DockPanel Margin="0,2">
+                                <TextBlock x:Name="TxtAiWorkflowStepStatus" Text="Executing Step 1/4" FontSize="8.5" Foreground="#38BDF8"/>
+                                <TextBlock x:Name="TxtAiWorkflowPct" Text="25%" FontSize="8.5" FontWeight="Bold" Foreground="#34D399" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                            <ProgressBar x:Name="ProgressBarAiWorkflow" Height="4" Background="#1E293B" Foreground="#34D399" Value="25" Maximum="100"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </Grid>
 
             <!-- ================================================================ -->
-            <!-- VIEW: TEMP ROOT (AI) — ADB-only temporary root workspace          -->
+            <!-- VIEW: TEMP ROOT (AI) — ZERO-SCROLL ADB-ONLY WORKSPACE           -->
+            <!--                                                                 -->
+            <!-- Left: Device Info / Loader / Run / Verify / AI, laid out with   -->
+            <!-- proportional Grid rows so every step is visible at once.       -->
+            <!-- Right: the real-time command log.                               -->
             <!-- ================================================================ -->
             <Grid x:Name="ViewTempRoot" Visibility="Collapsed">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/> <!-- Row 0: Header -->
+                    <RowDefinition Height="*"/>    <!-- Row 1: Steps + Log -->
                 </Grid.RowDefinitions>
 
                 <!-- ROW 0: HEADER -->
                 <Border Grid.Row="0" Background="#1A1206" BorderBrush="#B45309" BorderThickness="1" CornerRadius="5" Padding="10,6" Margin="0,0,0,8">
-                    <DockPanel>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="🔥 TEMP ROOT (AI)" FontSize="11.5" FontWeight="ExtraBold" Foreground="#FCD34D"/>
                             <Border Background="#78350F" CornerRadius="3" Padding="5,1" Margin="7,0,0,0">
                                 <TextBlock x:Name="TxtTempRootBadge" Text="BETA" FontSize="8.5" FontWeight="Bold" Foreground="#FDE68A"/>
                             </Border>
                             <TextBlock Text="ADB-only · temporary (lost on reboot) · no BootROM/EDL path is used"
-                                       FontSize="9" Foreground="#A8A29E" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                       FontSize="9" Foreground="#D6D3D1" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Border Background="#0F172A" CornerRadius="3" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock x:Name="TxtTempRootStatus" Text="● IDLE" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8"/>
-                        </Border>
-                    </DockPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="#0F172A" CornerRadius="3" Padding="8,2" VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock x:Name="TxtTempRootStatus" Text="● IDLE" FontSize="8.5" FontWeight="Bold" Foreground="#CBD5E1"/>
+                            </Border>
+                            <Button x:Name="BtnTempRootRefreshDevice" Content="⟳ REFRESH DEVICE INFO" Height="22" Padding="9,0"
+                                    Background="#1E3A8A" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold"
+                                    BorderThickness="0" Cursor="Hand" Click="OnTempRootRefreshDeviceClicked"
+                                    ToolTip="Re-reads model, build, kernel and page size over ADB."/>
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
-                <!-- ROW 1: LEFT CONTROLS + RIGHT LOG -->
+                <!-- ROW 1: LEFT STEPS + RIGHT LOG -->
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="420"/>
+                        <!-- Proportional so the step column shrinks with the window instead
+                             of pushing the log panel off a 1024px screen. -->
+                        <ColumnDefinition Width="1.05*" MinWidth="330" MaxWidth="560"/>
                         <ColumnDefinition Width="8"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="1*" MinWidth="280"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- LEFT COLUMN -->
+                    <!-- ======================================================== -->
+                    <!-- LEFT COLUMN — the four steps, all visible without scroll -->
+                    <!-- ======================================================== -->
                     <Border Grid.Column="0" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                        <Grid>
+                            <!-- Proportional rows with a floor: five Auto rows overflowed the
+                                 panel at 768px and pushed STEP 4 off-screen. Each step now
+                                 takes a share of the height and its log box absorbs the
+                                 difference, so nothing is ever clipped. -->
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="1.2*"/> <!-- Row 0: STEP 1 device -->
+                                <RowDefinition Height="1.05*"/> <!-- Row 1: STEP 2 loader -->
+                                <RowDefinition Height="1.0*"/> <!-- Row 2: STEP 3 run -->
+                                <RowDefinition Height="1.0*"/> <!-- Row 3: STEP 4 verify -->
+                                <RowDefinition Height="Auto"/> <!-- Row 4: AI -->
+                            </Grid.RowDefinitions>
 
-                                <!-- STEP 1: DEVICE -->
-                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
-                                    <StackPanel>
-                                        <TextBlock Text="STEP 1 · DEVICE" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
-                                        <Button x:Name="BtnTempRootCheckDevice" Content="🔍 CHECK DEVICE" Height="30" Background="#B45309" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootCheckDeviceClicked"/>
-                                        <TextBlock Text="Requires the phone booted with USB debugging authorised."
-                                                   FontSize="8.5" Foreground="#6B7280" Margin="0,5,0,0" TextWrapping="Wrap"/>
-                                        <Border Background="#070709" CornerRadius="3" Padding="7" Margin="0,7,0,0">
-                                            <TextBox x:Name="TxtTempRootDeviceInfo" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                                     Background="#070709" Foreground="#9CA3AF" FontFamily="Consolas" FontSize="10"
-                                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
-                                                     MinHeight="150" MaxHeight="220" TextWrapping="NoWrap"
-                                                     HorizontalScrollBarVisibility="Auto"
-                                                     Text="[ ] No device read yet.&#x0a;    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB."/>
-                                        </Border>
-                                    </StackPanel>
-                                </Border>
+                            <!-- ============ STEP 1 · DEVICE INFO (real-time via ADB) ============ -->
+                            <Border Grid.Row="0" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
 
-                                <!-- STEP 2: LOADER -->
-                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
-                                    <StackPanel>
-                                        <TextBlock Text="STEP 2 · LOADER" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
-                                        <Button x:Name="BtnTempRootDetectLoader" Content="🧭 DETECT LOADER" Height="30" Background="#1E3A8A" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootDetectLoaderClicked"/>
-                                        <Border Background="#070709" CornerRadius="3" Padding="7" Margin="0,7,0,0">
-                                            <TextBox x:Name="TxtTempRootLoaderResult" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                                     Background="#070709" Foreground="#93C5FD" FontFamily="Consolas" FontSize="10"
-                                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
-                                                     MinHeight="110" MaxHeight="200" TextWrapping="Wrap"
-                                                     Text="[ ] No loader matched yet.&#x0a;    Detect Loader compares the connected device against resources/temp_root/loaders.json."/>
-                                        </Border>
-                                        <ComboBox x:Name="CmbTempRootLoader" Style="{StaticResource DarkCyberComboBox}" Height="24" Margin="0,7,0,0"
+                                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                        <TextBlock Text="STEP 1 · DEVICE INFO" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" VerticalAlignment="Center" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="TxtTempRootDeviceBadge" Text="NO DEVICE"
+                                                   FontSize="8" FontWeight="Bold" Foreground="#F87171"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+
+                                    <Button x:Name="BtnTempRootCheckDevice" Grid.Row="1" Content="🔍 CHECK DEVICE (ADB)" Height="26" Background="#B45309" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootCheckDeviceClicked"/>
+
+                                    <!-- Live device identity: model, kernel, build, page size.
+                                         No MinHeight here: the row it lives in is proportional,
+                                         so the box flexes to fill whatever height is left over. -->
+                                    <Border Grid.Row="2" Background="#070709" CornerRadius="3" Padding="7" Margin="0,6,0,0">
+                                        <TextBox x:Name="TxtTempRootDeviceInfo" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                                 Background="#070709" Foreground="#D1D5DB" FontFamily="Consolas" FontSize="10"
+                                                 IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                                 MinHeight="54" TextWrapping="NoWrap"
+                                                 HorizontalScrollBarVisibility="Hidden"
+                                                 Text="[ ] No device read yet.&#x0a;    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB."/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- ============ STEP 2 · LOADER ============ -->
+                            <Border Grid.Row="1" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="STEP 2 · LOADER DETECTION" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4"/>
+
+                                    <Button x:Name="BtnTempRootDetectLoader" Grid.Row="1" Content="🧭 DETECT LOADER" Height="26" Background="#1E3A8A" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootDetectLoaderClicked"/>
+
+                                    <Border Grid.Row="2" Background="#070709" CornerRadius="3" Padding="7" Margin="0,6,0,0">
+                                        <TextBox x:Name="TxtTempRootLoaderResult" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                                 Background="#070709" Foreground="#93C5FD" FontFamily="Consolas" FontSize="9.5"
+                                                 IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                                 MinHeight="46" TextWrapping="Wrap"
+                                                 Text="[ ] No loader matched yet.&#x0a;    Detect Loader compares the connected device against resources/temp_root/loaders.json."/>
+                                    </Border>
+
+                                    <Grid Grid.Row="3" Margin="0,5,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="CmbTempRootLoader" Grid.Column="0" Style="{StaticResource DarkCyberComboBox}" Height="24"
                                                   ToolTip="Verified loaders that publish an APK asset with a pinned SHA256"/>
-                                        <Button x:Name="BtnTempRootInstallLoader" Content="⬇ DOWNLOAD &amp; INSTALL LOADER" Height="30" Background="#047857" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Margin="0,7,0,0" Click="OnTempRootInstallLoaderClicked"/>
-                                        <ProgressBar x:Name="PrgTempRootDownload" Height="4" Margin="0,6,0,0" Background="#1F2937" Foreground="#10B981" BorderThickness="0" Minimum="0" Maximum="100" Value="0"/>
-                                    </StackPanel>
-                                </Border>
+                                        <Button x:Name="BtnTempRootInstallLoader" Grid.Column="2" Content="⬇ INSTALL LOADER" Width="128" Height="24" Background="#047857" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootInstallLoaderClicked"/>
+                                    </Grid>
+                                    <ProgressBar x:Name="PrgTempRootDownload" Grid.Row="3" Height="0" Margin="0,0,0,0" Background="#1F2937" Foreground="#10B981" BorderThickness="0" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
+                                </Grid>
+                            </Border>
 
-                                <!-- STEP 3: RUN -->
-                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
-                                    <StackPanel>
-                                        <TextBlock Text="STEP 3 · RUN EXPLOIT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Package" FontSize="8.5" Foreground="#6B7280" Margin="0,0,0,2"/>
-                                        <TextBox x:Name="TxtTempRootPackage" Height="24" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#E5E7EB" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
-                                                 Text="com.dirtyfrag" ToolTip="Android package installed by the loader"/>
-                                        <TextBlock Text="Activity (leave blank to launch the default MAIN activity)" FontSize="8.5" Foreground="#6B7280" Margin="0,5,0,2"/>
-                                        <TextBox x:Name="TxtTempRootActivity" Height="24" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#E5E7EB" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
-                                                 Text="" ToolTip="Optional: package/activity to start explicitly"/>
-                                        <Button x:Name="BtnTempRootRunExploit" Content="▶ RUN EXPLOIT" Height="30" Background="#7C2D12" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Margin="0,7,0,0" Click="OnTempRootRunExploitClicked"/>
-                                    </StackPanel>
-                                </Border>
+                            <!-- ============ STEP 3 · RUN EXPLOIT ============ -->
+                            <Border Grid.Row="2" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
 
-                                <!-- STEP 4: RESULT -->
-                                <Border Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
-                                    <StackPanel>
-                                        <TextBlock Text="STEP 4 · RESULT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,6"/>
-                                        <Button x:Name="BtnTempRootVerify" Content="✅ VERIFY ROOT (su -c id)" Height="30" Background="#312E81" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootVerifyClicked"/>
-                                        <Border Background="#070709" CornerRadius="3" Padding="7" Margin="0,7,0,0">
-                                            <TextBox x:Name="TxtTempRootResult" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                                     Background="#070709" Foreground="#FCA5A5" FontFamily="Consolas" FontSize="10"
-                                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
-                                                     MinHeight="80" MaxHeight="160" TextWrapping="Wrap"
-                                                     Text="[ ] Not verified.&#x0a;    Success is only reported when 'su -c id' returns uid=0."/>
-                                        </Border>
-                                    </StackPanel>
-                                </Border>
+                                    <TextBlock Grid.Row="0" Text="STEP 3 · RUN EXPLOIT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4"/>
 
-                                <!-- AI ANALYSIS -->
-                                <Border Background="#1E1B4B" BorderBrush="#4338CA" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,7">
-                                    <StackPanel>
-                                        <TextBlock Text="AI LOADER RECOMMENDATION" FontSize="9" FontWeight="Bold" Foreground="#A5B4FC" Margin="0,0,0,6"/>
-                                        <Button x:Name="BtnTempRootAiAnalyse" Content="🤖 AI ANALYSE DEVICE" Height="30" Background="#4338CA" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootAiAnalyseClicked"/>
+                                    <Grid Grid.Row="1" Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Package" FontSize="8" Foreground="#9CA3AF" Margin="0,0,0,1"/>
+                                            <TextBox x:Name="TxtTempRootPackage" Height="22" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#F3F4F6" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
+                                                     Text="com.dirtyfrag" ToolTip="Android package installed by the loader"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Activity (blank = default MAIN)" FontSize="8" Foreground="#9CA3AF" Margin="0,0,0,1"/>
+                                            <TextBox x:Name="TxtTempRootActivity" Height="22" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#F3F4F6" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
+                                                     Text="" ToolTip="Optional: package/activity to start explicitly"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Grid.Row="2" Text="⚠ Launches the loader app on the phone. A kernel exploit can fail, hang or reboot the device — that is a normal outcome, not a tool bug."
+                                               FontSize="7.5" Foreground="#FCA5A5" TextWrapping="Wrap" Margin="0,0,0,4"/>
+
+                                    <!-- The button must never be the row that gets squeezed, so it
+                                         sits in an Auto row; the leftover space goes to the
+                                         spacer row underneath instead. -->
+                                    <Button x:Name="BtnTempRootRunExploit" Grid.Row="3" Content="▶ RUN EXPLOIT" Height="26" Background="#7C2D12" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootRunExploitClicked"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- ============ STEP 4 · VERIFY ROOT ============ -->
+                            <Border Grid.Row="3" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="STEP 4 · VERIFY ROOT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4"/>
+
+                                    <Button x:Name="BtnTempRootVerify" Grid.Row="1" Content="✅ VERIFY ROOT (su -c id)" Height="26" Background="#312E81" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootVerifyClicked"/>
+
+                                    <Border Grid.Row="2" Background="#070709" CornerRadius="3" Padding="7" Margin="0,5,0,0">
+                                        <TextBox x:Name="TxtTempRootResult" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                                 Background="#070709" Foreground="#FCA5A5" FontFamily="Consolas" FontSize="9.5"
+                                                 IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                                 MinHeight="30" TextWrapping="Wrap"
+                                                 Text="[ ] Not verified.&#x0a;    Success is only reported when 'su -c id' returns uid=0."/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- ============ AI LOADER RECOMMENDATION ============ -->
+                            <Border Grid.Row="4" Background="#1E1B4B" BorderBrush="#4338CA" BorderThickness="1" CornerRadius="4" Padding="8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock Text="AI LOADER RECOMMENDATION" FontSize="9" FontWeight="Bold" Foreground="#A5B4FC"/>
                                         <TextBlock x:Name="TxtTempRootAiStatus" Text="● AI: checking configuration..."
-                                                   FontSize="8.5" Foreground="#818CF8" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                                   FontSize="8" Foreground="#C7D2FE" Margin="0,3,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                </Border>
 
-                            </StackPanel>
-                        </ScrollViewer>
+                                    <Button x:Name="BtnTempRootAiAnalyse" Grid.Column="2" Content="🤖 AI ANALYSE" Width="118" Height="28" Background="#4338CA" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootAiAnalyseClicked"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </Border>
 
-                    <!-- RIGHT COLUMN: LOG -->
+                    <!-- ======================================================== -->
+                    <!-- RIGHT COLUMN: LOG                                          -->
+                    <!-- ======================================================== -->
                     <Border Grid.Column="2" Background="#070709" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -1788,16 +1963,16 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,6">
                                 <TextBlock Text="REAL-TIME LOG" FontSize="9.5" FontWeight="Bold" Foreground="#F59E0B"/>
                                 <TextBlock x:Name="TxtTempRootLogHint" Text="every line is real command output"
-                                           FontSize="8.5" Foreground="#4B5563" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                           FontSize="8.5" Foreground="#9CA3AF" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button x:Name="BtnTempRootCopyLog" Content="COPY" Height="20" Padding="8,0" Background="#1F2937" Foreground="#9CA3AF"
+                                    <Button x:Name="BtnTempRootCopyLog" Content="COPY" Height="20" Padding="8,0" Background="#1F2937" Foreground="#E5E7EB"
                                             FontSize="8.5" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0" Click="OnTempRootCopyLogClicked"/>
-                                    <Button x:Name="BtnTempRootClearLog" Content="CLEAR" Height="20" Padding="8,0" Background="#1F2937" Foreground="#9CA3AF"
+                                    <Button x:Name="BtnTempRootClearLog" Content="CLEAR" Height="20" Padding="8,0" Background="#1F2937" Foreground="#E5E7EB"
                                             FontSize="8.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootClearLogClicked"/>
                                 </StackPanel>
                             </DockPanel>
                             <TextBox x:Name="TxtTempRootLog" Grid.Row="1" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                     Background="#050507" Foreground="#D1D5DB" FontFamily="Consolas" FontSize="11"
+                                     Background="#050507" Foreground="#E5E7EB" FontFamily="Consolas" FontSize="11"
                                      IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
                                      HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
                         </Grid>

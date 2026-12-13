@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -329,6 +330,10 @@ namespace BSLabTool.UI
             sb.AppendLine($"FRP: {report.FrpStatus}");
             sb.AppendLine($"KG state: {report.KgState}");
 
+            // Kernel release, security patch and page size decide which exploits and loaders are
+            // even applicable, so they are sent explicitly rather than left for the model to guess.
+            AppendTempRootProbeContext(sb);
+
             if (!string.IsNullOrWhiteSpace(report.RawTelemetry))
             {
                 sb.AppendLine();
@@ -337,6 +342,54 @@ namespace BSLabTool.UI
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// Adds the ADB-probed identity (kernel, patch level, page size, SELinux, root shell state)
+        /// when the Temp Root workspace has read the device. Silently adds nothing when it has not.
+        /// </summary>
+        private void AppendTempRootProbeContext(StringBuilder sb)
+        {
+            var device = _tempRootDevice;
+            if (device == null || !device.HasIdentity) return;
+
+            sb.AppendLine();
+            sb.AppendLine("ADB-probed identity (read live from the connected device):");
+
+            void Row(string label, string? value)
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                sb.AppendLine($"  {label}: {value!.Trim()}");
+            }
+
+            Row("Serial", device.Serial);
+            Row("Manufacturer", device.Manufacturer);
+            Row("Device codename", device.DeviceCodename);
+            Row("Build display id", device.BuildDisplayId);
+            Row("Android release", device.AndroidRelease);
+            Row("Security patch level", device.SecurityPatch);
+            Row("Kernel release (uname -r)", device.KernelRelease);
+            Row("Kernel base version", device.KernelBase);
+            Row("Page size", device.PageSize);
+            Row("Primary ABI", device.Abi);
+            Row("SELinux", device.Selinux);
+            Row("ADB shell uid=0", device.RootShell ? "yes — device is already rooted or eng build" : "no");
+
+            // Matched loaders turn "how do I root this" into a concrete answer instead of a guess.
+            if (_tempRootMatches.Count > 0)
+            {
+                var supported = _tempRootMatches.Where(m => m.IsSupported).ToList();
+                if (supported.Count > 0)
+                {
+                    sb.AppendLine("  Loaders matched in the local manifest for this exact model + kernel:");
+                    foreach (var match in supported.Take(6))
+                        sb.AppendLine($"    - {match.Describe()}");
+                }
+                else
+                {
+                    sb.AppendLine("  Loaders matched in the local manifest: none for this exact model + kernel.");
+                }
+            }
         }
 
         private void ApplyAiReplyToUi(AiAssistantReply reply, string prompt)

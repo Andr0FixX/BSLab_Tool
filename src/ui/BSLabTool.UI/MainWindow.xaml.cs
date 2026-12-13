@@ -2074,6 +2074,7 @@ namespace BSLabTool.UI
                 BtnTempRootRunExploit.IsEnabled = !busy;
                 BtnTempRootVerify.IsEnabled = !busy;
                 BtnTempRootAiAnalyse.IsEnabled = !busy;
+                if (BtnTempRootRefreshDevice != null) BtnTempRootRefreshDevice.IsEnabled = !busy;
             }
 
             if (Dispatcher.CheckAccess()) Apply();
@@ -2193,10 +2194,78 @@ namespace BSLabTool.UI
                 TxtTempRootDeviceInfo.Text =
                     "[ ] No device read." + Environment.NewLine +
                     "    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB.";
+                SetTempRootDeviceBadge("NO DEVICE", "#F87171");
                 return;
             }
 
             TxtTempRootDeviceInfo.Text = info.ToReadableBlock();
+
+            // The badge is the at-a-glance answer to "is this the device I think it is?".
+            // It reports what ADB actually said, including the already-rooted case.
+            string identity = string.IsNullOrWhiteSpace(info.Model) ? info.DeviceCodename : info.Model;
+            if (string.IsNullOrWhiteSpace(identity)) identity = "DEVICE";
+
+            string badge = info.RootShell
+                ? $"{identity.ToUpperInvariant()} · ALREADY ROOT"
+                : $"{identity.ToUpperInvariant()} · ADB OK";
+
+            SetTempRootDeviceBadge(badge, info.RootShell ? "#34D399" : "#38BDF8");
+        }
+
+        /// <summary>Updates the STEP 1 status badge without throwing on a bad colour string.</summary>
+        private void SetTempRootDeviceBadge(string text, string color)
+        {
+            if (TxtTempRootDeviceBadge == null) return;
+
+            void Apply()
+            {
+                TxtTempRootDeviceBadge.Text = text;
+                TxtTempRootDeviceBadge.ToolTip = text;
+                try
+                {
+                    TxtTempRootDeviceBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+                }
+                catch (Exception)
+                {
+                    // Keep the default brush rather than crash on a bad colour string.
+                }
+            }
+
+            if (Dispatcher.CheckAccess()) Apply();
+            else Dispatcher.BeginInvoke(new Action(Apply));
+        }
+
+        /// <summary>
+        /// STEP 1 "REFRESH DEVICE INFO": re-reads model / build / kernel / page size over ADB
+        /// and repaints the identity panel. Safe to press repeatedly.
+        /// </summary>
+        private async void OnTempRootRefreshDeviceClicked(object sender, RoutedEventArgs e)
+        {
+            if (_tempRootBusy) return;
+
+            try
+            {
+                SetTempRootBusy(true, "● REFRESHING", "#FBBF24");
+                AppendTempRootLog("=== REFRESH DEVICE INFO ===");
+
+                TempRootDeviceInfo? info = await ProbeTempRootDeviceAsync(true);
+                RenderTempRootDevicePanel(info);
+
+                if (info == null)
+                {
+                    AppendTempRootLog("[-] No ADB device responded. Connect the phone, enable USB debugging and accept the RSA prompt.");
+                    SetTempRootBusy(false, "● NO DEVICE", "#F87171");
+                    return;
+                }
+
+                SetTempRootBusy(false, info.RootShell ? "● ALREADY ROOT" : "● DEVICE READY",
+                    info.RootShell ? "#34D399" : "#38BDF8");
+            }
+            catch (Exception ex)
+            {
+                AppendTempRootLog($"[-] Refresh Device Info failed: {ex.GetType().Name}: {ex.Message}");
+                SetTempRootBusy(false, "● ERROR", "#F87171");
+            }
         }
 
         // ------------------------------------------------------------------ STEP 1
@@ -2511,6 +2580,68 @@ namespace BSLabTool.UI
             };
         }
 
+        /// <summary>
+        /// Pre-run safety gate. A kernel exploit is a genuinely risky action on someone's
+        /// phone, so the technician has to acknowledge the specific device and the specific
+        /// failure modes before a single ADB command is sent. Returns false to abort.
+        /// </summary>
+        private bool ConfirmTempRootRun(string package, string activity)
+        {
+            TempRootDeviceInfo? device = _tempRootDevice;
+
+            string deviceLine = device != null && device.HasIdentity
+                ? $"{device.Manufacturer} {device.Model} ({device.DeviceCodename})".Trim()
+                : "Unknown device — not read yet";
+
+            string buildLine = device != null && !string.IsNullOrWhiteSpace(device.BuildDisplayId)
+                ? device.BuildDisplayId
+                : "build not read";
+
+            string kernelLine = device != null && !string.IsNullOrWhiteSpace(device.KernelRelease)
+                ? device.KernelRelease
+                : "kernel not read";
+
+            string targetLine = string.IsNullOrWhiteSpace(activity)
+                ? $"Package:  {package}"
+                : $"Activity: {activity}";
+
+            string message =
+                "You are about to launch a TEMPORARY ROOT exploit on the connected phone." + Environment.NewLine +
+                Environment.NewLine +
+                "Target device" + Environment.NewLine +
+                $"    {deviceLine}" + Environment.NewLine +
+                $"    Build:  {buildLine}" + Environment.NewLine +
+                $"    Kernel: {kernelLine}" + Environment.NewLine +
+                $"    {targetLine}" + Environment.NewLine +
+                Environment.NewLine +
+                "What can go wrong" + Environment.NewLine +
+                "  • A kernel exploit can fail, hang, or reboot the device." + Environment.NewLine +
+                "  • A failed run may leave the phone in a boot loop." + Environment.NewLine +
+                "  • Root is lost on reboot — this is not a permanent unlock." + Environment.NewLine +
+                "  • Data loss is possible on unstable firmware. Back up first." + Environment.NewLine +
+                Environment.NewLine +
+                "Confirm the device shown above is the phone you intend to modify, " +
+                "and that you are authorised to do so.";
+
+            MessageBoxResult answer = MessageBox.Show(
+                this,
+                message,
+                "⚠ Confirm Temporary Root Exploit",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (answer == MessageBoxResult.Yes)
+            {
+                AppendTempRootLog("[!] Safety confirmation accepted by technician.");
+                return true;
+            }
+
+            AppendTempRootLog("[*] Run Exploit cancelled at the safety confirmation. Nothing was sent to the device.");
+            SetTempRootStatus("● CANCELLED", "#CBD5E1");
+            return false;
+        }
+
         // ------------------------------------------------------------------ STEP 3
         private async void OnTempRootRunExploitClicked(object sender, RoutedEventArgs e)
         {
@@ -2524,6 +2655,8 @@ namespace BSLabTool.UI
                 AppendTempRootLog("[-] Enter a package name (or an explicit package/activity) before running.");
                 return;
             }
+
+            if (!ConfirmTempRootRun(package, activity)) return;
 
             try
             {

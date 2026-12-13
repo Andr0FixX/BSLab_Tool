@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -56,6 +56,9 @@ Operating rules:
 4. Flag hardware-level faults (PMIC rails, DRAM calibration, eMMC/UFS link, cold solder) separately from firmware/software faults.
 5. Answer in the technician's language: Roman Urdu when the technician writes Roman Urdu, otherwise English.
 6. Output ONE JSON object only. No markdown fences, no commentary outside the JSON.
+7. Ground every answer in the DEVICE / TOOL CONTEXT block. When it gives an exact model, build id, kernel release, security patch level, page size, ABI or SELinux state, quote those values in the diagnosis instead of describing the device generically. Never restate a value that is absent — say it must be read first.
+8. Kernel release, security patch level and page size decide exploit applicability. If a matched loader is listed in the context, name it. If none matched, say so plainly and explain which of those three values disqualifies the device.
+9. If the context shows an ADB root shell (uid=0) already, state that the device is already rooted and do not recommend an exploit.
 
 JSON schema:
 {
