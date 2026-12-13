@@ -173,10 +173,11 @@ namespace BSLabTool.UI.Views
             PnlPackages.Children.Add(new TextBlock
             {
                 Text = text,
-                FontSize = 11,
-                Foreground = Brush("#FCA5A5"),
+                FontSize = 12.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Brush("#FECACA"),
                 TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(4)
+                Margin = new Thickness(8, 10, 8, 10)
             });
         }
 
@@ -295,8 +296,8 @@ namespace BSLabTool.UI.Views
             var icon = new TextBlock
             {
                 Text = "⚡",
-                FontSize = 24,
-                Margin = new Thickness(0, 0, 10, 0),
+                FontSize = 20,
+                Margin = new Thickness(0, 0, 12, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };
             grid.Children.Add(icon);
@@ -304,22 +305,26 @@ namespace BSLabTool.UI.Views
             var text = new StackPanel
             {
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 10, 0)
+                Margin = new Thickness(0, 0, 12, 0)
             };
+
+            // Title: the chipset is the human-readable name; the file name is the payload.
             text.Children.Add(new TextBlock
             {
                 Text = string.IsNullOrWhiteSpace(entry.Chipset) ? entry.FileName : entry.Chipset,
-                FontSize = 12,
+                FontSize = 13,
                 FontWeight = FontWeights.Bold,
-                Foreground = Brush("#F8FAFC"),
+                Foreground = Brush("#FFFFFF"),
                 TextWrapping = TextWrapping.Wrap
             });
+
             text.Children.Add(new TextBlock
             {
                 Text = entry.FileName,
-                FontSize = 10,
-                Foreground = Brush("#94A3B8"),
-                Margin = new Thickness(0, 2, 0, 2),
+                FontSize = 11.5,
+                FontFamily = new FontFamily("Consolas, Lucida Console, Courier New"),
+                Foreground = Brush("#E2E8F0"),
+                Margin = new Thickness(0, 3, 0, 3),
                 TextWrapping = TextWrapping.Wrap
             });
 
@@ -329,9 +334,9 @@ namespace BSLabTool.UI.Views
                 text.Children.Add(new TextBlock
                 {
                     Text = entry.DeviceKey,
-                    FontSize = 9,
-                    Foreground = Brush("#64748B"),
-                    Margin = new Thickness(0, 0, 0, 2),
+                    FontSize = 10.5,
+                    Foreground = Brush("#A5B4C8"),
+                    Margin = new Thickness(0, 0, 0, 4),
                     TextWrapping = TextWrapping.Wrap
                 });
             }
@@ -340,14 +345,27 @@ namespace BSLabTool.UI.Views
             _rowEntries[rowKey] = entry;
 
             string status = DescribeLocalState(entry, out bool canDownload);
+
+            // Status as a pill: bright text on a tinted background, readable at a glance.
             var statusBlock = new TextBlock
             {
                 Text = status,
-                FontSize = 9.5,
-                Foreground = Brush(canDownload ? "#38BDF8" : "#10B981"),
+                FontSize = 10.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Brush(canDownload ? "#7DD3FC" : "#6EE7B7"),
                 TextWrapping = TextWrapping.Wrap
             };
-            text.Children.Add(statusBlock);
+            text.Children.Add(new Border
+            {
+                Background = Brush(canDownload ? "#0C2B3E" : "#062A21"),
+                BorderBrush = Brush(canDownload ? "#0E7490" : "#065F46"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(7, 2, 7, 2),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 1, 0, 0),
+                Child = statusBlock
+            });
             _statusBlocks[rowKey] = statusBlock;
 
             Grid.SetColumn(text, 1);
@@ -359,6 +377,7 @@ namespace BSLabTool.UI.Views
                 Style = (Style)FindResource("CloudDownloadButton"),
                 Tag = rowKey,
                 VerticalAlignment = VerticalAlignment.Center,
+                MinWidth = 104,
                 IsEnabled = canDownload && !_isDownloading
             };
             button.Click += OnDownloadPackageClicked;
@@ -369,10 +388,10 @@ namespace BSLabTool.UI.Views
 
             return new Border
             {
-                Background = Brush("#1E293B"),
+                Background = Brush("#16233A"),
                 CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(12),
-                Margin = new Thickness(0, 0, 0, 8),
+                Padding = new Thickness(14, 12, 14, 12),
+                Margin = new Thickness(0, 0, 8, 9),
                 BorderBrush = Brush("#334155"),
                 BorderThickness = new Thickness(1),
                 Child = grid
