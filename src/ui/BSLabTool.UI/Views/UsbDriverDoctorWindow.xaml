@@ -171,6 +171,7 @@
                                 Background="#991B1B" BorderBrush="#EF4444" Foreground="#FECACA" FontWeight="Bold"
                                 Click="OnCancelOperationClicked" Margin="0,0,8,0" IsEnabled="False"
                                 ToolTip="Stops the running pnputil / install operation"/>
+                        <Button x:Name="BtnVerifySignatures" Content="🔏 Verify Signatures" Style="{StaticResource DoctorActionButton}" Click="OnVerifySignaturesClicked" Margin="0,0,8,0" ToolTip="Reads every shipped INF, finds its .cat file and checks the Authenticode signature with WinVerifyTrust."/>
                         <Button x:Name="BtnScanDrivers" Content="🔄 Rescan Drivers" Style="{StaticResource DoctorActionButton}" Click="OnScanDriversClicked" Margin="0,0,8,0"/>
                         <Button x:Name="BtnOpenDevMgr" Content="🖥️ Device Manager" Style="{StaticResource DoctorActionButton}" Click="OnOpenDevMgrClicked"/>
                     </StackPanel>

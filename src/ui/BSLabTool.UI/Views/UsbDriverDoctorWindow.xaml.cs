@@ -120,7 +120,7 @@ namespace BSLabTool.UI.Views
         {
             foreach (Button b in new[]
                      {
-                         BtnScanDrivers, BtnInstallAll, BtnInstallUsbDk, BtnCleanGhostPorts,
+                         BtnScanDrivers, BtnVerifySignatures, BtnInstallAll, BtnInstallUsbDk, BtnCleanGhostPorts,
                          BtnRestartUsbControllers, BtnLatchLibUsb, BtnRemoveLibUsb, BtnOpenDevMgr
                      })
             {
@@ -144,6 +144,86 @@ namespace BSLabTool.UI.Views
         {
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("devmgmt.msc") { UseShellExecute = true }); }
             catch (Exception ex) { AppendLog($"[!] Could not open Device Manager: {ex.Message}"); }
+        }
+
+        /// <summary>
+        /// Reads every shipped INF, finds the .cat file the INF names, and checks the real
+        /// Authenticode signature with WinVerifyTrust. A package without a .cat is logged
+        /// as UNSIGNED; no package is reported as signed without a valid signature.
+        /// </summary>
+        private async void OnVerifySignaturesClicked(object sender, RoutedEventArgs e)
+        {
+            await RunBusyAsync(async token =>
+            {
+                AppendLog("══════════════════════════════════════════════════════════");
+                AppendLog("🔏 [DRIVER SIGNATURE AUDIT] INF CATALOGUES & AUTHENTICODE");
+                AppendLog("══════════════════════════════════════════════════════════");
+
+                string dir = DriverPackageLocator.Resolve();
+                AppendLog($"[*] Driver package folder: {dir}");
+                if (!Directory.Exists(dir))
+                {
+                    AppendLog("[-] The driver folder does not exist. Nothing was checked.");
+                    SetHealth("NO DRIVER FOLDER", "#EF4444");
+                    return;
+                }
+
+                token.ThrowIfCancellationRequested();
+                DriverSignatureReport report = await Task.Run(() => DriverSignatureAuditor.Audit(dir), token);
+
+                foreach (string unreadable in report.Unreadable)
+                {
+                    AppendLog($"[-] {Path.GetFileName(unreadable)}: could not be read, so it is not counted as signed.");
+                }
+
+                foreach (DriverSignatureCheck check in report.Checks)
+                {
+                    AppendLog(DriverSignatureAuditor.DescribeCheck(check));
+                }
+
+                // One line per shipped catalogue: the signature check is the only proof.
+                int catalogsChecked = 0;
+                foreach (DriverSignatureCheck check in report.Checks.Where(c => c.CatalogPresent))
+                {
+                    catalogsChecked++;
+                    AppendLog(DriverSignatureAuditor.DescribeCatalog(check));
+                }
+
+                if (catalogsChecked == 0)
+                {
+                    AppendLog("[!] No .cat file ships with any INF, so no Authenticode signature could be checked.");
+                }
+                else
+                {
+                    AppendLog("[*] A valid catalogue proves the .cat is signed. Windows also checks that " +
+                              "each INF is listed inside it.");
+                }
+
+                AppendLog($"[*] Result: {report.TotalInf} INF file(s), {report.Signed} signed, {report.Unsigned} unsigned.");
+                if (catalogsChecked > 0)
+                {
+                    AppendLog($"[*] Catalogues: {report.CatalogValid} valid, {report.CatalogInvalid} invalid.");
+                }
+
+                if (report.Unsigned > 0)
+                {
+                    const string warning =
+                        "Unsigned drivers detected. Install with test signing enabled " +
+                        "(bcdedit /set testsigning on) or use signed drivers.";
+                    AppendLog("[!] " + warning);
+                    SetHealth($"{report.Unsigned} UNSIGNED DRIVER(S)", "#EF4444");
+                    MessageBox.Show(this,
+                        warning + "\n\n" + report.Unsigned + " of " + report.TotalInf +
+                        " INF package(s) name a catalogue that is not shipped.",
+                        "Unsigned drivers detected",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+                else
+                {
+                    SetHealth("DRIVER SIGNATURES VERIFIED", "#10B981");
+                }
+            });
         }
 
         /// <summary>
