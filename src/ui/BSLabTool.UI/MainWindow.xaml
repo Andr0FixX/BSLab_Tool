@@ -2029,6 +2029,61 @@
                                         <TextBlock x:Name="TxtPlatformHeader" Text="❖ MEDIATEK (MTK) ENGINE" FontSize="10" FontWeight="Bold" Foreground="#00D2FF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                     </DockPanel>
 
+                                    <!-- Loader Mode (Auto/Manual) -->
+                                    <StackPanel Margin="0,0,0,5">
+                                        <TextBlock Text="QUALCOMM LOADER MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
+                                        <DockPanel Margin="0,0,0,2">
+                                            <ComboBox x:Name="CmbQcLoaderMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnQcLoaderModeChanged">
+                                                <ComboBoxItem Content="Auto"/>
+                                                <ComboBoxItem Content="Manual"/>
+                                            </ComboBox>
+                                            <TextBox x:Name="TxtQcLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
+                                            <Button x:Name="BtnQcBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnQcBrowseLoaderClicked"/>
+                                        </DockPanel>
+                                        <TextBlock Text="MEDIATEK DA MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,2"/>
+                                        <DockPanel>
+                                            <ComboBox x:Name="CmbMtkDaMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnMtkDaModeChanged">
+                                                <ComboBoxItem Content="Auto"/>
+                                                <ComboBoxItem Content="Manual"/>
+                                            </ComboBox>
+                                            <TextBox x:Name="TxtMtkDaPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
+                                            <Button x:Name="BtnMtkBrowseDa" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnMtkBrowseDaClicked"/>
+                                            <Button x:Name="BtnMtkDetectDa" Content="Detect DA" Width="70" Margin="4,0,0,0" Click="OnMtkDetectDaClicked"/>
+                                        </DockPanel>
+
+                                        <!-- MTK Mode Selector -->
+                                        <TextBlock Text="MTK MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,2"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <RadioButton x:Name="RbMtkBrom" Content="BROM" IsChecked="True" Checked="OnMtkModeChanged" Margin="0,0,8,0"/>
+                                            <RadioButton x:Name="RbMtkPreloader" Content="Preloader" Checked="OnMtkModeChanged" Margin="0,0,8,0"/>
+                                            <RadioButton x:Name="RbMtkMeta" Content="Meta" Checked="OnMtkModeChanged"/>
+                                        </StackPanel>
+
+                                        <!-- Exploit shutters -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <CheckBox x:Name="ChkMtkSlaBypass" Content="SLA/DAA Bypass" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged" Margin="0,0,8,0"/>
+                                            <CheckBox x:Name="ChkMtkPreloaderExploit" Content="Preloader Exploit" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged"/>
+                                        </StackPanel>
+
+                                        <!-- Preloader path -->
+                                        <TextBlock Text="PRELOADER PATH:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,2"/>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBox x:Name="TxtMtkPreloaderPath" Height="22" Margin="0,0,4,0"/>
+                                            <Button x:Name="BtnMtkBrowsePreloader" Content="..." Width="30" Click="OnMtkBrowsePreloaderClicked"/>
+                                        </DockPanel>
+
+                                        <!-- Auto-detect device -->
+                                        <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect Device" Margin="0,0,0,4" Click="OnMtkAutoDetectClicked"/>
+
+                                        <!-- Flash mode -->
+                                        <TextBlock Text="FLASH MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,2"/>
+                                        <ComboBox x:Name="CmbMtkFlashMode" SelectedIndex="1" Margin="0,0,0,4">
+                                            <ComboBoxItem Content="Full Flash (all partitions)"/>
+                                            <ComboBoxItem Content="Selective Flash (selected partitions)"/>
+                                            <ComboBoxItem Content="Format + Flash"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
                                     <!-- Smart Model & Variant Selector Card -->
                                     <Border Background="#161A26" CornerRadius="5" Padding="6" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
@@ -2382,6 +2437,7 @@
                                             <TextBlock x:Name="TxtProgressPct" Text="0%" FontSize="10" FontWeight="Bold" Foreground="#00D2FF" HorizontalAlignment="Right"/>
                                         </DockPanel>
                                         <ProgressBar x:Name="ProgressBar" Height="6" Background="#27272A" Foreground="#00D2FF" Value="0" Maximum="100"/>
+                                        <TextBlock x:Name="TxtMtkStatus" Text="Status: [READY]" FontSize="9" Foreground="#94A3B8" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -2922,6 +2978,17 @@
                                     <!-- Flash Action Buttons -->
                                     <Button Content="⚡ Flash Samsung Firmware (Odin)" Height="34" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,5" Click="OnSamsungFlashOdinClicked"/>
                                     <Button Content="📑 Read PIT from Download Mode" Height="28" Background="#0D9488" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,8" Click="OnSamsungReadPitDownloadClicked"/>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="SAMSUNG PIT MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
+                                        <DockPanel>
+                                            <ComboBox x:Name="CmbSamsungPitMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnSamsungPitModeChanged">
+                                                <ComboBoxItem Content="Auto"/>
+                                                <ComboBoxItem Content="Manual"/>
+                                            </ComboBox>
+                                            <TextBox x:Name="TxtSamsungPitPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
+                                            <Button x:Name="BtnSamsungBrowsePit" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnSamsungBrowsePitClicked"/>
+                                        </DockPanel>
+                                    </StackPanel>
 
                                     <!-- SAMSUNG EFS & BASEBAND RECOVERY (DOWNLOAD MODE) -->
                                     <Border Background="#1C1917" CornerRadius="4" Padding="6" Margin="0,0,0,8" BorderBrush="#EA580C" BorderThickness="1">
@@ -3548,7 +3615,8 @@
                                     <Button Content="◻️ None" Width="42" Height="22" Background="#1E293B" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" Click="OnUnisocDeselectAllGptClicked"/>
                                     <Button Content="🔄 Read GPT" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="6,0" Margin="0,0,3,0" Click="OnUnisocBromReadGptClicked"/>
                                     <Button Content="💾 Dump Selected" Background="#0284C7" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="8,0" Margin="0,0,3,0" Click="OnUnisocDumpSelectedPartitionsClicked"/>
-                                    <Button Content="🗑️ Erase Selected" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="6,0" Click="OnUnisocBromErasePartitionClicked"/>
+                                    <Button Content="🗑️ Erase Selected" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="6,0" Margin="0,0,3,0" Click="OnUnisocBromErasePartitionClicked"/>
+                                    <Button x:Name="BtnUnisocFlashPartition" Content="⬆️ Flash Partition" Background="#B45309" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="8,0" Click="OnUnisocFlashPartitionClicked"/>
                                 </StackPanel>
 
                                 <!-- Console Actions Toolbar (Visible when Console Tab is active) -->
@@ -3673,9 +3741,41 @@
                                         </StackPanel>
                                     </Border>
 
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="HUAWEI LOADER MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
+                                        <DockPanel>
+                                            <ComboBox x:Name="CmbHuaweiLoaderMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnHuaweiLoaderModeChanged">
+                                                <ComboBoxItem Content="Auto"/>
+                                                <ComboBoxItem Content="Manual"/>
+                                            </ComboBox>
+                                            <TextBox x:Name="TxtHuaweiLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
+                                            <Button x:Name="BtnHuaweiBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnHuaweiBrowseLoaderClicked"/>
+                                        </DockPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                        <Button x:Name="BtnHuaweiReadInfo" Content="Read Device Info" Width="120" Height="24" Margin="0,0,6,0" Click="OnHuaweiReadInfoClicked"/>
+                                        <Button x:Name="BtnHuaweiFlashPartition" Content="Flash Partition" Width="120" Height="24" Click="OnHuaweiFlashPartitionClicked"/>
+                                    </StackPanel>
+
                                     <!-- Kirin Loader Files (BL1 / xLoader & BL2 / Fastboot) -->
                                     <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,0,0,8">
                                         <StackPanel>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Kirin Chipset:" FontSize="10" Margin="0,0,0,2"/>
+                                        <ComboBox x:Name="CmbKirinChipset" Height="22" Margin="0,0,0,4">
+                                            <ComboBoxItem Content="Kirin 65x"/>
+                                            <ComboBoxItem Content="Kirin 710A"/>
+                                            <ComboBoxItem Content="Kirin 810"/>
+                                            <ComboBoxItem Content="Kirin 820"/>
+                                            <ComboBoxItem Content="Kirin 970"/>
+                                            <ComboBoxItem Content="Kirin 980"/>
+                                            <ComboBoxItem Content="Kirin 990"/>
+                                        </ComboBox>
+                                        <TextBlock Text="HarmonyOS devices require 'Harmony TP Cable'. Standard USB cable will NOT show PCUI port." Foreground="Red" FontSize="9" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                        <Button x:Name="BtnKirinExploit" Content="Run Kirin Exploit" Height="24" Click="OnKirinExploitClicked"/>
+                                    </StackPanel>
+
                                             <TextBlock Text="KIRIN STAGE 1 (XLOADER / BL1):" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                                             <DockPanel Margin="0,0,0,6">
                                                 <TextBox x:Name="TxtHuaweiXloaderPath" Text="resources/loaders/kirin/KIRIN_710A/xloader_1.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="26" FontSize="10" Padding="5,3"/>

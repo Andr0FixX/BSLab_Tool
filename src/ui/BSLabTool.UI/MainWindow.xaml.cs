@@ -3468,6 +3468,9 @@ namespace BSLabTool.UI
 
         private bool IsQualcommMode => CmbPlatform?.SelectedIndex == 1;
 
+        // True while the Unisoc engine tab is the active main tab.
+        private bool IsUnisocMode => _currentActiveNavTab == TabBtnUnisoc;
+
 
 
         private void OnPlatformSelectionChanged(object sender, SelectionChangedEventArgs? e = null)
@@ -4177,6 +4180,37 @@ namespace BSLabTool.UI
                     {
                         SetMtkProgress(100, "Device Info Ready");
 
+                        // Auto/Manual loader selection
+                        if (isQc)
+                        {
+                            if (CmbQcLoaderMode != null && CmbQcLoaderMode.SelectedIndex == 0)
+                            {
+                                TxtQcLoaderPath.Text = prog;
+                                AppendLog($"[QUALCOMM] Auto-selected loader: {System.IO.Path.GetFileName(prog)}");
+                            }
+                            else
+                            {
+                                AppendLog($"[QUALCOMM] Manual loader: {TxtQcLoaderPath?.Text}");
+                            }
+                        }
+                        else
+                        {
+                            string chipId = $"0x{hwCode:X4}";
+                            if (CmbMtkDaMode != null && CmbMtkDaMode.SelectedIndex == 0)
+                            {
+                                string resolved = LoaderResolver.ResolveMtkDa(chipId, brand);
+                                if (!string.IsNullOrWhiteSpace(resolved))
+                                {
+                                    TxtMtkDaPath.Text = resolved;
+                                    AppendLog($"[MTK] Auto-selected DA: {System.IO.Path.GetFileName(resolved)}");
+                                }
+                                else
+                                {
+                                    AppendLog($"[MTK] No DA found for chipset={chipId} brand={brand}. Switch to Manual.");
+                                }
+                            }
+                        }
+
                         AppendLog("══════════════════════════════════════════════════════════════");
                         AppendLog("[+] HARDWARE IDENTIFICATION & TELEMETRY (CHIMERA-PRO STANDARD)");
                         AppendLog("══════════════════════════════════════════════════════════════");
@@ -4469,6 +4503,363 @@ namespace BSLabTool.UI
 
         }
 
+
+
+        private void OnQcLoaderModeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (TxtQcLoaderPath == null || BtnQcBrowseLoader == null) return;
+            bool manual = CmbQcLoaderMode != null && CmbQcLoaderMode.SelectedIndex == 1;
+            TxtQcLoaderPath.IsReadOnly = !manual;
+            BtnQcBrowseLoader.Visibility = manual ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        }
+
+        private void OnMtkDaModeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (TxtMtkDaPath == null || BtnMtkBrowseDa == null) return;
+            bool manual = CmbMtkDaMode != null && CmbMtkDaMode.SelectedIndex == 1;
+            TxtMtkDaPath.IsReadOnly = !manual;
+            BtnMtkBrowseDa.Visibility = manual ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        }
+
+        private void OnQcBrowseLoaderClicked(object sender, System.Windows.RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Loader Files|*.elf;*.mbn;*.bin" };
+            if (dlg.ShowDialog() == true && TxtQcLoaderPath != null) TxtQcLoaderPath.Text = dlg.FileName;
+        }
+
+        private void OnMtkBrowseDaClicked(object sender, System.Windows.RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "DA Files|*.da;*.bin;*.crp" };
+            if (dlg.ShowDialog() == true && TxtMtkDaPath != null)
+            {
+                TxtMtkDaPath.Text = dlg.FileName;
+                PreviewMtkDa(dlg.FileName);
+            }
+        }
+
+        private void OnSamsungPitModeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (TxtSamsungPitPath == null || BtnSamsungBrowsePit == null) return;
+            bool manual = CmbSamsungPitMode != null && CmbSamsungPitMode.SelectedIndex == 1;
+            TxtSamsungPitPath.IsReadOnly = !manual;
+            BtnSamsungBrowsePit.Visibility = manual ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        }
+
+        private void OnHuaweiLoaderModeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (TxtHuaweiLoaderPath == null || BtnHuaweiBrowseLoader == null) return;
+            bool manual = CmbHuaweiLoaderMode != null && CmbHuaweiLoaderMode.SelectedIndex == 1;
+            TxtHuaweiLoaderPath.IsReadOnly = !manual;
+            BtnHuaweiBrowseLoader.Visibility = manual ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        }
+
+        private void OnSamsungBrowsePitClicked(object sender, System.Windows.RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "PIT Files|*.pit" };
+            if (dlg.ShowDialog() == true && TxtSamsungPitPath != null) TxtSamsungPitPath.Text = dlg.FileName;
+        }
+
+        private void OnHuaweiBrowseLoaderClicked(object sender, System.Windows.RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Loader Files|*.bin;*.img" };
+            if (dlg.ShowDialog() == true && TxtHuaweiLoaderPath != null) TxtHuaweiLoaderPath.Text = dlg.FileName;
+        }
+
+
+        private async void OnHuaweiReadInfoClicked(object sender, RoutedEventArgs e)
+        {
+            AppendHuaweiLog("[*] Reading Huawei/Kirin device info via PCUI...");
+            string chipsetText = CmbHuaweiChipset?.SelectedItem?.ToString() ?? "";
+            string chipset = "kirin970";
+            var m = System.Text.RegularExpressions.Regex.Match(chipsetText, @"Kirin\s*(\d+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (m.Success) chipset = "kirin" + m.Groups[1].Value;
+
+            // No native PCUI handshake is wired in this build (retired export); report honestly.
+            AppendHuaweiLog("[HUAWEI] PCUI handshake not available in this build. Device may need test point or exploit.");
+            AppendHuaweiLog($"[HUAWEI] Using chipset hint: {chipset}.");
+
+            if (CmbHuaweiLoaderMode == null || CmbHuaweiLoaderMode.SelectedIndex == 0)
+            {
+                string resolved = LoaderResolver.ResolveHuaweiLoader(chipset);
+                if (!string.IsNullOrWhiteSpace(resolved))
+                {
+                    TxtHuaweiLoaderPath.Text = resolved;
+                    AppendHuaweiLog($"[HUAWEI] Auto-selected loader: {System.IO.Path.GetFileName(resolved)}");
+                }
+                else
+                {
+                    AppendHuaweiLog($"[HUAWEI] No loader found for chipset={chipset}. Switch to Manual or add loader to database.");
+                }
+            }
+            await Task.CompletedTask;
+        }
+
+        private async void OnHuaweiFlashPartitionClicked(object sender, RoutedEventArgs e)
+        {
+            string loaderPath = TxtHuaweiLoaderPath?.Text ?? "";
+            if (!System.IO.File.Exists(loaderPath))
+            {
+                AppendHuaweiLog($"[HUAWEI] Loader file not found: {loaderPath}");
+                return;
+            }
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Image Files|*.img;*.bin|All Files|*.*" };
+            if (dlg.ShowDialog() != true) return;
+            string imagePath = dlg.FileName;
+            AppendHuaweiLog($"[HUAWEI] Flashing not implemented in this build. Loader: {loaderPath}, Image: {imagePath}");
+            await Task.CompletedTask;
+        }
+
+
+        private async void OnKirinExploitClicked(object sender, RoutedEventArgs e)
+        {
+            string chipsetText = CmbKirinChipset?.SelectedItem?.ToString() ?? "Kirin 710A";
+            string chipset = chipsetText.ToLowerInvariant().Replace(" ", "");
+            string xloaderPath = LoaderResolver.ResolveKirinXloader(chipset);
+            if (string.IsNullOrWhiteSpace(xloaderPath))
+            {
+                AppendHuaweiLog($"[KIRIN] No xloader found for chipset={chipset}.");
+                return;
+            }
+            AppendHuaweiLog($"[KIRIN] Selected xloader: {xloaderPath}");
+
+            var portInfo = Services.HuaweiPcuiDetector.Detect();
+            if (portInfo == null)
+            {
+                AppendHuaweiLog("[HUAWEI] No HUAWEI USB COM 1.0 port detected. Device may need Test Point or Harmony TP Cable.");
+                return;
+            }
+
+            bool ok = await Task.Run(() => BSLabBridge.BSLab_Huawei_RunKirinExploit(portInfo.PortName, xloaderPath, chipset, (lvl, msg) => Dispatcher.Invoke(() => AppendHuaweiLog(msg))));
+            AppendHuaweiLog(ok ? "[KIRIN] Exploit succeeded." : "[KIRIN] Exploit failed.");
+        }
+
+
+        private void OnMtkDetectDaClicked(object sender, RoutedEventArgs e)
+        {
+            string brand = CmbBrandSelector?.Text ?? "TECNO";
+            string chipId = "GENERIC";
+            string resolved = LoaderResolver.ResolveMtkDa(chipId, brand);
+            if (string.IsNullOrWhiteSpace(resolved))
+            {
+                AppendLog($"[MTK] No DA found for brand={brand}. Using generic DA.");
+                resolved = LoaderResolver.ResolveMtkDa(chipId, "GENERIC");
+            }
+            if (!string.IsNullOrWhiteSpace(resolved))
+            {
+                TxtMtkDaPath.Text = resolved;
+                AppendLog($"[MTK] Auto-selected DA: {System.IO.Path.GetFileName(resolved)}");
+                PreviewMtkDa(resolved);
+            }
+            else
+            {
+                AppendLog($"[MTK] No DA found for brand={brand}. Switch to Manual.");
+            }
+        }
+
+        private void OnMtkModeChanged(object sender, RoutedEventArgs e)
+        {
+            string mode = "BROM";
+            if (RbMtkPreloader != null && RbMtkPreloader.IsChecked == true) mode = "Preloader";
+            else if (RbMtkMeta != null && RbMtkMeta.IsChecked == true) mode = "Meta";
+            AppendLog($"[MTK] Mode: {mode}");
+            UpdateMtkStatus($"Status: [{mode}] | DA: {System.IO.Path.GetFileName(TxtMtkDaPath?.Text ?? "")} | Preloader: {System.IO.Path.GetFileName(TxtMtkPreloaderPath?.Text ?? "")}");
+        }
+
+        private void OnMtkExploitFlagsChanged(object sender, RoutedEventArgs e)
+        {
+            bool sla = ChkMtkSlaBypass != null && ChkMtkSlaBypass.IsChecked == true;
+            bool pre = ChkMtkPreloaderExploit != null && ChkMtkPreloaderExploit.IsChecked == true;
+            _isBromAuthBypassActive = sla;
+            _isPreloaderExploitActive = pre;
+            AppendLog($"[MTK] SLA/DAA Bypass: {(sla ? "ON" : "OFF")}");
+            AppendLog($"[MTK] Preloader Exploit: {(pre ? "ON" : "OFF")}");
+        }
+
+        private void OnMtkBrowsePreloaderClicked(object sender, RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Preloader Files|*.bin;*.img" };
+            if (dlg.ShowDialog() == true && TxtMtkPreloaderPath != null)
+            {
+                TxtMtkPreloaderPath.Text = dlg.FileName;
+                PreviewMtkPreloader(dlg.FileName);
+            }
+        }
+
+        private async void OnMtkAutoDetectClicked(object sender, RoutedEventArgs e)
+        {
+            AppendLog("[MTK] Auto-detecting MediaTek device...");
+            ushort hwCode = 0;
+            string foundPort = null;
+            await Task.Run(() =>
+            {
+                try
+                {
+                    var portNames = new System.Collections.Generic.List<string>();
+                    try
+                    {
+                        using var searcher = new System.Management.ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Name LIKE '%(COM%'");
+                        foreach (System.Management.ManagementObject obj in searcher.Get())
+                        {
+                            string name = obj["Name"]?.ToString() ?? string.Empty;
+                            int idx = name.IndexOf("COM", System.StringComparison.OrdinalIgnoreCase);
+                            if (idx >= 0)
+                            {
+                                int end = name.IndexOf(')', idx);
+                                if (end < 0) end = name.Length;
+                                string portName = name.Substring(idx, end - idx).Trim();
+                                if (!string.IsNullOrWhiteSpace(portName) && !portNames.Contains(portName)) portNames.Add(portName);
+                            }
+                        }
+                    }
+                    catch { }
+                    if (portNames.Count == 0)
+                    {
+                        // Fallback to common COM names
+                        for (int i = 1; i <= 32; i++) portNames.Add("COM" + i);
+                    }
+                    foreach (var port in portNames)
+                    {
+                        try
+                        {
+                            if (BSLabBridge.BSLab_MTK_SyncHandshake(port, 1000, out hwCode))
+                            {
+                                foundPort = port;
+                                break;
+                            }
+                        }
+                        catch { }
+                    }
+                }
+                catch { }
+            });
+
+            if (foundPort == null)
+            {
+                AppendLog("[MTK] No MediaTek device detected. Connect phone in BROM/Preloader mode.");
+                UpdateMtkStatus("Status: [ERROR] | No device detected.");
+                return;
+            }
+
+            string chipId = $"0x{hwCode:X4}";
+            string chipset = hwCode switch
+            {
+                0x6768 => "MT6768",
+                0x6765 => "MT6765",
+                0x6761 => "MT6761",
+                0x6833 => "MT6833",
+                0x6877 => "MT6877",
+                0x6771 => "MT6771",
+                0x6785 => "MT6785",
+                0x6779 => "MT6779",
+                0x6739 => "MT6739",
+                _ => $"MT{hwCode:X4}"
+            };
+            string brand = CmbBrandSelector?.Text ?? "";
+            if (string.IsNullOrWhiteSpace(brand)) brand = "GENERIC";
+            string resolvedDa = LoaderResolver.ResolveMtkDa(chipId, brand);
+            if (string.IsNullOrWhiteSpace(resolvedDa))
+            {
+                resolvedDa = LoaderResolver.ResolveMtkDa(chipId, "GENERIC");
+            }
+            if (!string.IsNullOrWhiteSpace(resolvedDa) && TxtMtkDaPath != null)
+            {
+                TxtMtkDaPath.Text = resolvedDa;
+                AppendLog($"[MTK] Auto-selected DA: {System.IO.Path.GetFileName(resolvedDa)}");
+                PreviewMtkDa(resolvedDa);
+            }
+            string preloaderCandidate = System.IO.Path.Combine(LoaderResolver.BaseLoadersRoot, "mtk", "preloader", "preloader.bin");
+            if (System.IO.File.Exists(preloaderCandidate) && TxtMtkPreloaderPath != null)
+            {
+                TxtMtkPreloaderPath.Text = preloaderCandidate;
+            }
+            if (TxtPort != null) TxtPort.Text = foundPort;
+            AppendLog($"[MTK] Auto-detected: HW Code {chipId}, Chipset {chipset}, Brand {brand}.");
+            UpdateMtkStatus($"Status: [READY] | Device: {chipset} | Port: {foundPort}");
+        }
+
+        private void PreviewMtkDa(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !System.IO.File.Exists(path))
+            {
+                AppendLog("[MTK] Invalid DA header. Select a different DA.");
+                UpdateMtkStatus("Status: [ERROR] | Invalid DA.");
+                return;
+            }
+            try
+            {
+                byte[] buf = System.IO.File.ReadAllBytes(path);
+                uint da1Addr = 0, da1Size = 0, da2Addr = 0, da2Size = 0;
+                bool found = false;
+                for (int i = 0; i + 24 <= buf.Length && i < 0x20000; i += 2)
+                {
+                    if (buf[i] == 0xDA && buf[i + 1] == 0xDA)
+                    {
+                        ushort secCnt = (ushort)(buf[i + 18] | (buf[i + 19] << 8));
+                        if (secCnt == 0) continue;
+                        int secTable = i + 20;
+                        bool da1 = false, da2 = false;
+                        for (int s = 0; s < secCnt && s < 10; s++)
+                        {
+                            int soff = secTable + s * 20;
+                            if (soff + 20 > buf.Length) break;
+                            uint foff = BitConverter.ToUInt32(buf, soff);
+                            uint flen = BitConverter.ToUInt32(buf, soff + 4);
+                            uint laddr = BitConverter.ToUInt32(buf, soff + 8);
+                            if (foff + flen > (uint)buf.Length || flen == 0) continue;
+                            if (!da1 && (laddr == 0x00200000 || laddr == 0x01000000 || laddr == 0x02000000 || (laddr < 0x20000000 && flen > 1024)))
+                            {
+                                da1Addr = laddr; da1Size = flen; da1 = true;
+                            }
+                            else if (!da2 && (laddr >= 0x40000000 && flen > 1024))
+                            {
+                                da2Addr = laddr; da2Size = flen; da2 = true;
+                            }
+                        }
+                        if (da1) { found = true; break; }
+                    }
+                }
+                if (!found && buf.Length <= 4 * 1024 * 1024)
+                {
+                    da1Addr = 0x00200000; da1Size = (uint)buf.Length;
+                    da2Addr = 0x40000000; da2Size = (uint)buf.Length;
+                    found = true;
+                }
+                if (!found)
+                {
+                    AppendLog("[MTK] Invalid DA header. Select a different DA.");
+                    UpdateMtkStatus("Status: [ERROR] | Invalid DA header.");
+                    return;
+                }
+                if (da2Size == 0) { da2Addr = 0x40000000; da2Size = da1Size; }
+                AppendLog($"[MTK] DA Preview: DA1 @ 0x{da1Addr:X} ({da1Size / 1024:X} KB), DA2 @ 0x{da2Addr:X} ({da2Size / 1024:X} KB)");
+                UpdateMtkStatus($"Status: [READY] | DA: {System.IO.Path.GetFileName(path)}");
+            }
+            catch
+            {
+                AppendLog("[MTK] Invalid DA header. Select a different DA.");
+                UpdateMtkStatus("Status: [ERROR] | Invalid DA header.");
+            }
+        }
+
+        private void PreviewMtkPreloader(string path)
+        {
+            // No header parsing required; just log selection.
+            if (string.IsNullOrWhiteSpace(path) || !System.IO.File.Exists(path)) return;
+            AppendLog($"[MTK] Preloader selected: {System.IO.Path.GetFileName(path)}");
+        }
+
+        private void UpdateMtkStatus(string text)
+        {
+            if (TxtMtkStatus != null) TxtMtkStatus.Text = text;
+        }
+
+        private async void OnMtkFlashClicked(object sender, RoutedEventArgs e)
+        {
+            string mode = CmbMtkFlashMode?.SelectedItem?.ToString() ?? "Selective Flash (selected partitions)";
+            AppendLog($"[MTK] Flash mode: {mode}");
+            await Task.CompletedTask;
+            OnFlashFirmwareClicked(sender, e);
+        }
 
         private async void OnReadGptClicked(object sender, RoutedEventArgs e)
         {
@@ -13283,8 +13674,13 @@ namespace BSLabTool.UI
 
                     TxtOdinPit.Text = pitPath;
                     ChkOdinPit.IsChecked = true;
+                    TxtSamsungPitPath.Text = pitPath;
 
                     AppendSamsungLog($"[+] Successfully Extracted and Saved Live PIT: {pitPath} ({pitBytes.Length} bytes)");
+                    if (CmbSamsungPitMode == null || CmbSamsungPitMode.SelectedIndex == 0)
+                    {
+                        AppendSamsungLog("[SAMSUNG] PIT read: downloaded. Auto mode path set.");
+                    }
                     AppendSamsungLog("[+] Device Partition Information Table mapped into PIT Doctor Grid.");
                 }
                 catch (Exception ex)
@@ -15395,6 +15791,106 @@ namespace BSLabTool.UI
             AppendUnisocLog(ok
                 ? $"[ACK] Erase of '{target}' was acknowledged by the loader. [UNVERIFIED] Content was NOT read back."
                 : $"[-] Erase of '{target}' FAILED: no ACK, so the partition is unchanged.");
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+        }
+
+
+        private async void OnUnisocFlashPartitionClicked(object sender, RoutedEventArgs e)
+        {
+            var selected = _unisocPartitions.Where(p => p.IsChecked).ToList();
+            if (selected.Count != 1)
+            {
+                MessageBox.Show("Select exactly one target partition to flash.", "Selection needed", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var target = selected[0];
+
+            var imageDlg = new OpenFileDialog
+            {
+                Title = $"Select the raw image to write into '{target.Name}'",
+                Filter = "Disk Image (*.img;*.bin;*.raw)|*.img;*.bin;*.raw|All Files (*.*)|*.*"
+            };
+            if (imageDlg.ShowDialog() != true)
+            {
+                AppendUnisocLog("[*] Flash cancelled: no image file selected.");
+                return;
+            }
+
+            string imagePath = imageDlg.FileName;
+            long imageSize = -1;
+            try { imageSize = new FileInfo(imagePath).Length; } catch { }
+            if (imageSize <= 0)
+            {
+                AppendUnisocLog($"[-] '{System.IO.Path.GetFileName(imagePath)}' is empty or unreadable, so nothing was written.");
+                return;
+            }
+
+            if (target.SizeBytes > 0 && (ulong)imageSize > target.SizeBytes)
+            {
+                AppendUnisocLog($"[-] Image rejected: {imageSize} bytes is larger than partition '{target.Name}' ({target.SizeStr}).");
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                $"Flash {System.IO.Path.GetFileName(imagePath)} to partition {target.Name}? This overwrites data.",
+                "Confirm partition flash",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                AppendUnisocLog($"[*] Flash of '{target.Name}' cancelled by the operator.");
+                return;
+            }
+
+            string port = await WaitForUnisocDeviceAsync(timeoutSeconds: 35);
+            if (string.IsNullOrEmpty(port))
+            {
+                AppendUnisocLog("[-] No BROM port found; nothing was written.");
+                return;
+            }
+            if (port == "FASTBOOT")
+            {
+                AppendUnisocLog("[!] Device enumerated in Fastboot, not BROM. The FDL write path does not apply.");
+                return;
+            }
+
+            string pacPath = TxtPacPath?.Text?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(pacPath) || !File.Exists(pacPath))
+            {
+                AppendUnisocLog("[-] A PAC is required: FDL1/FDL2 live inside it. Select the stock firmware first.");
+                return;
+            }
+
+            AppendUnisocLog("══════════════════════════════════════════════════════════════");
+            AppendUnisocLog($"[UNISOC FLASH PARTITION] '{target.Name}' ← {System.IO.Path.GetFileName(imagePath)} ({imageSize} bytes)");
+            AppendUnisocLog($"[*] Port: {port} | FDL source: {System.IO.Path.GetFileName(pacPath)}");
+
+            bool ok = false;
+            try
+            {
+                ok = await Task.Run(() => BSLabBridge.BSLab_Unisoc_FlashPartition(
+                    port, pacPath, target.Name, imagePath, null));
+            }
+            catch (EntryPointNotFoundException)
+            {
+                AppendUnisocLog("[-] The installed BSLabCore.dll has no BSLab_Unisoc_FlashPartition export; rebuild the native engine.");
+            }
+            catch (Exception ex)
+            {
+                AppendUnisocLog($"[-] Native flash threw: {ex.Message}");
+            }
+
+            if (ok)
+            {
+                AppendUnisocLog($"[ACK] Write of '{target.Name}' was acknowledged by the loader.");
+                AppendUnisocLog($"[UNVERIFIED] The partition was NOT read back; verify '{target.Name}' by dumping it and comparing SHA-256.");
+            }
+            else
+            {
+                AppendUnisocLog($"[-] Flash of '{target.Name}' FAILED: no ACK from the device. Do not assume the image was written.");
+            }
             AppendUnisocLog("══════════════════════════════════════════════════════════════");
         }
 
@@ -20496,9 +20992,27 @@ namespace BSLabTool.UI
                 ProgressBarAutoHub.Value = 50;
                 string res = await ExecuteCliAsync("fastboot.exe", $"flash {targetPart.Name} \"{filePath}\"");
                 AppendAutoHubLog($"[+] Fastboot Output: {res}");
-                ProgressBarAutoHub.Value = 100;
-                TxtAutoHubProgressStatus.Text = $"Partition '{targetPart.Name}' Flashed Successfully!";
-                AppendAutoHubLog($"[+] ✅ Partition '{targetPart.Name}' flashed successfully via Fastboot!");
+
+                // The CLI text is the only evidence here. An error word means the flash failed;
+                // an empty reply proves nothing, so it is not reported as success.
+                bool fastbootOk = !string.IsNullOrWhiteSpace(res)
+                    && !res.Contains("FAILED", StringComparison.OrdinalIgnoreCase)
+                    && !res.Contains("error", StringComparison.OrdinalIgnoreCase)
+                    && !res.Contains("cancel", StringComparison.OrdinalIgnoreCase)
+                    && !res.Contains("not allowed", StringComparison.OrdinalIgnoreCase);
+
+                if (fastbootOk)
+                {
+                    ProgressBarAutoHub.Value = 100;
+                    TxtAutoHubProgressStatus.Text = $"Partition '{targetPart.Name}' — Fastboot OK";
+                    AppendAutoHubLog($"[+] Fastboot reported no error for '{targetPart.Name}'. The partition was not read back.");
+                }
+                else
+                {
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressStatus.Text = $"Partition '{targetPart.Name}' — Fastboot FAILED";
+                    AppendAutoHubLog($"[-] Fastboot FAILED for '{targetPart.Name}'. Output: {(string.IsNullOrWhiteSpace(res) ? "no output" : res)}");
+                }
             }
             else
             {
@@ -20507,14 +21021,38 @@ namespace BSLabTool.UI
                 {
                     AppendAutoHubLog($"[*] Transport: ADB Shell. Streaming block device for '{targetPart.Name}'...");
                     ProgressBarAutoHub.Value = 40;
-                    await ExecuteCliAsync("adb.exe", $"push \"{filePath}\" /data/local/tmp/{targetPart.Name}.img");
+                    string pushRes = await ExecuteCliAsync("adb.exe", $"push \"{filePath}\" /data/local/tmp/{targetPart.Name}.img");
                     ProgressBarAutoHub.Value = 75;
                     string ddRes = await ExecuteCliAsync("adb.exe", $"shell su -c dd if=/data/local/tmp/{targetPart.Name}.img of=/dev/block/by-name/{targetPart.Name} bs=4096");
                     await ExecuteCliAsync("adb.exe", $"shell rm /data/local/tmp/{targetPart.Name}.img");
                     AppendAutoHubLog($"[+] Block Stream Result: {ddRes}");
-                    ProgressBarAutoHub.Value = 100;
-                    TxtAutoHubProgressStatus.Text = $"Partition '{targetPart.Name}' Written Successfully!";
-                    AppendAutoHubLog($"[+] ✅ Partition '{targetPart.Name}' written and synced successfully via ADB!");
+
+                    // 'dd' prints nothing when it works, so only an error word counts as a failure
+                    // and success needs the push to have been accepted.
+                    bool adbPushOk = !string.IsNullOrWhiteSpace(pushRes)
+                        && !pushRes.Contains("error", StringComparison.OrdinalIgnoreCase)
+                        && !pushRes.Contains("failed", StringComparison.OrdinalIgnoreCase)
+                        && !pushRes.Contains("denied", StringComparison.OrdinalIgnoreCase);
+                    bool ddError = ddRes.Contains("denied", StringComparison.OrdinalIgnoreCase)
+                        || ddRes.Contains("No such file", StringComparison.OrdinalIgnoreCase)
+                        || ddRes.Contains("error", StringComparison.OrdinalIgnoreCase)
+                        || ddRes.Contains("failed", StringComparison.OrdinalIgnoreCase)
+                        || ddRes.Contains("cancel", StringComparison.OrdinalIgnoreCase);
+
+                    if (adbPushOk && !ddError)
+                    {
+                        ProgressBarAutoHub.Value = 100;
+                        TxtAutoHubProgressStatus.Text = $"Partition '{targetPart.Name}' — ADB dd OK";
+                        AppendAutoHubLog($"[+] dd reported no error for '{targetPart.Name}'. The partition was not read back.");
+                    }
+                    else
+                    {
+                        ProgressBarAutoHub.Value = 0;
+                        TxtAutoHubProgressStatus.Text = $"Partition '{targetPart.Name}' — ADB dd FAILED";
+                        AppendAutoHubLog(adbPushOk
+                            ? $"[-] ADB dd FAILED for '{targetPart.Name}'. Output: {(string.IsNullOrWhiteSpace(ddRes) ? "no output" : ddRes)}"
+                            : $"[-] ADB push FAILED for '{targetPart.Name}', so nothing was written. Output: {(string.IsNullOrWhiteSpace(pushRes) ? "no output" : pushRes)}");
+                    }
                 }
                 else
                 {
@@ -28113,7 +28651,3 @@ namespace BSLabTool.UI
         public string Status { get; set; } = "Catalog (unverified)";
     }
 }
-
-
-
-
