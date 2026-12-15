@@ -4148,6 +4148,20 @@ namespace BSLabTool.UI
                 AppendLog($"[*] Platform Mode     : {(isQc ? "Qualcomm Snapdragon EDL 9008" : "MediaTek BROM / Preloader")}");
                 AppendLog($"[*] Security Bypass   : {(bromAuth ? "BROM SLA/DAA flag SET (not applied)" : "DISABLED")} | {(preloaderExp ? "Preloader exploit flag SET (not applied)" : "OFF")}");
 
+                if (!isQc && ChkMtkSlaBypass != null && ChkMtkSlaBypass.IsChecked == true)
+                {
+                    AppendLog("[MTK] SLA/DAA bypass: sending exploit payload...");
+                    bool bypassOk = false;
+                    await Task.Run(() => { try { bypassOk = BSLabBridge.BSLab_MTK_BypassSlaDaa(port); } catch { bypassOk = false; } });
+                    if (!bypassOk)
+                    {
+                        AppendLog("[MTK] SLA/DAA bypass failed. Device may require auth file.");
+                        SetMtkProgress(0, "SLA/DAA Bypass Failed");
+                        return;
+                    }
+                    AppendLog("[MTK] SLA/DAA bypassed. Device now accepts unsigned DA.");
+                }
+
                 SetMtkProgress(20, "Querying Hardware Registers & Chip Code...");
 
                 bool ok = false;
@@ -4689,7 +4703,7 @@ namespace BSLabTool.UI
         {
             AppendLog("[MTK] Auto-detecting MediaTek device...");
             ushort hwCode = 0;
-            string foundPort = null;
+            string? foundPort = null;
             await Task.Run(() =>
             {
                 try
@@ -4871,6 +4885,20 @@ namespace BSLabTool.UI
 
             bool isQc = IsQualcommMode;
             string daPath = ResolveDaPath(TxtDaPath?.Text);
+
+            if (!isQc && ChkMtkSlaBypass != null && ChkMtkSlaBypass.IsChecked == true)
+            {
+                AppendLog("[MTK] SLA/DAA bypass: sending exploit payload...");
+                bool bypassOk = false;
+                await Task.Run(() => { try { bypassOk = BSLabBridge.BSLab_MTK_BypassSlaDaa(port); } catch { bypassOk = false; } });
+                if (!bypassOk)
+                {
+                    AppendLog("[MTK] SLA/DAA bypass failed. Device may require auth file.");
+                    SetMtkProgress(0, "SLA/DAA Bypass Failed");
+                    return;
+                }
+                AppendLog("[MTK] SLA/DAA bypassed. Device now accepts unsigned DA.");
+            }
 
             if (!isQc && !string.IsNullOrEmpty(daPath) && File.Exists(daPath))
             {

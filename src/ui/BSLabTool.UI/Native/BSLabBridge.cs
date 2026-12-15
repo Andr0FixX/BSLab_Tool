@@ -246,6 +246,25 @@ namespace BSLabTool.UI.Native
             int rebootMode
         );
 
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_MTK_BypassSlaDaa(
+            [MarshalAs(UnmanagedType.LPStr)] string portName
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_MTK_CrashPreloaderToBrom(
+            [MarshalAs(UnmanagedType.LPStr)] string portName
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_MTK_DumpPreloader(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string outPath
+        );
+
         // ====================================================================
         // PHASE 4: QUALCOMM SNAPDRAGON EDL 9008 SAHARA & FIREHOSE
         // ====================================================================
@@ -610,6 +629,21 @@ namespace BSLabTool.UI.Native
             BSLabProgressCallback? progressCb
         );
 
+        /// <summary>
+        /// Writes one raw image file into one Unisoc partition through the FDL write path.
+        /// The native engine reads the file first and refuses an empty image or one that
+        /// does not fit the partition. ACK-only: the content is not read back.
+        /// </summary>
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Unisoc_FlashPartition(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string pacPath,
+            [MarshalAs(UnmanagedType.LPStr)] string partitionName,
+            [MarshalAs(UnmanagedType.LPWStr)] string imagePath,
+            BSLabProgressCallback? progressCb
+        );
+
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool BSLab_Unisoc_ReadGPT(
@@ -756,6 +790,15 @@ namespace BSLabTool.UI.Native
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         public static extern void BSLab_Huawei_Abort();
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_Huawei_RunKirinExploit(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            [MarshalAs(UnmanagedType.LPStr)] string xloaderPath,
+            [MarshalAs(UnmanagedType.LPStr)] string chipset,
+            BSLabLogCallback logCb
+        );
 
         // ====================================================================
         // PHASE 6: PARTITION DOCTOR & SURGICAL FLASHER (ZERO DATA LOSS ENGINE)

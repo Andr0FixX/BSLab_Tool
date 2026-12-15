@@ -56,6 +56,15 @@ public:
     // Preloader-to-BROM Force Glitch Vector (Without Testpoint)
     bool ForceBromFromPreloader(const std::string& port_name);
 
+    // BROM SLA/DAA bypass (Kamakiri-style): disable SLA/DAA so unsigned DA is accepted.
+    bool BypassSlaDaa(WinSerialPort& port);
+
+    // Crash preloader and force device into BROM mode.
+    bool CrashPreloaderToBrom(WinSerialPort& port);
+
+    // Dump preloader region to a file.
+    bool DumpPreloader(WinSerialPort& port, const std::string& outPath);
+
     // Logging helper
     void Log(BSLab_LogLevel level, const std::string& msg);
 

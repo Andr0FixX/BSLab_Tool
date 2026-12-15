@@ -205,6 +205,28 @@ BSLAB_API bool BSLab_MTK_ForceBROM(
     const char* port_name
 );
 
+/**
+ * Disables SLA/DAA in BROM (Kamakiri-style) so unsigned DA is accepted.
+ */
+BSLAB_API bool BSLab_MTK_BypassSlaDaa(
+    const char* port_name
+);
+
+/**
+ * Crashes the running preloader and forces the device into BROM mode.
+ */
+BSLAB_API bool BSLab_MTK_CrashPreloaderToBrom(
+    const char* port_name
+);
+
+/**
+ * Dumps the preloader region from the device to out_path.
+ */
+BSLAB_API bool BSLab_MTK_DumpPreloader(
+    const char* port_name,
+    const char* out_path
+);
+
 BSLAB_API bool BSLab_MTK_Reboot(
     const char* port_name,
     int reboot_mode // 0=Normal, 1=Fastboot, 2=Recovery
@@ -559,6 +581,20 @@ BSLAB_API bool BSLab_Unisoc_BackupSecurity(
 );
 
 /**
+ * Writes one raw image file into one Unisoc partition through the FDL write path.
+ * The image is read from disk first; the write starts only when the file is non-empty
+ * and fits the size the loader reports for that partition. ACK-only: the partition
+ * content is not read back, so the result is not verified.
+ */
+BSLAB_API bool BSLab_Unisoc_FlashPartition(
+    const char* port_name,
+    const char* pac_path,
+    const char* partition_name,
+    const wchar_t* image_path,
+    BSLab_ProgressCallback progress_cb
+);
+
+/**
  * Erases one Unisoc partition (CMD_ERASE_FLASH). ACK-only: content is not read back.
  */
 BSLAB_API bool BSLab_Unisoc_ErasePartition(
@@ -647,6 +683,16 @@ BSLAB_API bool BSLab_Huawei_Fastboot_Reboot(
  * Aborts any ongoing Huawei operation.
  */
 BSLAB_API void BSLab_Huawei_Abort(void);
+
+/**
+ * Run Kirin Head Resend exploit over a serial port.
+ */
+BSLAB_API bool BSLab_Huawei_RunKirinExploit(
+    const char* port_name,
+    const char* xloader_path,
+    const char* chipset,
+    BSLab_LogCallback log_cb
+);
 
 // ============================================================================
 // PARTITION DOCTOR & SURGICAL FLASHER (ZERO-DATA-LOSS FORENSIC ENGINE)

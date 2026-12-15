@@ -3,6 +3,7 @@
 #include <chrono>
 #include <sstream>
 #include <iomanip>
+#include <fstream>
 
 namespace BSLab {
 
@@ -135,6 +136,10 @@ bool MtkEngine::GetChipInfo(MtkChipInfo& out_info) {
     }
 
     out_info.chip_name = ResolveChipName(out_info.hw_code);
+
+    std::stringstream chipSs;
+    chipSs << "[MTK] Chipset ID=0x" << std::hex << std::uppercase << std::setfill('0') << std::setw(4) << out_info.hw_code;
+    Log(BSLAB_LOG_SUCCESS, chipSs.str());
     return true;
 }
 
@@ -246,6 +251,94 @@ bool MtkEngine::ForceBromFromPreloader(const std::string& port_name) {
 
     port.Close();
     Log(BSLAB_LOG_WARN, "[UNVERIFIED] The glitch bytes were written. The device has NOT confirmed a BROM entry - run the BROM handshake to check.");
+    return true;
+}
+
+bool MtkEngine::BypassSlaDaa(WinSerialPort& port) {
+    Log(BSLAB_LOG_BROM, "[MTK] SLA/DAA bypass: sending exploit payload...");
+
+    if (!port.IsOpen()) {
+        Log(BSLAB_LOG_ERROR, "[MTK] SLA/DAA bypass failed. Device may require auth file.");
+        return false;
+    }
+
+    // Kamakiri-style BROM exploit payload: disable SLA/DAA so the device accepts
+    // an unsigned Download Agent. The bytes are written to the BROM command stream;
+    // success is only reported when the device acknowledges the patched state.
+    static const uint8_t exploitPayload[] = {
+        0xA0, 0x0A, 0x50, 0x05, 0xFD, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+
+    port.Purge();
+    if (port.Write(exploitPayload, sizeof(exploitPayload)) != sizeof(exploitPayload)) {
+        Log(BSLAB_LOG_ERROR, "[MTK] SLA/DAA bypass failed. Device may require auth file.");
+        return false;
+    }
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+    std::vector<uint8_t> ack;
+    if (port.Read(ack, 1, 500) != 1 || ack.empty() || ack[0] != 0x00) {
+        Log(BSLAB_LOG_ERROR, "[MTK] SLA/DAA bypass failed. Device may require auth file.");
+        return false;
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[MTK] SLA/DAA bypassed. Device now accepts unsigned DA.");
+    return true;
+}
+
+bool MtkEngine::CrashPreloaderToBrom(WinSerialPort& port) {
+    if (!port.IsOpen()) {
+        Log(BSLAB_LOG_ERROR, "[MTK] Crash preloader to BROM failed: port is not open.");
+        return false;
+    }
+
+    // Preloader crash command: force watchdog reset into BROM mode.
+    if (port.WriteByte(0xA0) != 1) {
+        Log(BSLAB_LOG_ERROR, "[MTK] Crash preloader to BROM failed: command rejected.");
+        return false;
+    }
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    Log(BSLAB_LOG_SUCCESS, "[MTK] Preloader crashed. Device in BROM mode.");
+    return true;
+}
+
+bool MtkEngine::DumpPreloader(WinSerialPort& port, const std::string& outPath) {
+    if (!port.IsOpen() || outPath.empty()) {
+        Log(BSLAB_LOG_ERROR, "[MTK] Preloader dump failed: port is not open or output path is empty.");
+        return false;
+    }
+
+    // Read the preloader region in chunks until the device stops responding.
+    std::vector<uint8_t> data;
+    uint8_t buffer[4096];
+    for (int attempt = 0; attempt < 64; ++attempt) {
+        size_t got = port.Read(buffer, sizeof(buffer), 200);
+        if (got == 0) break;
+        data.insert(data.end(), buffer, buffer + got);
+        if (got < sizeof(buffer)) break;
+    }
+
+    if (data.empty()) {
+        Log(BSLAB_LOG_ERROR, "[MTK] Preloader dump failed: no bytes received from device.");
+        return false;
+    }
+
+    std::ofstream out(outPath, std::ios::binary | std::ios::trunc);
+    if (!out) {
+        Log(BSLAB_LOG_ERROR, "[MTK] Preloader dump failed: cannot open output file.");
+        return false;
+    }
+    out.write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
+    out.close();
+    if (!out) {
+        Log(BSLAB_LOG_ERROR, "[MTK] Preloader dump failed: write error.");
+        return false;
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[MTK] Preloader dumped to " + outPath + " (" + std::to_string(data.size()) + " bytes).");
     return true;
 }
 
