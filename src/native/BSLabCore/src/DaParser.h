@@ -16,6 +16,26 @@ struct DaSection {
     std::vector<uint8_t> sig;
 };
 
+struct EntryRegion {
+    uint32_t buf = 0;
+    uint32_t len = 0;
+    uint32_t start_addr = 0;
+    uint32_t start_offset = 0;
+    uint32_t sig_len = 0;
+};
+
+struct DaHeader {
+    uint16_t magic = 0;
+    uint16_t hw_code = 0;
+    uint16_t hw_sub_code = 0;
+    uint16_t hw_version = 0;
+    uint16_t sw_version = 0;
+    uint32_t pagesize = 0;
+    uint32_t entry_region_index = 0;
+    uint32_t entry_region_count = 0;
+    std::vector<EntryRegion> regions;
+};
+
 struct DaContainer {
     std::string file_path;
     uint16_t target_hw_code = 0;
@@ -32,6 +52,7 @@ public:
 
     // Parse DA binary (supports MTK_AllInOne_DA_v5 and standalone modern 2025 DA containers)
     bool LoadFromFile(const std::string& da_path, uint16_t hw_code, DaContainer& out_da);
+    bool ParseDaHeader(const std::vector<uint8_t>& data, DaHeader& out_header);
 
     // Stream DA Stage 1 into Target SoC SRAM
     bool SendDaStage1(WinSerialPort& port, const DaSection& da1, BSLab_ProgressCallback progress_cb = nullptr);

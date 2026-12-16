@@ -46,6 +46,21 @@ public:
     // Direct Preloader / BROM Handshake Sequence
     bool Execute4PhaseHandshake(int max_retries = 25);
 
+    // BROM handshake: send 0xA0, wait for 0x5F (inverted echo), with retry.
+    bool Handshake(WinSerialPort& port, const std::string& port_name = "");
+
+    // Detect V5 vs V6 protocol from BROM response.
+    int DetectProtocolVersion(WinSerialPort& port);
+
+    // Carbonara exploit: DA2 hash bypass.
+    bool RunCarbonaraExploit(WinSerialPort& port, const std::vector<uint8_t>& modifiedDa2);
+
+    // EMI/DRAM init after DA1 upload.
+    bool InitEmiDram(WinSerialPort& port, const std::vector<uint8_t>& emi_data);
+
+    // Module audit log.
+    void RunAudit();
+
     // Send single MTK protocol command with 16-bit response
     bool SendCmd16(MtkCmd cmd, uint16_t& out_val);
 
@@ -74,6 +89,7 @@ public:
 private:
     WinSerialPort m_port;
     BSLab_LogCallback m_log_cb;
+    int m_protocol_version = 6;
 
     std::string ResolveChipName(uint16_t hw_code);
 };

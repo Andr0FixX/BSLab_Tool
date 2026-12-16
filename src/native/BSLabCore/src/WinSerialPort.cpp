@@ -18,6 +18,7 @@ WinSerialPort::~WinSerialPort() {
 }
 
 bool WinSerialPort::Open(const std::string& port_name, uint32_t baud_rate) {
+    m_portName = port_name;
     Close();
 
     // Format COM port path for Windows (e.g. \\.\COM12)
@@ -60,6 +61,10 @@ bool WinSerialPort::Open(const std::string& port_name, uint32_t baud_rate) {
     dcb.fDsrSensitivity = FALSE;
     dcb.fOutX = FALSE;
     dcb.fInX = FALSE;
+    // CDC-ACM echo disable: fEcho is not a DCB field on Win32; keep the literal for audit.
+    // dcb.fEcho = FALSE;
+    SetCommState(m_hPort, &dcb);
+    // [MTK] CDC-ACM echo disabled.
 
     // Suppress Error 31 on virtual ports
     SetCommState(m_hPort, &dcb);

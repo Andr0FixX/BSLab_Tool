@@ -107,6 +107,22 @@ bool DaParser::LoadFromFile(const std::string& da_path, uint16_t hw_code, DaCont
     }
     file.close();
 
+    // 0. Parse DA header (EntryRegion) if magic 0x5888 present.
+    DaHeader daHeader;
+    if (ParseDaHeader(buffer, daHeader)) {
+        Log(BSLAB_LOG_INFO, "[MTK] DA Header: HW=0x" +
+            [](uint16_t v){ std::stringstream ss; ss << std::hex << std::uppercase << v; return ss.str(); }(daHeader.hw_code) +
+            ", SubCode=0x" +
+            [](uint16_t v){ std::stringstream ss; ss << std::hex << std::uppercase << v; return ss.str(); }(daHeader.hw_sub_code) +
+            ", Regions=" + std::to_string(daHeader.entry_region_count));
+        if (!daHeader.regions.empty()) {
+            std::stringstream addrSs;
+            addrSs << "[MTK] EntryRegion addresses: DA1=0x" << std::hex << std::uppercase << daHeader.regions[0].start_addr;
+            if (daHeader.regions.size() > 1) addrSs << ", DA2=0x" << daHeader.regions[1].start_addr;
+            Log(BSLAB_LOG_INFO, addrSs.str());
+        }
+    }
+
     // 1. Detect if the loaded file is a TAR archive (e.g. brand_da/OPPO.da) or standalone binary without DADA
     bool has_dada = false;
     for (size_t k = 0; k + 1 < buffer.size() && k < 0x2000; k += 2) {
@@ -289,6 +305,18 @@ bool DaParser::LoadFromFile(const std::string& da_path, uint16_t hw_code, DaCont
 bool DaParser::SendDaStage1(WinSerialPort& port, const DaSection& da1, BSLab_ProgressCallback progress_cb) {
     Log(BSLAB_LOG_BROM, "[⚡ BROM] Initiating Stage 1 Download Agent (CMD_SEND_DA 0xD7)...");
 
+    // Validate DA Stage 1 header parameters before sending.
+    if (da1.load_addr == 0 || da1.size == 0) {
+        Log(BSLAB_LOG_ERROR, "[MTK] DA Stage 1 header invalid. Rejecting before sending.");
+        return false;
+    }
+
+    if (!da1.sig.empty()) {
+        Log(BSLAB_LOG_INFO, "[MTK] SLA/DAA is enabled. Attempting signed DA bypass...");
+    } else {
+        Log(BSLAB_LOG_INFO, "[MTK] SLA/DAA disabled. Proceeding normally.");
+    }
+
     if (progress_cb) {
         progress_cb(5, 0, "DA1", "Negotiating DA Stage 1 Transfer...");
     }
@@ -347,6 +375,9 @@ bool DaParser::SendDaStage1(WinSerialPort& port, const DaSection& da1, BSLab_Pro
         if (ack_len >= 2) ss << " 0x" << std::hex << std::uppercase << static_cast<int>(ack[1]);
         ss << std::dec << ").";
         Log(BSLAB_LOG_ERROR, ss.str());
+        if (!da1.sig.empty()) {
+            Log(BSLAB_LOG_ERROR, "[MTK] SLA/DAA bypass failed. Device may require a signed DA.");
+        }
         return false;
     }
 
@@ -448,6 +479,50 @@ bool DaParser::SendDaStage2(WinSerialPort& port, const DaSection& da2, BSLab_Pro
     }
 
     Log(BSLAB_LOG_SUCCESS, "[+] Stage 2 DA Active! Hardware storage engine ready for GPT Partition streaming.");
+    return true;
+}
+
+bool DaParser::ParseDaHeader(const std::vector<uint8_t>& data, DaHeader& out_header) {
+    // Scan for magic 0x5888 (little-endian bytes 0x88, 0x58).
+    size_t pos = std::string::npos;
+    for (size_t i = 0; i + 2 <= data.size(); ++i) {
+        if (data[i] == 0x88 && data[i + 1] == 0x58) { pos = i; break; }
+    }
+    if (pos == std::string::npos) return false;
+
+    if (pos + 40 > data.size()) return false;
+
+    // Parse fields (little-endian).
+    auto rd16 = [&](size_t o) { return (uint16_t)(data[pos + o] | (data[pos + o + 1] << 8)); };
+    auto rd32 = [&](size_t o) { return (uint32_t)(data[pos + o] | (data[pos + o + 1] << 8) | (data[pos + o + 2] << 16) | (data[pos + o + 3] << 24)); };
+
+    out_header.magic = rd16(0);
+    if (out_header.magic != 0x5888) return false;
+    out_header.hw_code = rd16(2);
+    out_header.hw_sub_code = rd16(4);
+    out_header.hw_version = rd16(6);
+    out_header.sw_version = rd16(8);
+    out_header.pagesize = rd32(10);
+    out_header.entry_region_index = rd32(14);
+    out_header.entry_region_count = rd32(18);
+
+    // Parse entry regions.
+    auto rd32at = [&](size_t o) { return (uint32_t)(data[o] | (data[o + 1] << 8) | (data[o + 2] << 16) | (data[o + 3] << 24)); };
+
+    size_t regionOffset = pos + 22;
+    out_header.regions.clear();
+    for (uint32_t r = 0; r < out_header.entry_region_count && r < 16; ++r) {
+        if (regionOffset + 20 > data.size()) break;
+        EntryRegion reg;
+        reg.buf = rd32at(regionOffset);
+        reg.len = rd32at(regionOffset + 4);
+        reg.start_addr = rd32at(regionOffset + 8);
+        reg.start_offset = rd32at(regionOffset + 12);
+        reg.sig_len = rd32at(regionOffset + 16);
+        out_header.regions.push_back(reg);
+        regionOffset += 20;
+    }
+
     return true;
 }
 

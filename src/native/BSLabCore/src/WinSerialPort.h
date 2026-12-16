@@ -19,6 +19,7 @@ public:
     ~WinSerialPort() override;
 
     bool Open(const std::string& port_name, uint32_t baud_rate = 115200);
+    const std::string& GetPortName() const { return m_portName; }
     void Close();
     bool IsOpen() const override;
 
@@ -39,6 +40,7 @@ public:
 
 private:
     HANDLE m_hPort;
+    std::string m_portName;
     OVERLAPPED m_osRead;
     OVERLAPPED m_osWrite;
     bool m_isOpen;
