@@ -3598,8 +3598,8 @@ namespace BSLabTool.UI
                 TxtPlatformHeader.Text = "❖ MEDIATEK (MTK) HIGH-SPEED BROM ENGINE";
                 TxtPlatformHeader.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x00, 0xD2, 0xFF));
 
-                if (TxtDaLabel != null) TxtDaLabel.Text = "CUSTOM DOWNLOAD AGENT (DA):";
-                TxtDaPath.Text = "resources/loaders/mtk/Redmi_14c.13.13c.15c_android15.da";
+                if (TxtDaLabel != null) TxtDaLabel.Text = "DA:";
+                SetMtkDaDisplay("resources/loaders/mtk/Redmi_14c.13.13c.15c_android15.da");
                 if (TxtScatterLabel != null) TxtScatterLabel.Text = "SCATTER FIRMWARE FILE (OPTIONAL):";
                 if (TxtScatterPath != null) TxtScatterPath.Text = "Select Android_scatter.txt (or leave blank for live GPT)";
                 if (BtnBrowseScatter != null) BtnBrowseScatter.Content = "Scatter";
@@ -3952,6 +3952,7 @@ namespace BSLabTool.UI
         // ====================================================================
         private bool _isBromAuthBypassActive = true;
         private bool _isPreloaderExploitActive = true;
+        private string _mtkDetectedChipset = "";
 
         private void OnToggleBromAuthClicked(object sender, RoutedEventArgs e)
         {
@@ -4230,6 +4231,11 @@ namespace BSLabTool.UI
                     {
                         SetMtkProgress(100, "Device Info Ready");
                         SetMtkHandshakeReady();
+                        if (!isQc)
+                        {
+                            SetMtkChipsetInfo(hwCode != 0 ? $"MT{hwCode:X4}" : "MediaTek");
+                            SetMtkConnStatus(true);
+                        }
 
                         // Auto/Manual loader selection
                         if (isQc)
@@ -4252,7 +4258,7 @@ namespace BSLabTool.UI
                                 string resolved = LoaderResolver.ResolveMtkDa(chipId, brand);
                                 if (!string.IsNullOrWhiteSpace(resolved))
                                 {
-                                    TxtMtkDaPath.Text = resolved;
+                                    SetMtkDaDisplay(resolved);
                                     AppendLog($"[MTK] Auto-selected DA: {System.IO.Path.GetFileName(resolved)}");
                                 }
                                 else
@@ -4468,6 +4474,17 @@ namespace BSLabTool.UI
                         string chipStr = hwCode != 0 ? $" [HW Chip Code: 0x{hwCode:X4}]" : "";
                         AppendLog($"[+] Hardware Handshake Verified on {port}! Protocol Engine: READY & SYNCED.{chipStr}");
                         SetMtkHandshakeReady();
+                        if (hwCode != 0)
+                        {
+                            string hsChipset = hwCode switch
+                            {
+                                0x6768 => "MT6768", 0x6765 => "MT6765", 0x6761 => "MT6761", 0x6833 => "MT6833",
+                                0x6877 => "MT6877", 0x6771 => "MT6771", 0x6785 => "MT6785", 0x6779 => "MT6779",
+                                0x6739 => "MT6739", _ => $"MT{hwCode:X4}"
+                            };
+                            SetMtkChipsetInfo(hsChipset);
+                        }
+                        SetMtkConnStatus(true);
                         string mode = RbMtkPreloader?.IsChecked == true ? "Preloader"
                                     : RbMtkMeta?.IsChecked == true ? "Meta"
                                     : "BROM";
@@ -4575,7 +4592,7 @@ namespace BSLabTool.UI
             if (TxtMtkDaPath == null || BtnMtkBrowseDa == null) return;
             bool manual = CmbMtkDaMode != null && CmbMtkDaMode.SelectedIndex == 1;
             TxtMtkDaPath.IsReadOnly = !manual;
-            BtnMtkBrowseDa.Visibility = manual ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            BtnMtkBrowseDa.Visibility = System.Windows.Visibility.Visible;
         }
 
         private void OnQcBrowseLoaderClicked(object sender, System.Windows.RoutedEventArgs e)
@@ -4589,7 +4606,7 @@ namespace BSLabTool.UI
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "DA Files|*.da;*.bin;*.crp" };
             if (dlg.ShowDialog() == true && TxtMtkDaPath != null)
             {
-                TxtMtkDaPath.Text = dlg.FileName;
+                SetMtkDaDisplay(dlg.FileName);
                 PreviewMtkDa(dlg.FileName);
             }
         }
@@ -4703,7 +4720,7 @@ namespace BSLabTool.UI
             }
             if (!string.IsNullOrWhiteSpace(resolved))
             {
-                TxtMtkDaPath.Text = resolved;
+                SetMtkDaDisplay(resolved);
                 AppendLog($"[MTK] Auto-selected DA: {System.IO.Path.GetFileName(resolved)}");
                 PreviewMtkDa(resolved);
             }
@@ -4730,6 +4747,8 @@ namespace BSLabTool.UI
             _isPreloaderExploitActive = pre;
             AppendLog($"[MTK] SLA/DAA Bypass: {(sla ? "ON" : "OFF")}");
             AppendLog($"[MTK] Preloader Exploit: {(pre ? "ON" : "OFF")}");
+            if (TxtMtkExploitStatus != null)
+                TxtMtkExploitStatus.Text = (sla || pre) ? "Bypass flag set (UI only — not applied until handshake)" : "Device requires SLA/DAA bypass";
         }
 
         private void OnMtkBrowsePreloaderClicked(object sender, RoutedEventArgs e)
@@ -4737,7 +4756,7 @@ namespace BSLabTool.UI
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Preloader Files|*.bin;*.img" };
             if (dlg.ShowDialog() == true && TxtMtkPreloaderPath != null)
             {
-                TxtMtkPreloaderPath.Text = dlg.FileName;
+                SetMtkPreloaderDisplay(dlg.FileName);
                 PreviewMtkPreloader(dlg.FileName);
             }
         }
@@ -4794,6 +4813,7 @@ namespace BSLabTool.UI
             {
                 AppendLog("[MTK] No MediaTek device detected. Connect phone in BROM/Preloader mode.");
                 UpdateMtkStatus("Status: [ERROR] | No device detected.");
+                SetMtkConnStatus(false);
                 return;
             }
 
@@ -4811,6 +4831,8 @@ namespace BSLabTool.UI
                 0x6739 => "MT6739",
                 _ => $"MT{hwCode:X4}"
             };
+            SetMtkChipsetInfo(chipset);
+            SetMtkConnStatus(true);
             // Match chipset to a known MediaTek brand/model in the local database.
             string matchedBrand = "";
             string matchedModel = "";
@@ -4854,8 +4876,7 @@ namespace BSLabTool.UI
             if (!string.IsNullOrWhiteSpace(resolvedDa))
             {
                 daFile = System.IO.Path.GetFileName(resolvedDa);
-                if (TxtMtkDaPath != null) TxtMtkDaPath.Text = resolvedDa;
-                if (TxtDaPath != null) TxtDaPath.Text = resolvedDa;
+                SetMtkDaDisplay(resolvedDa);
                 AppendLog($"[MTK] Auto-selected DA: {daFile}");
                 PreviewMtkDa(resolvedDa);
             }
@@ -4869,7 +4890,7 @@ namespace BSLabTool.UI
             }
             if (System.IO.File.Exists(preloaderCandidate) && TxtMtkPreloaderPath != null)
             {
-                TxtMtkPreloaderPath.Text = preloaderCandidate;
+                SetMtkPreloaderDisplay(preloaderCandidate);
             }
 
             if (TxtPort != null) TxtPort.Text = foundPort;
@@ -4966,6 +4987,187 @@ namespace BSLabTool.UI
         private void SetMtkHandshakeReady()
         {
             if (BtnMtkReadInfo != null) BtnMtkReadInfo.IsEnabled = true;
+            if (BtnMtkApplyBypass != null) BtnMtkApplyBypass.IsEnabled = true;
+        }
+
+        private void SetMtkChipsetInfo(string chipset)
+        {
+            _mtkDetectedChipset = chipset ?? "";
+            if (TxtMtkChipsetInfo != null)
+                TxtMtkChipsetInfo.Text = $"Chipset: {(string.IsNullOrWhiteSpace(_mtkDetectedChipset) ? "—" : _mtkDetectedChipset)}";
+            if (BtnMtkAutoDetectModel != null)
+                BtnMtkAutoDetectModel.IsEnabled = !string.IsNullOrWhiteSpace(_mtkDetectedChipset);
+        }
+
+        private void SetMtkConnStatus(bool connected)
+        {
+            if (TxtMtkConnStatus == null) return;
+            TxtMtkConnStatus.Text = connected ? "🟢 Connected" : "🔴 Disconnected";
+            TxtMtkConnStatus.Foreground = new SolidColorBrush(connected
+                ? Color.FromRgb(0x34, 0xD3, 0x99)
+                : Color.FromRgb(0xF8, 0x71, 0x71));
+        }
+
+        private void SetMtkDaDisplay(string fullPath)
+        {
+            if (string.IsNullOrWhiteSpace(fullPath))
+            {
+                if (TxtDaPath != null) TxtDaPath.Text = "";
+                if (TxtMtkDaPath != null) { TxtMtkDaPath.Text = ""; TxtMtkDaPath.ToolTip = null; }
+                if (TxtMtkDaAutoBadge != null) TxtMtkDaAutoBadge.Visibility = Visibility.Collapsed;
+                UpdateMtkAutoSelectAllState();
+                return;
+            }
+            if (TxtDaPath != null) TxtDaPath.Text = fullPath;
+            if (TxtMtkDaPath != null)
+            {
+                TxtMtkDaPath.Text = System.IO.Path.GetFileName(fullPath);
+                TxtMtkDaPath.ToolTip = fullPath;
+            }
+            if (TxtMtkDaAutoBadge != null) TxtMtkDaAutoBadge.Visibility = Visibility.Visible;
+            UpdateMtkAutoSelectAllState();
+        }
+
+        private void SetMtkPreloaderDisplay(string fullPath)
+        {
+            if (string.IsNullOrWhiteSpace(fullPath))
+            {
+                if (TxtMtkPreloaderPath != null) { TxtMtkPreloaderPath.Text = ""; TxtMtkPreloaderPath.ToolTip = null; }
+                if (TxtMtkPreloaderBadge != null) TxtMtkPreloaderBadge.Visibility = Visibility.Collapsed;
+                UpdateMtkAutoSelectAllState();
+                return;
+            }
+            if (TxtMtkPreloaderPath != null)
+            {
+                TxtMtkPreloaderPath.Text = System.IO.Path.GetFileName(fullPath);
+                TxtMtkPreloaderPath.ToolTip = fullPath;
+            }
+            if (TxtMtkPreloaderBadge != null) TxtMtkPreloaderBadge.Visibility = Visibility.Visible;
+            UpdateMtkAutoSelectAllState();
+        }
+
+        private void UpdateMtkAutoSelectAllState()
+        {
+            bool daEmpty = string.IsNullOrWhiteSpace(TxtDaPath?.Text);
+            bool preEmpty = string.IsNullOrWhiteSpace(TxtMtkPreloaderPath?.Text);
+            if (BtnMtkAutoSelectAll != null) BtnMtkAutoSelectAll.IsEnabled = daEmpty && preEmpty;
+        }
+
+        private void OnMtkDaAutoToggleChanged(object sender, RoutedEventArgs e)
+        {
+            bool auto = ChkMtkDaAuto?.IsChecked == true;
+            if (CmbMtkDaMode != null) CmbMtkDaMode.SelectedIndex = auto ? 0 : 1;
+            if (TxtMtkDaPath != null) TxtMtkDaPath.IsReadOnly = auto;
+        }
+
+        private void OnMtkRefreshPortsClicked(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var ports = new System.Collections.Generic.List<string>();
+                using var searcher = new System.Management.ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Name LIKE '%(COM%'");
+                foreach (System.Management.ManagementObject obj in searcher.Get())
+                {
+                    string name = obj["Name"]?.ToString() ?? string.Empty;
+                    int idx = name.IndexOf("COM", StringComparison.OrdinalIgnoreCase);
+                    if (idx >= 0)
+                    {
+                        int end = name.IndexOf(')', idx);
+                        if (end < 0) end = name.Length;
+                        string portName = name.Substring(idx, end - idx).Trim();
+                        if (!string.IsNullOrWhiteSpace(portName) && !ports.Contains(portName)) ports.Add(portName);
+                    }
+                }
+                if (TxtPort != null)
+                {
+                    string current = TxtPort.Text;
+                    TxtPort.Items.Clear();
+                    foreach (var p in ports) TxtPort.Items.Add(p);
+                    if (!string.IsNullOrWhiteSpace(current)) TxtPort.Text = current;
+                    else if (ports.Count > 0) TxtPort.SelectedIndex = 0;
+                }
+                AppendLog($"[MTK] Port refresh: {ports.Count} COM port(s) found.");
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"[MTK] Port refresh failed: {ex.Message}");
+            }
+        }
+
+        private void OnMtkAutoSelectAllClicked(object sender, RoutedEventArgs e)
+        {
+            string chipId = string.IsNullOrWhiteSpace(_mtkDetectedChipset) ? "GENERIC" : _mtkDetectedChipset;
+            string brand = CmbBrandSelector?.SelectedItem?.ToString() ?? "GENERIC";
+            string model = CmbModelSelector?.SelectedItem?.ToString() ?? "";
+            string resolvedDa = LoaderResolver.ResolveMtkDa(chipId, brand);
+            if (string.IsNullOrWhiteSpace(resolvedDa)) resolvedDa = LoaderResolver.ResolveMtkDa(chipId, "GENERIC");
+            if (!string.IsNullOrWhiteSpace(resolvedDa)) SetMtkDaDisplay(resolvedDa);
+            string preloader = ResolveMtkPreloaderPath(brand, model);
+            if (!string.IsNullOrWhiteSpace(preloader) && System.IO.File.Exists(preloader)) SetMtkPreloaderDisplay(preloader);
+            AppendLog($"[MTK] Auto-Select All: DA={(string.IsNullOrWhiteSpace(resolvedDa) ? "—" : System.IO.Path.GetFileName(resolvedDa))}, Preloader={(string.IsNullOrWhiteSpace(preloader) ? "—" : System.IO.Path.GetFileName(preloader))}.");
+            UpdateMtkAutoSelectAllState();
+        }
+
+        private void OnMtkApplyBypassClicked(object sender, RoutedEventArgs e)
+        {
+            bool sla = ChkMtkSlaBypass?.IsChecked == true;
+            bool pre = ChkMtkPreloaderExploit?.IsChecked == true;
+            _isBromAuthBypassActive = sla;
+            _isPreloaderExploitActive = pre;
+            UpdateBypassUiState();
+            if (TxtMtkExploitStatus != null)
+                TxtMtkExploitStatus.Text = sla ? "SLA/DAA bypass flag applied (UI only)" : (pre ? "Preloader exploit flag applied (UI only)" : "No bypass flag selected");
+            AppendLog($"[MTK] Apply Bypass: SLA/DAA={(sla ? "ON" : "OFF")}, Preloader={(pre ? "ON" : "OFF")} (UI flag only — native engine does not consume it yet).");
+        }
+
+        private void OnMtkFlashModeRadioChanged(object sender, RoutedEventArgs e)
+        {
+            if (CmbMtkFlashMode == null) return;
+            if (RbMtkFlashSelective?.IsChecked == true) CmbMtkFlashMode.SelectedIndex = 1;
+            else if (RbMtkFlashFull?.IsChecked == true) CmbMtkFlashMode.SelectedIndex = 0;
+            else if (RbMtkFlashFormat?.IsChecked == true) CmbMtkFlashMode.SelectedIndex = 2;
+        }
+
+        private void OnMtkAutoDetectModelClicked(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(_mtkDetectedChipset))
+            {
+                AppendLog("[MTK] Auto-Detect Model: chipset not read yet.");
+                return;
+            }
+            string chipset = _mtkDetectedChipset;
+            string matchedBrand = "";
+            string matchedModel = "";
+            foreach (var brandEntry in _smartModels)
+            {
+                foreach (var modelEntry in brandEntry.Value)
+                {
+                    var info = modelEntry.Value;
+                    if ((info.Platform.Equals("mtk", StringComparison.OrdinalIgnoreCase) ||
+                         info.Platform.IndexOf("mediatek", StringComparison.OrdinalIgnoreCase) >= 0) &&
+                        info.Chipset.IndexOf(chipset, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        matchedBrand = brandEntry.Key;
+                        matchedModel = modelEntry.Key;
+                        break;
+                    }
+                }
+                if (!string.IsNullOrEmpty(matchedBrand)) break;
+            }
+            if (string.IsNullOrEmpty(matchedBrand))
+            {
+                AppendLog($"[MTK] Auto-Detect Model: no known MediaTek model for chipset {chipset}.");
+                return;
+            }
+            if (CmbBrandSelector != null && CmbBrandSelector.Items.Contains(matchedBrand))
+            {
+                CmbBrandSelector.SelectedItem = matchedBrand;
+                if (CmbModelSelector != null && CmbModelSelector.Items.Contains(matchedModel))
+                    CmbModelSelector.SelectedItem = matchedModel;
+            }
+            _currentSelectedBrand = matchedBrand;
+            _currentSelectedModel = matchedModel;
+            AppendLog($"[MTK] Auto-Detected Model: {matchedBrand} {matchedModel} (chipset {chipset}).");
         }
 
         private void SetMtkGptReady(bool ready)

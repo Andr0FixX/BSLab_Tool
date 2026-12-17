@@ -2060,25 +2060,35 @@
                                     <!-- ======================================================== -->
                                     <!-- SECTION 1: DEVICE CONNECTION                             -->
                                     <!-- ======================================================== -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock Text="1. DEVICE CONNECTION" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
-                                            <TextBlock x:Name="TxtPortLabel" Text="TARGET HARDWARE PORT:" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
-                                            <DockPanel Margin="0,0,0,4">
-                                                <TextBox x:Name="TxtPort" Text="" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" Height="24" FontSize="11" Padding="5,2" Width="170" DockPanel.Dock="Left"/>
-                                                <Button Content="Auto Detect" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="6,0,0,0" Click="OnAutoDetectClicked"/>
+                                            <DockPanel Margin="0,0,0,3">
+                                                <TextBlock x:Name="TxtMtkConnStatus" DockPanel.Dock="Right" Text="🔴 Disconnected" FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
+                                                <TextBlock Text="1. DEVICE CONNECTION" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
+                                            <TextBlock x:Name="TxtPortLabel" Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
+                                            <DockPanel Margin="0,0,0,3">
+                                                <ComboBox x:Name="TxtPort" IsEditable="True" IsTextSearchEnabled="True" Width="165" Height="23" DockPanel.Dock="Left" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="10"/>
+                                                <Button x:Name="BtnMtkRefreshPorts" Content="🔄 Refresh Ports" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Height="23" Margin="6,0,0,0" FontSize="8.5" Click="OnMtkRefreshPortsClicked"/>
+                                            </DockPanel>
+                                            <TextBlock x:Name="TxtMtkChipsetInfo" Text="Chipset: —" FontSize="8" Foreground="#94A3B8" Margin="0,0,0,3" TextTrimming="CharacterEllipsis"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Mode:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <RadioButton x:Name="RbMtkBrom" Content="BROM" IsChecked="True" Checked="OnMtkModeChanged" Margin="0,0,8,0"/>
+                                                <RadioButton x:Name="RbMtkPreloader" Content="Preloader" Checked="OnMtkModeChanged" Margin="0,0,8,0"/>
+                                                <RadioButton x:Name="RbMtkMeta" Content="Meta" Checked="OnMtkModeChanged"/>
+                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
 
                                     <!-- ======================================================== -->
-                                    <!-- SECTION 2: DOWNLOAD AGENT (DA)                           -->
+                                    <!-- SECTION 2: LOADER (DA + PRELOADER)                       -->
                                     <!-- ======================================================== -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock Text="2. DOWNLOAD AGENT (DA)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                            <TextBlock Text="2. LOADER (DA + PRELOADER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
 
-                                            <!-- Qualcomm loader controls: hidden in the MediaTek view. Shown only when Qualcomm mode is active. -->
+                                            <!-- Qualcomm loader controls: hidden in the MediaTek view. -->
                                             <StackPanel x:Name="PanelQcLoaderMode" Visibility="Collapsed" Margin="0,0,0,0">
                                                 <TextBlock Text="QUALCOMM LOADER MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
                                                 <DockPanel Margin="0,0,0,4">
@@ -2091,63 +2101,77 @@
                                                 </DockPanel>
                                             </StackPanel>
 
-                                            <!-- MediaTek DA mode -->
-                                            <TextBlock Text="MEDIATEK DA MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
-                                            <DockPanel Margin="0,0,0,4">
-                                                <ComboBox x:Name="CmbMtkDaMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnMtkDaModeChanged">
-                                                    <ComboBoxItem Content="Auto"/>
-                                                    <ComboBoxItem Content="Manual"/>
-                                                </ComboBox>
-                                                <TextBox x:Name="TxtMtkDaPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
-                                                <Button x:Name="BtnMtkBrowseDa" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnMtkBrowseDaClicked"/>
-                                                <Button x:Name="BtnMtkDetectDa" Content="Detect DA" Width="70" Margin="4,0,0,0" Click="OnMtkDetectDaClicked"/>
-                                            </DockPanel>
+                                            <!-- Hidden compatibility fields: full DA path is used by protocol code. -->
+                                            <ComboBox x:Name="CmbMtkDaMode" Visibility="Collapsed" SelectedIndex="0" SelectionChanged="OnMtkDaModeChanged">
+                                                <ComboBoxItem Content="Auto"/>
+                                                <ComboBoxItem Content="Manual"/>
+                                            </ComboBox>
+                                            <TextBox x:Name="TxtDaPath" Visibility="Collapsed" Text="resources/loaders/mtk/MT6833_DA.bin"/>
 
-                                            <!-- Active DA path used by the flasher -->
-                                            <TextBlock x:Name="TxtDaLabel" Text="CUSTOM DOWNLOAD AGENT (DA):" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
-                                            <Grid Margin="0,0,0,0">
+                                            <TextBlock x:Name="TxtDaLabel" Text="DA:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
+                                            <Grid Margin="0,0,0,4">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBox Grid.Column="0" x:Name="TxtDaPath" Text="resources/loaders/mtk/MT6833_DA.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="5,2"/>
-                                                <Button Grid.Column="1" x:Name="BtnBrowseDa" Content="Browse" Width="65" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="6,0,0,0" Click="OnBrowseDaClicked" Cursor="Hand"/>
+                                                <TextBox Grid.Column="0" x:Name="TxtMtkDaPath" IsReadOnly="True" Height="23" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="5,2" VerticalContentAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" x:Name="TxtMtkDaAutoBadge" Text="✓" FontSize="11" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center" Margin="4,0,0,0" Visibility="Collapsed"/>
+                                                <Button Grid.Column="2" x:Name="BtnMtkBrowseDa" Content="Browse" Width="56" Height="23" Margin="4,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8.5" Click="OnMtkBrowseDaClicked"/>
+                                                <CheckBox Grid.Column="3" x:Name="ChkMtkDaAuto" Content="Auto-Select" IsChecked="True" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center" Margin="6,0,0,0" Checked="OnMtkDaAutoToggleChanged" Unchecked="OnMtkDaAutoToggleChanged"/>
                                             </Grid>
+
+                                            <TextBlock Text="PRELOADER:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
+                                            <Grid Margin="0,0,0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox Grid.Column="0" x:Name="TxtMtkPreloaderPath" Height="23" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="5,2" VerticalContentAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" x:Name="TxtMtkPreloaderBadge" Text="✓" FontSize="11" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center" Margin="4,0,0,0" Visibility="Collapsed"/>
+                                                <Button Grid.Column="2" x:Name="BtnMtkBrowsePreloader" Content="Browse" Width="56" Height="23" Margin="4,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8.5" Click="OnMtkBrowsePreloaderClicked"/>
+                                            </Grid>
+
+                                            <Button x:Name="BtnMtkAutoSelectAll" Content="⚡ Auto-Select All" Height="24" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Click="OnMtkAutoSelectAllClicked"/>
                                         </StackPanel>
                                     </Border>
 
                                     <!-- ======================================================== -->
-                                    <!-- SECTION 3: MTK MODE & PRELOADER                          -->
+                                    <!-- SECTION 3: EXPLOIT (CONTEXT-AWARE)                       -->
                                     <!-- ======================================================== -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock Text="3. MTK MODE &amp; PRELOADER" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
-                                            <TextBlock Text="MTK MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                <RadioButton x:Name="RbMtkBrom" Content="BROM" IsChecked="True" Checked="OnMtkModeChanged" Margin="0,0,8,0"/>
-                                                <RadioButton x:Name="RbMtkPreloader" Content="Preloader" Checked="OnMtkModeChanged" Margin="0,0,8,0"/>
-                                                <RadioButton x:Name="RbMtkMeta" Content="Meta" Checked="OnMtkModeChanged"/>
-                                            </StackPanel>
-                                            <!-- Exploit shutters -->
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock Text="3. EXPLOIT (CONTEXT-AWARE)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
                                                 <CheckBox x:Name="ChkMtkSlaBypass" Content="SLA/DAA Bypass" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged" Margin="0,0,8,0"/>
                                                 <CheckBox x:Name="ChkMtkPreloaderExploit" Content="Preloader Exploit" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged"/>
                                             </StackPanel>
-                                            <TextBlock Text="PRELOADER PATH:" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
-                                            <DockPanel Margin="0,0,0,0">
-                                                <TextBox x:Name="TxtMtkPreloaderPath" Height="22" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnMtkBrowsePreloader" Content="..." Width="30" Click="OnMtkBrowsePreloaderClicked"/>
-                                            </DockPanel>
+                                            <TextBlock x:Name="TxtMtkExploitStatus" Text="Device requires SLA/DAA bypass" FontSize="8" Foreground="#F59E0B" Margin="0,0,0,4" TextTrimming="CharacterEllipsis"/>
+                                            <Button x:Name="BtnMtkApplyBypass" Content="🛡️ Apply Bypass" Height="24" IsEnabled="False" Background="#064E3B" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Click="OnMtkApplyBypassClicked"/>
+
+                                            <!-- Legacy bypass controls kept hidden for code compatibility. -->
+                                            <StackPanel Visibility="Collapsed">
+                                                <Border x:Name="BadgeBypassStatus"><TextBlock x:Name="TxtBypassStatus" Text="● READY"/></Border>
+                                                <Button x:Name="BtnBromAuthBypass" Click="OnToggleBromAuthClicked"><StackPanel Orientation="Horizontal"><TextBlock x:Name="LedBromAuth" Text="●"/><TextBlock x:Name="TxtBromAuthLabel" Text="BROM Auth / SLA"/></StackPanel></Button>
+                                                <Button x:Name="BtnPreloaderExploit" Click="OnTogglePreloaderExploitClicked"><StackPanel Orientation="Horizontal"><TextBlock x:Name="LedPreloader" Text="●"/><TextBlock x:Name="TxtPreloaderLabel" Text="Preloader Exploit"/></StackPanel></Button>
+                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
 
                                     <!-- ======================================================== -->
                                     <!-- SECTION 4: FLASH MODE                                    -->
                                     <!-- ======================================================== -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
                                             <TextBlock Text="4. FLASH MODE" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
-                                            <ComboBox x:Name="CmbMtkFlashMode" SelectedIndex="1" Margin="0,0,0,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="RbMtkFlashSelective" Content="Selective" IsChecked="True" Checked="OnMtkFlashModeRadioChanged" Margin="0,0,8,0"/>
+                                                <RadioButton x:Name="RbMtkFlashFull" Content="Full" Checked="OnMtkFlashModeRadioChanged" Margin="0,0,8,0"/>
+                                                <RadioButton x:Name="RbMtkFlashFormat" Content="Format+Flash" Checked="OnMtkFlashModeRadioChanged"/>
+                                            </StackPanel>
+                                            <ComboBox x:Name="CmbMtkFlashMode" Visibility="Collapsed" SelectedIndex="1">
                                                 <ComboBoxItem Content="Full Flash (all partitions)"/>
                                                 <ComboBoxItem Content="Selective Flash (selected partitions)"/>
                                                 <ComboBoxItem Content="Format + Flash"/>
@@ -2156,13 +2180,13 @@
                                     </Border>
 
                                     <!-- ======================================================== -->
-                                    <!-- SECTION 5: SMART MODEL SELECTOR                          -->
+                                    <!-- SECTION 5: DEVICE MODEL                                  -->
                                     <!-- ======================================================== -->
                                     <Border Background="#161A26" CornerRadius="5" Padding="6" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,3">
                                                 <TextBlock x:Name="TxtAutoLoaderBadge" DockPanel.Dock="Right" Text="✓ Auto-Loader" FontSize="8.5" FontWeight="Bold" Foreground="#34D399" Margin="4,0,0,0"/>
-                                                <TextBlock Text="5. 🎯 SMART MODEL SELECTOR:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="5. 🎯 DEVICE MODEL" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             </DockPanel>
 
                                             <!-- Brand and Model Dropdowns -->
@@ -2178,6 +2202,8 @@
                                                 <TextBlock x:Name="TxtModelPlaceholder" Text="Select Model" Grid.Column="2" FontSize="9" Foreground="#64748B" VerticalAlignment="Center" Margin="8,0,0,0" IsHitTestVisible="False"/>
                                             </Grid>
 
+                                            <Button x:Name="BtnMtkAutoDetectModel" Content="🔍 Auto-Detect Model" Height="23" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Margin="0,0,0,4" Click="OnMtkAutoDetectModelClicked"/>
+
                                             <!-- Detected Chipset & Testpoint Info Banner -->
                                             <Border Background="#0B0F19" CornerRadius="3" Padding="5,3">
                                                 <StackPanel>
@@ -2188,40 +2214,6 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- ======================================================== -->
-                                    <!-- SECTION 6: SECURITY & AUTH BYPASS                        -->
-                                    <!-- ======================================================== -->
-                                    <Border Background="#121722" CornerRadius="5" Padding="6,4" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
-                                        <StackPanel>
-                                            <DockPanel Margin="0,0,0,4">
-                                                <Border x:Name="BadgeBypassStatus" DockPanel.Dock="Right" Background="#064E3B" CornerRadius="3" Padding="5,1" HorizontalAlignment="Right">
-                                                    <TextBlock x:Name="TxtBypassStatus" Text="● READY" FontSize="7.5" FontWeight="Bold" Foreground="#34D399"/>
-                                                </Border>
-                                                <TextBlock Text="6. 🛡️ SECURITY &amp; AUTH BYPASS:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                            </DockPanel>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="5"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <!-- Button 1: BROM Auth / SLA Bypass -->
-                                                <Button x:Name="BtnBromAuthBypass" Grid.Column="0" Height="24" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" Click="OnToggleBromAuthClicked" Cursor="Hand">
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <TextBlock x:Name="LedBromAuth" Text="●" FontSize="10" Foreground="#10B981" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="TxtBromAuthLabel" Text="BROM Auth / SLA" FontSize="8.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <!-- Button 2: Preloader EMI Exploit -->
-                                                <Button x:Name="BtnPreloaderExploit" Grid.Column="2" Height="24" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" Click="OnTogglePreloaderExploitClicked" Cursor="Hand">
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <TextBlock x:Name="LedPreloader" Text="●" FontSize="10" Foreground="#10B981" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="TxtPreloaderLabel" Text="Preloader Exploit" FontSize="8.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                            </Grid>
-                                        </StackPanel>
-                                    </Border>
                                 </StackPanel>
 
                                 <!-- ======================================================== -->
