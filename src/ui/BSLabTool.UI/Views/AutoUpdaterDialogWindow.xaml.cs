@@ -1,16 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
 using BSLabTool.UI.Services;
+using Velopack;
+
 namespace BSLabTool.UI.Views
 {
     /// <summary>
@@ -35,14 +35,11 @@ namespace BSLabTool.UI.Views
         private const string RepoName = "BSLab_Tool";
 
         /// <summary>
-        /// Published release descriptor. This is the same file the README and the
-        /// website quote, so the dialog and the docs cannot drift apart.
+        /// Velopack update feed. Velopack reads releases.win.json from this URL and
+        /// downloads the full or delta package named in that manifest.
         /// </summary>
-        private const string VersionManifestUrl =
-            "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/version.json";
-
-        private const string LatestReleaseApiUrl =
-            "https://api.github.com/repos/Andr0FixX/BSLab_Tool/releases/latest";
+        private const string UpdateFeedUrl =
+            "https://github.com/Andr0FixX/BSLab_Tool/releases/latest/download";
 
         /// <summary>
         /// The version this build actually is, read from the assembly. It is not a
@@ -51,10 +48,10 @@ namespace BSLabTool.UI.Views
         /// </summary>
         private readonly string _currentVersion = UpdateService.ReadRunningVersion();
 
-        // Only a real release asset sets this; no guessed/hardcoded installer URL.
-        private string _downloadUrl = string.Empty;
+        private UpdateManager? _manager;
+        private UpdateInfo? _pendingUpdate;
         private string _latestTag = string.Empty;
-        private string _downloadedFilePath = "";
+        private bool _isDownloaded = false;
         private bool _isBusy = false;
 
         public AutoUpdaterDialogWindow()
@@ -69,7 +66,7 @@ namespace BSLabTool.UI.Views
             // Esc and the owner's title bar behave predictably, and the caller blocks
             // until the window is really gone. BeginInvoke keeps the first paint
             // instant instead of waiting on the network round-trip.
-            Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(CheckLatestReleaseAsync));
+            Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => _ = CheckLatestReleaseAsync()));
         }
 
         private void OnHeaderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -117,10 +114,33 @@ namespace BSLabTool.UI.Views
             base.OnClosing(e);
         }
 
+        /// <summary>Writes a real updater log line to Trace and logs\updater.log.</summary>
+        private void Log(string message)
+        {
+            Trace.WriteLine(message);
+            try
+            {
+                string logDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
+                Directory.CreateDirectory(logDir);
+                File.AppendAllText(
+                    Path.Combine(logDir, "updater.log"),
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}");
+            }
+            catch { }
+        }
+
+        private static string FormatSize(long bytes)
+        {
+            if (bytes >= 1024L * 1024 * 1024) return $"{bytes / 1024.0 / 1024.0 / 1024.0:F2} GB";
+            if (bytes >= 1024L * 1024) return $"{bytes / 1024.0 / 1024.0:F1} MB";
+            if (bytes >= 1024) return $"{bytes / 1024.0:F1} KB";
+            return $"{bytes} B";
+        }
+
         private void PopulateChangelog()
         {
             // No marketing copy here: the notes are replaced with the actual release body
-            // returned by the GitHub API or version.json. Until then nothing is claimed.
+            // returned by the latest published release. Until then nothing is claimed.
             RenderReleaseNotes(
                 new[]
                 {
@@ -133,8 +153,8 @@ namespace BSLabTool.UI.Views
 
         /// <summary>
         /// Renders a release body as real bullets/headings. A body that is one prose
-        /// sentence (as version.json stores it) is split into sentences so it still reads
-        /// as a list instead of a single unbroken line.
+        /// sentence is split into sentences so it still reads as a list instead of a
+        /// single unbroken line.
         /// </summary>
         private void SetChangelogFromRelease(string? body, string tag)
         {
@@ -178,25 +198,6 @@ namespace BSLabTool.UI.Views
                 .ToList();
 
             RenderReleaseNotes(lines, sourceLabel);
-        }
-
-        /// <summary>Shows what the manifest actually claims about the published build.</summary>
-        private void SetReleaseDateLine(ReleaseInfo release)
-        {
-            if (TxtReleaseDate == null)
-            {
-                return;
-            }
-
-            if (release.Unpublished)
-            {
-                TxtReleaseDate.Text = "Status: this version is published in version.json, but no installer asset is attached yet.";
-                return;
-            }
-
-            TxtReleaseDate.Text = string.IsNullOrWhiteSpace(_downloadUrl)
-                ? "Status: version.json names no installer asset for this release."
-                : "Status: installer asset published • Authenticode (SHA-256) verified before launch • RFC 3161 timestamped";
         }
 
         private void RenderReleaseNotes(IReadOnlyList<ReleaseNoteLine> lines, string sourceLabel)
@@ -298,157 +299,54 @@ namespace BSLabTool.UI.Views
         private static Brush Brush(string hex)
             => (Brush)new BrushConverter().ConvertFromString(hex)!;
 
-        private async void CheckLatestReleaseAsync()
+        private async Task CheckLatestReleaseAsync()
         {
-            TxtDownloadStatus.Text = "Querying GitHub release manifest and CDN for the latest version...";
+            TxtDownloadStatus.Text = "Checking for updates with Velopack...";
+            TxtReleaseDate.Text = "Status: checking for updates with Velopack";
             try
             {
-                using var client = new HttpClient();
-                client.DefaultRequestHeaders.Add("User-Agent", "BSLabTool-PRO-AutoUpdater");
-                client.Timeout = TimeSpan.FromSeconds(8);
+                _manager = new UpdateManager(UpdateFeedUrl);
+                UpdateInfo? updates = await _manager.CheckForUpdatesAsync();
 
-                // The published version.json is the authority: it is small, cache-free
-                // and names the installer explicitly. The GitHub API is a fallback for
-                // when that file is unreachable.
-                ReleaseInfo? release = await TryReadVersionManifestAsync(client);
-                string? releaseBody = null;
-
-                if (release != null)
+                if (updates == null)
                 {
-                    _latestTag = NormalizeTag(release.Version);
-                    _downloadUrl = release.DownloadUrl;
-                    SetChangelogFromRelease(release.ReleaseNotes, _latestTag);
-                    SetReleaseDateLine(release);
-                }
-                else
-                {
-                    (string tag, string? body, string? assetUrl) = await TryReadLatestReleaseAsync(client);
-                    if (string.IsNullOrWhiteSpace(tag))
-                    {
-                        // Neither source answered with a version. That is UNKNOWN, not
-                        // "up to date": we have no evidence either way.
-                        ShowUnknownState("Neither version.json nor the GitHub releases API could be read.");
-                        return;
-                    }
-
-                    _latestTag = NormalizeTag(tag);
-                    _downloadUrl = assetUrl ?? string.Empty;
-                    releaseBody = body;
-                    SetChangelogFromRelease(releaseBody, _latestTag);
+                    Log("[VELOPACK] No updates available.");
+                    _pendingUpdate = null;
+                    _isDownloaded = false;
+                    string current = _manager.CurrentVersion?.ToString() ?? _currentVersion;
+                    _latestTag = NormalizeTag(current);
+                    TxtLatestVersion.Text = _latestTag;
+                    SetBadge("UP TO DATE", "#00FFA3");
+                    TxtReleaseDate.Text = $"Status: installed {_currentVersion}; no newer release is published.";
+                    TxtDownloadStatus.Text =
+                        $"Installed {_currentVersion}; the latest published release is {_latestTag}.";
+                    BtnDownloadUpdate.Content = "No updates available";
+                    BtnDownloadUpdate.IsEnabled = false;
+                    SetChangelogFromRelease(null, _latestTag);
+                    return;
                 }
 
+                _pendingUpdate = updates;
+                _isDownloaded = false;
+                VelopackAsset asset = updates.TargetFullRelease;
+                _latestTag = NormalizeTag(asset.Version.ToString());
+                Log($"[VELOPACK] Update available: {asset.Version}");
                 TxtLatestVersion.Text = _latestTag;
-
-                UpdateState state = UpdateService.DetermineState(_currentVersion, _latestTag);
-                switch (state)
-                {
-                    case UpdateState.UpToDate:
-                        SetBadge("UP TO DATE", "#00FFA3");
-                        TxtDownloadStatus.Text =
-                            $"Installed {_currentVersion}; the latest published release is {_latestTag}.";
-                        BtnDownloadUpdate.Content = "↻ Re-Download Installer";
-                        break;
-
-                    case UpdateState.AheadOfPublished:
-                        // A local or development build can be newer than the release.
-                        // Saying "update available" here would offer a downgrade.
-                        SetBadge("AHEAD OF RELEASE", "#00FFA3");
-                        TxtDownloadStatus.Text =
-                            $"This build ({_currentVersion}) is newer than the latest published release " +
-                            $"({_latestTag}). There is nothing to update to.";
-                        BtnDownloadUpdate.Content = "No newer release";
-                        BtnDownloadUpdate.IsEnabled = false;
-                        break;
-
-                    case UpdateState.UpdateAvailable:
-                        SetBadge($"UPDATE AVAILABLE ({_latestTag})", "#FFB800");
-                        if (string.IsNullOrWhiteSpace(_downloadUrl))
-                        {
-                            TxtDownloadStatus.Text =
-                                $"Release {_latestTag} is newer than {_currentVersion}, but it publishes " +
-                                "no installer asset. Download it from the release page.";
-                            BtnDownloadUpdate.Content = "No installer asset";
-                            BtnDownloadUpdate.IsEnabled = false;
-                        }
-                        else
-                        {
-                            TxtDownloadStatus.Text =
-                                $"Update available: {_currentVersion} → {_latestTag}, with a downloadable installer.";
-                            BtnDownloadUpdate.Content = $"⚡ Download update {_latestTag}";
-                            BtnDownloadUpdate.IsEnabled = true;
-                        }
-                        break;
-
-                    default:
-                        ShowUnknownState(
-                            string.IsNullOrEmpty(_currentVersion)
-                                ? "This build carries no version stamp, so it cannot be compared to a release."
-                                : "The published version could not be read.");
-                        break;
-                }
+                TxtReleaseDate.Text = $"Status: update {_latestTag} available" +
+                    (asset.Size > 0 ? $" ({FormatSize(asset.Size)} full package)" : "");
+                SetChangelogFromRelease(asset.NotesMarkdown, _latestTag);
+                SetBadge($"UPDATE AVAILABLE ({_latestTag})", "#FFB800");
+                TxtDownloadStatus.Text = $"Update available: {_currentVersion} → {_latestTag}.";
+                BtnDownloadUpdate.Content = $"⚡ Update to {_latestTag}";
+                BtnDownloadUpdate.IsEnabled = true;
             }
             catch (Exception ex)
             {
-                // An unreachable/rate-limited API is not proof that the app is up to date.
-                ShowUnknownState($"Could not reach GitHub releases ({ex.Message}).");
-            }
-        }
-
-        /// <summary>Reads version.json, returning null when it cannot be used.</summary>
-        private static async Task<ReleaseInfo?> TryReadVersionManifestAsync(HttpClient client)
-        {
-            try
-            {
-                string json = await client.GetStringAsync(VersionManifestUrl);
-                return UpdateService.TryParseReleaseInfo(json, out ReleaseInfo info, out _) ? info : null;
-            }
-            catch
-            {
-                // Missing or unreachable manifest is reported by the caller as UNKNOWN.
-                return null;
-            }
-        }
-
-        /// <summary>Reads the latest GitHub release, returning empty values when unreadable.</summary>
-        private static async Task<(string Tag, string? Body, string? AssetUrl)> TryReadLatestReleaseAsync(HttpClient client)
-        {
-            try
-            {
-                string json = await client.GetStringAsync(LatestReleaseApiUrl);
-                using var doc = JsonDocument.Parse(json);
-                JsonElement root = doc.RootElement;
-
-                string tag = root.TryGetProperty("tag_name", out var tagEl) && tagEl.ValueKind == JsonValueKind.String
-                    ? tagEl.GetString() ?? string.Empty
-                    : string.Empty;
-                string? body = root.TryGetProperty("body", out var bodyEl) && bodyEl.ValueKind == JsonValueKind.String
-                    ? bodyEl.GetString()
-                    : null;
-
-                string? assetUrl = null;
-                if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (JsonElement asset in assets.EnumerateArray())
-                    {
-                        if (!asset.TryGetProperty("browser_download_url", out var urlEl) ||
-                            urlEl.ValueKind != JsonValueKind.String)
-                        {
-                            continue;
-                        }
-
-                        string url = urlEl.GetString() ?? string.Empty;
-                        if (url.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                        {
-                            assetUrl = url;
-                            break;
-                        }
-                    }
-                }
-                return (tag, body, assetUrl);
-            }
-            catch
-            {
-                return (string.Empty, null, null);
+                _pendingUpdate = null;
+                _isDownloaded = false;
+                Log($"[VELOPACK] Update check failed: {ex.Message}");
+                TxtReleaseDate.Text = "Status: update check failed";
+                ShowUnknownState($"Velopack could not check for updates ({ex.Message}).");
             }
         }
 
@@ -490,18 +388,18 @@ namespace BSLabTool.UI.Views
         private void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
         {
             BtnDownloadUpdate.IsEnabled = true;
-            CheckLatestReleaseAsync();
+            _ = CheckLatestReleaseAsync();
         }
 
         private async void OnDownloadUpdateClicked(object sender, RoutedEventArgs e)
         {
             if (_isBusy) return;
 
-            if (string.IsNullOrWhiteSpace(_downloadUrl))
+            if (_pendingUpdate == null || _manager == null)
             {
                 MessageBox.Show(
-                    "No installer asset is known yet.\n\nClick 'CHECK UPDATES' first so the release assets can be read from GitHub.",
-                    "No Installer URL",
+                    "No update is ready to download.\n\nClick 'Check Online' first so Velopack can read the latest release.",
+                    "No Update Ready",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -512,197 +410,69 @@ namespace BSLabTool.UI.Views
 
             try
             {
-                TxtDownloadStatus.Text = "Preparing in-place update workspace...";
-                ProgressDownload.Value = 10;
-                TxtDownloadSpeed.Text = "CONNECTING...";
+                VelopackAsset asset = _pendingUpdate.TargetFullRelease;
 
-                string targetDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BSLabTool", "Updates");
-                Directory.CreateDirectory(targetDir);
-                string assetName = "BSLab_Tool_PRO_Setup.exe";
-                try { assetName = Path.GetFileName(new Uri(_downloadUrl).LocalPath); } catch { }
-                if (string.IsNullOrWhiteSpace(assetName)) assetName = $"BSLab_Tool_PRO_{_latestTag}_Setup.exe";
-                _downloadedFilePath = Path.Combine(targetDir, assetName);
-
-                // Only use local cache if it matches the exact target release filename
-                string localCand1 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "installer_output", assetName);
-                string localCand2 = Path.Combine(Path.Combine(AppPaths.BaseDirectory, @"installer_output"), assetName);
-                string localCand3 = Path.Combine(BSLabTool.UI.Services.AppPaths.BaseDirectory, "updates", assetName);
-
-                string foundLocal = "";
-                if (File.Exists(localCand1)) foundLocal = localCand1;
-                else if (File.Exists(localCand2)) foundLocal = localCand2;
-                else if (File.Exists(localCand3)) foundLocal = localCand3;
-
-                if (!string.IsNullOrEmpty(foundLocal))
+                if (_isDownloaded)
                 {
-                    // A local copy is not a download: report the copy, never a fake transfer rate.
-                    TxtDownloadStatus.Text = $"Using local installer cache: {Path.GetFileName(foundLocal)}";
-                    File.Copy(foundLocal, _downloadedFilePath, true);
-                    long copiedBytes = new FileInfo(_downloadedFilePath).Length;
-                    ProgressDownload.Value = 100;
-                    TxtDownloadSpeed.Text = $"STAGED FROM CACHE ({copiedBytes / 1024.0 / 1024.0:F1} MB)";
-                }
-                else
-                {
-                    // Real HTTP Stream Download from GitHub Releases CDN
-                    TxtDownloadStatus.Text = "Downloading update from GitHub CDN (176 MB)...";
-                    using var client = new HttpClient();
-                    client.DefaultRequestHeaders.Add("User-Agent", "BSLabTool-PRO-AutoUpdater");
-
-                    using var response = await client.GetAsync(_downloadUrl, HttpCompletionOption.ResponseHeadersRead);
-                    response.EnsureSuccessStatusCode();
-
-                    long totalBytes = response.Content.Headers.ContentLength ?? (176L * 1024 * 1024);
-                    using var stream = await response.Content.ReadAsStreamAsync();
-                    using var fileStream = new FileStream(_downloadedFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
-
-                    byte[] buffer = new byte[81920];
-                    long totalRead = 0;
-                    int bytesRead;
-                    var sw = Stopwatch.StartNew();
-
-                    while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
-                    {
-                        await fileStream.WriteAsync(buffer, 0, bytesRead);
-                        totalRead += bytesRead;
-
-                        double percent = (double)totalRead / totalBytes * 100.0;
-                        ProgressDownload.Value = Math.Min(98, percent);
-
-                        double seconds = sw.Elapsed.TotalSeconds;
-                        double speedMb = seconds > 0 ? (totalRead / 1024.0 / 1024.0) / seconds : 0;
-                        TxtDownloadSpeed.Text = $"{totalRead / 1024.0 / 1024.0:F1} MB / {totalBytes / 1024.0 / 1024.0:F1} MB ({speedMb:F1} MB/s)";
-                    }
-                }
-
-                // Roadmap 7.4: verify the installer's Authenticode signature before running it.
-                TxtDownloadStatus.Text = "Verifying Authenticode signature of the installer...";
-                var (signatureOk, signatureDetail) = await VerifyAuthenticodeAsync(_downloadedFilePath);
-
-                if (!signatureOk)
-                {
-                    ProgressDownload.Value = 0;
-                    TxtDownloadSpeed.Text = "SIGNATURE INVALID";
-                    TxtDownloadStatus.Text = $"Installer signature check failed: {signatureDetail}";
-                    MessageBox.Show(
-                        $"The installer is not validly Authenticode-signed.\n\n{signatureDetail}\n\n" +
-                        $"The update was NOT applied. The file was kept at:\n{_downloadedFilePath}",
-                        "Signature Verification Failed",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                    BtnDownloadUpdate.IsEnabled = true;
-                    BtnDownloadUpdate.Content = "🚀 Run Installer Manually";
+                    // Manual mode: the user downloaded the package, now asks to apply it.
+                    TxtDownloadStatus.Text = "Applying update and restarting...";
+                    Log("[VELOPACK] Applying update and restarting...");
+                    _manager.ApplyUpdatesAndRestart(asset);
                     return;
                 }
 
-                ProgressDownload.Value = 100;
-                TxtDownloadSpeed.Text = "SIGNATURE VERIFIED";
-                TxtDownloadStatus.Text = $"[✓] Authenticode signature valid — {signatureDetail}";
+                TxtDownloadStatus.Text = $"Downloading update {_latestTag} with Velopack...";
+                ProgressDownload.Value = 0;
+                TxtDownloadSpeed.Text = "0%";
 
-                // Handle Mode
+                await _manager.DownloadUpdatesAsync(_pendingUpdate, percent =>
+                {
+                    Log($"[VELOPACK] Download progress: {percent}%");
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        ProgressDownload.Value = percent;
+                        TxtDownloadSpeed.Text = $"{percent}%";
+                    }));
+                });
+
+                Log("[VELOPACK] Delta update downloaded.");
+                ProgressDownload.Value = 100;
+                TxtDownloadSpeed.Text = "DOWNLOAD COMPLETE";
+
                 if (RadioSilentUpdate.IsChecked == true)
                 {
-                    // 1-CLICK SILENT IN-PLACE AUTO-UPDATE
-                    TxtDownloadStatus.Text = "⚡ Executing Silent In-Place Upgrade... Tool will restart in 3 seconds.";
-                    await Task.Delay(600);
-
-                    string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
-                    string scriptPath = Path.Combine(targetDir, "apply_silent_update.cmd");
-
-                    string scriptContent =
-                        "@echo off\r\n" +
-                        "title BS Lab Tool PRO - In-Place Silent Auto-Update\r\n" +
-                        "color 0A\r\n" +
-                        "echo ======================================================================\r\n" +
-                        "echo    BS LAB TOOL PRO - AUTOMATED IN-PLACE UPDATE IN PROGRESS\r\n" +
-                        "echo ======================================================================\r\n" +
-                        "echo [*] Waiting 2 seconds for main application process to exit...\r\n" +
-                        "timeout /t 2 /nobreak > nul\r\n" +
-                        "echo [*] Applying update silently (Zero-Click Mode)...\r\n" +
-                        $"\"{_downloadedFilePath}\" /VERYSILENT /SUPPRESSMSGBOXES /FORCECLOSEAPPLICATIONS /PASSWORD=\"BsLab\" /DIR=\"{appDir}\"\r\n" +
-                        "echo [✓] Update applied successfully!\r\n" +
-                        "echo [*] Relaunching BS Lab Tool PRO...\r\n" +
-                        $"start \"\" \"{Path.Combine(appDir, "BSLabTool.exe")}\"\r\n" +
-                        "exit\r\n";
-
-                    File.WriteAllText(scriptPath, scriptContent);
-
-                    // Launch the silent updater script
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = scriptPath,
-                        UseShellExecute = true,
-                        CreateNoWindow = false,
-                        WindowStyle = ProcessWindowStyle.Normal
-                    });
-
-                    // Terminate current process cleanly
-                    Application.Current.Shutdown();
+                    // Auto mode: apply the downloaded package and restart now.
+                    TxtDownloadStatus.Text = "Update downloaded. Applying and restarting...";
+                    Log("[VELOPACK] Applying update and restarting...");
+                    _manager.ApplyUpdatesAndRestart(asset);
+                    return;
                 }
-                else
-                {
-                    // MANUAL DOWNLOAD ONLY
-                    TxtDownloadStatus.Text = $"Installer saved to: {_downloadedFilePath}";
-                    MessageBox.Show($"Update installer saved successfully to:\n{_downloadedFilePath}\n\nYou can run it manually at any time.", "Download Complete", MessageBoxButton.OK, MessageBoxImage.Information);
-                    Process.Start("explorer.exe", $"/select,\"{_downloadedFilePath}\"");
-                    BtnDownloadUpdate.IsEnabled = true;
-                    BtnDownloadUpdate.Content = "🚀 Run Installer Manually";
-                }
+
+                // Manual mode: report the real download result and wait for the user.
+                _isDownloaded = true;
+                TxtDownloadStatus.Text =
+                    $"Update {_latestTag} downloaded" +
+                    (asset.Size > 0 ? $" ({FormatSize(asset.Size)})" : "") +
+                    ". Click 'Apply update & restart' to finish.";
+                BtnDownloadUpdate.Content = "⚡ Apply update & restart";
+                BtnDownloadUpdate.IsEnabled = true;
+                Log("[VELOPACK] Update downloaded in manual mode. Waiting for the user to apply.");
             }
             catch (Exception ex)
             {
+                Log($"[VELOPACK] Update failed: {ex.Message}");
                 TxtDownloadStatus.Text = $"Error: {ex.Message}";
-                MessageBox.Show($"Failed to execute auto-update: {ex.Message}", "Auto-Update Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                TxtDownloadSpeed.Text = string.Empty;
+                MessageBox.Show(
+                    $"Failed to download or apply the update: {ex.Message}",
+                    "Auto-Update Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
                 BtnDownloadUpdate.IsEnabled = true;
             }
             finally
             {
                 _isBusy = false;
-            }
-        }
-
-        /// <summary>
-        /// Checks the installer's Authenticode signature through Get-AuthenticodeSignature.
-        /// Returns false with a reason when the file is unsigned, tampered with, or unknown.
-        /// </summary>
-        private static async Task<(bool Ok, string Detail)> VerifyAuthenticodeAsync(string filePath)
-        {
-            try
-            {
-                string safePath = filePath.Replace("'", "''");
-                string script =
-                    "$s = Get-AuthenticodeSignature -LiteralPath '" + safePath + "'; " +
-                    "Write-Output ('STATUS=' + $s.Status); " +
-                    "if ($s.SignerCertificate) { Write-Output ('SIGNER=' + $s.SignerCertificate.Subject) }";
-
-                var psi = new ProcessStartInfo(
-                    "powershell.exe",
-                    "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script + "\"")
-                {
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
-
-                using var proc = Process.Start(psi);
-                if (proc == null)
-                    return (false, "PowerShell could not be started");
-
-                string output = await proc.StandardOutput.ReadToEndAsync();
-                await proc.WaitForExitAsync();
-
-                var lines = output.Split('\n').Select(l => l.Trim()).ToList();
-                string status = lines.FirstOrDefault(l => l.StartsWith("STATUS=", StringComparison.Ordinal))?.Substring(7) ?? "Unknown";
-                string signer = lines.FirstOrDefault(l => l.StartsWith("SIGNER=", StringComparison.Ordinal))?.Substring(7) ?? "(no signer)";
-
-                return string.Equals(status, "Valid", StringComparison.OrdinalIgnoreCase)
-                    ? (true, signer)
-                    : (false, $"status {status}");
-            }
-            catch (Exception ex)
-            {
-                return (false, ex.Message);
             }
         }
     }
