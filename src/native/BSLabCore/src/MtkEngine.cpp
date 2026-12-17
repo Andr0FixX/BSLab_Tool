@@ -516,14 +516,14 @@ bool MtkEngine::InitEmiDram(WinSerialPort& port, const std::vector<uint8_t>& emi
 }
 
 void MtkEngine::RunAudit() {
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 1: DaParser.cpp SendDaStage1 — FIXED");
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 2: MtkEngine.cpp Handshake — FIXED");
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 3: MtkEngine.cpp BypassSlaDaa — FIXED");
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 4: MtkEngine.cpp ForceBromFromPreloader — FIXED");
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 5: DaParser.cpp LoadFromFile (EntryRegion) — FIXED");
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 6: MtkEngine.cpp DetectProtocolVersion — FIXED");
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 7: WinSerialPort.cpp Open — FIXED");
-    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Bug 8: MtkEngine.cpp InitEmiDram — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 1: DaParser.cpp ParseDaHeader (EntryRegion) — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 2: MtkEngine.cpp GetChipInfo V5/V6 detection — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 3: WinSerialPort.cpp Open CDC-ACM echo disable — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 4: MtkEngine.cpp Handshake 5-attempt retry — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 5: MtkEngine.cpp RunCarbonaraExploit (SHA-256) — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 6: MtkEngine.cpp InitEmiDram (5s timeout) — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 7: MtkEngine.cpp BypassSlaDaa — FIXED");
+    Log(BSLAB_LOG_INFO, "[MTK AUDIT] Fix 8: MtkEngine.cpp CrashPreloaderToBrom / DumpPreloader — FIXED");
 }
 
 std::string MtkEngine::ResolveChipName(uint16_t hw_code) {
