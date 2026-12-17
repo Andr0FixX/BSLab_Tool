@@ -12,18 +12,18 @@
       4. Gate  : validate_catalog.py           - brand / OTA catalog integrity
       5. Publish the WPF frontend to a staging directory
       6. Stage drivers, resources, engines and runtime folders
-      7. Compile the Inno Setup installer
+      7. Package the app with Velopack (full + delta nupkg, releases.win.json)
       8. SHA256 every artifact into SHA256SUMS.txt
-      9. Print a summary and the version.json reminder
+      9. Print a summary and the version.json / releases.win.json reminder
 
     Every gate is a hard stop. The script never produces an installer from a tree
     that failed a gate, because a signed installer is the hardest thing to retract.
 
 .PARAMETER Version
-    Release version, e.g. 2.7.0. Must match the version already stamped in
-    BSLabTool.UI.csproj, version.json and the installer script. The script
-    verifies this and refuses to run on a mismatch rather than shipping an
-    installer whose filename disagrees with its contents.
+    Release version, e.g. 2.7.1. Must match the version already stamped in
+    BSLabTool.UI.csproj and version.json. The script verifies this and refuses
+    to run on a mismatch rather than shipping a package whose filename disagrees
+    with its contents.
 
 .PARAMETER SkipTests
     Skip the dotnet test gate. For quick local iteration only - never for a
@@ -37,10 +37,10 @@
     Skip Authenticode signing. The produced installer will trigger SmartScreen.
 
 .EXAMPLE
-    .\scripts\build_release.ps1 -Version 2.7.0
+    .\scripts\build_release.ps1 -Version 2.7.1
 
 .EXAMPLE
-    .\scripts\build_release.ps1 -Version 2.7.0 -SkipNative -NoSign
+    .\scripts\build_release.ps1 -Version 2.7.1 -SkipNative -NoSign
 #>
 [CmdletBinding()]
 param(
@@ -66,11 +66,9 @@ $StageDir = Join-Path $RepoRoot "dist_release_v$Version"
 $OutDir   = Join-Path $RepoRoot 'installer_output'
 $SetupExe = Join-Path $OutDir "BSLab_Tool_PRO_v${Version}_Setup.exe"
 
-# Inno Setup: prefer the bundled compiler, fall back to a system install.
-$IsccCandidates = @(
-    (Join-Path $RepoRoot 'tools\innosetup\ISCC.exe'),
-    'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
-    'C:\Program Files\Inno Setup 6\ISCC.exe'
+# Velopack CLI (vpk): prefer the repo-local tool, fall back to a PATH install.
+$VpkCandidates = @(
+    (Join-Path $RepoRoot 'tools\vpk\vpk.exe')
 )
 
 $script:GateResults = [System.Collections.Generic.List[object]]::new()
@@ -140,18 +138,11 @@ function Get-ManifestVersion {
     return [string]$json.version
 }
 
-function Get-InstallerVersion {
-    $line = Select-String -Path $IssFile -Pattern '^#define MyAppVersion\s+"([^"]+)"' |
-            Select-Object -First 1
-    if (-not $line) { return $null }
-    return $line.Matches[0].Groups[1].Value
-}
-
-function Find-Iscc {
-    foreach ($candidate in $IsccCandidates) {
+function Find-Vpk {
+    foreach ($candidate in $VpkCandidates) {
         if (Test-Path $candidate) { return $candidate }
     }
-    $onPath = Get-Command 'iscc' -ErrorAction SilentlyContinue
+    $onPath = Get-Command 'vpk' -ErrorAction SilentlyContinue
     if ($onPath) { return $onPath.Source }
     return $null
 }
@@ -192,13 +183,12 @@ if ($manifestVersion -ne $Version) {
     $problems += "version.json says '$manifestVersion', expected '$Version'"
 }
 
-if (-not (Test-Path $IssFile)) {
-    $problems += "installer script not found: $IssFile"
-}
-else {
-    $issVersion = Get-InstallerVersion
-    if ($issVersion -ne $Version) {
-        $problems += "$(Split-Path $IssFile -Leaf) says '$issVersion', expected '$Version'"
+$veloManifest = Join-Path $RepoRoot 'releases.win.json'
+if (Test-Path $veloManifest) {
+    $vj = Get-Content $veloManifest -Raw | ConvertFrom-Json
+    $asset = @($vj.Assets) | Where-Object { $_.PackageId -eq 'BSLabTool' } | Select-Object -First 1
+    if ($asset -and ([string]$asset.Version -ne $Version)) {
+        $problems += "releases.win.json says '$($asset.Version)', expected '$Version'"
     }
 }
 
@@ -208,7 +198,7 @@ if ($problems.Count -gt 0) {
 }
 
 Add-Gate -Name 'Version consistency' -Passed $true -Detail "all stamps = $Version"
-Write-Ok "csproj, version.json and installer script all report $Version."
+Write-Ok "csproj and version.json both report $Version."
 
 # ---------------------------------------------------------------- gate 1: build
 
@@ -287,7 +277,7 @@ New-Item -ItemType Directory -Path $StageDir -Force | Out-Null
 # The UI project consumes BSLabCore.dll from its own folder, so stage it first.
 Copy-Item $nativeDll (Join-Path $RepoRoot 'src\ui\BSLabTool.UI\BSLabCore.dll') -Force
 
-& dotnet publish $UiProj -c Release -r win-x64 --self-contained false -o $StageDir --nologo
+& dotnet publish $UiProj -c Release -r win-x64 --self-contained true -o $StageDir --nologo
 if ($LASTEXITCODE -ne 0) {
     Add-Gate -Name 'dotnet publish' -Passed $false -Detail "exit code $LASTEXITCODE"
     throw 'dotnet publish failed.'
@@ -370,42 +360,67 @@ else {
     }
 }
 
-# ---------------------------------------------------------------- installer
+# ---------------------------------------------------------------- velopack package
 
-Write-Step 'Compile Inno Setup installer'
+Write-Step 'Package with Velopack'
 
-$iscc = Find-Iscc
-if (-not $iscc) {
-    Write-Warn2 'Inno Setup (ISCC.exe) not found.'
-    Write-Host '         Install Inno Setup 6, or place ISCC.exe in tools\innosetup\.' -ForegroundColor DarkGray
-    Write-Host "         Staging directory is ready: $StageDir" -ForegroundColor DarkGray
-    Add-Gate -Name 'Inno Setup' -Passed $true -Detail 'SKIPPED (ISCC not found)'
+$vpk = Find-Vpk
+if (-not $vpk) {
+    Write-Fail 'Velopack CLI (vpk) not found.'
+    Write-Host '         Install it with: dotnet tool install vpk --tool-path tools\vpk' -ForegroundColor DarkGray
+    throw 'vpk is required to build the Velopack packages.'
+}
+
+Write-Ok "Using vpk: $vpk ($(& $vpk --version 2>&1 | Select-Object -First 1))"
+New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+
+$vpkArgs = @(
+    'pack',
+    '-u', 'BSLabTool',
+    '-v', $Version,
+    '-p', $StageDir,
+    '-e', 'BSLabTool.exe',
+    '-r', 'win-x64',
+    '-o', $OutDir,
+    '--packTitle', 'BS Lab Tool PRO',
+    '--packAuthors', 'BS Lab Tool'
+)
+
+& $vpk @vpkArgs
+if ($LASTEXITCODE -ne 0) {
+    Add-Gate -Name 'Velopack pack' -Passed $false -Detail "exit code $LASTEXITCODE"
+    throw 'Velopack packaging failed.'
+}
+Add-Gate -Name 'Velopack pack' -Passed $true -Detail 'exit code 0'
+
+$fullPkg  = Join-Path $OutDir "BSLabTool-$Version-full.nupkg"
+$deltaPkg = Join-Path $OutDir "BSLabTool-$Version-delta.nupkg"
+$veloJson = Join-Path $OutDir 'releases.win.json'
+
+if (-not (Test-Path $fullPkg)) {
+    throw "vpk pack succeeded but $fullPkg was not produced."
+}
+Write-Ok "Full package : $(Split-Path $fullPkg -Leaf) ($(Format-Bytes (Get-Item $fullPkg).Length))"
+
+if (Test-Path $deltaPkg) {
+    $fullSize  = (Get-Item $fullPkg).Length
+    $deltaSize = (Get-Item $deltaPkg).Length
+    $ratio = [math]::Round(($deltaSize / $fullSize) * 100, 1)
+    Write-Ok "Delta package: $(Split-Path $deltaPkg -Leaf) ($(Format-Bytes $deltaSize), $ratio% of full)"
+    if ($deltaSize -gt 5MB) {
+        Write-Warn2 "Delta package is larger than 5 MB ($(Format-Bytes $deltaSize))."
+    }
 }
 else {
-    Write-Ok "Using compiler: $iscc"
-    New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+    Write-Warn2 'No delta package was produced. vpk needs the previous full package in the output directory to build a delta.'
+}
 
-    & $iscc $IssFile
-    if ($LASTEXITCODE -ne 0) {
-        Add-Gate -Name 'Inno Setup' -Passed $false -Detail "exit code $LASTEXITCODE"
-        throw 'Inno Setup compilation failed.'
-    }
-    Add-Gate -Name 'Inno Setup' -Passed $true -Detail 'exit code 0'
-
-    if (-not (Test-Path $SetupExe)) {
-        throw "ISCC succeeded but $SetupExe was not produced."
-    }
-    Write-Ok "Installer: $SetupExe ($(Format-Bytes (Get-Item $SetupExe).Length))"
-
-    if (-not $NoSign) {
-        $signScript = Join-Path $RepoRoot 'scripts\Sign-ReleaseBinaries.ps1'
-        if (Test-Path $signScript) {
-            Write-Step 'Sign the installer'
-            & powershell -NoProfile -ExecutionPolicy Bypass -File $signScript -Targets @($SetupExe)
-            if ($LASTEXITCODE -eq 0) { Write-Ok 'Installer signed.' }
-            else { Write-Warn2 'Installer signing reported a non-zero exit.' }
-        }
-    }
+if (Test-Path $veloJson) {
+    Copy-Item $veloJson (Join-Path $RepoRoot 'releases.win.json') -Force
+    Write-Ok 'releases.win.json updated at the repository root.'
+}
+else {
+    throw 'releases.win.json was not produced by vpk pack.'
 }
 
 # ---------------------------------------------------------------- checksums
@@ -415,7 +430,10 @@ Write-Step 'Compute SHA256 checksums'
 $checksumFile = Join-Path $OutDir 'SHA256SUMS.txt'
 $artifacts = @()
 
-if (Test-Path $SetupExe) { $artifacts += Get-Item $SetupExe }
+foreach ($name in @("BSLabTool-$Version-full.nupkg", "BSLabTool-$Version-delta.nupkg", 'releases.win.json', 'BSLabTool-win-Setup.exe')) {
+    $p = Join-Path $OutDir $name
+    if (Test-Path $p) { $artifacts += Get-Item $p }
+}
 
 $stageCore = Join-Path $StageDir 'BSLabCore.dll'
 if (Test-Path $stageCore) {
@@ -456,13 +474,20 @@ Write-Host ''
 Write-Host ("  Version   : {0}" -f $Version) -ForegroundColor White
 Write-Host ("  Duration  : {0:mm\:ss}" -f $elapsed) -ForegroundColor White
 Write-Host ("  Staging   : {0}" -f $StageDir) -ForegroundColor White
-if (Test-Path $SetupExe) {
-    Write-Host ("  Installer : {0}" -f $SetupExe) -ForegroundColor White
+if (Test-Path $fullPkg) {
+    Write-Host ("  Full pkg  : {0} ({1})" -f $fullPkg, (Format-Bytes (Get-Item $fullPkg).Length)) -ForegroundColor White
+}
+if (Test-Path $deltaPkg) {
+    Write-Host ("  Delta pkg : {0} ({1})" -f $deltaPkg, (Format-Bytes (Get-Item $deltaPkg).Length)) -ForegroundColor White
+}
+if (Test-Path (Join-Path $OutDir 'BSLabTool-win-Setup.exe')) {
+    $veloSetup = Join-Path $OutDir 'BSLabTool-win-Setup.exe'
+    Write-Host ("  Setup     : {0} ({1})" -f $veloSetup, (Format-Bytes (Get-Item $veloSetup).Length)) -ForegroundColor White
 }
 
 Write-Host ''
 Write-Host '  NEXT STEPS' -ForegroundColor Yellow
-Write-Host "  1. Upload the installer to a GitHub release tagged v$Version" -ForegroundColor Yellow
+Write-Host "  1. Upload BSLabTool-win-Setup.exe, BSLabTool-$Version-full.nupkg, BSLabTool-$Version-delta.nupkg and releases.win.json to a GitHub release tagged v$Version" -ForegroundColor Yellow
 Write-Host '  2. Flip "unpublished" to false in version.json and commit' -ForegroundColor Yellow
-Write-Host '  3. Push the tag so the auto-updater can see the new version' -ForegroundColor Yellow
+Write-Host '  3. Push the tag so the Velopack auto-updater can see the new version' -ForegroundColor Yellow
 Write-Host ''
