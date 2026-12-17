@@ -1,7 +1,7 @@
 {
-  "version": "2.7.0",
-  "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.7.0/BSLab_Tool_PRO_v2.7.0_Setup.exe",
-  "release_notes": "BS Lab Tool PRO v2.7.0. Adds the Temp Root (AI) workspace: 16 real loaders and 104 documented device profiles, SHA256-verified APK download, ADB-only installation, and root verification that only reports success on uid=0. Also includes the reorganized repository layout, the working auto-updater with real semantic version comparison, the Cloud Loader manifest fix, and the driver manager with real pnputil conflict detection.",
-  "published_at": "2026-12-13T18:35:00Z",
-  "unpublished": false
+  "version": "2.7.1",
+  "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.7.1/BSLabTool-win-Setup.exe",
+  "release_notes": "BS Lab Tool PRO v2.7.1. Switches the auto-updater to Velopack delta updates: only changed files are downloaded and applied in place. Adds a custom app entry point for Velopack, dual update manifests (version.json for legacy clients, releases.win.json for Velopack clients), and Velopack packaging in the release script.",
+  "published_at": "2026-12-16T00:00:00Z",
+  "unpublished": true
 }
