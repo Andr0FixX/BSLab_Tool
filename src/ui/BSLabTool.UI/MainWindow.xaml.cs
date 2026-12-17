@@ -77,6 +77,7 @@ namespace BSLabTool.UI
 
         private string _lastDetectedComPort = "";
 
+        private readonly string _displayVersion = GetDisplayVersion();
         private volatile bool _isOperationCancelled = false;
 
         private Process? _activeChildProcess = null;
@@ -88,6 +89,9 @@ namespace BSLabTool.UI
         {
 
             InitializeComponent();
+            Title = $"BS Lab Tool v{_displayVersion} PRO Enterprise — Professional GSM Service Platform";
+            if (TxtTitleBarVersion != null) TxtTitleBarVersion.Text = $"BS LAB TOOL™ v{_displayVersion}";
+            if (TxtBottomVersion != null) TxtBottomVersion.Text = $"Updated : 13-Dec-2026 (v{_displayVersion})";
             InitializeUatTelemetry();
 
 
@@ -155,7 +159,7 @@ namespace BSLabTool.UI
 
             AppendAutoHubLog("══════════════════════════════════════════════════════════════");
 
-            AppendAutoHubLog("⚡ BS LAB TOOL v2.6.0 PRO ENTERPRISE — SMART AUTO-HUB ONLINE");
+            AppendAutoHubLog($"⚡ BS LAB TOOL v{_displayVersion} PRO ENTERPRISE — SMART AUTO-HUB ONLINE");
 
             AppendAutoHubLog("👤 Syed Bisharat Ali | Hamza Block, Arif Center, Hall Road, Lahore");
 
@@ -171,7 +175,7 @@ namespace BSLabTool.UI
 
 
 
-            AppendLog($"[*] Initializing BS Lab Tool v2.6.0 PRO Enterprise (Multi-Module Engine Online)...");
+            AppendLog($"[*] Initializing BS Lab Tool v{_displayVersion} PRO Enterprise (Multi-Module Engine Online)...");
 
             AppendAdbLog($"[*] Universal Fastboot & ADB Subsystem Active. Platform-tools linked.");
 
@@ -202,6 +206,18 @@ namespace BSLabTool.UI
                 RefreshAuthUserProfileHeader();
                 RefreshAiAssistantStatus();
             };
+        }
+
+        /// <summary>
+        /// Version of the running assembly as short text (for example "2.7.2").
+        /// Returns "unknown" when the version cannot be read.
+        /// </summary>
+        private static string GetDisplayVersion()
+        {
+            string version = UpdateService.ReadRunningVersion();
+            int cut = version.IndexOfAny(new[] { '+', '-', ' ' });
+            if (cut > 0) version = version.Substring(0, cut);
+            return string.IsNullOrWhiteSpace(version) ? "unknown" : version;
         }
 
         private void RefreshAuthUserProfileHeader()
@@ -3477,6 +3493,26 @@ namespace BSLabTool.UI
         {
             if (TxtPlatformHeader == null || TxtDaPath == null || TxtLogConsole == null) return;
 
+            // Qualcomm loader controls stay hidden in the MediaTek view and appear only in Qualcomm mode.
+            if (PanelQcLoaderMode != null)
+            {
+                PanelQcLoaderMode.Visibility = IsQualcommMode ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            if (TxtPlatformStatusBadge != null)
+            {
+                TxtPlatformStatusBadge.Text = IsQualcommMode ? "● QUALCOMM" : "● MEDIATEK";
+                TxtPlatformStatusBadge.Foreground = IsQualcommMode
+                    ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xF5, 0x9E, 0x0B))
+                    : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x34, 0xD3, 0x99));
+            }
+            if (BorderPlatformStatus != null)
+            {
+                BorderPlatformStatus.Background = IsQualcommMode
+                    ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x7C, 0x2D, 0x12))
+                    : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x06, 0x4E, 0x3B));
+            }
+
             if (BtnSubTabMetaDiag != null)
             {
                 BtnSubTabMetaDiag.Content = IsQualcommMode ? "🔬 QUALCOMM DIAG ENGINE" : "🔬 META MODE REPAIR ENGINE";
@@ -4193,6 +4229,7 @@ namespace BSLabTool.UI
                     if (ok)
                     {
                         SetMtkProgress(100, "Device Info Ready");
+                        SetMtkHandshakeReady();
 
                         // Auto/Manual loader selection
                         if (isQc)
@@ -4430,6 +4467,12 @@ namespace BSLabTool.UI
                         SetMtkProgress(100, "Handshake Verified");
                         string chipStr = hwCode != 0 ? $" [HW Chip Code: 0x{hwCode:X4}]" : "";
                         AppendLog($"[+] Hardware Handshake Verified on {port}! Protocol Engine: READY & SYNCED.{chipStr}");
+                        SetMtkHandshakeReady();
+                        string mode = RbMtkPreloader?.IsChecked == true ? "Preloader"
+                                    : RbMtkMeta?.IsChecked == true ? "Meta"
+                                    : "BROM";
+                        string device = CmbModelSelector?.SelectedItem?.ToString() ?? CmbBrandSelector?.SelectedItem?.ToString() ?? "MediaTek";
+                        if (TxtMtkDeviceInfo != null) TxtMtkDeviceInfo.Text = $"Device: {device} | Port: {port} | Mode: {mode}";
                     }
                     else
                     {
@@ -4768,27 +4811,80 @@ namespace BSLabTool.UI
                 0x6739 => "MT6739",
                 _ => $"MT{hwCode:X4}"
             };
-            string brand = CmbBrandSelector?.Text ?? "";
+            // Match chipset to a known MediaTek brand/model in the local database.
+            string matchedBrand = "";
+            string matchedModel = "";
+            foreach (var brandEntry in _smartModels)
+            {
+                foreach (var modelEntry in brandEntry.Value)
+                {
+                    var info = modelEntry.Value;
+                    if ((info.Platform.Equals("mtk", StringComparison.OrdinalIgnoreCase) ||
+                         info.Platform.IndexOf("mediatek", StringComparison.OrdinalIgnoreCase) >= 0) &&
+                        info.Chipset.IndexOf(chipset, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        matchedBrand = brandEntry.Key;
+                        matchedModel = modelEntry.Key;
+                        break;
+                    }
+                }
+                if (!string.IsNullOrEmpty(matchedBrand)) break;
+            }
+
+            if (!string.IsNullOrEmpty(matchedBrand) && CmbBrandSelector != null && CmbBrandSelector.Items.Contains(matchedBrand))
+            {
+                CmbBrandSelector.SelectedItem = matchedBrand;
+                if (CmbModelSelector != null && CmbModelSelector.Items.Contains(matchedModel))
+                    CmbModelSelector.SelectedItem = matchedModel;
+                _currentSelectedBrand = matchedBrand;
+                _currentSelectedModel = matchedModel;
+            }
+
+            string brand = !string.IsNullOrEmpty(matchedBrand)
+                ? matchedBrand
+                : (CmbBrandSelector?.Text ?? "");
             if (string.IsNullOrWhiteSpace(brand)) brand = "GENERIC";
+
             string resolvedDa = LoaderResolver.ResolveMtkDa(chipId, brand);
             if (string.IsNullOrWhiteSpace(resolvedDa))
             {
                 resolvedDa = LoaderResolver.ResolveMtkDa(chipId, "GENERIC");
             }
-            if (!string.IsNullOrWhiteSpace(resolvedDa) && TxtMtkDaPath != null)
+            string daFile = "";
+            if (!string.IsNullOrWhiteSpace(resolvedDa))
             {
-                TxtMtkDaPath.Text = resolvedDa;
-                AppendLog($"[MTK] Auto-selected DA: {System.IO.Path.GetFileName(resolvedDa)}");
+                daFile = System.IO.Path.GetFileName(resolvedDa);
+                if (TxtMtkDaPath != null) TxtMtkDaPath.Text = resolvedDa;
+                if (TxtDaPath != null) TxtDaPath.Text = resolvedDa;
+                AppendLog($"[MTK] Auto-selected DA: {daFile}");
                 PreviewMtkDa(resolvedDa);
             }
-            string preloaderCandidate = System.IO.Path.Combine(LoaderResolver.BaseLoadersRoot, "mtk", "preloader", "preloader.bin");
+
+            string preloaderCandidate = !string.IsNullOrEmpty(matchedBrand)
+                ? ResolveMtkPreloaderPath(matchedBrand, matchedModel)
+                : string.Empty;
+            if (string.IsNullOrWhiteSpace(preloaderCandidate) || !System.IO.File.Exists(preloaderCandidate))
+            {
+                preloaderCandidate = System.IO.Path.Combine(LoaderResolver.BaseLoadersRoot, "mtk", "preloader", "preloader.bin");
+            }
             if (System.IO.File.Exists(preloaderCandidate) && TxtMtkPreloaderPath != null)
             {
                 TxtMtkPreloaderPath.Text = preloaderCandidate;
             }
+
             if (TxtPort != null) TxtPort.Text = foundPort;
-            AppendLog($"[MTK] Auto-detected: HW Code {chipId}, Chipset {chipset}, Brand {brand}.");
-            UpdateMtkStatus($"Status: [READY] | Device: {chipset} | Port: {foundPort}");
+
+            string mode = RbMtkPreloader?.IsChecked == true ? "Preloader"
+                        : RbMtkMeta?.IsChecked == true ? "Meta"
+                        : "BROM";
+            string deviceLabel = !string.IsNullOrEmpty(matchedModel) ? matchedModel : chipset;
+            if (TxtMtkDeviceInfo != null)
+            {
+                TxtMtkDeviceInfo.Text = $"Device: {deviceLabel} | Port: {foundPort} | Mode: {mode}";
+            }
+            UpdateMtkStatus($"Status: [READY] | Device: {chipset} | DA: {(string.IsNullOrEmpty(daFile) ? "—" : daFile)}");
+            SetMtkHandshakeReady();
+            AppendLog($"[MTK] Auto-Detected: {chipset}, {brand}, DA: {(string.IsNullOrEmpty(daFile) ? "—" : daFile)}.");
         }
 
         private void PreviewMtkDa(string path)
@@ -4867,8 +4963,35 @@ namespace BSLabTool.UI
             if (TxtMtkStatus != null) TxtMtkStatus.Text = text;
         }
 
+        private void SetMtkHandshakeReady()
+        {
+            if (BtnMtkReadInfo != null) BtnMtkReadInfo.IsEnabled = true;
+        }
+
+        private void SetMtkGptReady(bool ready)
+        {
+            if (BtnMtkFlash != null) BtnMtkFlash.IsEnabled = ready;
+        }
+
+        private void UpdateMtkPartitionActionState()
+        {
+            bool hasSelection = GridPartitions != null && GridPartitions.SelectedItem != null;
+            if (BtnMtkDumpPartition != null) BtnMtkDumpPartition.IsEnabled = hasSelection;
+            if (BtnMtkErase != null) BtnMtkErase.IsEnabled = hasSelection;
+        }
+
+        private void OnMtkPartitionSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateMtkPartitionActionState();
+        }
+
         private async void OnMtkFlashClicked(object sender, RoutedEventArgs e)
         {
+            if (_partitions.Count == 0)
+            {
+                AppendLog("[MTK] Read GPT first before flashing.");
+                return;
+            }
             string mode = CmbMtkFlashMode?.SelectedItem?.ToString() ?? "Selective Flash (selected partitions)";
             AppendLog($"[MTK] Flash mode: {mode}");
             await Task.CompletedTask;
@@ -4983,6 +5106,8 @@ namespace BSLabTool.UI
             if (loadedOk)
             {
                 SetMtkProgress(100, "GPT Table Loaded");
+                SetMtkGptReady(true);
+                UpdateMtkPartitionActionState();
                 AppendLog($"[+] Successfully loaded {_partitions.Count} active storage partitions into Live GPT Grid.");
                 AppendLog($"[+] Partition Doctor ready for selective dumping and sector servicing.");
             }
@@ -6453,7 +6578,7 @@ namespace BSLabTool.UI
                 }
 
                 AppendLog("══════════════════════════════════════════════════════════════════════════");
-                AppendLog("⚡ BS LAB TOOL v2.6.0 PRO — MEDIATEK META HARDWARE & BASEBAND AUDIT REPORT");
+                AppendLog($"⚡ BS LAB TOOL v{_displayVersion} PRO — MEDIATEK META HARDWARE & BASEBAND AUDIT REPORT");
                 AppendLog("══════════════════════════════════════════════════════════════════════════");
                 AppendLog($"[+] Hardware Port          : {port} (MediaTek USB VCOM Port)");
                 AppendLog($"[+] Link State             : ACTIVE META MODE (Direct Diagnostic Link)");
@@ -8496,26 +8621,25 @@ namespace BSLabTool.UI
                         CmbAutoHubBrand?.Items.Clear();
                         CmbUatBrand?.Items.Clear();
 
+                        // MTK view: only brands that have at least one MediaTek model.
+                        // No auto-select: leave the selector empty so the user picks a model.
                         foreach (var b in brandList)
                         {
-                            CmbBrandSelector?.Items.Add(b);
                             CmbAutoHubBrand?.Items.Add(b);
                             CmbUatBrand?.Items.Add(b);
+                            if (parsedModels.TryGetValue(b, out var mtkModels) &&
+                                mtkModels.Values.Any(m =>
+                                    m.Platform.Equals("mtk", StringComparison.OrdinalIgnoreCase) ||
+                                    m.Platform.IndexOf("mediatek", StringComparison.OrdinalIgnoreCase) >= 0))
+                            {
+                                CmbBrandSelector?.Items.Add(b);
+                            }
                         }
 
-                        if (CmbBrandSelector?.Items.Count > 0)
-                        {
-                            int oppoIdx = -1;
-                            for (int i = 0; i < CmbBrandSelector.Items.Count; i++)
-                            {
-                                if (CmbBrandSelector.Items[i]?.ToString()?.Equals("Oppo", StringComparison.OrdinalIgnoreCase) == true)
-                                {
-                                    oppoIdx = i;
-                                    break;
-                                }
-                            }
-                            CmbBrandSelector.SelectedIndex = oppoIdx >= 0 ? oppoIdx : 0;
-                        }
+                        // Start with no selection (placeholder text in the info banner).
+                        if (CmbBrandSelector != null) CmbBrandSelector.SelectedIndex = -1;
+                        if (TxtBrandPlaceholder != null) TxtBrandPlaceholder.Visibility = Visibility.Visible;
+                        if (TxtModelPlaceholder != null) TxtModelPlaceholder.Visibility = Visibility.Visible;
 
                         if (CmbAutoHubBrand?.Items.Count > 0)
                         {
@@ -8570,7 +8694,13 @@ namespace BSLabTool.UI
 
             string brand = CmbAutoHubBrand.SelectedItem.ToString() ?? "";
 
-
+            // Sync brand to MTK selector when it contains this brand.
+            if (!_syncingSelectors && CmbBrandSelector != null && CmbBrandSelector.Items.Contains(brand))
+            {
+                _syncingSelectors = true;
+                try { CmbBrandSelector.SelectedItem = brand; }
+                finally { _syncingSelectors = false; }
+            }
 
             CmbAutoHubModel.Items.Clear();
 
@@ -8682,24 +8812,62 @@ namespace BSLabTool.UI
 
         {
 
-            if (CmbBrandSelector?.SelectedItem == null || CmbModelSelector == null) return;
+            if (CmbBrandSelector == null || CmbModelSelector == null) return;
+
+            // Toggle placeholder visibility.
+            if (TxtBrandPlaceholder != null)
+                TxtBrandPlaceholder.Visibility = (CmbBrandSelector.SelectedItem == null) ? Visibility.Visible : Visibility.Collapsed;
+
+            if (CmbBrandSelector.SelectedItem == null)
+            {
+                CmbModelSelector.Items.Clear();
+                if (TxtModelPlaceholder != null) TxtModelPlaceholder.Visibility = Visibility.Visible;
+                return;
+            }
 
             string brand = CmbBrandSelector.SelectedItem.ToString() ?? "";
 
-
+            // Sync brand to the other selectors (guarded against recursion).
+            if (!_syncingSelectors)
+            {
+                _syncingSelectors = true;
+                try
+                {
+                    if (CmbAutoHubBrand != null && CmbAutoHubBrand.Items.Contains(brand))
+                        CmbAutoHubBrand.SelectedItem = brand;
+                    if (CmbUatBrand != null)
+                    {
+                        // UAT items are ComboBoxItems; match by content.
+                        foreach (var it in CmbUatBrand.Items)
+                        {
+                            if (it is System.Windows.Controls.ComboBoxItem cbi &&
+                                string.Equals(cbi.Content?.ToString(), brand, StringComparison.OrdinalIgnoreCase))
+                            {
+                                CmbUatBrand.SelectedItem = it;
+                                break;
+                            }
+                            if (it?.ToString() == brand) { CmbUatBrand.SelectedItem = it; break; }
+                        }
+                    }
+                }
+                finally { _syncingSelectors = false; }
+            }
 
             CmbModelSelector.Items.Clear();
 
             if (_smartModels.TryGetValue(brand, out var models))
 
             {
-
+                // MTK view: show only MediaTek models for this brand.
                 foreach (var modelName in models.Keys)
 
                 {
-
-                    CmbModelSelector.Items.Add(modelName);
-
+                    if (models.TryGetValue(modelName, out var info) &&
+                        (info.Platform.Equals("mtk", StringComparison.OrdinalIgnoreCase) ||
+                         info.Platform.IndexOf("mediatek", StringComparison.OrdinalIgnoreCase) >= 0))
+                    {
+                        CmbModelSelector.Items.Add(modelName);
+                    }
                 }
 
 
@@ -8724,11 +8892,21 @@ namespace BSLabTool.UI
 
         {
 
-            if (CmbBrandSelector?.SelectedItem == null || CmbModelSelector?.SelectedItem == null) return;
+            if (CmbBrandSelector == null || CmbModelSelector == null) return;
+
+            // Toggle model placeholder visibility.
+            if (TxtModelPlaceholder != null)
+                TxtModelPlaceholder.Visibility = (CmbModelSelector.SelectedItem == null) ? Visibility.Visible : Visibility.Collapsed;
+
+            if (CmbBrandSelector.SelectedItem == null || CmbModelSelector.SelectedItem == null) return;
 
             string brand = CmbBrandSelector.SelectedItem.ToString() ?? "";
 
             string modelName = CmbModelSelector.SelectedItem.ToString() ?? "";
+
+            // Sync shared selection state with other views (low-risk: fields only).
+            _currentSelectedBrand = brand;
+            _currentSelectedModel = modelName;
 
 
 
@@ -10497,7 +10675,7 @@ namespace BSLabTool.UI
             // 8. Build the Master Report
             var sb = new StringBuilder();
             sb.AppendLine("══════════════════════════════════════════════════════════════════════════");
-            sb.AppendLine("⚡ BS LAB TOOL v2.6.0 ENTERPRISE — ADB HARDWARE & SECURITY AUDIT REPORT");
+            sb.AppendLine($"⚡ BS LAB TOOL v{_displayVersion} ENTERPRISE — ADB HARDWARE & SECURITY AUDIT REPORT");
             sb.AppendLine("👤 Syed Bisharat Ali | Hamza Block, Arif Center, Hall Road, Lahore");
             sb.AppendLine("══════════════════════════════════════════════════════════════════════════");
             sb.AppendLine($"[+] Date / Time        : {DateTime.Now:dd-MMM-yyyy HH:mm:ss}");
