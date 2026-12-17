@@ -1,13 +1,44 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using BSLabTool.UI.Auth;
+using Velopack;
 
 namespace BSLabTool.UI
 {
     public partial class App : Application
     {
+        // Velopack requires the update hooks to run before WPF creates any window.
+        // With App.xaml set to Page, this Main is the only entry point.
+        [STAThread]
+        private static void Main(string[] args)
+        {
+            VelopackApp.Build().Run();
+            LogVelopackStartup();
+
+            App app = new();
+            app.InitializeComponent();
+            app.Run();
+        }
+
+        private static void LogVelopackStartup()
+        {
+            const string line = "[VELOPACK] VelopackApp initialized.";
+            Console.WriteLine(line);
+            Trace.WriteLine(line);
+            try
+            {
+                string logDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
+                Directory.CreateDirectory(logDir);
+                File.AppendAllText(
+                    Path.Combine(logDir, "velopack.log"),
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {line}{Environment.NewLine}");
+            }
+            catch { }
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
