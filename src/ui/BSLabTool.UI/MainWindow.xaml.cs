@@ -89,6 +89,7 @@ namespace BSLabTool.UI
         {
 
             InitializeComponent();
+            if (ViewMtk != null) ViewMtk.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             Title = $"BS Lab Tool v{_displayVersion} PRO Enterprise — Professional GSM Service Platform";
             if (TxtTitleBarVersion != null) TxtTitleBarVersion.Text = $"BS LAB TOOL™ v{_displayVersion}";
             if (TxtBottomVersion != null) TxtBottomVersion.Text = $"Updated : 13-Dec-2026 (v{_displayVersion})";
@@ -3341,6 +3342,7 @@ namespace BSLabTool.UI
                     LoadDefaultGptPartitions();
                 }
 
+                UpdateMainSelectionVisibility();
                 AppendLog($"[*] Switched Active Workspace: {btn.Content}");
             }
 
@@ -4979,6 +4981,23 @@ namespace BSLabTool.UI
             AppendLog($"[MTK] Preloader selected: {System.IO.Path.GetFileName(path)}");
         }
 
+        private void UpdateMainSelectionVisibility()
+        {
+            // Hide the duplicate right column (Main Selection) while the MediaTek view is active.
+            bool mtkActive = ViewMtk != null && ViewMtk.Visibility == Visibility.Visible;
+            if (ColMainSelection != null) ColMainSelection.Width = new GridLength(mtkActive ? 0 : 360);
+            if (PanelMainSelection != null) PanelMainSelection.Visibility = mtkActive ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void OnCopyMtkLogClicked(object sender, RoutedEventArgs e)
+        {
+            if (TxtLogConsole != null && !string.IsNullOrEmpty(TxtLogConsole.Text))
+            {
+                Clipboard.SetText(TxtLogConsole.Text);
+                AppendLog("[+] Log copied to clipboard.");
+            }
+        }
+
         private void UpdateMtkStatus(string text)
         {
             if (TxtMtkStatus != null) TxtMtkStatus.Text = text;
@@ -5015,6 +5034,7 @@ namespace BSLabTool.UI
                 if (TxtDaPath != null) TxtDaPath.Text = "";
                 if (TxtMtkDaPath != null) { TxtMtkDaPath.Text = ""; TxtMtkDaPath.ToolTip = null; }
                 if (TxtMtkDaAutoBadge != null) TxtMtkDaAutoBadge.Visibility = Visibility.Collapsed;
+                if (TxtMtkStatusDa != null) TxtMtkStatusDa.Text = "DA: —";
                 UpdateMtkAutoSelectAllState();
                 return;
             }
@@ -5024,6 +5044,7 @@ namespace BSLabTool.UI
                 TxtMtkDaPath.Text = System.IO.Path.GetFileName(fullPath);
                 TxtMtkDaPath.ToolTip = fullPath;
             }
+            if (TxtMtkStatusDa != null) TxtMtkStatusDa.Text = $"DA: {System.IO.Path.GetFileName(fullPath)}";
             if (TxtMtkDaAutoBadge != null) TxtMtkDaAutoBadge.Visibility = Visibility.Visible;
             UpdateMtkAutoSelectAllState();
         }
@@ -5034,6 +5055,7 @@ namespace BSLabTool.UI
             {
                 if (TxtMtkPreloaderPath != null) { TxtMtkPreloaderPath.Text = ""; TxtMtkPreloaderPath.ToolTip = null; }
                 if (TxtMtkPreloaderBadge != null) TxtMtkPreloaderBadge.Visibility = Visibility.Collapsed;
+                if (TxtMtkStatusPreloader != null) TxtMtkStatusPreloader.Text = "Preloader: —";
                 UpdateMtkAutoSelectAllState();
                 return;
             }
@@ -5042,6 +5064,7 @@ namespace BSLabTool.UI
                 TxtMtkPreloaderPath.Text = System.IO.Path.GetFileName(fullPath);
                 TxtMtkPreloaderPath.ToolTip = fullPath;
             }
+            if (TxtMtkStatusPreloader != null) TxtMtkStatusPreloader.Text = $"Preloader: {System.IO.Path.GetFileName(fullPath)}";
             if (TxtMtkPreloaderBadge != null) TxtMtkPreloaderBadge.Visibility = Visibility.Visible;
             UpdateMtkAutoSelectAllState();
         }

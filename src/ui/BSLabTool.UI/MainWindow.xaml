@@ -555,7 +555,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="46"/>  <!-- Col 0: Leftmost Vertical Action Dock -->
                 <ColumnDefinition Width="*"/>   <!-- Col 1: Center Stage & Workspaces -->
-                <ColumnDefinition Width="360"/> <!-- Col 2: Main Selection & 27-Brand Ribbon -->
+                <ColumnDefinition x:Name="ColMainSelection" Width="360"/> <!-- Col 2: Main Selection & 27-Brand Ribbon -->
             </Grid.ColumnDefinitions>
 
             <!-- ================================================================ -->
@@ -2007,39 +2007,116 @@
                 <!-- ROW 1: SPLIT PANELS (LEFT CONTROLS + RIGHT DATA/LOGS) -->
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="345"/>
-                        <ColumnDefinition Width="8"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="3*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- LEFT COLUMN: DYNAMIC ENGINES (FLASH / META / DIAG) -->
-                    <Border Grid.Column="0" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="7">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!-- LEFT COLUMN (40%): STICKY STATUS BAR + CARDS -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- CARD 2: STICKY STATUS BAR (ALWAYS VISIBLE) -->
+                        <Border Grid.Row="0" Background="#1E293B" CornerRadius="8" BorderBrush="#334155" BorderThickness="1" Padding="10" Margin="5">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock x:Name="TxtMtkConnStatus" DockPanel.Dock="Right" Text="🔴 Disconnected" FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
+                                    <TextBlock Text="📡 STATUS" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TxtMtkStatus" Text="Status: [IDLE] | Device: — | DA: —" FontSize="8.5" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtMtkDeviceInfo" Text="Device: — | Port: — | Mode: —" FontSize="8" Foreground="#94A3B8" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtMtkStatusDa" Text="DA: —" FontSize="8" Foreground="#94A3B8" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtMtkStatusPreloader" Text="Preloader: —" FontSize="8" Foreground="#94A3B8" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+                                <DockPanel Margin="0,4,0,0">
+                                    <TextBlock x:Name="TxtPortLabel" Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <Button x:Name="BtnMtkRefreshPorts" Content="🔄 Refresh Ports" DockPanel.Dock="Right" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Height="23" Margin="6,0,0,0" FontSize="8.5" Click="OnMtkRefreshPortsClicked"/>
+                                    <ComboBox x:Name="TxtPort" IsEditable="True" IsTextSearchEnabled="True" Height="23" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="10"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TxtMtkChipsetInfo" Text="Chipset: —" FontSize="8" Foreground="#94A3B8" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                <!-- Row 0: DUAL LIVE HARDWARE NOTIFICATION RADAR DOCK (COM PORT & USB DEVICE) -->
+                                <Border Background="#0C101C" CornerRadius="6" BorderBrush="#1E293B" BorderThickness="1" Padding="6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1*"/>   <!-- Box 1: COM Port Box -->
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="1.2*"/> <!-- Box 2: USB Interface Box -->
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="Auto"/> <!-- Action Buttons -->
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- BOX 1: CONNECTED COM PORT WITH LIVE LED LIGHT -->
+                                        <Border Grid.Column="0" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                                            <DockPanel>
+                                                <Ellipse x:Name="LedMtkCom" Width="10" Height="10" Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <Ellipse.Effect>
+                                                                <DropShadowEffect x:Name="GlowMtkCom" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
+                                                    </Ellipse.Effect>
+                                                </Ellipse>
+                                                <Border x:Name="BadgeMtkCom" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                    <TextBlock x:Name="TxtMtkComState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="🔌 COM PORT" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="TxtMtkComBox" Text="NO COM PORT" FontSize="9" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+
+                                        <!-- BOX 2: CONNECTED USB INTERFACE WITH LIVE LED LIGHT -->
+                                        <Border Grid.Column="2" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                                            <DockPanel>
+                                                <Ellipse x:Name="LedMtkUsb" Width="10" Height="10" Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <Ellipse.Effect>
+                                                                <DropShadowEffect x:Name="GlowMtkUsb" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
+                                                    </Ellipse.Effect>
+                                                </Ellipse>
+                                                <Border x:Name="BadgeMtkUsb" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                    <TextBlock x:Name="TxtMtkUsbState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="⚡ USB DEVICE" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="TxtMtkUsbBox" Text="WAITING FOR USB..." FontSize="9" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+
+                                        <!-- ACTION BUTTONS: SCAN, ABORT & CLEAR -->
+                                        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnAutoDetectClicked"/>
+                                            <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnEmergencyAbortClicked"/>
+                                            <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" Click="OnClearLogClicked"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+
+                            </StackPanel>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
                                 <!-- ======================================================== -->
-                                <!-- QUICK ACTIONS (DEFAULT VISIBLE)                          -->
+                                <!-- CARD 1: QUICK ACTIONS                                    -->
                                 <!-- ======================================================== -->
-                                <Border Background="#0F1B2D" CornerRadius="5" Padding="7" Margin="0,0,0,6" BorderBrush="#0284C7" BorderThickness="1">
+                                <Border Background="#1E293B" CornerRadius="8" BorderBrush="#0284C7" BorderThickness="1" Padding="10" Margin="5">
                                     <StackPanel>
-                                        <TextBlock Text="🚀 Quick Actions" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,4"/>
+                                        <TextBlock Text="🚀 QUICK ACTIONS" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,5"/>
                                         <UniformGrid Columns="3">
                                             <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="28" Margin="0,0,3,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Click="OnMtkAutoDetectClicked"/>
                                             <Button x:Name="BtnMtkReadInfo" Content="📖 Read Info" Height="28" Margin="0,0,3,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" IsEnabled="False" Click="OnMtkReadInfoClicked"/>
                                             <Button x:Name="BtnMtkFlash" Content="⚡ Flash" Height="28" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" IsEnabled="False" Click="OnMtkFlashClicked"/>
                                         </UniformGrid>
-                                        <Border Background="#0B0F19" CornerRadius="3" Padding="5,3" Margin="0,5,0,0">
-                                            <StackPanel>
-                                                <TextBlock x:Name="TxtMtkStatus" Text="Status: [IDLE] | Device: — | DA: —" FontSize="8.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock x:Name="TxtMtkDeviceInfo" Text="Device: — | Port: — | Mode: —" FontSize="8" Foreground="#64748B" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
-                                            </StackPanel>
-                                        </Border>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- ======================================================== -->
-                                <!-- ADVANCED MODE (COLLAPSED BY DEFAULT)                     -->
+                                <!-- CARD 3: ADVANCED MODE (COLLAPSED BY DEFAULT)             -->
                                 <!-- ======================================================== -->
-                                <Expander Header="⚙️ Advanced Mode" IsExpanded="False" Foreground="#38BDF8" Background="#0F172A" Margin="0,0,0,6">
+                                <Border Background="#1E293B" CornerRadius="8" BorderBrush="#334155" BorderThickness="1" Padding="10" Margin="5">
+                                <Expander Header="⚙️ Advanced Mode" IsExpanded="False" Foreground="#38BDF8" Background="#0F172A" Margin="0">
                                     <StackPanel>
                                 <!-- ======================================================== -->
                                 <!-- COMMON MTK & QUALCOMM HEADER (PORT, LOADER & BYPASS)     -->
@@ -2058,20 +2135,11 @@
                                     </StackPanel>
 
                                     <!-- ======================================================== -->
-                                    <!-- SECTION 1: DEVICE CONNECTION                             -->
+                                    <!-- SECTION 1: DEVICE MODE                                   -->
                                     <!-- ======================================================== -->
                                     <Border Background="#1A1A24" CornerRadius="5" Padding="7" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <DockPanel Margin="0,0,0,3">
-                                                <TextBlock x:Name="TxtMtkConnStatus" DockPanel.Dock="Right" Text="🔴 Disconnected" FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
-                                                <TextBlock Text="1. DEVICE CONNECTION" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                            </DockPanel>
-                                            <TextBlock x:Name="TxtPortLabel" Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,2"/>
-                                            <DockPanel Margin="0,0,0,3">
-                                                <ComboBox x:Name="TxtPort" IsEditable="True" IsTextSearchEnabled="True" Width="165" Height="23" DockPanel.Dock="Left" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="10"/>
-                                                <Button x:Name="BtnMtkRefreshPorts" Content="🔄 Refresh Ports" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Height="23" Margin="6,0,0,0" FontSize="8.5" Click="OnMtkRefreshPortsClicked"/>
-                                            </DockPanel>
-                                            <TextBlock x:Name="TxtMtkChipsetInfo" Text="Chipset: —" FontSize="8" Foreground="#94A3B8" Margin="0,0,0,3" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="1. DEVICE MODE" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="Mode:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                 <RadioButton x:Name="RbMtkBrom" Content="BROM" IsChecked="True" Checked="OnMtkModeChanged" Margin="0,0,8,0"/>
@@ -2477,6 +2545,7 @@
 
                                     </StackPanel>
                                 </Expander>
+                                </Border>
 
                                 <!-- Universal Progress HUD (Shared Across All Sub-Engines) -->
                                 <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,2,0,0">
@@ -2490,76 +2559,17 @@
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>
-                    </Border>
+                    </Grid>
 
-                    <!-- RIGHT COLUMN: 100% PURE & UPGRADED PARTITION MANAGER + LIVE LOGS -->
+                    <!-- RIGHT COLUMN (60%): CARD 4 PARTITION MANAGER + CARD 5 LIVE LOG -->
                     <Grid Grid.Column="2">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/> <!-- Row 0: Dual Live Hardware Notification Radar Dock -->
-                            <RowDefinition Height="6"/>
-                            <RowDefinition Height="240"/>  <!-- Row 2: Partition Manager -->
-                            <RowDefinition Height="6"/>
-                            <RowDefinition Height="*"/>    <!-- Row 4: Live Log Console -->
+                            <RowDefinition Height="240"/>  <!-- Row 0: Card 4 Partition Manager -->
+                            <RowDefinition Height="*"/>    <!-- Row 1: Card 5 Live Log -->
                         </Grid.RowDefinitions>
 
-                        <!-- Row 0: DUAL LIVE HARDWARE NOTIFICATION RADAR DOCK (COM PORT & USB DEVICE) -->
-                        <Border Grid.Row="0" Background="#0C101C" CornerRadius="6" BorderBrush="#1E293B" BorderThickness="1" Padding="6">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="1*"/>   <!-- Box 1: COM Port Box -->
-                                    <ColumnDefinition Width="5"/>
-                                    <ColumnDefinition Width="1.2*"/> <!-- Box 2: USB Interface Box -->
-                                    <ColumnDefinition Width="5"/>
-                                    <ColumnDefinition Width="Auto"/> <!-- Action Buttons -->
-                                </Grid.ColumnDefinitions>
-
-                                <!-- BOX 1: CONNECTED COM PORT WITH LIVE LED LIGHT -->
-                                <Border Grid.Column="0" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="6,4">
-                                    <DockPanel>
-                                        <Ellipse x:Name="LedMtkCom" Width="10" Height="10" Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center">
-                                            <Ellipse.Effect>
-                                                <DropShadowEffect x:Name="GlowMtkCom" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
-                                            </Ellipse.Effect>
-                                        </Ellipse>
-                                        <Border x:Name="BadgeMtkCom" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
-                                            <TextBlock x:Name="TxtMtkComState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="🔌 COM PORT" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock x:Name="TxtMtkComBox" Text="NO COM PORT" FontSize="9" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-
-                                <!-- BOX 2: CONNECTED USB INTERFACE WITH LIVE LED LIGHT -->
-                                <Border Grid.Column="2" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="6,4">
-                                    <DockPanel>
-                                        <Ellipse x:Name="LedMtkUsb" Width="10" Height="10" Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center">
-                                            <Ellipse.Effect>
-                                                <DropShadowEffect x:Name="GlowMtkUsb" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
-                                            </Ellipse.Effect>
-                                        </Ellipse>
-                                        <Border x:Name="BadgeMtkUsb" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
-                                            <TextBlock x:Name="TxtMtkUsbState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="⚡ USB DEVICE" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock x:Name="TxtMtkUsbBox" Text="WAITING FOR USB..." FontSize="9" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-
-                                <!-- ACTION BUTTONS: SCAN, ABORT & CLEAR -->
-                                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnAutoDetectClicked"/>
-                                    <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnEmergencyAbortClicked"/>
-                                    <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" Click="OnClearLogClicked"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <!-- TOP: UPGRADED PARTITION MANAGER -->
-                        <Border Grid.Row="2" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
+                        <!-- CARD 4: PARTITION MANAGER -->
+                        <Border Grid.Row="0" Background="#1E293B" CornerRadius="8" BorderBrush="#334155" BorderThickness="1" Padding="10" Margin="5">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -2611,8 +2621,8 @@
                             </Grid>
                         </Border>
 
-                        <!-- BOTTOM: LIVE HARDWARE DIAGNOSTICS & PROTOCOL CONSOLE -->
-                        <Border Grid.Row="4" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="10">
+                        <!-- CARD 5: LIVE LOG -->
+                        <Border Grid.Row="1" Background="#1E293B" CornerRadius="8" BorderBrush="#334155" BorderThickness="1" Padding="10" Margin="5">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -2620,8 +2630,11 @@
                                 </Grid.RowDefinitions>
 
                                 <DockPanel Grid.Row="0" Margin="0,0,0,4">
-                                    <TextBlock Text="LIVE HARDWARE DIAGNOSTICS &amp; ENGINE LOG" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                    <Button Content="Clear" Width="55" Height="20" Background="#1E1E2A" Foreground="#94A3B8" BorderThickness="0" HorizontalAlignment="Right" Click="OnClearLogClicked"/>
+                                    <TextBlock Text="📋 LIVE LOG" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="📋 Copy" Width="60" Height="20" Background="#1E293B" Foreground="#38BDF8" BorderThickness="0" Margin="0,0,4,0" Click="OnCopyMtkLogClicked"/>
+                                        <Button Content="Clear" Width="55" Height="20" Background="#1E293B" Foreground="#F87171" BorderThickness="0" Click="OnClearLogClicked"/>
+                                    </StackPanel>
                                 </DockPanel>
 
                                 <TextBox x:Name="TxtLogConsole" Grid.Row="1" Background="#0A0A0E" Foreground="#CBD5E1" 
@@ -5402,7 +5415,7 @@
         <!-- ================================================================ -->
         <!-- COL 2: UAT PRO MAIN SELECTION & 27-BRAND COLOR RIBBON BAR        -->
         <!-- ================================================================ -->
-        <Grid Grid.Column="2">
+        <Grid x:Name="PanelMainSelection" Grid.Column="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>   <!-- Main Selection Controls -->
                 <ColumnDefinition Width="70"/>  <!-- 27-Brand Color Ribbon -->

@@ -1905,6 +1905,7 @@ namespace BSLabTool.UI
             }
 
             targetView.Visibility = Visibility.Visible;
+            UpdateMainSelectionVisibility();
         }
 
         #region Win32 WorkArea Display Fit & Maximize Hook
