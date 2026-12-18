@@ -1,7 +1,7 @@
 {
   "version": "2.7.3",
   "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.7.3/BSLabTool-win-Setup.exe",
-  "release_notes": "BS Lab Tool PRO v2.7.3. MediaTek Advanced Mode is cleaned up: 3 sections (Connection, Loader, Flash Mode), scroll-free left column, text cut-off fixed, duplicate buttons and numbered headers removed.",
-  "published_at": "2026-12-17T00:00:00Z",
+  "release_notes": "BS Lab Tool PRO v2.7.3. MediaTek Smart UI: Advanced Mode has 3 sections (Connection, Loader, Flash Mode) and a scroll-free layout. New loader manifests for MediaTek, Qualcomm, Kirin and Samsung PIT. Native fixes for Qualcomm Sahara, Unisoc engine, Huawei PCUI and device probing. Velopack delta updates are enabled. Tooltips and honest status messages added across the 5 module pages.",
+  "published_at": "2026-12-18T00:00:00Z",
   "unpublished": true
 }

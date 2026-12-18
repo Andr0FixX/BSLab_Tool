@@ -1993,10 +1993,10 @@
                 <Border Grid.Row="0" Background="#0C1427" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="4" Margin="0,0,0,8">
                     <DockPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="BtnSubTabFlash" Content="⚡ FLASH" Height="26" Padding="12,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnSubTabFlashClicked" Margin="0,0,4,0"/>
-                            <Button x:Name="BtnSubTabService" Content="🛠️ SERVICE" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnSubTabServiceClicked" Margin="0,0,4,0"/>
-                            <Button x:Name="BtnSubTabPartitions" Content="📑 PARTITIONS MANAGER" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnSubTabPartitionsClicked" Margin="0,0,4,0"/>
-                            <Button x:Name="BtnSubTabMetaDiag" Content="🔬 META MODE REPAIR ENGINE" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnSubTabMetaDiagClicked"/>
+                            <Button x:Name="BtnSubTabFlash" Content="⚡ FLASH" Height="26" Padding="12,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" ToolTip="FLASH" Click="OnSubTabFlashClicked" Margin="0,0,4,0"/>
+                            <Button x:Name="BtnSubTabService" Content="🛠️ SERVICE" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" ToolTip="SERVICE" Click="OnSubTabServiceClicked" Margin="0,0,4,0"/>
+                            <Button x:Name="BtnSubTabPartitions" Content="📑 PARTITIONS MANAGER" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" ToolTip="PARTITIONS MANAGER" Click="OnSubTabPartitionsClicked" Margin="0,0,4,0"/>
+                            <Button x:Name="BtnSubTabMetaDiag" Content="🔬 META MODE REPAIR ENGINE" Height="26" Padding="12,0" Background="#1E293B" Foreground="#94A3B8" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" ToolTip="META MODE REPAIR ENGINE" Click="OnSubTabMetaDiagClicked"/>
                         </StackPanel>
                         <Border Background="#064E3B" CornerRadius="3" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <TextBlock x:Name="TxtSubEngineStatus" Text="● ACTIVE: BROM / DA ENGINE" FontSize="8" FontWeight="Bold" Foreground="#34D399"/>
@@ -2078,9 +2078,9 @@
 
                                         <!-- ACTION BUTTONS: SCAN, ABORT & CLEAR -->
                                         <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="🔍 Scan" Height="24" Padding="6,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Margin="0,0,3,0" Click="OnAutoDetectClicked"/>
-                                            <Button Content="⛔ ABORT" Height="24" Padding="6,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Margin="0,0,3,0" Click="OnEmergencyAbortClicked"/>
-                                            <Button Content="Clear" Height="24" Padding="6,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="8.5" BorderThickness="0" Click="OnClearLogClicked"/>
+                                            <Button Content="🔍 Scan" Height="24" Padding="6,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Margin="0,0,3,0" ToolTip="Scan" Click="OnAutoDetectClicked"/>
+                                            <Button Content="⛔ ABORT" Height="24" Padding="6,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Margin="0,0,3,0" ToolTip="ABORT" Click="OnEmergencyAbortClicked"/>
+                                            <Button Content="Clear" Height="24" Padding="6,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="8.5" BorderThickness="0" ToolTip="Clear" Click="OnClearLogClicked"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -2096,9 +2096,9 @@
                                     <StackPanel>
                                         <TextBlock Text="🚀 QUICK ACTIONS" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
                                         <UniformGrid Columns="3">
-                                            <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="24" Margin="0,0,3,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Click="OnMtkAutoDetectClicked"/>
-                                            <Button x:Name="BtnMtkReadInfo" Content="📖 Read Info" Height="24" Margin="0,0,3,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" Click="OnMtkReadInfoClicked"/>
-                                            <Button x:Name="BtnMtkFlash" Content="⚡ Flash" Height="26" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" Click="OnMtkFlashClicked"/>
+                                            <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="24" Margin="0,0,3,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Auto-Detect" Click="OnMtkAutoDetectClicked"/>
+                                            <Button x:Name="BtnMtkReadInfo" Content="📖 Read Info" Height="24" Margin="0,0,3,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Read Info" Click="OnMtkReadInfoClicked"/>
+                                            <Button x:Name="BtnMtkFlash" Content="⚡ Flash" Height="26" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Flash" Click="OnMtkFlashClicked"/>
                                         </UniformGrid>
                                     </StackPanel>
                                 </Border>
@@ -2132,7 +2132,7 @@
                                             </DockPanel>
                                             <DockPanel Margin="0,0,0,2">
                                                 <TextBlock x:Name="TxtPortLabel" Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnMtkRefreshPorts" Content="🔄 Refresh" DockPanel.Dock="Right" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Height="21" Padding="6,0" Margin="5,0,0,0" FontSize="8" Click="OnMtkRefreshPortsClicked"/>
+                                                <Button x:Name="BtnMtkRefreshPorts" Content="🔄 Refresh" DockPanel.Dock="Right" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Height="21" Padding="6,0" Margin="5,0,0,0" FontSize="8" ToolTip="Refresh" Click="OnMtkRefreshPortsClicked"/>
                                                 <ComboBox x:Name="TxtPort" IsEditable="True" IsTextSearchEnabled="True" Height="21" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9.5"/>
                                             </DockPanel>
                                             <TextBlock x:Name="TxtMtkChipsetInfo" Text="Chipset: —" FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap"/>
@@ -2150,7 +2150,7 @@
                                     <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,2">
-                                                <Button x:Name="BtnMtkAutoSelectAll" DockPanel.Dock="Right" Content="⚡ Auto-Select All" Height="18" Padding="6,0" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" Click="OnMtkAutoSelectAllClicked"/>
+                                                <Button x:Name="BtnMtkAutoSelectAll" DockPanel.Dock="Right" Content="⚡ Auto-Select All" Height="18" Padding="6,0" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" ToolTip="Auto-Select All" Click="OnMtkAutoSelectAllClicked"/>
                                                 <TextBlock Text="📦 LOADER" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
 
@@ -2163,7 +2163,7 @@
                                                         <ComboBoxItem Content="Manual"/>
                                                     </ComboBox>
                                                     <TextBox x:Name="TxtQcLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
-                                                    <Button x:Name="BtnQcBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnQcBrowseLoaderClicked"/>
+                                                    <Button x:Name="BtnQcBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" ToolTip="Qc Browse Loader" Click="OnQcBrowseLoaderClicked"/>
                                                 </DockPanel>
                                             </StackPanel>
 
@@ -2172,7 +2172,7 @@
                                                 <ComboBoxItem Content="Auto"/>
                                                 <ComboBoxItem Content="Manual"/>
                                             </ComboBox>
-                                            <TextBox x:Name="TxtDaPath" Visibility="Collapsed" Text="resources/loaders/mtk/MT6833_DA.bin"/>
+                                            <TextBox x:Name="TxtDaPath" Visibility="Collapsed" Text=""/>
 
                                             <Grid Margin="0,0,0,2">
                                                 <Grid.ColumnDefinitions>
@@ -2185,7 +2185,7 @@
                                                 <TextBlock Grid.Column="0" x:Name="TxtDaLabel" Text="DA:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                                 <TextBox Grid.Column="1" x:Name="TxtMtkDaPath" IsReadOnly="True" Height="22" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="4,1" VerticalContentAlignment="Center"/>
                                                 <TextBlock Grid.Column="2" x:Name="TxtMtkDaAutoBadge" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center" Margin="3,0,0,0" Visibility="Collapsed"/>
-                                                <Button Grid.Column="3" x:Name="BtnMtkBrowseDa" Content="Browse" Width="50" Height="22" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" Click="OnMtkBrowseDaClicked"/>
+                                                <Button Grid.Column="3" x:Name="BtnMtkBrowseDa" Content="Browse" Width="50" Height="22" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" ToolTip="Browse" Click="OnMtkBrowseDaClicked"/>
                                                 <CheckBox Grid.Column="4" x:Name="ChkMtkDaAuto" Content="Auto-Select" IsChecked="True" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center" Margin="5,0,0,0" Checked="OnMtkDaAutoToggleChanged" Unchecked="OnMtkDaAutoToggleChanged"/>
                                             </Grid>
 
@@ -2199,7 +2199,7 @@
                                                 <TextBlock Grid.Column="0" Text="PRELOADER:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                                 <TextBox Grid.Column="1" x:Name="TxtMtkPreloaderPath" Height="22" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="4,1" VerticalContentAlignment="Center"/>
                                                 <TextBlock Grid.Column="2" x:Name="TxtMtkPreloaderBadge" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center" Margin="3,0,0,0" Visibility="Collapsed"/>
-                                                <Button Grid.Column="3" x:Name="BtnMtkBrowsePreloader" Content="Browse" Width="50" Height="22" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" Click="OnMtkBrowsePreloaderClicked"/>
+                                                <Button Grid.Column="3" x:Name="BtnMtkBrowsePreloader" Content="Browse" Width="50" Height="22" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" ToolTip="Browse" Click="OnMtkBrowsePreloaderClicked"/>
                                             </Grid>
 
                                         </StackPanel>
@@ -2223,7 +2223,7 @@
                                             </ComboBox>
                                             <DockPanel Margin="0,0,0,2">
                                                 <TextBlock x:Name="TxtScatterLabel" Text="SCATTER FILE (OPTIONAL):" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnBrowseScatter" Content="Scatter" Width="52" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="22" Margin="4,0,0,0" FontSize="8" Click="OnBrowseScatterClicked" Cursor="Hand"/>
+                                                <Button x:Name="BtnBrowseScatter" Content="Scatter" Width="52" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="22" Margin="4,0,0,0" FontSize="8" ToolTip="Scatter" Click="OnBrowseScatterClicked" Cursor="Hand"/>
                                                 <TextBox x:Name="TxtScatterPath" Text="Select Android_scatter.txt (or leave blank for live GPT)" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" Height="22" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center"/>
                                             </DockPanel>
                                             <WrapPanel Margin="0,0,0,3">
@@ -2231,7 +2231,7 @@
                                                 <CheckBox Content="Verify Checksum" IsChecked="True" Foreground="#CBD5E1" FontSize="8" Margin="0,0,8,0"/>
                                                 <CheckBox Content="Backup Security" IsChecked="True" Foreground="#CBD5E1" FontSize="8"/>
                                             </WrapPanel>
-                                            <Button x:Name="BtnFlashFirmware" Content="⚡ FLASH FIRMWARE (WRITE PARTITIONS)" Height="24" Background="#0284C7" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9" BorderThickness="0" Click="OnFlashFirmwareClicked" Cursor="Hand"/>
+                                            <Button x:Name="BtnFlashFirmware" Content="⚡ FLASH FIRMWARE (WRITE PARTITIONS)" Height="24" Background="#0284C7" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9" BorderThickness="0" ToolTip="FLASH FIRMWARE (WRITE PARTITIONS)" Click="OnFlashFirmwareClicked" Cursor="Hand"/>
                                         </StackPanel>
                                     </Border>
 
@@ -2242,7 +2242,7 @@
                                         <TextBlock x:Name="TxtBrandPlaceholder" Text="Select Brand"/>
                                         <ComboBox x:Name="CmbModelSelector" IsTextSearchEnabled="True" SelectionChanged="OnModelSelectionChanged"/>
                                         <TextBlock x:Name="TxtModelPlaceholder" Text="Select Model"/>
-                                        <Button x:Name="BtnMtkAutoDetectModel" Content="Auto-Detect Model" Click="OnMtkAutoDetectModelClicked"/>
+                                        <Button x:Name="BtnMtkAutoDetectModel" Content="Auto-Detect Model" ToolTip="Auto-Detect Model" Click="OnMtkAutoDetectModelClicked"/>
                                         <TextBlock x:Name="TxtSelectedTestpoint" Text="Testpoint: Hold Volume Down + Insert USB Cable" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -2255,21 +2255,21 @@
                                         <Expander Header="🔧 Flasher Protocol &amp; Bypass (optional)" IsExpanded="False" Foreground="#38BDF8" Background="#0F172A" FontSize="8.5" Padding="0">
                                             <StackPanel Margin="0,3,0,0">
                                                 <UniformGrid Columns="2">
-                                                    <Button x:Name="BtnFlashHandshake" Content="1: Sync Handshake" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnHandshakeClicked"/>
-                                                    <Button x:Name="BtnFlashLoadDa" Content="2: Load DA / Firehose" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnLoadDaClicked"/>
+                                                    <Button x:Name="BtnFlashHandshake" Content="1: Sync Handshake" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="1: Sync Handshake" Click="OnHandshakeClicked"/>
+                                                    <Button x:Name="BtnFlashLoadDa" Content="2: Load DA / Firehose" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="2: Load DA / Firehose" Click="OnLoadDaClicked"/>
                                                 </UniformGrid>
-                                                <Button x:Name="BtnFlashReadGpt" Content="3: Read Partition Table (Live GPT)" Style="{StaticResource CyberBulletButton}" Margin="0,1,0,1" Click="OnReadGptClicked"/>
+                                                <Button x:Name="BtnFlashReadGpt" Content="3: Read Partition Table (Live GPT)" Style="{StaticResource CyberBulletButton}" Margin="0,1,0,1" ToolTip="3: Read Partition Table (Live GPT)" Click="OnReadGptClicked"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,3,0,2">
                                                     <CheckBox x:Name="ChkMtkSlaBypass" Content="SLA/DAA Bypass" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged" Margin="0,0,8,0" FontSize="8.5"/>
                                                     <CheckBox x:Name="ChkMtkPreloaderExploit" Content="Preloader Exploit" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged" FontSize="8.5"/>
                                                 </StackPanel>
                                                 <TextBlock x:Name="TxtMtkExploitStatus" Text="Device requires SLA/DAA bypass" FontSize="8" Foreground="#F59E0B" Margin="0,0,0,2" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnMtkApplyBypass" Content="🛡️ Apply Bypass" Height="22" IsEnabled="False" Background="#064E3B" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Click="OnMtkApplyBypassClicked"/>
+                                                <Button x:Name="BtnMtkApplyBypass" Content="🛡️ Apply Bypass" Height="22" IsEnabled="False" Background="#064E3B" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Apply Bypass" Click="OnMtkApplyBypassClicked"/>
                                                 <!-- Legacy bypass controls kept hidden for code compatibility. -->
                                                 <StackPanel Visibility="Collapsed">
                                                     <Border x:Name="BadgeBypassStatus"><TextBlock x:Name="TxtBypassStatus" Text="● READY"/></Border>
-                                                    <Button x:Name="BtnBromAuthBypass" Click="OnToggleBromAuthClicked"><StackPanel Orientation="Horizontal"><TextBlock x:Name="LedBromAuth" Text="●"/><TextBlock x:Name="TxtBromAuthLabel" Text="BROM Auth / SLA"/></StackPanel></Button>
-                                                    <Button x:Name="BtnPreloaderExploit" Click="OnTogglePreloaderExploitClicked"><StackPanel Orientation="Horizontal"><TextBlock x:Name="LedPreloader" Text="●"/><TextBlock x:Name="TxtPreloaderLabel" Text="Preloader Exploit"/></StackPanel></Button>
+                                                    <Button x:Name="BtnBromAuthBypass" ToolTip="Brom Auth Bypass" Click="OnToggleBromAuthClicked"><StackPanel Orientation="Horizontal"><TextBlock x:Name="LedBromAuth" Text="●"/><TextBlock x:Name="TxtBromAuthLabel" Text="BROM Auth / SLA"/></StackPanel></Button>
+                                                    <Button x:Name="BtnPreloaderExploit" ToolTip="Preloader Exploit" Click="OnTogglePreloaderExploitClicked"><StackPanel Orientation="Horizontal"><TextBlock x:Name="LedPreloader" Text="●"/><TextBlock x:Name="TxtPreloaderLabel" Text="Preloader Exploit"/></StackPanel></Button>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Expander>
@@ -2285,9 +2285,9 @@
                                         <StackPanel>
                                             <TextBlock x:Name="TxtActionsHeader" Text="HARDWARE PROTOCOL &amp; DA ACTIONS:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="2,0,0,3"/>
                                             <UniformGrid Columns="2">
-                                                <Button x:Name="BtnHandshake" Content="1: Sync Handshake" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnHandshakeClicked"/>
-                                                <Button x:Name="BtnLoadDa" Content="2: Load DA / Firehose" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnLoadDaClicked"/>
-                                                <Button x:Name="BtnReadGpt" Content="Read Live GPT" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnReadGptClicked"/>
+                                                <Button x:Name="BtnHandshake" Content="1: Sync Handshake" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="1: Sync Handshake" Click="OnHandshakeClicked"/>
+                                                <Button x:Name="BtnLoadDa" Content="2: Load DA / Firehose" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="2: Load DA / Firehose" Click="OnLoadDaClicked"/>
+                                                <Button x:Name="BtnReadGpt" Content="Read Live GPT" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Read Live GPT" Click="OnReadGptClicked"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Border>
@@ -2297,12 +2297,12 @@
                                         <StackPanel>
                                             <TextBlock x:Name="TxtOneClickHeader" Text="RECOMMENDED 1-CLICK SERVICING (MTK):" FontSize="8.5" FontWeight="Bold" Foreground="#F59E0B" Margin="2,0,0,3"/>
                                             <UniformGrid Columns="2">
-                                                <Button x:Name="BtnResetFrp" Content="Reset FRP Lock" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnResetFrpClicked"/>
-                                                <Button x:Name="BtnMiAccount" Content="Bypass Mi Account" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnResetMiAccountClicked"/>
-                                                <Button x:Name="BtnFactoryReset" Content="Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnFactoryResetClicked"/>
-                                                <Button x:Name="BtnUnlockBl" Content="Unlock Bootloader" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnUnlockBootloaderClicked"/>
-                                                <Button x:Name="BtnRelockBl" Content="Relock Bootloader" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnRelockBlClicked"/>
-                                                <Button x:Name="BtnDemoMode" Content="Remove Demo Mode" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnDemoModeClicked"/>
+                                                <Button x:Name="BtnResetFrp" Content="Reset FRP Lock" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Reset FRP Lock" Click="OnResetFrpClicked"/>
+                                                <Button x:Name="BtnMiAccount" Content="Bypass Mi Account" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Bypass Mi Account" Click="OnResetMiAccountClicked"/>
+                                                <Button x:Name="BtnFactoryReset" Content="Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Factory Reset" Click="OnFactoryResetClicked"/>
+                                                <Button x:Name="BtnUnlockBl" Content="Unlock Bootloader" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Unlock Bootloader" Click="OnUnlockBootloaderClicked"/>
+                                                <Button x:Name="BtnRelockBl" Content="Relock Bootloader" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Relock Bootloader" Click="OnRelockBlClicked"/>
+                                                <Button x:Name="BtnDemoMode" Content="Remove Demo Mode" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Remove Demo Mode" Click="OnDemoModeClicked"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Border>
@@ -2312,10 +2312,10 @@
                                         <StackPanel>
                                             <TextBlock x:Name="TxtSecurityHeader" Text="NVRAM, BASEBAND &amp; IMEI PROTECTION:" FontSize="8.5" FontWeight="Bold" Foreground="#34D399" Margin="2,0,0,3"/>
                                             <UniformGrid Columns="2">
-                                                <Button x:Name="BtnBackupNvram" Content="Backup Security/NV" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnBackupNvramClicked"/>
-                                                <Button x:Name="BtnRestoreNvram" Content="Restore Security/NV" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnRestoreNvramClicked"/>
-                                                <Button x:Name="BtnRepairBaseband" Content="Repair Baseband" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnRepairBasebandClicked"/>
-                                                <Button x:Name="BtnReboot" Content="Watchdog Reboot" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnRebootClicked"/>
+                                                <Button x:Name="BtnBackupNvram" Content="Backup Security/NV" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Backup Security/NV" Click="OnBackupNvramClicked"/>
+                                                <Button x:Name="BtnRestoreNvram" Content="Restore Security/NV" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Restore Security/NV" Click="OnRestoreNvramClicked"/>
+                                                <Button x:Name="BtnRepairBaseband" Content="Repair Baseband" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Repair Baseband" Click="OnRepairBasebandClicked"/>
+                                                <Button x:Name="BtnReboot" Content="Watchdog Reboot" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Watchdog Reboot" Click="OnRebootClicked"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Border>
@@ -2340,11 +2340,11 @@
                                             <TextBlock Text="TARGET META HARDWARE PORT:" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="4,0,0,3"/>
                                             <DockPanel Margin="0,0,0,4">
                                                 <TextBox x:Name="TxtMetaPort" Text="" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" Height="24" FontSize="11" Padding="5,2" Width="170" DockPanel.Dock="Left"/>
-                                                <Button Content="Auto Detect" Background="#0284C7" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="6,0,0,0" Click="OnAutoDetectClicked"/>
+                                                <Button Content="Auto Detect" Background="#0284C7" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="6,0,0,0" ToolTip="Auto Detect" Click="OnAutoDetectClicked"/>
                                             </DockPanel>
-                                            <Button Content="⚡ Connect / Handshake (Already in META Mode)" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" FontWeight="Bold" Click="OnMetaConnectAlreadyInMetaClicked"/>
-                                            <Button Content="Reboot Phone to META Mode (BROM / Preloader)" Style="{StaticResource CyberBulletButton}" Click="OnMetaRebootClicked"/>
-                                            <Button Content="📖 Read META Hardware Info &amp; Baseband" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" FontWeight="Bold" Click="OnMetaReadInfoClicked"/>
+                                            <Button Content="⚡ Connect / Handshake (Already in META Mode)" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" FontWeight="Bold" ToolTip="Connect / Handshake (Already in META Mode)" Click="OnMetaConnectAlreadyInMetaClicked"/>
+                                            <Button Content="Reboot Phone to META Mode (BROM / Preloader)" Style="{StaticResource CyberBulletButton}" ToolTip="Reboot Phone to META Mode (BROM / Preloader)" Click="OnMetaRebootClicked"/>
+                                            <Button Content="📖 Read META Hardware Info &amp; Baseband" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" FontWeight="Bold" ToolTip="Read META Hardware Info &amp; Baseband" Click="OnMetaReadInfoClicked"/>
                                         </StackPanel>
                                     </Border>
 
@@ -2358,7 +2358,7 @@
                                                 </Border>
                                             </DockPanel>
                                             <TextBlock Text="Catches Preloader, transitions phone into Meta Mode, injects USB Debugging properties &amp; RSA keys, and reboots device with ADB 100% active." FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                            <Button x:Name="BtnMetaEnableAdb" Content="⚡ PRELOADER ➔ META MODE ➔ ENABLE ADB (ACTIVE)" Height="28" Background="#059669" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnMetaEnableAdbClicked"/>
+                                            <Button x:Name="BtnMetaEnableAdb" Content="⚡ PRELOADER ➔ META MODE ➔ ENABLE ADB (ACTIVE)" Height="28" Background="#059669" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9.5" BorderThickness="0" Cursor="Hand" ToolTip="PRELOADER ➔ META MODE ➔ ENABLE ADB (ACTIVE)" Click="OnMetaEnableAdbClicked"/>
                                         </StackPanel>
                                     </Border>
 
@@ -2377,14 +2377,14 @@
                                             </DockPanel>
                                             <!-- Quick Preset Buttons -->
                                             <WrapPanel Margin="0,0,0,6">
-                                                <Button Content="FRP" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#38BDF8" BorderThickness="0" Margin="0,0,4,2" Click="OnMetaPresetFrpClicked"/>
-                                                <Button Content="USERDATA" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#F87171" BorderThickness="0" Margin="0,0,4,2" Click="OnMetaPresetUserdataClicked"/>
-                                                <Button Content="MISC" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#FBBF24" BorderThickness="0" Margin="0,0,4,2" Click="OnMetaPresetMiscClicked"/>
-                                                <Button Content="PARA" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#A78BFA" BorderThickness="0" Margin="0,0,4,2" Click="OnMetaPresetParaClicked"/>
-                                                <Button Content="CACHE" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#34D399" BorderThickness="0" Margin="0,0,4,2" Click="OnMetaPresetCacheClicked"/>
-                                                <Button Content="MD_UDC" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#94A3B8" BorderThickness="0" Margin="0,0,4,2" Click="OnMetaPresetMdUdcClicked"/>
+                                                <Button Content="FRP" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#38BDF8" BorderThickness="0" Margin="0,0,4,2" ToolTip="FRP" Click="OnMetaPresetFrpClicked"/>
+                                                <Button Content="USERDATA" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#F87171" BorderThickness="0" Margin="0,0,4,2" ToolTip="USERDATA" Click="OnMetaPresetUserdataClicked"/>
+                                                <Button Content="MISC" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#FBBF24" BorderThickness="0" Margin="0,0,4,2" ToolTip="MISC" Click="OnMetaPresetMiscClicked"/>
+                                                <Button Content="PARA" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#A78BFA" BorderThickness="0" Margin="0,0,4,2" ToolTip="PARA" Click="OnMetaPresetParaClicked"/>
+                                                <Button Content="CACHE" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#34D399" BorderThickness="0" Margin="0,0,4,2" ToolTip="CACHE" Click="OnMetaPresetCacheClicked"/>
+                                                <Button Content="MD_UDC" Height="19" Padding="6,0" FontSize="8" FontWeight="Bold" Background="#1E293B" Foreground="#94A3B8" BorderThickness="0" Margin="0,0,4,2" ToolTip="MD_UDC" Click="OnMetaPresetMdUdcClicked"/>
                                             </WrapPanel>
-                                            <Button x:Name="BtnMetaFormatExecute" Content="⚡ EXECUTE FORMAT PARTITION" Height="26" Background="#DC2626" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9.5" BorderThickness="0" Click="OnMetaFormatPartExecuteClicked"/>
+                                            <Button x:Name="BtnMetaFormatExecute" Content="⚡ EXECUTE FORMAT PARTITION" Height="26" Background="#DC2626" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9.5" BorderThickness="0" ToolTip="EXECUTE FORMAT PARTITION" Click="OnMetaFormatPartExecuteClicked"/>
                                         </StackPanel>
                                     </Border>
 
@@ -2397,8 +2397,8 @@
                                             <TextBlock Text="IMEI 2 (Secondary SIM) — read from device:" FontSize="8.5" Foreground="#CBD5E1" Margin="4,0,0,1"/>
                                             <TextBox x:Name="TxtMetaImei2" Text="" ToolTip="Read from the connected phone — no IMEI is pre-filled" Height="24" Background="#0F0F14" Foreground="#34D399" BorderBrush="#2E2E40" FontSize="10.5" FontWeight="Bold" Padding="5,2" Margin="0,0,0,4"/>
                                             <TextBlock Text="No IMEI is pre-filled — use 'Read Dual IMEI from Connected Phone' below." FontSize="8" Foreground="#64748B" Margin="4,0,0,4"/>
-                                            <Button Content="Write Dual IMEI (Permanent Hardware NV)" Style="{StaticResource CyberBulletButton}" Click="OnMetaWriteImeiClicked"/>
-                                            <Button Content="Read Dual IMEI from Connected Phone" Style="{StaticResource CyberBulletButton}" Click="OnMetaReadImeiClicked"/>
+                                            <Button Content="Write Dual IMEI (Permanent Hardware NV)" Style="{StaticResource CyberBulletButton}" ToolTip="Write Dual IMEI (Permanent Hardware NV)" Click="OnMetaWriteImeiClicked"/>
+                                            <Button Content="Read Dual IMEI from Connected Phone" Style="{StaticResource CyberBulletButton}" ToolTip="Read Dual IMEI from Connected Phone" Click="OnMetaReadImeiClicked"/>
                                         </StackPanel>
                                     </Border>
 
@@ -2406,10 +2406,10 @@
                                     <Border Background="#161A26" CornerRadius="5" Padding="6,6" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
                                             <TextBlock Text="🛠️ META FACTORY OPERATIONS:" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="4,0,0,4"/>
-                                            <Button Content="META Safe Factory Reset (Anti-Relock)" Style="{StaticResource CyberBulletButton}" Click="OnMetaFactoryResetClicked"/>
-                                            <Button Content="Backup NVRAM Database (MD1_DB / AP_DB)" Style="{StaticResource CyberBulletButton}" Click="OnMetaBackupNvramClicked"/>
-                                            <Button Content="Restore NVRAM Database to Phone" Style="{StaticResource CyberBulletButton}" Click="OnMetaRestoreNvramClicked"/>
-                                            <Button Content="Exit META Mode (Reboot to Normal OS)" Style="{StaticResource CyberBulletButton}" Click="OnMetaExitClicked"/>
+                                            <Button Content="META Safe Factory Reset (Anti-Relock)" Style="{StaticResource CyberBulletButton}" ToolTip="META Safe Factory Reset (Anti-Relock)" Click="OnMetaFactoryResetClicked"/>
+                                            <Button Content="Backup NVRAM Database (MD1_DB / AP_DB)" Style="{StaticResource CyberBulletButton}" ToolTip="Backup NVRAM Database (MD1_DB / AP_DB)" Click="OnMetaBackupNvramClicked"/>
+                                            <Button Content="Restore NVRAM Database to Phone" Style="{StaticResource CyberBulletButton}" ToolTip="Restore NVRAM Database to Phone" Click="OnMetaRestoreNvramClicked"/>
+                                            <Button Content="Exit META Mode (Reboot to Normal OS)" Style="{StaticResource CyberBulletButton}" ToolTip="Exit META Mode (Reboot to Normal OS)" Click="OnMetaExitClicked"/>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
@@ -2433,10 +2433,10 @@
                                             <TextBlock Text="TARGET QUALCOMM DIAG PORT:" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="2,0,0,2"/>
                                             <DockPanel Margin="0,0,0,3">
                                                 <TextBox x:Name="TxtDiagPort" Text="" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" Height="22" FontSize="10" Padding="4,1" Width="170" DockPanel.Dock="Left"/>
-                                                <Button Content="Auto Detect" Background="#D97706" Foreground="#FFFFFF" BorderThickness="0" Height="22" FontSize="9" Margin="5,0,0,0" Click="OnAutoDetectClicked"/>
+                                                <Button Content="Auto Detect" Background="#D97706" Foreground="#FFFFFF" BorderThickness="0" Height="22" FontSize="9" Margin="5,0,0,0" ToolTip="Auto Detect" Click="OnAutoDetectClicked"/>
                                             </DockPanel>
-                                            <Button Content="Enable Diag Port (*#*#717717#*#* / AT Modem)" Style="{StaticResource CyberBulletButton}" Margin="0,1" Click="OnDiagEnablePortClicked"/>
-                                            <Button Content="Read Live Diag Info (Baseband &amp; Hardware)" Style="{StaticResource CyberBulletButton}" Margin="0,1" Click="OnDiagReadInfoClicked"/>
+                                            <Button Content="Enable Diag Port (*#*#717717#*#* / AT Modem)" Style="{StaticResource CyberBulletButton}" Margin="0,1" ToolTip="Enable Diag Port (*#*#717717#*#* / AT Modem)" Click="OnDiagEnablePortClicked"/>
+                                            <Button Content="Read Live Diag Info (Baseband &amp; Hardware)" Style="{StaticResource CyberBulletButton}" Margin="0,1" ToolTip="Read Live Diag Info (Baseband &amp; Hardware)" Click="OnDiagReadInfoClicked"/>
                                         </StackPanel>
                                     </Border>
 
@@ -2462,8 +2462,8 @@
                                             <TextBlock Text="MEID / PESN (Optional):" FontSize="8" Foreground="#CBD5E1" Margin="2,0,0,1"/>
                                             <TextBox x:Name="TxtDiagMeid" Text="" Height="20" Background="#0F0F14" Foreground="#38BDF8" BorderBrush="#2E2E40" FontSize="9.5" Padding="4,1" Margin="0,0,0,3"/>
                                             <UniformGrid Columns="2" Margin="0,0,0,2">
-                                                <Button Content="Write Diag IMEI (NV)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnDiagWriteImeiClicked"/>
-                                                <Button Content="Read Diag IMEI" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnDiagReadImeiClicked"/>
+                                                <Button Content="Write Diag IMEI (NV)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Write Diag IMEI (NV)" Click="OnDiagWriteImeiClicked"/>
+                                                <Button Content="Read Diag IMEI" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Read Diag IMEI" Click="OnDiagReadImeiClicked"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Border>
@@ -2476,15 +2476,15 @@
                                                 <Button Content="📂 Load QCN" Width="74" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Height="22" Margin="4,0,0,0" DockPanel.Dock="Right" Click="OnDiagLoadQcnClicked" ToolTip="Load Qualcomm .qcn or .xqcn calibration file"/>
                                                 <TextBox x:Name="TxtDiagQcnPath" Text="" Background="#0F0F14" Foreground="#38BDF8" BorderBrush="#2E2E40" Height="22" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Loaded .qcn / .xqcn file path for IMEI patching"/>
                                             </DockPanel>
-                                            <Button Content="⚡ Patch IMEI in QCN &amp; Write (Diag Method)" Style="{StaticResource CyberBulletButton}" Foreground="#00FFA3" FontWeight="Bold" Margin="0,1" Click="OnDiagWriteImeiQcnMethodClicked"/>
+                                            <Button Content="⚡ Patch IMEI in QCN &amp; Write (Diag Method)" Style="{StaticResource CyberBulletButton}" Foreground="#00FFA3" FontWeight="Bold" Margin="0,1" ToolTip="Patch IMEI in QCN &amp; Write (Diag Method)" Click="OnDiagWriteImeiQcnMethodClicked"/>
                                             <UniformGrid Columns="2" Margin="0,1">
-                                                <Button Content="Read QCN Backup" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnDiagBackupQcnClicked"/>
-                                                <Button Content="Write QCN Only" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnDiagRestoreQcnClicked"/>
+                                                <Button Content="Read QCN Backup" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Read QCN Backup" Click="OnDiagBackupQcnClicked"/>
+                                                <Button Content="Write QCN Only" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Write QCN Only" Click="OnDiagRestoreQcnClicked"/>
                                             </UniformGrid>
-                                            <Button Content="Wipe &amp; Reset Corrupted EFS (Modemst1/2)" Style="{StaticResource CyberBulletButton}" Margin="0,1" Click="OnDiagResetEfsClicked"/>
+                                            <Button Content="Wipe &amp; Reset Corrupted EFS (Modemst1/2)" Style="{StaticResource CyberBulletButton}" Margin="0,1" ToolTip="Wipe &amp; Reset Corrupted EFS (Modemst1/2)" Click="OnDiagResetEfsClicked"/>
                                             <UniformGrid Columns="2" Margin="0,1,0,0">
-                                                <Button Content="Diag Reboot OS" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnDiagRebootClicked"/>
-                                                <Button Content="Exit Diag &amp; Radio" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnDiagExitAndRestoreRadioClicked"/>
+                                                <Button Content="Diag Reboot OS" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Diag Reboot OS" Click="OnDiagRebootClicked"/>
+                                                <Button Content="Exit Diag &amp; Radio" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Exit Diag &amp; Radio" Click="OnDiagExitAndRestoreRadioClicked"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Border>
@@ -2534,13 +2534,13 @@
                                     </DockPanel>
 
                                     <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                        <Button Content="☑️ All" Height="20" Padding="6,0" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" Click="OnSelectAllPartitionsClicked"/>
-                                        <Button Content="◻️ None" Height="20" Padding="6,0" Background="#1E293B" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" Click="OnDeselectAllPartitionsClicked"/>
-                                        <Button Content="🔄 Reload" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="6,0" Margin="0,0,3,0" Click="OnReloadGptClicked"/>
-                                        <Button x:Name="BtnMtkDumpPartition" Content="💾 Dump" Background="#0284C7" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" IsEnabled="False" Click="OnDumpSelectedClicked"/>
-                                        <Button Content="✍️ Flash Single" Background="#7C3AED" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" Click="OnFlashSinglePartitionClicked"/>
-                                        <Button Content="🔍 Inspect Hex" Background="#0F766E" Foreground="#5EEAD4" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" Click="OnInspectHexSectorClicked"/>
-                                        <Button x:Name="BtnMtkErase" Content="🗑️ Erase" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" IsEnabled="False" Click="OnEraseSelectedClicked"/>
+                                        <Button Content="☑️ All" Height="20" Padding="6,0" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="All" Click="OnSelectAllPartitionsClicked"/>
+                                        <Button Content="◻️ None" Height="20" Padding="6,0" Background="#1E293B" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="None" Click="OnDeselectAllPartitionsClicked"/>
+                                        <Button Content="🔄 Reload" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="6,0" Margin="0,0,3,0" ToolTip="Reload" Click="OnReloadGptClicked"/>
+                                        <Button x:Name="BtnMtkDumpPartition" Content="💾 Dump" Background="#0284C7" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" IsEnabled="False" ToolTip="Dump" Click="OnDumpSelectedClicked"/>
+                                        <Button Content="✍️ Flash Single" Background="#7C3AED" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" ToolTip="Flash Single" Click="OnFlashSinglePartitionClicked"/>
+                                        <Button Content="🔍 Inspect Hex" Background="#0F766E" Foreground="#5EEAD4" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" ToolTip="Inspect Hex" Click="OnInspectHexSectorClicked"/>
+                                        <Button x:Name="BtnMtkErase" Content="🗑️ Erase" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" IsEnabled="False" ToolTip="Erase" Click="OnEraseSelectedClicked"/>
                                     </WrapPanel>
                                 </StackPanel>
 
@@ -2579,8 +2579,8 @@
                                 <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                     <TextBlock Text="📋 LIVE LOG" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Button Content="📋 Copy" Width="60" Height="20" Background="#1E293B" Foreground="#38BDF8" BorderThickness="0" Margin="0,0,4,0" Click="OnCopyMtkLogClicked"/>
-                                        <Button Content="Clear" Width="55" Height="20" Background="#1E293B" Foreground="#F87171" BorderThickness="0" Click="OnClearLogClicked"/>
+                                        <Button Content="📋 Copy" Width="60" Height="20" Background="#1E293B" Foreground="#38BDF8" BorderThickness="0" Margin="0,0,4,0" ToolTip="Copy" Click="OnCopyMtkLogClicked"/>
+                                        <Button Content="Clear" Width="55" Height="20" Background="#1E293B" Foreground="#F87171" BorderThickness="0" ToolTip="Clear" Click="OnClearLogClicked"/>
                                     </StackPanel>
                                 </DockPanel>
 
@@ -2618,8 +2618,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Button x:Name="BtnSubTabAdb" Grid.Column="0" Content="ADB" Style="{StaticResource SubTabButtonActive}" Click="OnSubTabAdbClicked"/>
-                                <Button x:Name="BtnSubTabFastboot" Grid.Column="1" Content="FASTBOOT" Style="{StaticResource SubTabButtonInactive}" Margin="3,0,0,0" Click="OnSubTabFastbootClicked"/>
+                                <Button x:Name="BtnSubTabAdb" Grid.Column="0" Content="ADB" Style="{StaticResource SubTabButtonActive}" ToolTip="ADB" Click="OnSubTabAdbClicked"/>
+                                <Button x:Name="BtnSubTabFastboot" Grid.Column="1" Content="FASTBOOT" Style="{StaticResource SubTabButtonInactive}" Margin="3,0,0,0" ToolTip="FASTBOOT" Click="OnSubTabFastbootClicked"/>
                             </Grid>
                         </Border>
 
@@ -2628,9 +2628,9 @@
                             <Grid>
                                 <!-- ADB Action Checklist -->
                                 <StackPanel x:Name="PanelAdbActions" Visibility="Visible">
-                                    <Button Content="ADB Read Info" Style="{StaticResource CyberBulletButton}" Margin="0,1" Click="OnAdbGetpropClicked"/>
-                                    <Button Content="⚡ 1-Click ADB Temp Root (Without Reboot)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" FontWeight="Bold" Margin="0,1" Click="OnAdbTempRootClicked"/>
-                                    <Button Content="🧬 1-Click Temp Kernel SU (KernelSU / GKI)" Style="{StaticResource CyberBulletButton}" Foreground="#A78BFA" FontWeight="Bold" Margin="0,1,0,4" Click="OnAdbTempKernelSuClicked"/>
+                                    <Button Content="ADB Read Info" Style="{StaticResource CyberBulletButton}" Margin="0,1" ToolTip="ADB Read Info" Click="OnAdbGetpropClicked"/>
+                                    <Button Content="⚡ 1-Click ADB Temp Root (Without Reboot)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" FontWeight="Bold" Margin="0,1" ToolTip="1-Click ADB Temp Root (Without Reboot)" Click="OnAdbTempRootClicked"/>
+                                    <Button Content="🧬 1-Click Temp Kernel SU (KernelSU / GKI)" Style="{StaticResource CyberBulletButton}" Foreground="#A78BFA" FontWeight="Bold" Margin="0,1,0,4" ToolTip="1-Click Temp Kernel SU (KernelSU / GKI)" Click="OnAdbTempKernelSuClicked"/>
 
                                     <!-- 📶 ADB DUAL IMEI REPAIR (ROOTED / UNROOTED LIVE ENGINE) -->
                                     <Border Background="#161A26" CornerRadius="6" Padding="7" Margin="0,2,0,5" BorderBrush="#0284C7" BorderThickness="1">
@@ -2678,8 +2678,8 @@
                                                     <ColumnDefinition Width="4"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0" Content="📖 Read IMEI" Height="22" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" FontSize="8" Click="OnAdbReadImeiClicked"/>
-                                                <Button Grid.Column="2" Content="✍️ Write Dual" Height="22" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8" Click="OnAdbWriteImeiClicked"/>
+                                                <Button Grid.Column="0" Content="📖 Read IMEI" Height="22" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" FontSize="8" ToolTip="Read IMEI" Click="OnAdbReadImeiClicked"/>
+                                                <Button Grid.Column="2" Content="✍️ Write Dual" Height="22" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8" ToolTip="Write Dual" Click="OnAdbWriteImeiClicked"/>
                                                 <Button Grid.Column="4" Content="🎲 Gen" Width="36" Height="22" Background="#1E293B" Foreground="#34D399" FontWeight="Bold" FontSize="8" ToolTip="Disabled: this build never invents an IMEI" Click="OnAdbGenerateImeiClicked"/>
                                             </Grid>
                                         </StackPanel>
@@ -2687,22 +2687,22 @@
 
                                     <!-- 2-Column Compact Grid so ALL 16 ADB Actions fit WITHOUT scrolling -->
                                     <UniformGrid Columns="2" Margin="0,2,0,0">
-                                        <Button Content="Reboot Fastboot" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnAdbRebootFastbootClicked"/>
-                                        <Button Content="Reboot Recovery" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnAdbRebootRecoveryClicked"/>
-                                        <Button Content="Reboot EDL (9008)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnAdbRebootEdlClicked"/>
-                                        <Button Content="Reboot META (MTK)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnAdbRebootMetaClicked"/>
-                                        <Button Content="Restart Device" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnAdbRebootSystemClicked"/>
-                                        <Button Content="ShutDown Device" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnAdbPowerOffClicked"/>
-                                        <Button Content="Factory Reset (Old)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnAdbFactoryResetOldClicked"/>
-                                        <Button Content="Remove FRP (ADB)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnAdbResetFrpClicked"/>
-                                        <Button Content="Xiaomi Enable Diag" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnAdbEnableDiagClicked"/>
-                                        <Button Content="Install APK (ADB)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnAdbInstallApkClicked"/>
-                                        <Button Content="⚡ Sideload OTA (.ZIP)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" Margin="0,1,2,1" Click="OnAdbSideloadOtaClicked"/>
-                                        <Button Content="Disable PayJoy (ADB)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnAdbDisablePayjoyClicked"/>
-                                        <Button Content="Vivo Demo (MT6877T)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnAdbVivoDemoClicked"/>
-                                        <Button Content="Vivo Demo (AT)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnAdbVivoDemoAtClicked"/>
-                                        <Button Content="RealME Wireless Fix" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnAdbRealmeDisableClicked"/>
-                                        <Button Content="⚡ Auto-Patch Magisk" Style="{StaticResource CyberBulletButton}" Foreground="#A78BFA" Margin="2,1,0,1" Click="OnFastbootAutoMagiskRootClicked"/>
+                                        <Button Content="Reboot Fastboot" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Reboot Fastboot" Click="OnAdbRebootFastbootClicked"/>
+                                        <Button Content="Reboot Recovery" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Reboot Recovery" Click="OnAdbRebootRecoveryClicked"/>
+                                        <Button Content="Reboot EDL (9008)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Reboot EDL (9008)" Click="OnAdbRebootEdlClicked"/>
+                                        <Button Content="Reboot META (MTK)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Reboot META (MTK)" Click="OnAdbRebootMetaClicked"/>
+                                        <Button Content="Restart Device" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Restart Device" Click="OnAdbRebootSystemClicked"/>
+                                        <Button Content="ShutDown Device" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="ShutDown Device" Click="OnAdbPowerOffClicked"/>
+                                        <Button Content="Factory Reset (Old)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Factory Reset (Old)" Click="OnAdbFactoryResetOldClicked"/>
+                                        <Button Content="Remove FRP (ADB)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Remove FRP (ADB)" Click="OnAdbResetFrpClicked"/>
+                                        <Button Content="Xiaomi Enable Diag" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Xiaomi Enable Diag" Click="OnAdbEnableDiagClicked"/>
+                                        <Button Content="Install APK (ADB)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Install APK (ADB)" Click="OnAdbInstallApkClicked"/>
+                                        <Button Content="⚡ Sideload OTA (.ZIP)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" Margin="0,1,2,1" ToolTip="Sideload OTA (.ZIP)" Click="OnAdbSideloadOtaClicked"/>
+                                        <Button Content="Disable PayJoy (ADB)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Disable PayJoy (ADB)" Click="OnAdbDisablePayjoyClicked"/>
+                                        <Button Content="Vivo Demo (MT6877T)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Vivo Demo (MT6877T)" Click="OnAdbVivoDemoClicked"/>
+                                        <Button Content="Vivo Demo (AT)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Vivo Demo (AT)" Click="OnAdbVivoDemoAtClicked"/>
+                                        <Button Content="RealME Wireless Fix" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="RealME Wireless Fix" Click="OnAdbRealmeDisableClicked"/>
+                                        <Button Content="⚡ Auto-Patch Magisk" Style="{StaticResource CyberBulletButton}" Foreground="#A78BFA" Margin="2,1,0,1" ToolTip="Auto-Patch Magisk" Click="OnFastbootAutoMagiskRootClicked"/>
                                     </UniformGrid>
                                 </StackPanel>
 
@@ -2731,29 +2731,29 @@
                                             </Grid>
 
                                             <CheckBox x:Name="ChkMagiskTempBootOnly" Content="Temporary Boot Only (Safe - Zero Flash Risk)" IsChecked="True" Foreground="#CBD5E1" FontSize="8" Margin="0,0,0,4"/>
-                                            <Button Content="🚀 Auto-Patch &amp; Root via Magisk" Height="25" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Click="OnFastbootAutoMagiskRootClicked"/>
+                                            <Button Content="🚀 Auto-Patch &amp; Root via Magisk" Height="25" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" ToolTip="Auto-Patch &amp; Root via Magisk" Click="OnFastbootAutoMagiskRootClicked"/>
                                         </StackPanel>
                                     </Border>
 
                                     <UniformGrid Columns="2" Margin="0,0,0,2">
-                                        <Button Content="Fastboot Read Info" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnFastbootReadInfoClicked"/>
-                                        <Button Content="Exit Fastboot Mode" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnFastbootExitClicked"/>
-                                        <Button Content="Flash Partition" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnFastbootFlashPartitionClicked"/>
-                                        <Button Content="Set Active Slot [A]" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnSetSlotAClicked"/>
-                                        <Button Content="Set Active Slot [B]" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnSetSlotBClicked"/>
-                                        <Button Content="Recovery (Nokia)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnFastbootRebootRecoveryNokiaClicked"/>
-                                        <Button Content="FastbootD (Nokia)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnFastbootRebootFastbootdNokiaClicked"/>
-                                        <Button Content="OEM EDL (Unlocked)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnFastbootOemEdlClicked"/>
-                                        <Button Content="⚡ Fastboot to EDL" Style="{StaticResource CyberBulletButton}" Foreground="#00E5FF" FontWeight="Bold" Margin="0,1,2,1" Click="OnFastbootMultiEdlClicked"/>
-                                        <Button Content="🛡️ Check ARB Index" Style="{StaticResource CyberBulletButton}" Foreground="#F59E0B" FontWeight="Bold" Margin="2,1,0,1" Click="OnFastbootCheckArbClicked"/>
-                                        <Button Content="🔓 Unlock Bootloader" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" FontWeight="Bold" Margin="0,1,2,1" Click="OnFastbootUnlockBlClicked"/>
-                                        <Button Content="🚀 Fix System Destroyed" Style="{StaticResource CyberBulletButton}" Foreground="#F43F5E" FontWeight="Bold" Margin="2,1,0,1" Click="OnFastbootFixDestroyedClicked"/>
-                                        <Button Content="Fastboot WIPE EFS" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnFastbootWipeEfsClicked"/>
-                                        <Button Content="⚡ Flash-All (Google)" Style="{StaticResource CyberBulletButton}" Foreground="#F59E0B" Margin="2,1,0,1" Click="OnFastbootFlashAllClicked"/>
-                                        <Button Content="⚡ Fastboot Temp Root" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" FontWeight="Bold" Margin="0,1,2,1" Click="OnFastbootTempRootClicked"/>
-                                        <Button Content="Fix DM-Verity Error" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnFastbootFixDmVerityClicked"/>
-                                        <Button Content="Generic G-Lock Wipe" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnFastbootGLockWipeClicked"/>
-                                        <Button Content="Generic Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnFastbootFactoryResetClicked"/>
+                                        <Button Content="Fastboot Read Info" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Fastboot Read Info" Click="OnFastbootReadInfoClicked"/>
+                                        <Button Content="Exit Fastboot Mode" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Exit Fastboot Mode" Click="OnFastbootExitClicked"/>
+                                        <Button Content="Flash Partition" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Flash Partition" Click="OnFastbootFlashPartitionClicked"/>
+                                        <Button Content="Set Active Slot [A]" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Set Active Slot [A]" Click="OnSetSlotAClicked"/>
+                                        <Button Content="Set Active Slot [B]" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Set Active Slot [B]" Click="OnSetSlotBClicked"/>
+                                        <Button Content="Recovery (Nokia)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Recovery (Nokia)" Click="OnFastbootRebootRecoveryNokiaClicked"/>
+                                        <Button Content="FastbootD (Nokia)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="FastbootD (Nokia)" Click="OnFastbootRebootFastbootdNokiaClicked"/>
+                                        <Button Content="OEM EDL (Unlocked)" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="OEM EDL (Unlocked)" Click="OnFastbootOemEdlClicked"/>
+                                        <Button Content="⚡ Fastboot to EDL" Style="{StaticResource CyberBulletButton}" Foreground="#00E5FF" FontWeight="Bold" Margin="0,1,2,1" ToolTip="Fastboot to EDL" Click="OnFastbootMultiEdlClicked"/>
+                                        <Button Content="🛡️ Check ARB Index" Style="{StaticResource CyberBulletButton}" Foreground="#F59E0B" FontWeight="Bold" Margin="2,1,0,1" ToolTip="Check ARB Index" Click="OnFastbootCheckArbClicked"/>
+                                        <Button Content="🔓 Unlock Bootloader" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" FontWeight="Bold" Margin="0,1,2,1" ToolTip="Unlock Bootloader" Click="OnFastbootUnlockBlClicked"/>
+                                        <Button Content="🚀 Fix System Destroyed" Style="{StaticResource CyberBulletButton}" Foreground="#F43F5E" FontWeight="Bold" Margin="2,1,0,1" ToolTip="Fix System Destroyed" Click="OnFastbootFixDestroyedClicked"/>
+                                        <Button Content="Fastboot WIPE EFS" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Fastboot WIPE EFS" Click="OnFastbootWipeEfsClicked"/>
+                                        <Button Content="⚡ Flash-All (Google)" Style="{StaticResource CyberBulletButton}" Foreground="#F59E0B" Margin="2,1,0,1" ToolTip="Flash-All (Google)" Click="OnFastbootFlashAllClicked"/>
+                                        <Button Content="⚡ Fastboot Temp Root" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" FontWeight="Bold" Margin="0,1,2,1" ToolTip="Fastboot Temp Root" Click="OnFastbootTempRootClicked"/>
+                                        <Button Content="Fix DM-Verity Error" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Fix DM-Verity Error" Click="OnFastbootFixDmVerityClicked"/>
+                                        <Button Content="Generic G-Lock Wipe" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Generic G-Lock Wipe" Click="OnFastbootGLockWipeClicked"/>
+                                        <Button Content="Generic Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Generic Factory Reset" Click="OnFastbootFactoryResetClicked"/>
                                     </UniformGrid>
                                 </StackPanel>
                             </Grid>
@@ -2827,9 +2827,9 @@
                                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock x:Name="TxtAdbStatus" Visibility="Collapsed"/>
                                     <TextBlock x:Name="TxtAdbDeviceSerial" Visibility="Collapsed"/>
-                                    <Button Content="🔍 Check" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnCheckAdbClicked"/>
-                                    <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnEmergencyAbortClicked"/>
-                                    <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" Click="OnClearLogClicked"/>
+                                    <Button Content="🔍 Check" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="Check" Click="OnCheckAdbClicked"/>
+                                    <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="ABORT" Click="OnEmergencyAbortClicked"/>
+                                    <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" ToolTip="Clear" Click="OnClearLogClicked"/>
                                 </StackPanel>
                             </Grid>
 
@@ -2837,7 +2837,7 @@
                             <DockPanel Grid.Row="1">
                                 <TextBlock Text="COMMAND:" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBox x:Name="TxtAdbShellInput" Text="getprop ro.build.version.release" Background="#0A0A0E" Foreground="#FFFFFF" BorderBrush="#2E2E40" Height="28" FontSize="11" Padding="6,4"/>
-                                <Button Content="▶ Run" Width="70" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Height="28" Margin="6,0,0,0" DockPanel.Dock="Right" Click="OnAdbRunShellClicked"/>
+                                <Button Content="▶ Run" Width="70" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Height="28" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Run" Click="OnAdbRunShellClicked"/>
                             </DockPanel>
                         </Grid>
                     </Border>
@@ -2884,9 +2884,9 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Button x:Name="BtnSamsungSubTabMtp" Grid.Column="0" Content="MTP SERVICE" Style="{StaticResource SubTabButtonActive}" Click="OnSamsungSubTabMtpClicked"/>
-                                <Button x:Name="BtnSamsungSubTabOdin" Grid.Column="1" Content="ODIN FLASHER" Style="{StaticResource SubTabButtonInactive}" Margin="2,0,0,0" Click="OnSamsungSubTabOdinClicked"/>
-                                <Button x:Name="BtnSamsungSubTabPit" Grid.Column="2" Content="📑 PIT DOCTOR &amp; DB" Style="{StaticResource SubTabButtonInactive}" Margin="2,0,0,0" Click="OnSamsungSubTabPitClicked"/>
+                                <Button x:Name="BtnSamsungSubTabMtp" Grid.Column="0" Content="MTP SERVICE" Style="{StaticResource SubTabButtonActive}" ToolTip="MTP SERVICE" Click="OnSamsungSubTabMtpClicked"/>
+                                <Button x:Name="BtnSamsungSubTabOdin" Grid.Column="1" Content="ODIN FLASHER" Style="{StaticResource SubTabButtonInactive}" Margin="2,0,0,0" ToolTip="ODIN FLASHER" Click="OnSamsungSubTabOdinClicked"/>
+                                <Button x:Name="BtnSamsungSubTabPit" Grid.Column="2" Content="📑 PIT DOCTOR &amp; DB" Style="{StaticResource SubTabButtonInactive}" Margin="2,0,0,0" ToolTip="PIT DOCTOR &amp; DB" Click="OnSamsungSubTabPitClicked"/>
                             </Grid>
                         </Border>
 
@@ -2897,21 +2897,21 @@
                                 <StackPanel x:Name="PanelSamsungMtp" Visibility="Visible">
                                     <TextBlock Text="SAMSUNG MTP / AT DIAGNOSTIC SUITE:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="4,2,0,6"/>
 
-                                    <Button Content="Samsung Read Device Info (MTP)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungMtpReadInfoClicked"/>
-                                    <Button Content="Samsung Enable ADB (*#0*# Test Mode)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungEnableAdbClicked"/>
-                                    <Button Content="Samsung Reset FRP (MTP 2023/2024)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungMtpFrpClicked"/>
-                                    <Button Content="Samsung Reset FRP (New Security 2025/2026)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungMtpFrpNewClicked"/>
-                                    <Button Content="Samsung Factory Reset (Safe MTP Wipe)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungMtpFactoryResetClicked"/>
+                                    <Button Content="Samsung Read Device Info (MTP)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Read Device Info (MTP)" Click="OnSamsungMtpReadInfoClicked"/>
+                                    <Button Content="Samsung Enable ADB (*#0*# Test Mode)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Enable ADB (*#0*# Test Mode)" Click="OnSamsungEnableAdbClicked"/>
+                                    <Button Content="Samsung Reset FRP (MTP 2023/2024)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Reset FRP (MTP 2023/2024)" Click="OnSamsungMtpFrpClicked"/>
+                                    <Button Content="Samsung Reset FRP (New Security 2025/2026)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Reset FRP (New Security 2025/2026)" Click="OnSamsungMtpFrpNewClicked"/>
+                                    <Button Content="Samsung Factory Reset (Safe MTP Wipe)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Factory Reset (Safe MTP Wipe)" Click="OnSamsungMtpFactoryResetClicked"/>
                                     
                                     <Border Height="1" Background="#232332" Margin="4,10,4,10"/>
                                     <TextBlock Text="REBOOT MODES &amp; UTILITIES:" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="4,0,0,6"/>
 
-                                    <Button Content="Samsung Reboot to Download Mode (Odin Mode)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungRebootDownloadClicked"/>
-                                    <Button Content="Samsung Reboot to Recovery Mode" Style="{StaticResource CyberBulletButton}" Click="OnSamsungRebootRecoveryClicked"/>
-                                    <Button Content="Samsung Reboot Device (Normal)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungRebootSystemClicked"/>
-                                    <Button Content="Samsung Disable Factory Mode / Retail Demo" Style="{StaticResource CyberBulletButton}" Click="OnSamsungDisableDemoClicked"/>
-                                    <Button Content="Samsung Read PIT Table (MTP Mode)" Style="{StaticResource CyberBulletButton}" Click="OnSamsungReadPitMtpClicked"/>
-                                    <Button x:Name="BtnSamsungResetEfsMtp" Content="⚡ Samsung Reset EFS &amp; Fix Baseband (Auto Download Mode)" Style="{StaticResource CyberBulletButton}" Foreground="#F97316" FontWeight="Bold" Click="OnSamsungResetEfsDownloadClicked"/>
+                                    <Button Content="Samsung Reboot to Download Mode (Odin Mode)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Reboot to Download Mode (Odin Mode)" Click="OnSamsungRebootDownloadClicked"/>
+                                    <Button Content="Samsung Reboot to Recovery Mode" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Reboot to Recovery Mode" Click="OnSamsungRebootRecoveryClicked"/>
+                                    <Button Content="Samsung Reboot Device (Normal)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Reboot Device (Normal)" Click="OnSamsungRebootSystemClicked"/>
+                                    <Button Content="Samsung Disable Factory Mode / Retail Demo" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Disable Factory Mode / Retail Demo" Click="OnSamsungDisableDemoClicked"/>
+                                    <Button Content="Samsung Read PIT Table (MTP Mode)" Style="{StaticResource CyberBulletButton}" ToolTip="Samsung Read PIT Table (MTP Mode)" Click="OnSamsungReadPitMtpClicked"/>
+                                    <Button x:Name="BtnSamsungResetEfsMtp" Content="⚡ Samsung Reset EFS &amp; Fix Baseband (Auto Download Mode)" Style="{StaticResource CyberBulletButton}" Foreground="#F97316" FontWeight="Bold" ToolTip="Samsung Reset EFS &amp; Fix Baseband (Auto Download Mode)" Click="OnSamsungResetEfsDownloadClicked"/>
                                 </StackPanel>
 
                                 <!-- PANEL 2: ODIN MULTI-DOWNLOADER FLASHER -->
@@ -2935,42 +2935,42 @@
                                     <!-- BL (Bootloader) -->
                                     <DockPanel Margin="0,0,0,5">
                                         <CheckBox x:Name="ChkOdinBl" Content="BL:" Width="50" Foreground="#38BDF8" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" IsChecked="True"/>
-                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" Click="OnBrowseOdinBlClicked"/>
+                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseOdinBlClicked"/>
                                         <TextBox x:Name="TxtOdinBl" Text="Select BL_*.tar.md5" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="5,2"/>
                                     </DockPanel>
 
                                     <!-- AP (System & Data) -->
                                     <DockPanel Margin="0,0,0,5">
                                         <CheckBox x:Name="ChkOdinAp" Content="AP:" Width="50" Foreground="#34D399" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" IsChecked="True"/>
-                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" Click="OnBrowseOdinApClicked"/>
+                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseOdinApClicked"/>
                                         <TextBox x:Name="TxtOdinAp" Text="Select AP_*.tar.md5" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="5,2"/>
                                     </DockPanel>
 
                                     <!-- CP (Modem / Baseband) -->
                                     <DockPanel Margin="0,0,0,5">
                                         <CheckBox x:Name="ChkOdinCp" Content="CP:" Width="50" Foreground="#F59E0B" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" IsChecked="True"/>
-                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" Click="OnBrowseOdinCpClicked"/>
+                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseOdinCpClicked"/>
                                         <TextBox x:Name="TxtOdinCp" Text="Select CP_*.tar.md5" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="5,2"/>
                                     </DockPanel>
 
                                     <!-- CSC (Carrier / Country) -->
                                     <DockPanel Margin="0,0,0,5">
                                         <CheckBox x:Name="ChkOdinCsc" Content="CSC:" Width="50" Foreground="#A78BFA" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" IsChecked="True"/>
-                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" Click="OnBrowseOdinCscClicked"/>
+                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseOdinCscClicked"/>
                                         <TextBox x:Name="TxtOdinCsc" Text="Select CSC_*.tar.md5" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="5,2"/>
                                     </DockPanel>
 
                                     <!-- USERDATA (Optional) -->
                                     <DockPanel Margin="0,0,0,5">
                                         <CheckBox x:Name="ChkOdinUserdata" Content="USER:" Width="50" Foreground="#94A3B8" FontWeight="Bold" FontSize="10" VerticalAlignment="Center"/>
-                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" Click="OnBrowseOdinUserdataClicked"/>
+                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseOdinUserdataClicked"/>
                                         <TextBox x:Name="TxtOdinUserdata" Text="Select USERDATA_*.tar.md5 (Optional)" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="5,2"/>
                                     </DockPanel>
 
                                     <!-- PIT Partition Table (Optional) -->
                                     <DockPanel Margin="0,0,0,8">
                                         <CheckBox x:Name="ChkOdinPit" Content="PIT:" Width="50" Foreground="#2DD4BF" FontWeight="Bold" FontSize="10" VerticalAlignment="Center"/>
-                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" Click="OnBrowseOdinPitClicked"/>
+                                        <Button Content="Browse" Width="55" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="5,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseOdinPitClicked"/>
                                         <TextBox x:Name="TxtOdinPit" Text="Select *.pit (Optional)" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="5,2"/>
                                     </DockPanel>
 
@@ -2985,8 +2985,8 @@
                                     </Border>
 
                                     <!-- Flash Action Buttons -->
-                                    <Button Content="⚡ Flash Samsung Firmware (Odin)" Height="34" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,5" Click="OnSamsungFlashOdinClicked"/>
-                                    <Button Content="📑 Read PIT from Download Mode" Height="28" Background="#0D9488" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,8" Click="OnSamsungReadPitDownloadClicked"/>
+                                    <Button Content="⚡ Flash Samsung Firmware (Odin)" Height="34" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,5" ToolTip="Flash Samsung Firmware (Odin)" Click="OnSamsungFlashOdinClicked"/>
+                                    <Button Content="📑 Read PIT from Download Mode" Height="28" Background="#0D9488" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,8" ToolTip="Read PIT from Download Mode" Click="OnSamsungReadPitDownloadClicked"/>
                                     <StackPanel Margin="0,0,0,8">
                                         <TextBlock Text="SAMSUNG PIT MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
                                         <DockPanel>
@@ -2995,7 +2995,7 @@
                                                 <ComboBoxItem Content="Manual"/>
                                             </ComboBox>
                                             <TextBox x:Name="TxtSamsungPitPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
-                                            <Button x:Name="BtnSamsungBrowsePit" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnSamsungBrowsePitClicked"/>
+                                            <Button x:Name="BtnSamsungBrowsePit" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" ToolTip="Samsung Browse Pit" Click="OnSamsungBrowsePitClicked"/>
                                         </DockPanel>
                                     </StackPanel>
 
@@ -3191,9 +3191,9 @@
                             <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock x:Name="TxtSamsungPortStatus" Visibility="Collapsed"/>
                                 <TextBlock x:Name="TxtSamsungPort" Visibility="Collapsed"/>
-                                <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Margin="0,0,4,0" Click="OnScanSamsungPortsClicked"/>
-                                <Button Content="⛔ Abort" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Margin="0,0,4,0" Click="OnEmergencyAbortClicked"/>
-                                <Button Content="🧹 Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9.5" BorderThickness="0" Click="OnClearSamsungLogClicked"/>
+                                <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Margin="0,0,4,0" ToolTip="Scan" Click="OnScanSamsungPortsClicked"/>
+                                <Button Content="⛔ Abort" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9.5" BorderThickness="0" Margin="0,0,4,0" ToolTip="Abort" Click="OnEmergencyAbortClicked"/>
+                                <Button Content="🧹 Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9.5" BorderThickness="0" ToolTip="Clear" Click="OnClearSamsungLogClicked"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -3275,10 +3275,10 @@
                         <!-- Sub-Tabs: [ BROM ] [ PAC FLASH ] [ DIAG REPAIR ] [ FASTBOOT ] -->
                         <Border Grid.Row="2" Background="#1A1A24" CornerRadius="3" Padding="2" Margin="0,0,0,5">
                             <UniformGrid Columns="4">
-                                <Button x:Name="BtnUnisocSubTabBrom" Content="BROM" Style="{StaticResource SubTabButtonActive}" Click="OnUnisocSubTabBromClicked" Margin="1,0"/>
-                                <Button x:Name="BtnUnisocSubTabPac" Content="PAC FLASH" Style="{StaticResource SubTabButtonInactive}" Click="OnUnisocSubTabPacClicked" Margin="1,0"/>
-                                <Button x:Name="BtnUnisocSubTabDiag" Content="DIAG REPAIR" Style="{StaticResource SubTabButtonInactive}" Click="OnUnisocSubTabDiagClicked" Margin="1,0"/>
-                                <Button x:Name="BtnUnisocSubTabFastboot" Content="FASTBOOT" Style="{StaticResource SubTabButtonInactive}" Click="OnUnisocSubTabFastbootClicked" Margin="1,0"/>
+                                <Button x:Name="BtnUnisocSubTabBrom" Content="BROM" Style="{StaticResource SubTabButtonActive}" ToolTip="BROM" Click="OnUnisocSubTabBromClicked" Margin="1,0"/>
+                                <Button x:Name="BtnUnisocSubTabPac" Content="PAC FLASH" Style="{StaticResource SubTabButtonInactive}" ToolTip="PAC FLASH" Click="OnUnisocSubTabPacClicked" Margin="1,0"/>
+                                <Button x:Name="BtnUnisocSubTabDiag" Content="DIAG REPAIR" Style="{StaticResource SubTabButtonInactive}" ToolTip="DIAG REPAIR" Click="OnUnisocSubTabDiagClicked" Margin="1,0"/>
+                                <Button x:Name="BtnUnisocSubTabFastboot" Content="FASTBOOT" Style="{StaticResource SubTabButtonInactive}" ToolTip="FASTBOOT" Click="OnUnisocSubTabFastbootClicked" Margin="1,0"/>
                             </UniformGrid>
                         </Border>
 
@@ -3294,28 +3294,28 @@
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,3">
                                                 <TextBlock Text="FDL 1:" Width="38" Foreground="#38BDF8" FontWeight="Bold" FontSize="9" VerticalAlignment="Center"/>
-                                                <Button Content="Browse" Width="46" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="20" FontSize="8.5" Margin="4,0,0,0" DockPanel.Dock="Right" Click="OnBrowseUnisocBromFdl1Clicked"/>
+                                                <Button Content="Browse" Width="46" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="20" FontSize="8.5" Margin="4,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseUnisocBromFdl1Clicked"/>
                                                 <TextBox x:Name="TxtUnisocBromFdl1" Text="resources/loaders/spd/fdl1.bin (Auto)" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" Height="20" FontSize="8.5" Padding="4,1"/>
                                             </DockPanel>
                                             <DockPanel>
                                                 <TextBlock Text="FDL 2:" Width="38" Foreground="#34D399" FontWeight="Bold" FontSize="9" VerticalAlignment="Center"/>
-                                                <Button Content="Browse" Width="46" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="20" FontSize="8.5" Margin="4,0,0,0" DockPanel.Dock="Right" Click="OnBrowseUnisocBromFdl2Clicked"/>
+                                                <Button Content="Browse" Width="46" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="20" FontSize="8.5" Margin="4,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseUnisocBromFdl2Clicked"/>
                                                 <TextBox x:Name="TxtUnisocBromFdl2" Text="resources/loaders/spd/fdl2.bin (Auto)" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" Height="20" FontSize="8.5" Padding="4,1"/>
                                             </DockPanel>
                                         </StackPanel>
                                     </Border>
 
                                     <UniformGrid Columns="2" Margin="0,0,0,2">
-                                        <Button Content="Sync &amp; Load FDL1/2" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnUnisocBromHandshakeClicked"/>
-                                        <Button Content="📖 Read Device Info" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" Margin="2,1,0,1" Click="OnUnisocBromReadInfoClicked"/>
-                                        <Button Content="Enter DIAG Mode" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnUnisocBromEnterDiagClicked"/>
-                                        <Button Content="Reset FRP Lock" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnUnisocBromFrpClicked"/>
-                                        <Button Content="Safe Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnUnisocBromFactoryResetClicked"/>
-                                        <Button Content="Read Live GPT Table" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnUnisocBromReadGptClicked"/>
-                                        <Button Content="Backup Security (NV)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" Click="OnUnisocBromBackupClicked"/>
-                                        <Button Content="Erase Partition" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" Click="OnUnisocBromErasePartitionClicked"/>
+                                        <Button Content="Sync &amp; Load FDL1/2" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Sync &amp; Load FDL1/2" Click="OnUnisocBromHandshakeClicked"/>
+                                        <Button Content="📖 Read Device Info" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" Margin="2,1,0,1" ToolTip="Read Device Info" Click="OnUnisocBromReadInfoClicked"/>
+                                        <Button Content="Enter DIAG Mode" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Enter DIAG Mode" Click="OnUnisocBromEnterDiagClicked"/>
+                                        <Button Content="Reset FRP Lock" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Reset FRP Lock" Click="OnUnisocBromFrpClicked"/>
+                                        <Button Content="Safe Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Safe Factory Reset" Click="OnUnisocBromFactoryResetClicked"/>
+                                        <Button Content="Read Live GPT Table" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Read Live GPT Table" Click="OnUnisocBromReadGptClicked"/>
+                                        <Button Content="Backup Security (NV)" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Backup Security (NV)" Click="OnUnisocBromBackupClicked"/>
+                                        <Button Content="Erase Partition" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Erase Partition" Click="OnUnisocBromErasePartitionClicked"/>
                                     </UniformGrid>
-                                    <Button Content="☁️ Sync Cloud Loaders (GitHub)" Style="{StaticResource CyberBulletButton}" Foreground="#FBBF24" Margin="0,1,0,2" Click="OnUnisocBromCloudSyncClicked"/>
+                                    <Button Content="☁️ Sync Cloud Loaders (GitHub)" Style="{StaticResource CyberBulletButton}" Foreground="#FBBF24" Margin="0,1,0,2" ToolTip="Sync Cloud Loaders (GitHub)" Click="OnUnisocBromCloudSyncClicked"/>
                                     <Border Background="#1A1A24" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
                                         <StackPanel>
                                             <TextBlock Text="🔑 FORCE BROM MODE HINT" FontSize="8.5" FontWeight="Bold" Foreground="#FBBF24" Margin="0,0,0,2"/>
@@ -3323,7 +3323,7 @@
                                             <TextBlock Text="If the 0x7E sync still fails, the phone is in UBOOT/Diag mode, not BROM. Use Test Point." FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap" LineHeight="12" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </Border>
-                                    <Button Content="🩺 eMMC / UFS Storage Health Doctor" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" Margin="0,1,0,4" Click="OnUnisocEmmcHealthCheckClicked"/>
+                                    <Button Content="🩺 eMMC / UFS Storage Health Doctor" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" Margin="0,1,0,4" ToolTip="eMMC / UFS Storage Health Doctor" Click="OnUnisocEmmcHealthCheckClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="2,4,2,5"/>
                                     <TextBlock Text="SUPPORTED CHIPSET ARCHITECTURES:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" Margin="2,0,0,3"/>
@@ -3339,7 +3339,7 @@
                                     <!-- PAC File Browser -->
                                     <DockPanel Margin="0,0,0,5">
                                         <TextBlock Text="PAC FILE:" Width="55" Foreground="#38BDF8" FontWeight="Bold" FontSize="10" VerticalAlignment="Center"/>
-                                        <Button Content="Browse" Width="50" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="22" Margin="4,0,0,0" DockPanel.Dock="Right" Click="OnBrowsePacClicked"/>
+                                        <Button Content="Browse" Width="50" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="22" Margin="4,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowsePacClicked"/>
                                         <TextBox x:Name="TxtPacPath" Text="Select Firmware (*.pac)" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="22" FontSize="10" Padding="4,2"/>
                                     </DockPanel>
 
@@ -3356,12 +3356,12 @@
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,4">
                                                 <TextBlock Text="FDL 1:" Width="45" Foreground="#38BDF8" FontWeight="Bold" FontSize="10" VerticalAlignment="Center"/>
-                                                <Button Content="Browse" Width="50" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="22" Margin="4,0,0,0" DockPanel.Dock="Right" Click="OnBrowsePacFdl1Clicked"/>
+                                                <Button Content="Browse" Width="50" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="22" Margin="4,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowsePacFdl1Clicked"/>
                                                 <TextBox x:Name="TxtPacFdl1" Text="Auto-extract from PAC (or browse custom)" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="22" FontSize="10" Padding="4,2"/>
                                             </DockPanel>
                                             <DockPanel>
                                                 <TextBlock Text="FDL 2:" Width="45" Foreground="#34D399" FontWeight="Bold" FontSize="10" VerticalAlignment="Center"/>
-                                                <Button Content="Browse" Width="50" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="22" Margin="4,0,0,0" DockPanel.Dock="Right" Click="OnBrowsePacFdl2Clicked"/>
+                                                <Button Content="Browse" Width="50" Background="#1E293B" Foreground="#FFFFFF" BorderThickness="0" Height="22" Margin="4,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowsePacFdl2Clicked"/>
                                                 <TextBox x:Name="TxtPacFdl2" Text="Auto-extract from PAC (or browse custom)" Background="#0F0F14" Foreground="#64748B" BorderBrush="#2E2E40" Height="22" FontSize="10" Padding="4,2"/>
                                             </DockPanel>
                                         </StackPanel>
@@ -3447,8 +3447,8 @@
                                             <ColumnDefinition Width="4"/>
                                             <ColumnDefinition Width="1*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="⚡ Flash Selected (ResearchDownload)" Height="32" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="OnUnisocFlashPacClicked"/>
-                                        <Button Grid.Column="2" Content="📦 Unpack PAC" Height="32" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" Click="OnUnisocUnpackPacClicked"/>
+                                        <Button Grid.Column="0" Content="⚡ Flash Selected (ResearchDownload)" Height="32" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Flash Selected (ResearchDownload)" Click="OnUnisocFlashPacClicked"/>
+                                        <Button Grid.Column="2" Content="📦 Unpack PAC" Height="32" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" ToolTip="Unpack PAC" Click="OnUnisocUnpackPacClicked"/>
                                     </Grid>
 
                                     <!-- Progress Bar -->
@@ -3467,9 +3467,9 @@
                                 <StackPanel x:Name="PanelUnisocDiag" Visibility="Collapsed">
                                     <TextBlock Text="🔬 UNISOC DIAGNOSTIC &amp; CALIBRATION (SPRD DIAG):" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="0,2,0,6"/>
 
-                                    <Button Content="Read Device Security &amp; Calibration Info" Style="{StaticResource CyberBulletButton}" Click="OnUnisocDiagReadInfoClicked"/>
-                                    <Button Content="Read Dual IMEI (Diag Mode)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocDiagReadImeiClicked"/>
-                                    <Button Content="Wipe Data / Factory Reset (Diag Mode)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocDiagWipeDataClicked"/>
+                                    <Button Content="Read Device Security &amp; Calibration Info" Style="{StaticResource CyberBulletButton}" ToolTip="Read Device Security &amp; Calibration Info" Click="OnUnisocDiagReadInfoClicked"/>
+                                    <Button Content="Read Dual IMEI (Diag Mode)" Style="{StaticResource CyberBulletButton}" ToolTip="Read Dual IMEI (Diag Mode)" Click="OnUnisocDiagReadImeiClicked"/>
+                                    <Button Content="Wipe Data / Factory Reset (Diag Mode)" Style="{StaticResource CyberBulletButton}" ToolTip="Wipe Data / Factory Reset (Diag Mode)" Click="OnUnisocDiagWipeDataClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
                                     <TextBlock Text="DUAL IMEI REPAIR (DIAG MODE):" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="2,0,0,4"/>
@@ -3493,18 +3493,18 @@
                                             <ColumnDefinition Width="6"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="📖 Read IMEI (Diag)" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="OnUnisocDiagReadImeiClicked"/>
-                                        <Button Grid.Column="2" Content="✍️ Write Dual IMEI" Height="28" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="OnUnisocDiagWriteImeiClicked"/>
+                                        <Button Grid.Column="0" Content="📖 Read IMEI (Diag)" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Read IMEI (Diag)" Click="OnUnisocDiagReadImeiClicked"/>
+                                        <Button Grid.Column="2" Content="✍️ Write Dual IMEI" Height="28" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Write Dual IMEI" Click="OnUnisocDiagWriteImeiClicked"/>
                                     </Grid>
 
                                     <Border Height="1" Background="#232332" Margin="4,4,4,8"/>
                                     <TextBlock Text="NVRAM / BASEBAND SECURITY:" FontSize="9" FontWeight="Bold" Foreground="#A78BFA" Margin="2,0,0,4"/>
 
-                                    <Button Content="Backup NVRAM / Baseband (fixnv + prodnv)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocDiagBackupNvramClicked"/>
-                                    <Button Content="Restore NVRAM / Baseband" Style="{StaticResource CyberBulletButton}" Click="OnUnisocDiagRestoreNvramClicked"/>
-                                    <Button Content="Wipe / Format Corrupted NVRAM" Style="{StaticResource CyberBulletButton}" Click="OnUnisocDiagWipeNvramClicked"/>
-                                    <Button Content="🩺 eMMC / UFS Storage Health Doctor (Diag)" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" Click="OnUnisocEmmcHealthCheckClicked"/>
-                                    <Button Content="🔄 Reboot DIAG ➔ FASTBOOT (Bootloader)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" Click="OnUnisocDiagToFastbootClicked"/>
+                                    <Button Content="Backup NVRAM / Baseband (fixnv + prodnv)" Style="{StaticResource CyberBulletButton}" ToolTip="Backup NVRAM / Baseband (fixnv + prodnv)" Click="OnUnisocDiagBackupNvramClicked"/>
+                                    <Button Content="Restore NVRAM / Baseband" Style="{StaticResource CyberBulletButton}" ToolTip="Restore NVRAM / Baseband" Click="OnUnisocDiagRestoreNvramClicked"/>
+                                    <Button Content="Wipe / Format Corrupted NVRAM" Style="{StaticResource CyberBulletButton}" ToolTip="Wipe / Format Corrupted NVRAM" Click="OnUnisocDiagWipeNvramClicked"/>
+                                    <Button Content="🩺 eMMC / UFS Storage Health Doctor (Diag)" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" ToolTip="eMMC / UFS Storage Health Doctor (Diag)" Click="OnUnisocEmmcHealthCheckClicked"/>
+                                    <Button Content="🔄 Reboot DIAG ➔ FASTBOOT (Bootloader)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" ToolTip="Reboot DIAG ➔ FASTBOOT (Bootloader)" Click="OnUnisocDiagToFastbootClicked"/>
                                 </StackPanel>
 
                                 <!-- PANEL 4: FASTBOOT & MTP SUITE -->
@@ -3512,22 +3512,22 @@
                                     <TextBlock Text="🚀 UNISOC FASTBOOT &amp; MTP SERVICE SUITE:" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,6"/>
 
                                     <TextBlock Text="MTP &amp; AT MODEM (PHONE ON):" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="2,2,0,4"/>
-                                    <Button Content="MTP Read Device Info (AT+DEVCONINFO)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocMtpReadInfoClicked"/>
-                                    <Button Content="1-Click Switch MTP to DIAG Mode (AT+SPDIAG)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocSwitchDiagClicked"/>
+                                    <Button Content="MTP Read Device Info (AT+DEVCONINFO)" Style="{StaticResource CyberBulletButton}" ToolTip="MTP Read Device Info (AT+DEVCONINFO)" Click="OnUnisocMtpReadInfoClicked"/>
+                                    <Button Content="1-Click Switch MTP to DIAG Mode (AT+SPDIAG)" Style="{StaticResource CyberBulletButton}" ToolTip="1-Click Switch MTP to DIAG Mode (AT+SPDIAG)" Click="OnUnisocSwitchDiagClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
                                     <TextBlock Text="🔄 DUAL-MODE REBOOT CONTROLLER (DIAG ⇄ FASTBOOT):" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="2,0,0,4"/>
 
-                                    <Button Content="🔄 DIAG Mode ➔ Reboot to FASTBOOT (Bootloader)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" Click="OnUnisocDiagToFastbootClicked"/>
-                                    <Button Content="⚡ FASTBOOT Mode ➔ Reboot to DIAG (Cali Mode)" Style="{StaticResource CyberBulletButton}" Foreground="#FBBF24" Click="OnUnisocFastbootToDiagClicked"/>
+                                    <Button Content="🔄 DIAG Mode ➔ Reboot to FASTBOOT (Bootloader)" Style="{StaticResource CyberBulletButton}" Foreground="#38BDF8" ToolTip="DIAG Mode ➔ Reboot to FASTBOOT (Bootloader)" Click="OnUnisocDiagToFastbootClicked"/>
+                                    <Button Content="⚡ FASTBOOT Mode ➔ Reboot to DIAG (Cali Mode)" Style="{StaticResource CyberBulletButton}" Foreground="#FBBF24" ToolTip="FASTBOOT Mode ➔ Reboot to DIAG (Cali Mode)" Click="OnUnisocFastbootToDiagClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
                                     <TextBlock Text="FASTBOOT SECURITY &amp; BOOTLOADER:" FontSize="9" FontWeight="Bold" Foreground="#E2E8F0" Margin="2,0,0,4"/>
 
-                                    <Button Content="Fastboot Read Identifier Token (RSA Keygen)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocFastbootReadTokenClicked"/>
-                                    <Button Content="Fastboot Unlock Bootloader (Custom Token Sign)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocFastbootUnlockBlClicked"/>
-                                    <Button Content="Fastboot Wipe FRP (persist / frp)" Style="{StaticResource CyberBulletButton}" Click="OnUnisocFastbootWipeFrpClicked"/>
-                                    <Button Content="🩺 Fastboot eMMC / UFS Health Doctor" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" Click="OnUnisocEmmcHealthCheckClicked"/>
+                                    <Button Content="Fastboot Read Identifier Token (RSA Keygen)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot Read Identifier Token (RSA Keygen)" Click="OnUnisocFastbootReadTokenClicked"/>
+                                    <Button Content="Fastboot Unlock Bootloader (Custom Token Sign)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot Unlock Bootloader (Custom Token Sign)" Click="OnUnisocFastbootUnlockBlClicked"/>
+                                    <Button Content="Fastboot Wipe FRP (persist / frp)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot Wipe FRP (persist / frp)" Click="OnUnisocFastbootWipeFrpClicked"/>
+                                    <Button Content="🩺 Fastboot eMMC / UFS Health Doctor" Style="{StaticResource CyberBulletButton}" Foreground="#34D399" ToolTip="Fastboot eMMC / UFS Health Doctor" Click="OnUnisocEmmcHealthCheckClicked"/>
                                 </StackPanel>
                             </Grid>
                         </ScrollViewer>
@@ -3594,9 +3594,9 @@
                                 <TextBlock x:Name="TxtUnisocPortStatus" Visibility="Collapsed"/>
                                 <TextBlock x:Name="TxtUnisocPort" Visibility="Collapsed"/>
 
-                                <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnScanUnisocPortsClicked"/>
-                                <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnEmergencyAbortClicked"/>
-                                <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" Click="OnClearUnisocLogClicked"/>
+                                <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="Scan" Click="OnScanUnisocPortsClicked"/>
+                                <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="ABORT" Click="OnEmergencyAbortClicked"/>
+                                <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" ToolTip="Clear" Click="OnClearUnisocLogClicked"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -3613,19 +3613,19 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,6">
                                 <!-- View Switcher Tabs -->
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="BtnUnisocViewConsole" Content="📜 PROTOCOL LOG" Height="24" Padding="10,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnUnisocToggleViewClicked" Tag="Console"/>
-                                    <Button x:Name="BtnUnisocViewGpt" Content="🗂️ LIVE GPT PARTITIONS (0)" Height="24" Padding="10,0" Background="#1E1E2A" Foreground="#94A3B8" FontWeight="Bold" FontSize="9" BorderThickness="0" Click="OnUnisocToggleViewClicked" Tag="GPT"/>
+                                    <Button x:Name="BtnUnisocViewConsole" Content="📜 PROTOCOL LOG" Height="24" Padding="10,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="PROTOCOL LOG" Click="OnUnisocToggleViewClicked" Tag="Console"/>
+                                    <Button x:Name="BtnUnisocViewGpt" Content="🗂️ LIVE GPT PARTITIONS (0)" Height="24" Padding="10,0" Background="#1E1E2A" Foreground="#94A3B8" FontWeight="Bold" FontSize="9" BorderThickness="0" ToolTip="LIVE GPT PARTITIONS (0)" Click="OnUnisocToggleViewClicked" Tag="GPT"/>
                                 </StackPanel>
 
                                 <!-- GPT Actions Toolbar (Visible when GPT Tab is active) -->
                                 <StackPanel x:Name="ToolbarUnisocGpt" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="Collapsed">
                                     <TextBox x:Name="TxtUnisocPartitionSearch" Width="110" Height="22" Background="#0B0F19" Foreground="#CBD5E1" BorderBrush="#1E293B" Padding="4,2" FontSize="9" VerticalContentAlignment="Center" Margin="0,0,4,0" TextChanged="OnUnisocPartitionSearchTextChanged"/>
-                                    <Button Content="☑️ All" Width="36" Height="22" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" Click="OnUnisocSelectAllGptClicked"/>
-                                    <Button Content="◻️ None" Width="42" Height="22" Background="#1E293B" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" Click="OnUnisocDeselectAllGptClicked"/>
-                                    <Button Content="🔄 Read GPT" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="6,0" Margin="0,0,3,0" Click="OnUnisocBromReadGptClicked"/>
-                                    <Button Content="💾 Dump Selected" Background="#0284C7" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="8,0" Margin="0,0,3,0" Click="OnUnisocDumpSelectedPartitionsClicked"/>
-                                    <Button Content="🗑️ Erase Selected" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="6,0" Margin="0,0,3,0" Click="OnUnisocBromErasePartitionClicked"/>
-                                    <Button x:Name="BtnUnisocFlashPartition" Content="⬆️ Flash Partition" Background="#B45309" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="8,0" Click="OnUnisocFlashPartitionClicked"/>
+                                    <Button Content="☑️ All" Width="36" Height="22" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="All" Click="OnUnisocSelectAllGptClicked"/>
+                                    <Button Content="◻️ None" Width="42" Height="22" Background="#1E293B" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="None" Click="OnUnisocDeselectAllGptClicked"/>
+                                    <Button Content="🔄 Read GPT" Background="#1E293B" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="6,0" Margin="0,0,3,0" ToolTip="Read GPT" Click="OnUnisocBromReadGptClicked"/>
+                                    <Button Content="💾 Dump Selected" Background="#0284C7" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="8,0" Margin="0,0,3,0" ToolTip="Dump Selected" Click="OnUnisocDumpSelectedPartitionsClicked"/>
+                                    <Button Content="🗑️ Erase Selected" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="6,0" Margin="0,0,3,0" ToolTip="Erase Selected" Click="OnUnisocBromErasePartitionClicked"/>
+                                    <Button x:Name="BtnUnisocFlashPartition" Content="⬆️ Flash Partition" Background="#B45309" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Height="22" Padding="8,0" ToolTip="Flash Partition" Click="OnUnisocFlashPartitionClicked"/>
                                 </StackPanel>
 
                                 <!-- Console Actions Toolbar (Visible when Console Tab is active) -->
@@ -3707,10 +3707,10 @@
                                 <ColumnDefinition Width="4"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Button x:Name="BtnHuaweiSubTabCom1" Grid.Column="0" Content="USB COM 1.0" Style="{StaticResource SubTabButtonActive}" Click="OnHuaweiSubTabCom1Clicked"/>
-                            <Button x:Name="BtnHuaweiSubTabFastboot" Grid.Column="2" Content="FASTBOOT" Style="{StaticResource SubTabButtonInactive}" Click="OnHuaweiSubTabFastbootClicked"/>
-                            <Button x:Name="BtnHuaweiSubTabManufacture" Grid.Column="4" Content="MANUFACTURE" Style="{StaticResource SubTabButtonInactive}" Click="OnHuaweiSubTabManufactureClicked"/>
-                            <Button x:Name="BtnHuaweiSubTabDload" Grid.Column="6" Content="UPGRADE (DLOAD)" Style="{StaticResource SubTabButtonInactive}" Click="OnHuaweiSubTabDloadClicked"/>
+                            <Button x:Name="BtnHuaweiSubTabCom1" Grid.Column="0" Content="USB COM 1.0" Style="{StaticResource SubTabButtonActive}" ToolTip="USB COM 1.0" Click="OnHuaweiSubTabCom1Clicked"/>
+                            <Button x:Name="BtnHuaweiSubTabFastboot" Grid.Column="2" Content="FASTBOOT" Style="{StaticResource SubTabButtonInactive}" ToolTip="FASTBOOT" Click="OnHuaweiSubTabFastbootClicked"/>
+                            <Button x:Name="BtnHuaweiSubTabManufacture" Grid.Column="4" Content="MANUFACTURE" Style="{StaticResource SubTabButtonInactive}" ToolTip="MANUFACTURE" Click="OnHuaweiSubTabManufactureClicked"/>
+                            <Button x:Name="BtnHuaweiSubTabDload" Grid.Column="6" Content="UPGRADE (DLOAD)" Style="{StaticResource SubTabButtonInactive}" ToolTip="UPGRADE (DLOAD)" Click="OnHuaweiSubTabDloadClicked"/>
                         </Grid>
 
                         <!-- Scrollable Sub-Tab Panels -->
@@ -3758,13 +3758,13 @@
                                                 <ComboBoxItem Content="Manual"/>
                                             </ComboBox>
                                             <TextBox x:Name="TxtHuaweiLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
-                                            <Button x:Name="BtnHuaweiBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" Click="OnHuaweiBrowseLoaderClicked"/>
+                                            <Button x:Name="BtnHuaweiBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" ToolTip="Huawei Browse Loader" Click="OnHuaweiBrowseLoaderClicked"/>
                                         </DockPanel>
                                     </StackPanel>
 
                                     <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                                        <Button x:Name="BtnHuaweiReadInfo" Content="Read Device Info" Width="120" Height="24" Margin="0,0,6,0" Click="OnHuaweiReadInfoClicked"/>
-                                        <Button x:Name="BtnHuaweiFlashPartition" Content="Flash Partition" Width="120" Height="24" Click="OnHuaweiFlashPartitionClicked"/>
+                                        <Button x:Name="BtnHuaweiReadInfo" Content="Read Device Info" Width="120" Height="24" Margin="0,0,6,0" ToolTip="Read Device Info" Click="OnHuaweiReadInfoClicked"/>
+                                        <Button x:Name="BtnHuaweiFlashPartition" Content="Flash Partition" Width="120" Height="24" ToolTip="Flash Partition" Click="OnHuaweiFlashPartitionClicked"/>
                                     </StackPanel>
 
                                     <!-- Kirin Loader Files (BL1 / xLoader & BL2 / Fastboot) -->
@@ -3782,19 +3782,19 @@
                                             <ComboBoxItem Content="Kirin 990"/>
                                         </ComboBox>
                                         <TextBlock Text="HarmonyOS devices require 'Harmony TP Cable'. Standard USB cable will NOT show PCUI port." Foreground="Red" FontSize="9" Margin="0,0,0,4" TextWrapping="Wrap"/>
-                                        <Button x:Name="BtnKirinExploit" Content="Run Kirin Exploit" Height="24" Click="OnKirinExploitClicked"/>
+                                        <Button x:Name="BtnKirinExploit" Content="Run Kirin Exploit" Height="24" ToolTip="Run Kirin Exploit" Click="OnKirinExploitClicked"/>
                                     </StackPanel>
 
                                             <TextBlock Text="KIRIN STAGE 1 (XLOADER / BL1):" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                                             <DockPanel Margin="0,0,0,6">
                                                 <TextBox x:Name="TxtHuaweiXloaderPath" Text="resources/loaders/kirin/KIRIN_710A/xloader_1.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="26" FontSize="10" Padding="5,3"/>
-                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" Click="OnBrowseHuaweiXloaderClicked"/>
+                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseHuaweiXloaderClicked"/>
                                             </DockPanel>
 
                                             <TextBlock Text="KIRIN STAGE 2 (BL2 / FASTBOOT):" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                                             <DockPanel>
                                                 <TextBox x:Name="TxtHuaweiFastbootBinPath" Text="resources/loaders/kirin/KIRIN_710A/fastboot.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="26" FontSize="10" Padding="5,3"/>
-                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" Click="OnBrowseHuaweiFastbootBinClicked"/>
+                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseHuaweiFastbootBinClicked"/>
                                             </DockPanel>
                                         </StackPanel>
                                     </Border>
@@ -3807,14 +3807,14 @@
                                             <ColumnDefinition Width="6"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="⚡ Phase 1: COM 1.0 Handshake" Height="32" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiCom1HandshakeClicked"/>
-                                        <Button Grid.Column="2" Content="📦 Phase 2: Boot Fastboot" Height="32" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiCom1BootFastbootClicked"/>
+                                        <Button Grid.Column="0" Content="⚡ Phase 1: COM 1.0 Handshake" Height="32" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Phase 1: COM 1.0 Handshake" Click="OnHuaweiCom1HandshakeClicked"/>
+                                        <Button Grid.Column="2" Content="📦 Phase 2: Boot Fastboot" Height="32" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Phase 2: Boot Fastboot" Click="OnHuaweiCom1BootFastbootClicked"/>
                                     </Grid>
 
                                     <!-- One-Click Testpoint Service Operations -->
                                     <TextBlock Text="TESTPOINT HARDWARE OPERATIONS (COM 1.0):" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
 
-                                    <Button Content="🔓 1-Click Reset FRP &amp; Huawei ID (Testpoint)" Height="34" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,5" Click="OnHuaweiCom1ResetFrpIdClicked"/>
+                                    <Button Content="🔓 1-Click Reset FRP &amp; Huawei ID (Testpoint)" Height="34" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,5" ToolTip="1-Click Reset FRP &amp; Huawei ID (Testpoint)" Click="OnHuaweiCom1ResetFrpIdClicked"/>
 
                                     <Grid Margin="0,0,0,5">
                                         <Grid.ColumnDefinitions>
@@ -3822,8 +3822,8 @@
                                             <ColumnDefinition Width="6"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="📑 Read OEMINFO" Height="30" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiCom1ReadOemInfoClicked"/>
-                                        <Button Grid.Column="2" Content="✍️ Write OEMINFO" Height="30" Background="#1E293B" Foreground="#FBBF24" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiCom1WriteOemInfoClicked"/>
+                                        <Button Grid.Column="0" Content="📑 Read OEMINFO" Height="30" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" ToolTip="Read OEMINFO" Click="OnHuaweiCom1ReadOemInfoClicked"/>
+                                        <Button Grid.Column="2" Content="✍️ Write OEMINFO" Height="30" Background="#1E293B" Foreground="#FBBF24" FontWeight="Bold" BorderThickness="0" ToolTip="Write OEMINFO" Click="OnHuaweiCom1WriteOemInfoClicked"/>
                                     </Grid>
 
                                     <Grid Margin="0,0,0,5">
@@ -3832,11 +3832,11 @@
                                             <ColumnDefinition Width="6"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="🌍 Change Vendor / Country" Height="30" Background="#1E293B" Foreground="#A78BFA" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiCom1ChangeVendorCountryClicked"/>
-                                        <Button Grid.Column="2" Content="🛠️ Dead Boot Unbrick (Kirin)" Height="30" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiCom1DeadBootUnbrickClicked"/>
+                                        <Button Grid.Column="0" Content="🌍 Change Vendor / Country" Height="30" Background="#1E293B" Foreground="#A78BFA" FontWeight="Bold" BorderThickness="0" ToolTip="Change Vendor / Country" Click="OnHuaweiCom1ChangeVendorCountryClicked"/>
+                                        <Button Grid.Column="2" Content="🛠️ Dead Boot Unbrick (Kirin)" Height="30" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Dead Boot Unbrick (Kirin)" Click="OnHuaweiCom1DeadBootUnbrickClicked"/>
                                     </Grid>
 
-                                    <Button Content="🧹 Low-Level Factory Wipe (Format Userdata)" Height="30" Background="#475569" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,6" Click="OnHuaweiCom1FactoryWipeClicked"/>
+                                    <Button Content="🧹 Low-Level Factory Wipe (Format Userdata)" Height="30" Background="#475569" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,6" ToolTip="Low-Level Factory Wipe (Format Userdata)" Click="OnHuaweiCom1FactoryWipeClicked"/>
 
                                     <!-- Progress HUD -->
                                     <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,2,0,0">
@@ -3857,9 +3857,9 @@
                                     <TextBlock Text="🚀 HUAWEI FASTBOOT &amp; RESCUE MODE SERVICES:" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,6"/>
 
                                     <TextBlock Text="DIAGNOSTICS &amp; HARDWARE INFO:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="2,2,0,4"/>
-                                    <Button Content="Huawei Deep Read Info (OEM Hash / Country / Bootinfo)" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootDeepInfoClicked"/>
-                                    <Button Content="Check Battery Voltage &amp; Hardware Health" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootCheckBatteryClicked"/>
-                                    <Button Content="Check Bootloader &amp; FRP Lock Status" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootCheckLockStatusClicked"/>
+                                    <Button Content="Huawei Deep Read Info (OEM Hash / Country / Bootinfo)" Style="{StaticResource CyberBulletButton}" ToolTip="Huawei Deep Read Info (OEM Hash / Country / Bootinfo)" Click="OnHuaweiFastbootDeepInfoClicked"/>
+                                    <Button Content="Check Battery Voltage &amp; Hardware Health" Style="{StaticResource CyberBulletButton}" ToolTip="Check Battery Voltage &amp; Hardware Health" Click="OnHuaweiFastbootCheckBatteryClicked"/>
+                                    <Button Content="Check Bootloader &amp; FRP Lock Status" Style="{StaticResource CyberBulletButton}" ToolTip="Check Bootloader &amp; FRP Lock Status" Click="OnHuaweiFastbootCheckLockStatusClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
                                     <TextBlock Text="BOOTLOADER &amp; FRP REMOVAL:" FontSize="9" FontWeight="Bold" Foreground="#E2E8F0" Margin="2,0,0,4"/>
@@ -3870,21 +3870,21 @@
                                             <TextBlock Text="OEM BOOTLOADER UNLOCK KEY (16 DIGITS):" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                                             <DockPanel>
                                                 <TextBox x:Name="TxtHuaweiUnlockKey" Text="" Background="#0F0F14" Foreground="#34D399" FontFamily="Consolas" FontWeight="Bold" BorderBrush="#2E2E40" Height="26" FontSize="11" Padding="5,3"/>
-                                                <Button Content="🔓 Unlock BL" Width="90" Background="#B45309" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" Click="OnHuaweiFastbootUnlockBlClicked"/>
+                                                <Button Content="🔓 Unlock BL" Width="90" Background="#B45309" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Unlock BL" Click="OnHuaweiFastbootUnlockBlClicked"/>
                                             </DockPanel>
                                         </StackPanel>
                                     </Border>
 
-                                    <Button Content="🔒 Re-Lock Bootloader (fastboot oem relock)" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootRelockBlClicked"/>
-                                    <Button Content="⚡ Fastboot Erase FRP (Unlocked / Temp Exploit)" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootEraseFrpClicked"/>
+                                    <Button Content="🔒 Re-Lock Bootloader (fastboot oem relock)" Style="{StaticResource CyberBulletButton}" ToolTip="Re-Lock Bootloader (fastboot oem relock)" Click="OnHuaweiFastbootRelockBlClicked"/>
+                                    <Button Content="⚡ Fastboot Erase FRP (Unlocked / Temp Exploit)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot Erase FRP (Unlocked / Temp Exploit)" Click="OnHuaweiFastbootEraseFrpClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
                                     <TextBlock Text="REBOOTS &amp; RESCUE SWITCHING:" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="2,0,0,4"/>
 
-                                    <Button Content="🔄 Reboot to Normal System" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootRebootNormalClicked"/>
-                                    <Button Content="🚑 Reboot to eRecovery Mode" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootRebootErecoveryClicked"/>
-                                    <Button Content="💾 Reboot to Upgrade / DLOAD Mode (fastboot oem reboot-update)" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootRebootDloadClicked"/>
-                                    <Button Content="⚡ Soft Reset Fastboot" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiFastbootRebootFastbootClicked"/>
+                                    <Button Content="🔄 Reboot to Normal System" Style="{StaticResource CyberBulletButton}" ToolTip="Reboot to Normal System" Click="OnHuaweiFastbootRebootNormalClicked"/>
+                                    <Button Content="🚑 Reboot to eRecovery Mode" Style="{StaticResource CyberBulletButton}" ToolTip="Reboot to eRecovery Mode" Click="OnHuaweiFastbootRebootErecoveryClicked"/>
+                                    <Button Content="💾 Reboot to Upgrade / DLOAD Mode (fastboot oem reboot-update)" Style="{StaticResource CyberBulletButton}" ToolTip="Reboot to Upgrade / DLOAD Mode (fastboot oem reboot-update)" Click="OnHuaweiFastbootRebootDloadClicked"/>
+                                    <Button Content="⚡ Soft Reset Fastboot" Style="{StaticResource CyberBulletButton}" ToolTip="Soft Reset Fastboot" Click="OnHuaweiFastbootRebootFastbootClicked"/>
                                 </StackPanel>
 
                                 <!-- ==================================================== -->
@@ -3905,9 +3905,9 @@
 
                                     <!-- Security & Diagnostics -->
                                     <TextBlock Text="SECURITY READ &amp; BACKUP:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="2,0,0,4"/>
-                                    <Button Content="Read Security Information &amp; RF Calibration" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiManufactureReadSecurityClicked"/>
-                                    <Button Content="Backup Security &amp; Calibration (CERT / NV / OEM)" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiManufactureBackupSecurityClicked"/>
-                                    <Button Content="Restore Security &amp; Calibration (CERT / NV)" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiManufactureRestoreSecurityClicked"/>
+                                    <Button Content="Read Security Information &amp; RF Calibration" Style="{StaticResource CyberBulletButton}" ToolTip="Read Security Information &amp; RF Calibration" Click="OnHuaweiManufactureReadSecurityClicked"/>
+                                    <Button Content="Backup Security &amp; Calibration (CERT / NV / OEM)" Style="{StaticResource CyberBulletButton}" ToolTip="Backup Security &amp; Calibration (CERT / NV / OEM)" Click="OnHuaweiManufactureBackupSecurityClicked"/>
+                                    <Button Content="Restore Security &amp; Calibration (CERT / NV)" Style="{StaticResource CyberBulletButton}" ToolTip="Restore Security &amp; Calibration (CERT / NV)" Click="OnHuaweiManufactureRestoreSecurityClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
                                     <TextBlock Text="DUAL IMEI REPAIR (15 DIGITS):" FontSize="9" FontWeight="Bold" Foreground="#E2E8F0" Margin="2,0,0,4"/>
@@ -3928,16 +3928,16 @@
                                                     <ColumnDefinition Width="6"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0" Content="📖 Read IMEI" Height="26" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiManufactureReadImeiClicked"/>
-                                                <Button Grid.Column="2" Content="✍️ Write Dual IMEI" Height="26" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="OnHuaweiManufactureWriteImeiClicked"/>
+                                                <Button Grid.Column="0" Content="📖 Read IMEI" Height="26" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" ToolTip="Read IMEI" Click="OnHuaweiManufactureReadImeiClicked"/>
+                                                <Button Grid.Column="2" Content="✍️ Write Dual IMEI" Height="26" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Write Dual IMEI" Click="OnHuaweiManufactureWriteImeiClicked"/>
                                             </Grid>
                                         </StackPanel>
                                     </Border>
 
                                     <!-- Hardware Identifiers (MAC / SN / MEID) -->
                                     <TextBlock Text="HARDWARE IDENTIFIERS (MAC / MEID / SN):" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="2,0,0,4"/>
-                                    <Button Content="Repair WiFi MAC Address &amp; Bluetooth UID" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiManufactureRepairMacClicked"/>
-                                    <Button Content="Repair MEID &amp; Electronic Serial Number (SN)" Style="{StaticResource CyberBulletButton}" Click="OnHuaweiManufactureRepairSnMeidClicked"/>
+                                    <Button Content="Repair WiFi MAC Address &amp; Bluetooth UID" Style="{StaticResource CyberBulletButton}" ToolTip="Repair WiFi MAC Address &amp; Bluetooth UID" Click="OnHuaweiManufactureRepairMacClicked"/>
+                                    <Button Content="Repair MEID &amp; Electronic Serial Number (SN)" Style="{StaticResource CyberBulletButton}" ToolTip="Repair MEID &amp; Electronic Serial Number (SN)" Click="OnHuaweiManufactureRepairSnMeidClicked"/>
                                 </StackPanel>
 
                                 <!-- ==================================================== -->
@@ -3951,7 +3951,7 @@
                                             <TextBlock Text="HUAWEI FIRMWARE (UPDATE.APP):" FontSize="9.5" FontWeight="ExtraBold" Foreground="#CBD5E1" Margin="0,0,0,3"/>
                                             <DockPanel Margin="0,0,0,6">
                                                 <TextBox x:Name="TxtHuaweiUpdateAppPath" Text="Select stock UPDATE.APP (or cust/preload)..." Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="26" FontSize="10" Padding="5,3"/>
-                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" Click="OnBrowseHuaweiUpdateAppClicked"/>
+                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseHuaweiUpdateAppClicked"/>
                                             </DockPanel>
 
                                             <!-- Flashing Options -->
@@ -3962,7 +3962,7 @@
                                     </Border>
 
                                     <!-- Flash Execution Button -->
-                                    <Button Content="⚡ 1-Click Flash UPDATE.APP" Height="36" Background="#EA580C" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="12" BorderThickness="0" Margin="0,4,0,8" Click="OnHuaweiFlashUpdateAppClicked"/>
+                                    <Button Content="⚡ 1-Click Flash UPDATE.APP" Height="36" Background="#EA580C" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="12" BorderThickness="0" Margin="0,4,0,8" ToolTip="1-Click Flash UPDATE.APP" Click="OnHuaweiFlashUpdateAppClicked"/>
 
                                     <!-- DLOAD Mode Instructions Banner -->
                                     <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="7">
@@ -4039,9 +4039,9 @@
                                 <TextBlock x:Name="TxtHuaweiPortStatus" Visibility="Collapsed"/>
                                 <TextBlock x:Name="TxtHuaweiPort" Visibility="Collapsed"/>
 
-                                <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnScanHuaweiPortsClicked"/>
-                                <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" Click="OnEmergencyAbortClicked"/>
-                                <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" Click="OnClearHuaweiLogClicked"/>
+                                <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="Scan" Click="OnScanHuaweiPortsClicked"/>
+                                <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="ABORT" Click="OnEmergencyAbortClicked"/>
+                                <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" ToolTip="Clear" Click="OnClearHuaweiLogClicked"/>
                             </StackPanel>
                         </Grid>
                     </Border>

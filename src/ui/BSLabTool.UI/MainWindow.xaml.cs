@@ -3953,8 +3953,8 @@ namespace BSLabTool.UI
                         {
                             AppendLog("[+] Active Protocol    : Qualcomm Snapdragon EDL 9008 (Sahara/Firehose)");
                             AppendLog($"[+] Firehose Programmer: {System.IO.Path.GetFileName(prog)}");
-                            AppendLog("[+] Storage Interface  : eMMC/UFS Multi-LUN (configured by Firehose)");
-                            AppendLog("[+] Servicing Status   : READY FOR GPT READ, PARTITION FLASH & RESET OPERATIONS");
+                            AppendLog("[+] Storage Interface  : not read yet (use Read GPT to confirm)");
+                            AppendLog("[+] Servicing Status   : EDL handshake complete. No partition was read or written yet.");
                         }
                         else
                         {
@@ -3967,9 +3967,8 @@ namespace BSLabTool.UI
                             AppendLog($"[+] Hardware SoC       : {socName}");
                             AppendLog($"[+] Chip Hardware Code : {hwHex}");
                             AppendLog("[+] Active Protocol    : MediaTek BROM Mode (Link Synchronized)");
-                            AppendLog("[+] Driver Description : MediaTek PreLoader USB VCOM (Android)");
-                            AppendLog("[+] Storage Interface  : eMMC 5.1 / UFS Multi-LUN Bus ONLINE");
-                            AppendLog("[+] Servicing Status   : READY FOR FLASHING, PARTITION DUMP & FRP RESET");
+                            AppendLog("[+] Storage Interface  : not read yet (use Read GPT to confirm)");
+                            AppendLog("[+] Servicing Status   : BROM handshake complete. No partition was read or written yet.");
                         }
                         AppendLog("══════════════════════════════════════════════════════════════");
                     }
@@ -4013,6 +4012,13 @@ namespace BSLabTool.UI
                 if (!portOk) return;
 
                 string daPath = ResolveDaPath(TxtDaPath?.Text);
+                if (string.IsNullOrWhiteSpace(daPath) || !File.Exists(daPath))
+                {
+                    AppendLog($"[-] Download Agent (DA) file not found: {daPath}");
+                    AppendLog("[!] Click Auto-Detect or select a valid DA file, then try again. Nothing was flashed.");
+                    SetMtkProgress(0, "DA File Missing");
+                    return;
+                }
                 AppendLog("══════════════════════════════════════════════════════════════");
                 AppendLog($"⚡ FLASH FIRMWARE PIPELINE ENGAGED: {System.IO.Path.GetFileName(scatterFile)}");
                 AppendLog("══════════════════════════════════════════════════════════════");
@@ -4081,15 +4087,16 @@ namespace BSLabTool.UI
 
             if (ok)
             {
-                SetMtkProgress(100, "Firmware Flashed Successfully");
-                AppendLog("[+] ════════════ FIRMWARE FLASH COMPLETED ════════════");
-                AppendLog($"[+] All firmware partition blocks successfully verified and written to device storage!");
-                AppendLog("[+] Device rebooting to Android OS...");
+                SetMtkProgress(100, "Firmware Flash — native ACK");
+                AppendLog("[+] ════════════ FIRMWARE FLASH PIPELINE FINISHED ════════════");
+                AppendLog("[+] All selected partitions were ACKed by the DA. Contents are NOT read back — verify on the device.");
+                AppendLog("[!] No automatic reboot was sent. Reboot the phone manually and check that it boots.");
             }
             else
             {
                 SetMtkProgress(0, "Flashing Failed");
-                AppendLog("[-] Firmware Flash Pipeline failed! Ensure device battery is charged and correct scatter firmware is selected.");
+                AppendLog("[-] Firmware flash failed. Check the log above for the native error.");
+                AppendLog("[!] Check: phone in BROM/Preloader mode, correct scatter file, DA matches the chipset, battery above 30%.");
             }
 
         }
@@ -4356,7 +4363,8 @@ namespace BSLabTool.UI
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Image Files|*.img;*.bin|All Files|*.*" };
             if (dlg.ShowDialog() != true) return;
             string imagePath = dlg.FileName;
-            AppendHuaweiLog($"[HUAWEI] Flashing not implemented in this build. Loader: {loaderPath}, Image: {imagePath}");
+            AppendHuaweiLog($"[HUAWEI] Image flash is not implemented in this build. No data was written. Loader: {loaderPath}, Image: {imagePath}");
+            AppendHuaweiLog("[HUAWEI] Use the Kirin rescue / fastboot flow instead.");
             await Task.CompletedTask;
         }
 
@@ -5719,12 +5727,29 @@ namespace BSLabTool.UI
         {
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
 
-            // Prioritize authentic signed multi-stage container
-            string allInOneDa = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", "MTK_AllInOne_DA.bin");
-            if (File.Exists(allInOneDa)) return allInOneDa;
-            string distAllInOne = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin");
-            if (File.Exists(distAllInOne)) return distAllInOne;
+            // 1. Honour a real file chosen by the user or by Auto-Detect / manifest resolution.
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                string fileName = System.IO.Path.GetFileName(input);
+                string[] explicitCandidates = new[]
+                {
+                    input,
+                    System.IO.Path.Combine(baseDir, input),
+                    System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", fileName),
+                    System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", fileName),
+                    System.IO.Path.Combine(baseDir, "engines", "mtk", fileName),
+                    System.IO.Path.Combine(baseDir, fileName)
+                };
+                foreach (var cand in explicitCandidates)
+                {
+                    if (!string.IsNullOrWhiteSpace(cand) && File.Exists(cand))
+                    {
+                        return cand;
+                    }
+                }
+            }
 
+            // 2. No usable explicit path: pick by selected model, then generic DA.
             string selectedModel = "";
             if (Dispatcher.CheckAccess())
             {
@@ -5740,41 +5765,19 @@ namespace BSLabTool.UI
 
             // Dimensity / 5G / modern Helio chips (MT6833, MT6877, MT6853, MT6893, Oppo A53s 5G)
             bool isDimensityOr5G = selectedModel.Contains("6833") || selectedModel.Contains("a53s") || selectedModel.Contains("dimensity") || selectedModel.Contains("6877") || selectedModel.Contains("6853") || selectedModel.Contains("cph2321");
-            if (isDimensityOr5G || (!string.IsNullOrWhiteSpace(input) && input.EndsWith("OPPO.da", StringComparison.OrdinalIgnoreCase)))
+            if (isDimensityOr5G)
             {
                 string mt6833Da = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MT6833_DA.bin");
                 if (File.Exists(mt6833Da)) return mt6833Da;
-                string distDa = Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\MT6833_DA.bin");
-                if (File.Exists(distDa)) return distDa;
             }
 
-            string fileName = string.IsNullOrWhiteSpace(input) ? "MTK_AllInOne_DA.bin" : System.IO.Path.GetFileName(input);
+            string allInOneDa = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", "MTK_AllInOne_DA.bin");
+            if (File.Exists(allInOneDa)) return allInOneDa;
+            string mtkV6Da = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V6.bin");
+            if (File.Exists(mtkV6Da)) return mtkV6Da;
 
-            string[] candidates = new[]
-            {
-                input ?? "",
-                System.IO.Path.Combine(baseDir, input ?? ""),
-                System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", "MTK_AllInOne_DA.bin"),
-                System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "brand_da", fileName),
-                System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MT6833_DA.bin"),
-                Path.Combine(AppPaths.BaseDirectory, @"resources\loaders\mtk\MT6833_DA.bin"),
-                System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", fileName),
-                System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V6.bin"),
-                System.IO.Path.Combine(baseDir, "engines", "mtk", fileName),
-                System.IO.Path.Combine(baseDir, fileName),
-                Path.Combine(AppPaths.BaseDirectory, @"dist_new\resources\loaders\mtk\brand_da\MTK_AllInOne_DA.bin"),
-                Path.Combine(AppPaths.BaseDirectory, @"dist_new\resources\loaders\mtk\MTK_DA_V6.bin")
-            };
-
-            foreach (var cand in candidates)
-            {
-                if (!string.IsNullOrWhiteSpace(cand) && File.Exists(cand))
-                {
-                    return cand;
-                }
-            }
-
-            return System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MT6833_DA.bin");
+            // Planned default path; the caller checks File.Exists before flashing.
+            return allInOneDa;
         }
 
 

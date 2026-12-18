@@ -1,5 +1,29 @@
 # Changelog
 
+## v2.7.3 — 2026-12-18
+
+**Hardware-readiness release.** MediaTek Smart UI, complete loader manifests, native fixes and Velopack delta update.
+
+### Added
+
+- MediaTek Advanced Mode: 3 sections (Connection, Loader, Flash Mode) with a scroll-free layout and no text cut-off.
+- Loader manifests for MediaTek, Qualcomm, SPD, Huawei, Kirin and Samsung PIT. Every listed path resolves to a real file; all Qualcomm SHA256 hashes match.
+- Tooltips on every button in the 5 module pages (MediaTek, Fastboot, Samsung, Unisoc, Huawei).
+- Velopack delta update support in the auto-updater.
+- Device probing and version native ABI extracted from the UI into `DeviceService`.
+
+### Fixed
+
+- MediaTek flash completion message no longer says partitions were verified or that the phone is rebooting. It now says the DA ACKed the writes and the content was not read back.
+- MediaTek handshake log no longer claims storage is online or ready for flashing before GPT is read.
+- MediaTek DA resolution now honours the selected DA file and warns before flashing when the DA file is missing.
+- Huawei loader manifest now uses `kirin970` instead of `unknown`, so auto loader selection works.
+- MediaTek generic DA fallback now picks `MTK_AllInOne_DA.bin` instead of a `.crp` preloader file.
+- Huawei image flash message now says the feature is not implemented and no data was written.
+- Native fixes for Qualcomm Sahara, Unisoc engine, Huawei PCUI and Samsung Odin flasher.
+
+---
+
 ## v2.7.0 — 2026-12-13
 
 **Major release.** Adds the Temp Root (AI) workspace and completes the repository

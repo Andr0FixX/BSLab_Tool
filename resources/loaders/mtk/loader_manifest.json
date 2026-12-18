@@ -1,6 +1,13 @@
 {
   "loaders": [
     {
+      "name": "MTK_AllInOne_DA.bin",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/MTK_AllInOne_DA.bin"
+    },
+    {
       "name": "AGM.da",
       "chipset_id": "GENERIC",
       "brand": "AGM",
@@ -76,13 +83,6 @@
       "brand": "MTK",
       "is_signed": false,
       "path": "mtk/brand_da/MTK.da"
-    },
-    {
-      "name": "MTK_AllInOne_DA.bin",
-      "chipset_id": "GENERIC",
-      "brand": "GENERIC",
-      "is_signed": false,
-      "path": "mtk/brand_da/MTK_AllInOne_DA.bin"
     },
     {
       "name": "MTK_AllInOne_DA_v2.crp",
