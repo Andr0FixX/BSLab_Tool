@@ -111,3 +111,17 @@ github_upload/
 
 # Local agent workspace state (session memory, scratch files)
 .workbuddy-ai/
+
+# Velopack packages
+Releases/
+releases_v*/
+
+# Extracted drivers
+drivers/_extracted/
+
+# VPK tool
+tools/vpk/
+
+# Loader binaries
+resources/loaders/qualcomm/msm8916/
+resources/loaders/samsung/pit/*.pit
