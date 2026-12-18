@@ -43,7 +43,12 @@ typedef void (*BSLab_LogCallback)(int log_level, const char* message);
 // SYSTEM & CORE ENGINE INITIALIZATION
 // ============================================================================
 
+#define BSLABCORE_ABI_VERSION 1u
 BSLAB_API const char* BSLab_GetVersion(void);
+// Returns the major ABI version implemented by this library. Call before any other
+// API and reject the library unless this equals BSLABCORE_ABI_VERSION.
+BSLAB_API uint32_t BSLab_GetAbiVersion(void);
+
 BSLAB_API bool BSLab_Initialize(BSLab_LogCallback log_cb);
 BSLAB_API void BSLab_Shutdown(void);
 

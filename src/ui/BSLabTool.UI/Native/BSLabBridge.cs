@@ -67,6 +67,25 @@ namespace BSLabTool.UI.Native
     {
         private const string DllName = "BSLabCore.dll";
 
+        [DllImport(DllName, EntryPoint = "BSLab_GetAbiVersion", CallingConvention = CallingConvention.Cdecl)]
+        private static extern uint BSLab_GetAbiVersion_Native();
+
+        public const uint ExpectedAbiVersion = 1;
+
+        /// <summary>Fails closed before any other native call if an incompatible DLL is deployed.</summary>
+        public static void EnsureCompatibleAbi()
+        {
+            uint actual;
+            try { actual = BSLab_GetAbiVersion_Native(); }
+            catch (EntryPointNotFoundException ex)
+            {
+                throw new InvalidOperationException("The installed BSLabCore.dll does not expose the required ABI version contract. Replace it with a current native build.", ex);
+            }
+            if (actual != ExpectedAbiVersion)
+                throw new InvalidOperationException($"Incompatible BSLabCore.dll ABI version {actual}. This application requires ABI version {ExpectedAbiVersion}.");
+        }
+
+
         [DllImport(DllName, EntryPoint = "BSLab_GetVersion", CallingConvention = CallingConvention.Cdecl)]
         private static extern IntPtr BSLab_GetVersion_Native();
 

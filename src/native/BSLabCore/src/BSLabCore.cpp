@@ -62,6 +62,10 @@ static std::atomic<bool> g_mtk_flash_abort{false};
 static std::vector<BSLab::GptPartition> g_cached_gpt_partitions;
 static uint16_t g_last_hw_code = 0x6768;
 
+BSLAB_API uint32_t BSLab_GetAbiVersion(void) {
+    return BSLABCORE_ABI_VERSION;
+}
+
 BSLAB_API const char* BSLab_GetVersion(void) {
     return "BS Lab Tool PRO Core v2.5 Enterprise Native (C++20/Win32)";
 }
