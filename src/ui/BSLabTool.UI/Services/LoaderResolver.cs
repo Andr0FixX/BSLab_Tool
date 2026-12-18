@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace BSLabTool.UI.Services
 {
@@ -124,6 +125,219 @@ namespace BSLabTool.UI.Services
             {
                 return $"size/hash not readable ({ex.Message})";
             }
+        }
+
+        /// <summary>Resolve a Qualcomm firehose loader from the loader manifest by HWID or PK hash.</summary>
+        public static string ResolveQualcommLoader(string hwid, string pkHash)
+        {
+            return ResolveManifestLoader(
+                "qualcomm/loader_manifest.json",
+                loader =>
+                    string.Equals(GetString(loader, "hwid"), hwid ?? string.Empty, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(GetString(loader, "pk_hash"), pkHash ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public static bool TryResolveQualcommLoader(string hwid, string pkHash, out string path, out string reason)
+        {
+            path = ResolveQualcommLoader(hwid, pkHash);
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                reason = string.Empty;
+                return true;
+            }
+            reason = $"[QUALCOMM] No loader found for HWID={hwid} PKHash={pkHash}.";
+            return false;
+        }
+
+        /// <summary>Resolve a MediaTek download agent from the loader manifest by chipset ID and brand.</summary>
+        public static string ResolveMtkDa(string chipId, string brand, bool sbcOrDaaEnabled = false)
+        {
+            string resolved = ResolveManifestLoader(
+                "mtk/loader_manifest.json",
+                loader =>
+                {
+                    string loaderChip = GetString(loader, "chipset_id");
+                    // Allow GENERIC chipset entries as a fallback for any chip.
+                    if (!string.Equals(loaderChip, chipId ?? string.Empty, StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(loaderChip, "GENERIC", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+
+                    string loaderBrand = GetString(loader, "brand");
+                    string b = (brand ?? string.Empty).Trim().ToUpperInvariant();
+                    bool brandMatch =
+                        string.Equals(loaderBrand, brand ?? string.Empty, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(loaderBrand, "GENERIC", StringComparison.OrdinalIgnoreCase) ||
+                        (!string.IsNullOrWhiteSpace(b) && loaderBrand.ToUpperInvariant().Contains(b)) ||
+                        (!string.IsNullOrWhiteSpace(b) && b.Contains(loaderBrand.ToUpperInvariant()));
+                    if (!brandMatch)
+                    {
+                        return false;
+                    }
+
+                    if (sbcOrDaaEnabled && !GetBool(loader, "is_signed"))
+                    {
+                        return false;
+                    }
+
+                    return true;
+                });
+
+            if (sbcOrDaaEnabled && string.IsNullOrWhiteSpace(resolved))
+            {
+                // The caller logs the required SBC/DAA message; keep the resolver side-effect free.
+            }
+
+            if (string.IsNullOrWhiteSpace(resolved) && !string.Equals((brand ?? string.Empty).Trim(), "GENERIC", StringComparison.OrdinalIgnoreCase))
+            {
+                // Fallback to generic DA.
+                resolved = ResolveMtkDa(chipId, "GENERIC", sbcOrDaaEnabled);
+            }
+
+            return resolved;
+        }
+
+        public static bool TryResolveMtkDa(string chipId, string brand, out string path, out string reason)
+        {
+            path = ResolveMtkDa(chipId, brand);
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                reason = string.Empty;
+                return true;
+            }
+            reason = $"[MTK] No DA found for chipset {chipId} brand {brand}.";
+            return false;
+        }
+
+        /// <summary>Resolve a Huawei loader from the loader manifest by chipset.</summary>
+        public static string ResolveHuaweiLoader(string chipset)
+        {
+            return ResolveManifestLoader(
+                "huawei/loader_manifest.json",
+                loader => string.Equals(GetString(loader, "chipset"), chipset ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public static bool TryResolveHuaweiLoader(string chipset, out string path, out string reason)
+        {
+            path = ResolveHuaweiLoader(chipset);
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                reason = string.Empty;
+                return true;
+            }
+            reason = $"[HUAWEI] No loader found for chipset {chipset}.";
+            return false;
+        }
+
+        /// <summary>Resolve a Kirin xloader from resources\loaders\kirin by chipset.</summary>
+        public static string ResolveKirinXloader(string chipset)
+        {
+            string folder = KirinFolderName(chipset);
+            if (string.IsNullOrWhiteSpace(folder)) return string.Empty;
+            string dir = Path.Combine(BaseLoadersRoot, "kirin", folder);
+            if (!Directory.Exists(dir)) return string.Empty;
+            foreach (var name in new[] { "xloader_1.bin", "xloader_2.bin" })
+            {
+                string p = Path.Combine(dir, name);
+                if (File.Exists(p)) return p;
+            }
+            return string.Empty;
+        }
+
+        public static bool TryResolveKirinXloader(string chipset, out string path, out string reason)
+        {
+            path = ResolveKirinXloader(chipset);
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                reason = string.Empty;
+                return true;
+            }
+            reason = $"[KIRIN] No xloader found for chipset={chipset}.";
+            return false;
+        }
+
+        private static string KirinFolderName(string chipset)
+        {
+            if (string.IsNullOrWhiteSpace(chipset)) return string.Empty;
+            string c = chipset.Trim().ToLowerInvariant().Replace("kirin", "");
+            // map "65x" -> "KIRIN_65x", "710a" -> "KIRIN_710A"
+            return "KIRIN_" + c.ToUpperInvariant();
+        }
+
+
+        private static string ResolveManifestLoader(string relativeManifestPath, Func<JsonElement, bool> predicate)
+        {
+            string manifestPath = Path.Combine(BaseLoadersRoot, relativeManifestPath.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(manifestPath))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(manifestPath));
+                if (!document.RootElement.TryGetProperty("loaders", out var loaders) ||
+                    loaders.ValueKind != JsonValueKind.Array)
+                {
+                    if (!document.RootElement.TryGetProperty("pits", out loaders) || loaders.ValueKind != JsonValueKind.Array)
+                    {
+                        return string.Empty;
+                    }
+                }
+
+                foreach (var loader in loaders.EnumerateArray())
+                {
+                    if (!predicate(loader))
+                    {
+                        continue;
+                    }
+
+                    if (loader.TryGetProperty("path", out var pathElement))
+                    {
+                        string? relativePath = pathElement.GetString();
+                        if (!string.IsNullOrWhiteSpace(relativePath))
+                        {
+                            return Path.Combine(BaseLoadersRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                return string.Empty;
+            }
+
+            return string.Empty;
+        }
+
+        private static string GetString(JsonElement element, string propertyName)
+        {
+            if (element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.String)
+            {
+                return property.GetString() ?? string.Empty;
+            }
+            return string.Empty;
+        }
+
+        private static bool GetBool(JsonElement element, string propertyName)
+        {
+            if (element.TryGetProperty(propertyName, out var property))
+            {
+                if (property.ValueKind == JsonValueKind.True)
+                {
+                    return true;
+                }
+                if (property.ValueKind == JsonValueKind.False)
+                {
+                    return false;
+                }
+                if (property.ValueKind == JsonValueKind.String && bool.TryParse(property.GetString(), out bool parsed))
+                {
+                    return parsed;
+                }
+            }
+            return false;
         }
 
         private static string[] IndexChipset(string root)

@@ -19,6 +19,7 @@ enum class SaharaCmd : uint32_t {
     RESET          = 0x07,
     RESET_RESP     = 0x08,
     MEMORY_DEBUG   = 0x09,
+    CHIP_ID_V3_READ = 0x0A,
     CMD_EXEC       = 0x0B,
     CMD_EXEC_RESP  = 0x0C,
     CMD_EXEC_DATA  = 0x0D,
@@ -65,6 +66,16 @@ public:
 
     // Connects to HS-USB QDLoader 9008 and executes Sahara Handshake
     bool Handshake(WinSerialPort& port, int timeout_ms = 8000);
+
+    // Reads Sahara V3 chip identification (MSM_ID, OEM_ID, MODEL_ID, PKHash).
+    bool ReadChipIdV3(
+        WinSerialPort& port,
+        uint32_t& msm_id,
+        uint32_t& oem_id,
+        uint32_t& model_id,
+        std::string& pk_hash,
+        int timeout_ms = 3000
+    );
 
     // Uploads Qualcomm Firehose ELF/MBN Programmer into SoC RAM
     bool UploadProgrammer(

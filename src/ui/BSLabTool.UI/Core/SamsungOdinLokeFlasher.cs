@@ -291,7 +291,7 @@ namespace BSLabTool.UI.Core
                 }
 
                 var pitEntries = ParsePit(pitBytes);
-                log($"[+] Parsed {pitEntries.Count} partitions from PIT table.");
+                log($"[SAMSUNG] PIT read: {pitEntries.Count} partitions.");
 
                 // 4. Flash each partition entry
                 long bytesSentTotal = 0;
@@ -311,7 +311,7 @@ namespace BSLabTool.UI.Core
                     var pitMatch = FindPitEntry(pitEntries, cleanName);
                     if (pitMatch == null)
                     {
-                        log($"[!] Skipping {entry.EntryName} ({slot}): no matching partition in PIT.");
+                        log($"[SAMSUNG] Partition {cleanName} not in PIT. Skipping..");
                         continue;
                     }
 

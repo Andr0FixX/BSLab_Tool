@@ -1,0 +1,263 @@
+{
+  "loaders": [
+    {
+      "name": "AGM.da",
+      "chipset_id": "GENERIC",
+      "brand": "AGM",
+      "is_signed": false,
+      "path": "mtk/brand_da/AGM.da"
+    },
+    {
+      "name": "ASUS.da",
+      "chipset_id": "GENERIC",
+      "brand": "ASUS",
+      "is_signed": false,
+      "path": "mtk/brand_da/ASUS.da"
+    },
+    {
+      "name": "BLACKVIEW.da",
+      "chipset_id": "GENERIC",
+      "brand": "BLACKVIEW",
+      "is_signed": false,
+      "path": "mtk/brand_da/BLACKVIEW.da"
+    },
+    {
+      "name": "DA_v6.crp",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/DA_v6.crp"
+    },
+    {
+      "name": "DOOGEE.da",
+      "chipset_id": "GENERIC",
+      "brand": "DOOGEE",
+      "is_signed": false,
+      "path": "mtk/brand_da/DOOGEE.da"
+    },
+    {
+      "name": "HUAWEI_HONOR.da",
+      "chipset_id": "GENERIC",
+      "brand": "HUAWEI_HONOR",
+      "is_signed": false,
+      "path": "mtk/brand_da/HUAWEI_HONOR.da"
+    },
+    {
+      "name": "INFINIX_TECNO.da",
+      "chipset_id": "GENERIC",
+      "brand": "INFINIX_TECNO",
+      "is_signed": false,
+      "path": "mtk/brand_da/INFINIX_TECNO.da"
+    },
+    {
+      "name": "ITEL.da",
+      "chipset_id": "GENERIC",
+      "brand": "ITEL",
+      "is_signed": false,
+      "path": "mtk/brand_da/ITEL.da"
+    },
+    {
+      "name": "LENOVO.da",
+      "chipset_id": "GENERIC",
+      "brand": "LENOVO",
+      "is_signed": false,
+      "path": "mtk/brand_da/LENOVO.da"
+    },
+    {
+      "name": "MOTOROLA.da",
+      "chipset_id": "GENERIC",
+      "brand": "MOTOROLA",
+      "is_signed": false,
+      "path": "mtk/brand_da/MOTOROLA.da"
+    },
+    {
+      "name": "MTK.da",
+      "chipset_id": "GENERIC",
+      "brand": "MTK",
+      "is_signed": false,
+      "path": "mtk/brand_da/MTK.da"
+    },
+    {
+      "name": "MTK_AllInOne_DA.bin",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/MTK_AllInOne_DA.bin"
+    },
+    {
+      "name": "MTK_AllInOne_DA_v2.crp",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/MTK_AllInOne_DA_v2.crp"
+    },
+    {
+      "name": "NOTHING.da",
+      "chipset_id": "GENERIC",
+      "brand": "NOTHING",
+      "is_signed": false,
+      "path": "mtk/brand_da/NOTHING.da"
+    },
+    {
+      "name": "ONEPLUS.da",
+      "chipset_id": "GENERIC",
+      "brand": "ONEPLUS",
+      "is_signed": false,
+      "path": "mtk/brand_da/ONEPLUS.da"
+    },
+    {
+      "name": "OPPO.da",
+      "chipset_id": "GENERIC",
+      "brand": "OPPO",
+      "is_signed": false,
+      "path": "mtk/brand_da/OPPO.da"
+    },
+    {
+      "name": "OUKITEL.da",
+      "chipset_id": "GENERIC",
+      "brand": "OUKITEL",
+      "is_signed": false,
+      "path": "mtk/brand_da/OUKITEL.da"
+    },
+    {
+      "name": "preloader.crp",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader.crp"
+    },
+    {
+      "name": "preloader2.crp",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader2.crp"
+    },
+    {
+      "name": "preloader3.crp",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3.crp"
+    },
+    {
+      "name": "preloader3_v6_MT6781.crp",
+      "chipset_id": "0x6781",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3_v6_MT6781.crp"
+    },
+    {
+      "name": "preloader3_v6_MT6789.crp",
+      "chipset_id": "0x6789",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3_v6_MT6789.crp"
+    },
+    {
+      "name": "preloader3_v6_MT6835.crp",
+      "chipset_id": "0x6835",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3_v6_MT6835.crp"
+    },
+    {
+      "name": "preloader3_v6_MT6855.crp",
+      "chipset_id": "0x6855",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3_v6_MT6855.crp"
+    },
+    {
+      "name": "preloader3_v6_MT6886.crp",
+      "chipset_id": "0x6886",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3_v6_MT6886.crp"
+    },
+    {
+      "name": "preloader3_v6_MT6895.crp",
+      "chipset_id": "0x6895",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3_v6_MT6895.crp"
+    },
+    {
+      "name": "preloader3_v6_MT6983.crp",
+      "chipset_id": "0x6983",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader3_v6_MT6983.crp"
+    },
+    {
+      "name": "preloader4.crp",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader4.crp"
+    },
+    {
+      "name": "preloader5.crp",
+      "chipset_id": "GENERIC",
+      "brand": "GENERIC",
+      "is_signed": false,
+      "path": "mtk/brand_da/preloader5.crp"
+    },
+    {
+      "name": "REALME.da",
+      "chipset_id": "GENERIC",
+      "brand": "REALME",
+      "is_signed": false,
+      "path": "mtk/brand_da/REALME.da"
+    },
+    {
+      "name": "samsung.da",
+      "chipset_id": "GENERIC",
+      "brand": "SAMSUNG",
+      "is_signed": false,
+      "path": "mtk/brand_da/samsung.da"
+    },
+    {
+      "name": "TCL.da",
+      "chipset_id": "GENERIC",
+      "brand": "TCL",
+      "is_signed": false,
+      "path": "mtk/brand_da/TCL.da"
+    },
+    {
+      "name": "TECLAST.da",
+      "chipset_id": "GENERIC",
+      "brand": "TECLAST",
+      "is_signed": false,
+      "path": "mtk/brand_da/TECLAST.da"
+    },
+    {
+      "name": "ULEFONE.da",
+      "chipset_id": "GENERIC",
+      "brand": "ULEFONE",
+      "is_signed": false,
+      "path": "mtk/brand_da/ULEFONE.da"
+    },
+    {
+      "name": "UMIDIGI.da",
+      "chipset_id": "GENERIC",
+      "brand": "UMIDIGI",
+      "is_signed": false,
+      "path": "mtk/brand_da/UMIDIGI.da"
+    },
+    {
+      "name": "VIVO.da",
+      "chipset_id": "GENERIC",
+      "brand": "VIVO",
+      "is_signed": false,
+      "path": "mtk/brand_da/VIVO.da"
+    },
+    {
+      "name": "XIAOMI.da",
+      "chipset_id": "GENERIC",
+      "brand": "XIAOMI",
+      "is_signed": false,
+      "path": "mtk/brand_da/XIAOMI.da"
+    }
+  ]
+}

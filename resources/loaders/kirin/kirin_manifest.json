@@ -1,0 +1,165 @@
+{
+  "loaders": [
+    {
+      "chipset": "kirin65x",
+      "folder": "KIRIN_65x",
+      "type": "fastboot",
+      "file": "fastboot.bin",
+      "path": "kirin/KIRIN_65x/fastboot.bin"
+    },
+    {
+      "chipset": "kirin65x",
+      "folder": "KIRIN_65x",
+      "type": "xloader",
+      "file": "xloader_1.bin",
+      "path": "kirin/KIRIN_65x/xloader_1.bin"
+    },
+    {
+      "chipset": "kirin710a",
+      "folder": "KIRIN_710A",
+      "type": "bl2",
+      "file": "bl2.bin",
+      "path": "kirin/KIRIN_710A/bl2.bin"
+    },
+    {
+      "chipset": "kirin710a",
+      "folder": "KIRIN_710A",
+      "type": "fastboot",
+      "file": "fastboot.bin",
+      "path": "kirin/KIRIN_710A/fastboot.bin"
+    },
+    {
+      "chipset": "kirin710a",
+      "folder": "KIRIN_710A",
+      "type": "xloader",
+      "file": "xloader_1.bin",
+      "path": "kirin/KIRIN_710A/xloader_1.bin"
+    },
+    {
+      "chipset": "kirin710a",
+      "folder": "KIRIN_710A",
+      "type": "xloader",
+      "file": "xloader_2.bin",
+      "path": "kirin/KIRIN_710A/xloader_2.bin"
+    },
+    {
+      "chipset": "kirin810",
+      "folder": "KIRIN_810",
+      "type": "fastboot",
+      "file": "fastboot.bin",
+      "path": "kirin/KIRIN_810/fastboot.bin"
+    },
+    {
+      "chipset": "kirin810",
+      "folder": "KIRIN_810",
+      "type": "xloader",
+      "file": "xloader_1.bin",
+      "path": "kirin/KIRIN_810/xloader_1.bin"
+    },
+    {
+      "chipset": "kirin810",
+      "folder": "KIRIN_810",
+      "type": "xloader",
+      "file": "xloader_2.bin",
+      "path": "kirin/KIRIN_810/xloader_2.bin"
+    },
+    {
+      "chipset": "kirin820",
+      "folder": "KIRIN_820",
+      "type": "bl2",
+      "file": "bl2.bin",
+      "path": "kirin/KIRIN_820/bl2.bin"
+    },
+    {
+      "chipset": "kirin820",
+      "folder": "KIRIN_820",
+      "type": "fastboot",
+      "file": "fastboot.bin",
+      "path": "kirin/KIRIN_820/fastboot.bin"
+    },
+    {
+      "chipset": "kirin820",
+      "folder": "KIRIN_820",
+      "type": "xloader",
+      "file": "xloader_1.bin",
+      "path": "kirin/KIRIN_820/xloader_1.bin"
+    },
+    {
+      "chipset": "kirin820",
+      "folder": "KIRIN_820",
+      "type": "xloader",
+      "file": "xloader_2.bin",
+      "path": "kirin/KIRIN_820/xloader_2.bin"
+    },
+    {
+      "chipset": "kirin970",
+      "folder": "KIRIN_970",
+      "type": "fastboot",
+      "file": "fastboot.bin",
+      "path": "kirin/KIRIN_970/fastboot.bin"
+    },
+    {
+      "chipset": "kirin970",
+      "folder": "KIRIN_970",
+      "type": "xloader",
+      "file": "xloader_1.bin",
+      "path": "kirin/KIRIN_970/xloader_1.bin"
+    },
+    {
+      "chipset": "kirin970",
+      "folder": "KIRIN_970",
+      "type": "xloader",
+      "file": "xloader_2.bin",
+      "path": "kirin/KIRIN_970/xloader_2.bin"
+    },
+    {
+      "chipset": "kirin980",
+      "folder": "KIRIN_980",
+      "type": "fastboot",
+      "file": "fastboot.bin",
+      "path": "kirin/KIRIN_980/fastboot.bin"
+    },
+    {
+      "chipset": "kirin980",
+      "folder": "KIRIN_980",
+      "type": "xloader",
+      "file": "xloader_1.bin",
+      "path": "kirin/KIRIN_980/xloader_1.bin"
+    },
+    {
+      "chipset": "kirin980",
+      "folder": "KIRIN_980",
+      "type": "xloader",
+      "file": "xloader_2.bin",
+      "path": "kirin/KIRIN_980/xloader_2.bin"
+    },
+    {
+      "chipset": "kirin990",
+      "folder": "KIRIN_990",
+      "type": "bl2",
+      "file": "bl2.bin",
+      "path": "kirin/KIRIN_990/bl2.bin"
+    },
+    {
+      "chipset": "kirin990",
+      "folder": "KIRIN_990",
+      "type": "fastboot",
+      "file": "fastboot.bin",
+      "path": "kirin/KIRIN_990/fastboot.bin"
+    },
+    {
+      "chipset": "kirin990",
+      "folder": "KIRIN_990",
+      "type": "xloader",
+      "file": "xloader_1.bin",
+      "path": "kirin/KIRIN_990/xloader_1.bin"
+    },
+    {
+      "chipset": "kirin990",
+      "folder": "KIRIN_990",
+      "type": "xloader",
+      "file": "xloader_2.bin",
+      "path": "kirin/KIRIN_990/xloader_2.bin"
+    }
+  ]
+}

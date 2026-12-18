@@ -1,7 +1,7 @@
 {
-  "version": "2.7.1",
-  "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.7.1/BSLabTool-win-Setup.exe",
-  "release_notes": "BS Lab Tool PRO v2.7.1. Switches the auto-updater to Velopack delta updates: only changed files are downloaded and applied in place. Adds a custom app entry point for Velopack, dual update manifests (version.json for legacy clients, releases.win.json for Velopack clients), and Velopack packaging in the release script.",
-  "published_at": "2026-12-16T00:00:00Z",
+  "version": "2.7.3",
+  "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.7.3/BSLabTool-win-Setup.exe",
+  "release_notes": "BS Lab Tool PRO v2.7.3. MediaTek Advanced Mode is cleaned up: 3 sections (Connection, Loader, Flash Mode), scroll-free left column, text cut-off fixed, duplicate buttons and numbered headers removed.",
+  "published_at": "2026-12-17T00:00:00Z",
   "unpublished": true
 }

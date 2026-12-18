@@ -1,0 +1,11 @@
+{
+  "loaders": [
+    {
+      "name": "kirin_loader_970.bin",
+      "chipset": "unknown",
+      "size_bytes": 6287360,
+      "sha256": "7aa93a32aa7e8c070882c9b884c77ea739ddecfc169f4227ec9fc411efea96fa",
+      "path": "huawei/loaders/kirin_loader_970.bin"
+    }
+  ]
+}

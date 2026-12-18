@@ -138,6 +138,20 @@ public:
     );
 
     /**
+     * Writes one raw image file into a single partition through the FDL write path.
+     * The image is read from disk first and the write starts only when the file is
+     * non-empty and no larger than the size the loader reports for that partition
+     * (when the loader reports a size). ACK-only: the partition is not read back.
+     */
+    bool FlashPartition(
+        const std::string& portName,
+        const std::string& pacPath,
+        const std::string& partitionName,
+        const std::string& imagePath,
+        ProgressCallback progressCb = nullptr
+    );
+
+    /**
      * Streams one partition into outFilePath.
      * expectedSize must come from the caller (device table / PAC); the read is
      * only accepted when exactly that many bytes arrived and READ_END was ACKed.

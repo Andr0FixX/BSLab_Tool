@@ -128,6 +128,7 @@
                         <ComboBox x:Name="CmbPlatform" Width="132" Height="26" Background="#111B30" Foreground="#F8FAFC" BorderBrush="#334155" FontSize="10" VerticalContentAlignment="Center">
                             <ComboBoxItem IsSelected="True">MediaTek BROM</ComboBoxItem>
                             <ComboBoxItem>Qualcomm EDL</ComboBoxItem>
+                            <ComboBoxItem>Unisoc BROM (SPD)</ComboBoxItem>
                         </ComboBox>
                         <TextBlock Text="Port" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" Margin="12,0,6,0"/>
                         <ComboBox x:Name="CmbPort" Width="92" Height="26" IsEditable="True" Background="#111B30" Foreground="#F8FAFC" BorderBrush="#334155" FontSize="10" VerticalContentAlignment="Center"/>

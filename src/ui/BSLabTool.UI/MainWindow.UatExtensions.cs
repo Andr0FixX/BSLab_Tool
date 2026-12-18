@@ -282,6 +282,7 @@ namespace BSLabTool.UI
                 var partWin = new BSLabTool.UI.Views.PartitionManagerSuiteWindow(
                     TxtPort?.Text?.Trim() ?? string.Empty,
                     IsQualcommMode,
+                    IsUnisocMode,
                     System.IO.File.Exists(loader) ? loader : null);
                 partWin.Owner = this;
                 partWin.Show();
@@ -840,7 +841,8 @@ namespace BSLabTool.UI
         #region 27-Brand Color Ribbon Routing & Live Device Preview Synchronization
 
         private string _currentSelectedBrand = "OPPO";
-        private string _currentSelectedModel = "F21 PRO (CPH2363)";
+                 private string _currentSelectedModel = "F21 PRO (CPH2363)";
+         private bool _syncingSelectors = false;
 
         public static string GetBrandColorHex(string brand)
         {
@@ -990,6 +992,14 @@ namespace BSLabTool.UI
             string brand = (CmbUatBrand.SelectedItem as ComboBoxItem)?.Content?.ToString()
                            ?? CmbUatBrand.SelectedItem.ToString() ?? "";
             if (string.IsNullOrWhiteSpace(brand)) return;
+
+            // Sync brand to MTK selector when it contains this brand.
+            if (!_syncingSelectors && CmbBrandSelector != null && CmbBrandSelector.Items.Contains(brand.Trim()))
+            {
+                _syncingSelectors = true;
+                try { CmbBrandSelector.SelectedItem = brand.Trim(); }
+                finally { _syncingSelectors = false; }
+            }
 
             _currentSelectedBrand = brand.Trim();
             PopulateUatModelsForBrand(_currentSelectedBrand);

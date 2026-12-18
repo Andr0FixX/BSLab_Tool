@@ -1,0 +1,2944 @@
+{
+  "pits": [
+    {
+      "model": "UNKNOWN",
+      "pit_file": "_PIT_15c0355f.pit",
+      "partitions": [],
+      "path": "samsung/pit/_PIT_15c0355f.pit"
+    },
+    {
+      "model": "UNKNOWN",
+      "pit_file": "_PIT_30ddd9c5.pit",
+      "partitions": [],
+      "path": "samsung/pit/_PIT_30ddd9c5.pit"
+    },
+    {
+      "model": "UNKNOWN",
+      "pit_file": "_PIT_3adc402e.pit",
+      "partitions": [],
+      "path": "samsung/pit/_PIT_3adc402e.pit"
+    },
+    {
+      "model": "UNKNOWN",
+      "pit_file": "_PIT_71773a6e.pit",
+      "partitions": [],
+      "path": "samsung/pit/_PIT_71773a6e.pit"
+    },
+    {
+      "model": "UNKNOWN",
+      "pit_file": "_PIT_767ad288.pit",
+      "partitions": [],
+      "path": "samsung/pit/_PIT_767ad288.pit"
+    },
+    {
+      "model": "UNKNOWN",
+      "pit_file": "_PIT_8a7836ad.pit",
+      "partitions": [],
+      "path": "samsung/pit/_PIT_8a7836ad.pit"
+    },
+    {
+      "model": "UNKNOWN",
+      "pit_file": "_PIT_992d4c8e.pit",
+      "partitions": [],
+      "path": "samsung/pit/_PIT_992d4c8e.pit"
+    },
+    {
+      "model": "A013F",
+      "pit_file": "A013FXXU2AVJ1_PIT_a013f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A013FXXU2AVJ1_PIT_a013f.pit"
+    },
+    {
+      "model": "A015AZTUU4BWA1",
+      "pit_file": "A015AZTUU4BWA1_PIT_a015a.pit",
+      "partitions": [],
+      "path": "samsung/pit/A015AZTUU4BWA1_PIT_a015a.pit"
+    },
+    {
+      "model": "A015F",
+      "pit_file": "A015FXXU4BWA1_PIT_a015f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A015FXXU4BWA1_PIT_a015f.pit"
+    },
+    {
+      "model": "A015G",
+      "pit_file": "A015GXXU4BWA1_PIT_a015g.pit",
+      "partitions": [],
+      "path": "samsung/pit/A015GXXU4BWA1_PIT_a015g.pit"
+    },
+    {
+      "model": "A015MUBS4BWA1",
+      "pit_file": "A015MUBS4BWA1_PIT_a015m.pit",
+      "partitions": [],
+      "path": "samsung/pit/A015MUBS4BWA1_PIT_a015m.pit"
+    },
+    {
+      "model": "A032F",
+      "pit_file": "A032FXXS2AVJ2_PIT_aaf2975a.pit",
+      "partitions": [],
+      "path": "samsung/pit/A032FXXS2AVJ2_PIT_aaf2975a.pit"
+    },
+    {
+      "model": "A032F",
+      "pit_file": "A032FXXU2AVH4_PIT_f59d4ccf.pit",
+      "partitions": [],
+      "path": "samsung/pit/A032FXXU2AVH4_PIT_f59d4ccf.pit"
+    },
+    {
+      "model": "A032F",
+      "pit_file": "A032FXXU2BWC3_PIT_4d4c6af4.pit",
+      "partitions": [],
+      "path": "samsung/pit/A032FXXU2BWC3_PIT_4d4c6af4.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035F.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035F.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_0662e1af.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_0662e1af.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_07c06218.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_07c06218.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_099ff983.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_099ff983.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_10719555.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_10719555.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_113f74eb.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_113f74eb.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_13548b53.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_13548b53.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_16a08196.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_16a08196.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_17747092.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_17747092.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_1ac5e580.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_1ac5e580.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_1c4675e2.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_1c4675e2.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_1da4efea.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_1da4efea.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_1e3aa257.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_1e3aa257.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_297a524e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_297a524e.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_2a8018bc.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_2a8018bc.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_2aa61c4c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_2aa61c4c.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_2c8c4a21.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_2c8c4a21.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_2efd4e5b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_2efd4e5b.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_380dc448.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_380dc448.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_3d633a9f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_3d633a9f.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_41c4fc0a.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_41c4fc0a.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_444fc94a.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_444fc94a.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_45239ff8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_45239ff8.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_51a279f8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_51a279f8.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_56ebb2f4.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_56ebb2f4.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_5a442045.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_5a442045.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_5a8f04d3.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_5a8f04d3.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_5e1a0462.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_5e1a0462.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_5e8ba6bc.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_5e8ba6bc.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_602e7517.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_602e7517.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_612e60d5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_612e60d5.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_62ef4441.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_62ef4441.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_645980e3.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_645980e3.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_6b0b935b.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_6b0b935b.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_6c67ca38.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_6c67ca38.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_6cf0cf0f.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_6cf0cf0f.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_73ccf57d.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_73ccf57d.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_7a568efa.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_7a568efa.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_7a884973.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_7a884973.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_7e58dfaf.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_7e58dfaf.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_7ea7b03e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_7ea7b03e.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_8133f0a6.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_8133f0a6.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_8b1f1f31.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_8b1f1f31.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_8fbb9465.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_8fbb9465.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_9021b706.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_9021b706.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_92c01cdb.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_92c01cdb.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_9928c8a0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_9928c8a0.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_99e2efde.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_99e2efde.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_99ee942c.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_99ee942c.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_9fed2bcd.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_9fed2bcd.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_a17c36c0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_a17c36c0.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_a656ecc7.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_a656ecc7.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_a6c303b7.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_a6c303b7.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_aa4c0c75.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_aa4c0c75.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_aaac7a47.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_aaac7a47.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_ad960c03.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_ad960c03.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_b3e98d18.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_b3e98d18.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_b4a639d8.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_b4a639d8.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_bc0273de.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_bc0273de.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_c6f87d0e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_c6f87d0e.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_c98ac7ae.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_c98ac7ae.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_cf470a01.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_cf470a01.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_d4fec4f1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_d4fec4f1.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_d8a99bee.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_d8a99bee.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_e546e749.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_e546e749.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_e8b9b26c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_e8b9b26c.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_e9be5ce8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_e9be5ce8.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_ea20b063.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_ea20b063.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_ea58d0d6.org.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_ea58d0d6.org.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_edf30054.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_edf30054.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_ee7ee9af.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_ee7ee9af.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_f2217ee2.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_f2217ee2.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU1AVD3_PIT_f98c554d.new.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU1AVD3_PIT_f98c554d.new.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_09a1fa5c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_09a1fa5c.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_22920a28.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_22920a28.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_2926da11.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_2926da11.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_2c29f313.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_2c29f313.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_2dc2b723.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_2dc2b723.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_2e99307a.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_2e99307a.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_327f1333.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_327f1333.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_494483e1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_494483e1.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_67f12ffd.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_67f12ffd.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_7c285ff3.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_7c285ff3.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_7ee5d600.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_7ee5d600.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_8135df8e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_8135df8e.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI2_PIT_b3d7bd15.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI2_PIT_b3d7bd15.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_2420e485.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_2420e485.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_5022ff3b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_5022ff3b.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_50341439.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_50341439.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_8a09b649.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_8a09b649.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_a8d5f652.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_a8d5f652.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_ad1240d2.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_ad1240d2.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_aff5d85c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_aff5d85c.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_c25136c2.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_c25136c2.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_ce689dad.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_ce689dad.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2BVI8_PIT_f5d56da8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2BVI8_PIT_f5d56da8.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2CWA8_PIT_1d08e323.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2CWA8_PIT_1d08e323.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2CWA8_PIT_1dd3c3ef.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2CWA8_PIT_1dd3c3ef.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2CWA8_PIT_427eafa6.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2CWA8_PIT_427eafa6.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2CWA8_PIT_50a2c56c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2CWA8_PIT_50a2c56c.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2CWA8_PIT_7c9423f5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2CWA8_PIT_7c9423f5.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2CWA8_PIT_ce64c566.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2CWA8_PIT_ce64c566.pit"
+    },
+    {
+      "model": "A035F",
+      "pit_file": "A035FXXU2CWA8_PIT_ecca4d7d.pit",
+      "partitions": [],
+      "path": "samsung/pit/A035FXXU2CWA8_PIT_ecca4d7d.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXS2BVI2_PIT_955416d8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXS2BVI2_PIT_955416d8.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_015c4841.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_015c4841.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_0b892f16.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_0b892f16.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_15fe8318.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_15fe8318.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_24b3457d.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_24b3457d.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_28711ec0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_28711ec0.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_2ac94256.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_2ac94256.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_2c40b34e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_2c40b34e.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_2f444dcc.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_2f444dcc.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_4782588a.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_4782588a.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_4cf10039.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_4cf10039.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_63e747ee.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_63e747ee.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_6b1ad334.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_6b1ad334.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_797c02ac.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_797c02ac.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_80e6eeab.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_80e6eeab.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_91c7e19d.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_91c7e19d.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_978fb107.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_978fb107.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_a1bff0b5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_a1bff0b5.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_c90259bf.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_c90259bf.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_cbe7abb9.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_cbe7abb9.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_daedb70e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_daedb70e.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU1AVA1_PIT_f828d2b7.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU1AVA1_PIT_f828d2b7.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_017c29c3.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_017c29c3.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_2506d364.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_2506d364.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_3c46d94a.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_3c46d94a.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_3ce9c37b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_3ce9c37b.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_616cce10.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_616cce10.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_702483b7.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_702483b7.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_7a832cec.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_7a832cec.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_813cf516.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_813cf516.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_91f2ee43.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_91f2ee43.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_af84e44f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_af84e44f.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_d7922964.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_d7922964.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_e9547956.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_e9547956.pit"
+    },
+    {
+      "model": "A037F",
+      "pit_file": "A037FXXU2CVK7_PIT_f895bb63.pit",
+      "partitions": [],
+      "path": "samsung/pit/A037FXXU2CVK7_PIT_f895bb63.pit"
+    },
+    {
+      "model": "A047F",
+      "pit_file": "A047FXXS5CWJ1_PIT_8edc62f4.pit",
+      "partitions": [],
+      "path": "samsung/pit/A047FXXS5CWJ1_PIT_8edc62f4.pit"
+    },
+    {
+      "model": "A047F",
+      "pit_file": "A047FXXU2CWBH_PIT_bb7df19d.pit",
+      "partitions": [],
+      "path": "samsung/pit/A047FXXU2CWBH_PIT_bb7df19d.pit"
+    },
+    {
+      "model": "A105FDDS8CVG1",
+      "pit_file": "A105FDDS8CVG1_PIT_17879ee8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A105FDDS8CVG1_PIT_17879ee8.pit"
+    },
+    {
+      "model": "A105FDDS8CVG1",
+      "pit_file": "A105FDDS8CVG1_PIT_98da0360.pit",
+      "partitions": [],
+      "path": "samsung/pit/A105FDDS8CVG1_PIT_98da0360.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_18f7babf.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_18f7babf.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_2b46fbf0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_2b46fbf0.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_5762adcc.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_5762adcc.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_8afbc577.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_8afbc577.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_8b69d0db.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_8b69d0db.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_cca478d4.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_cca478d4.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_f0c71a3b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_f0c71a3b.pit"
+    },
+    {
+      "model": "A125F",
+      "pit_file": "A125FXXS2BVA3_PIT_f64d9d00.pit",
+      "partitions": [],
+      "path": "samsung/pit/A125FXXS2BVA3_PIT_f64d9d00.pit"
+    },
+    {
+      "model": "A136USQU5DWF6",
+      "pit_file": "A136USQU5DWF6_PIT_14777b22.pit",
+      "partitions": [],
+      "path": "samsung/pit/A136USQU5DWF6_PIT_14777b22.pit"
+    },
+    {
+      "model": "A145F",
+      "pit_file": "A145FXXS4AWJ4_PIT_3fb38f77.pit",
+      "partitions": [],
+      "path": "samsung/pit/A145FXXS4AWJ4_PIT_3fb38f77.pit"
+    },
+    {
+      "model": "A145F",
+      "pit_file": "A145FXXS4AWJ4_PIT_72c3fca1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A145FXXS4AWJ4_PIT_72c3fca1.pit"
+    },
+    {
+      "model": "A155F",
+      "pit_file": "A155FXXU3BXG4_PIT_b092ab28.pit",
+      "partitions": [],
+      "path": "samsung/pit/A155FXXU3BXG4_PIT_b092ab28.pit"
+    },
+    {
+      "model": "A205F",
+      "pit_file": "A205FXXUACUF3_PIT_5465b610.pit",
+      "partitions": [],
+      "path": "samsung/pit/A205FXXUACUF3_PIT_5465b610.pit"
+    },
+    {
+      "model": "A207F",
+      "pit_file": "A207FXXS5CWF1_PIT_874683c4.pit",
+      "partitions": [],
+      "path": "samsung/pit/A207FXXS5CWF1_PIT_874683c4.pit"
+    },
+    {
+      "model": "A207F",
+      "pit_file": "A207FXXS5CWF1_PIT_8b023483.pit",
+      "partitions": [],
+      "path": "samsung/pit/A207FXXS5CWF1_PIT_8b023483.pit"
+    },
+    {
+      "model": "A226B",
+      "pit_file": "A226BXXSBDYA1_PIT_026dd21f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A226BXXSBDYA1_PIT_026dd21f.pit"
+    },
+    {
+      "model": "A226B",
+      "pit_file": "A226BXXSBDYA1_PIT_1a218ae5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A226BXXSBDYA1_PIT_1a218ae5.pit"
+    },
+    {
+      "model": "A226B",
+      "pit_file": "A226BXXSBDYA1_PIT_2e21e36b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A226BXXSBDYA1_PIT_2e21e36b.pit"
+    },
+    {
+      "model": "A226B",
+      "pit_file": "A226BXXSBDYA1_PIT_4bbc1810.pit",
+      "partitions": [],
+      "path": "samsung/pit/A226BXXSBDYA1_PIT_4bbc1810.pit"
+    },
+    {
+      "model": "A226B",
+      "pit_file": "A226BXXSBDYA1_PIT_b75d11dd.pit",
+      "partitions": [],
+      "path": "samsung/pit/A226BXXSBDYA1_PIT_b75d11dd.pit"
+    },
+    {
+      "model": "A235F",
+      "pit_file": "A235FXXU3CWE4_PIT_b55bc5ee.pit",
+      "partitions": [],
+      "path": "samsung/pit/A235FXXU3CWE4_PIT_b55bc5ee.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_03bad482.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_03bad482.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_084b0809.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_084b0809.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_15072227.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_15072227.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_15a3bdb7.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_15a3bdb7.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_165fa2a0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_165fa2a0.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_16739fa1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_16739fa1.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_209bf268.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_209bf268.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_2ae1998e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_2ae1998e.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_2daa6310.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_2daa6310.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_2de0e713.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_2de0e713.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_317aa929.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_317aa929.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_333ec829.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_333ec829.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_41e86e23.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_41e86e23.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_427f40b4.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_427f40b4.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_440216b5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_440216b5.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_4818af16.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_4818af16.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_4a8fd92e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_4a8fd92e.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_4e96a30b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_4e96a30b.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_4f52493f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_4f52493f.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_527176ac.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_527176ac.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_598f8dea.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_598f8dea.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_5d5efdc8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_5d5efdc8.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_65dd65d8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_65dd65d8.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_6720d9ee.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_6720d9ee.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_6a0e5611.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_6a0e5611.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_6beeb9e4.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_6beeb9e4.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_6c92b855.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_6c92b855.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_71b9e54f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_71b9e54f.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_75e84562.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_75e84562.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_7a4c0993.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_7a4c0993.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_7cd59040.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_7cd59040.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_7d3427c3.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_7d3427c3.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_7dcdd213.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_7dcdd213.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_84314cf0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_84314cf0.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_85995686.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_85995686.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_866c9eb8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_866c9eb8.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_8df49f03.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_8df49f03.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_8ebeae73.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_8ebeae73.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_9356c6c8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_9356c6c8.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_9365e4c3.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_9365e4c3.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_962aa9cf.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_962aa9cf.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_98222923.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_98222923.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_993ea03f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_993ea03f.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_99c4d3c6.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_99c4d3c6.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_9a0513d9.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_9a0513d9.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_9c68c424.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_9c68c424.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_9ef8b76f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_9ef8b76f.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_a0c12de0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_a0c12de0.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_a28a255f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_a28a255f.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_a3402f1b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_a3402f1b.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_a3f58c16.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_a3f58c16.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_a6fc9099.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_a6fc9099.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_a7a38a00.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_a7a38a00.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_aadbcc2c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_aadbcc2c.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_ae2e082f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_ae2e082f.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_b2fd3503.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_b2fd3503.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_b9069c03.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_b9069c03.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_c68ea8f1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_c68ea8f1.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_c83c0643.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_c83c0643.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_cc257d82.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_cc257d82.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_ccd3726e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_ccd3726e.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_d714600d.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_d714600d.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_dac7b6f6.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_dac7b6f6.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_ec320b8e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_ec320b8e.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_eca9dc09.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_eca9dc09.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_f0a4014c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_f0a4014c.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_fa7cdb82.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_fa7cdb82.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_fb4b69bf.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_fb4b69bf.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_fd9bd9c9.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_fd9bd9c9.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_fee17976.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_fee17976.pit"
+    },
+    {
+      "model": "A245F",
+      "pit_file": "A245FXXS8CYD5_PIT_ff1ca800.pit",
+      "partitions": [],
+      "path": "samsung/pit/A245FXXS8CYD5_PIT_ff1ca800.pit"
+    },
+    {
+      "model": "A325F",
+      "pit_file": "A325FXXSCDYB2_PIT_2c7d38d7.pit",
+      "partitions": [],
+      "path": "samsung/pit/A325FXXSCDYB2_PIT_2c7d38d7.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_0874d1e1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_0874d1e1.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_21f6678e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_21f6678e.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_278adb78.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_278adb78.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_2ed2b784.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_2ed2b784.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_7cb93a5b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_7cb93a5b.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_8ceeb17e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_8ceeb17e.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_950593d1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_950593d1.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_950773e2.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_950773e2.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_999a0be5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_999a0be5.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_9a1e302d.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_9a1e302d.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_a8c0b0f1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_a8c0b0f1.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_a9791509.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_a9791509.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_adcdb167.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_adcdb167.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_aeb551dc.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_aeb551dc.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_bc4560e2.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_bc4560e2.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_bd6306c0.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_bd6306c0.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_bfa5cdc1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_bfa5cdc1.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_c7670cf3.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_c7670cf3.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_da96a041.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_da96a041.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_def21d6b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_def21d6b.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_e0bc8c47.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_e0bc8c47.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_f1b560f7.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_f1b560f7.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_f4acbd72.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_f4acbd72.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_f76ad0c1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_f76ad0c1.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU3AUH4_PIT_fc35b975.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU3AUH4_PIT_fc35b975.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_3e0b198b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_3e0b198b.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_6966a4ec.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_6966a4ec.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_6e471f4f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_6e471f4f.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_880e4c3c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_880e4c3c.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_88817cb9.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_88817cb9.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_948dce47.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_948dce47.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_b74c8678.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_b74c8678.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_cfd4600f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_cfd4600f.pit"
+    },
+    {
+      "model": "A326B",
+      "pit_file": "A326BXXU4BVC8_PIT_e14a2387.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326BXXU4BVC8_PIT_e14a2387.pit"
+    },
+    {
+      "model": "A326USQS7BVF2",
+      "pit_file": "A326USQS7BVF2_PIT_08ac06f8.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQS7BVF2_PIT_08ac06f8.pit"
+    },
+    {
+      "model": "A326USQS7BVF2",
+      "pit_file": "A326USQS7BVF2_PIT_2130a9a4.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQS7BVF2_PIT_2130a9a4.pit"
+    },
+    {
+      "model": "A326USQS7BVF2",
+      "pit_file": "A326USQS7BVF2_PIT_43d4dba3.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQS7BVF2_PIT_43d4dba3.pit"
+    },
+    {
+      "model": "A326USQS7BVF2",
+      "pit_file": "A326USQS7BVF2_PIT_6ba05ee6.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQS7BVF2_PIT_6ba05ee6.pit"
+    },
+    {
+      "model": "A326USQS7BVF2",
+      "pit_file": "A326USQS7BVF2_PIT_9478fafa.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQS7BVF2_PIT_9478fafa.pit"
+    },
+    {
+      "model": "A326USQU7AVB1",
+      "pit_file": "A326USQU7AVB1_PIT_4b1e83cc.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQU7AVB1_PIT_4b1e83cc.pit"
+    },
+    {
+      "model": "A326USQU7AVB1",
+      "pit_file": "A326USQU7AVB1_PIT_93f8f27c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQU7AVB1_PIT_93f8f27c.pit"
+    },
+    {
+      "model": "A326USQU7AVB1",
+      "pit_file": "A326USQU7AVB1_PIT_98d5b5b9.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQU7AVB1_PIT_98d5b5b9.pit"
+    },
+    {
+      "model": "A326USQU7AVB1",
+      "pit_file": "A326USQU7AVB1_PIT_ecd38216.pit",
+      "partitions": [],
+      "path": "samsung/pit/A326USQU7AVB1_PIT_ecd38216.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_0cddc65b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_0cddc65b.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_1cc0f0c5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_1cc0f0c5.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_23424975.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_23424975.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_2708af55.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_2708af55.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_34519e24.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_34519e24.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_38ca16d1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_38ca16d1.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_3fd8ffe9.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_3fd8ffe9.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_52cfc466.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_52cfc466.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_5c132008.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_5c132008.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_6891432b.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_6891432b.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_6b59a98e.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_6b59a98e.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_81520cf5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_81520cf5.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_837abd25.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_837abd25.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_8693d8fd.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_8693d8fd.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_97edad7f.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_97edad7f.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_9f076502.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_9f076502.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_a31f7611.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_a31f7611.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_a48ff8f1.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_a48ff8f1.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_b4594a12.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_b4594a12.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_bfe7ebd5.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_bfe7ebd5.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_caee2054.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_caee2054.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_cfadaf64.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_cfadaf64.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_da293814.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_da293814.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_e036e5ad.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_e036e5ad.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_ed393633.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_ed393633.pit"
+    },
+    {
+      "model": "A336EDXU1AVC9",
+      "pit_file": "A336EDXU1AVC9_PIT_f573652c.pit",
+      "partitions": [],
+      "path": "samsung/pit/A336EDXU1AVC9_PIT_f573652c.pit"
+    },
+    {
+      "model": "A515F",
+      "pit_file": "A515FXXU6HWC7_PIT_9f52d3fe.pit",
+      "partitions": [],
+      "path": "samsung/pit/A515FXXU6HWC7_PIT_9f52d3fe.pit"
+    },
+    {
+      "model": "A536B",
+      "pit_file": "A536BXXU7CWGJ_PIT_44af72fb.pit",
+      "partitions": [],
+      "path": "samsung/pit/A536BXXU7CWGJ_PIT_44af72fb.pit"
+    },
+    {
+      "model": "A715F",
+      "pit_file": "A715FXXSBDXB1_PIT_ab094878.pit",
+      "partitions": [],
+      "path": "samsung/pit/A715FXXSBDXB1_PIT_ab094878.pit"
+    },
+    {
+      "model": "A715F",
+      "pit_file": "A715FXXSBDXB1_PIT_c2150d08.pit",
+      "partitions": [],
+      "path": "samsung/pit/A715FXXSBDXB1_PIT_c2150d08.pit"
+    },
+    {
+      "model": "A715F",
+      "pit_file": "A715FXXU8CVD1_PIT_f8820a0d.pit",
+      "partitions": [],
+      "path": "samsung/pit/A715FXXU8CVD1_PIT_f8820a0d.pit"
+    },
+    {
+      "model": "G610FDDU1BQHA",
+      "pit_file": "G610FDDU1BQHA_PIT_13843d68.pit",
+      "partitions": [],
+      "path": "samsung/pit/G610FDDU1BQHA_PIT_13843d68.pit"
+    },
+    {
+      "model": "G610FDDU1BRD1",
+      "pit_file": "G610FDDU1BRD1_PIT_29bf7914.pit",
+      "partitions": [],
+      "path": "samsung/pit/G610FDDU1BRD1_PIT_29bf7914.pit"
+    },
+    {
+      "model": "G610FDDU1BRD1",
+      "pit_file": "G610FDDU1BRD1_PIT_5d60414c.pit",
+      "partitions": [],
+      "path": "samsung/pit/G610FDDU1BRD1_PIT_5d60414c.pit"
+    },
+    {
+      "model": "G991B",
+      "pit_file": "G991BXXU_PIT.pit",
+      "partitions": [],
+      "path": "samsung/pit/G991BXXU_PIT.pit"
+    },
+    {
+      "model": "G998NKSSCHZA9",
+      "pit_file": "G998NKSSCHZA9_PIT_b9cdabad.pit",
+      "partitions": [],
+      "path": "samsung/pit/G998NKSSCHZA9_PIT_b9cdabad.pit"
+    },
+    {
+      "model": "J701FDDSACUA4",
+      "pit_file": "J701FDDSACUA4_PIT_1a09c17c.pit",
+      "partitions": [],
+      "path": "samsung/pit/J701FDDSACUA4_PIT_1a09c17c.pit"
+    },
+    {
+      "model": "J701FDDSACUA4",
+      "pit_file": "J701FDDSACUA4_PIT_1cca6218.pit",
+      "partitions": [],
+      "path": "samsung/pit/J701FDDSACUA4_PIT_1cca6218.pit"
+    },
+    {
+      "model": "J701FDDSACUA4",
+      "pit_file": "J701FDDSACUA4_PIT_9ac6ca95.pit",
+      "partitions": [],
+      "path": "samsung/pit/J701FDDSACUA4_PIT_9ac6ca95.pit"
+    },
+    {
+      "model": "J701FDDSACUA4",
+      "pit_file": "J701FDDSACUA4_PIT_bb6c108c.pit",
+      "partitions": [],
+      "path": "samsung/pit/J701FDDSACUA4_PIT_bb6c108c.pit"
+    },
+    {
+      "model": "J701FDDSACUA4",
+      "pit_file": "J701FDDSACUA4_PIT_e2a3ba88.pit",
+      "partitions": [],
+      "path": "samsung/pit/J701FDDSACUA4_PIT_e2a3ba88.pit"
+    },
+    {
+      "model": "J701F",
+      "pit_file": "J701FXXUACUE4_PIT_cc59c809.pit",
+      "partitions": [],
+      "path": "samsung/pit/J701FXXUACUE4_PIT_cc59c809.pit"
+    },
+    {
+      "model": "M127F",
+      "pit_file": "M127FXXU6DWI3_PIT_32c34dc3.pit",
+      "partitions": [],
+      "path": "samsung/pit/M127FXXU6DWI3_PIT_32c34dc3.pit"
+    },
+    {
+      "model": "M315F",
+      "pit_file": "M315FXXS4CWK7_PIT_6fc465c9.pit",
+      "partitions": [],
+      "path": "samsung/pit/M315FXXS4CWK7_PIT_6fc465c9.pit"
+    },
+    {
+      "model": "M315F",
+      "pit_file": "M315FXXS4CWK7_PIT_7e1b6fae.pit",
+      "partitions": [],
+      "path": "samsung/pit/M315FXXS4CWK7_PIT_7e1b6fae.pit"
+    },
+    {
+      "model": "M315F",
+      "pit_file": "M315FXXS4CWK7_PIT_c8d10e67.pit",
+      "partitions": [],
+      "path": "samsung/pit/M315FXXS4CWK7_PIT_c8d10e67.pit"
+    },
+    {
+      "model": "M315F",
+      "pit_file": "M315FXXS4CWK7_PIT_e2c213e3.pit",
+      "partitions": [],
+      "path": "samsung/pit/M315FXXS4CWK7_PIT_e2c213e3.pit"
+    },
+    {
+      "model": "M315F",
+      "pit_file": "M315FXXS4CWK7_PIT_eae191ae.pit",
+      "partitions": [],
+      "path": "samsung/pit/M315FXXS4CWK7_PIT_eae191ae.pit"
+    },
+    {
+      "model": "M315F",
+      "pit_file": "M315FXXS4CWK7_PIT_f9217ea7.pit",
+      "partitions": [],
+      "path": "samsung/pit/M315FXXS4CWK7_PIT_f9217ea7.pit"
+    },
+    {
+      "model": "M315F",
+      "pit_file": "M315FXXU3CWA2_PIT_33226586.pit",
+      "partitions": [],
+      "path": "samsung/pit/M315FXXU3CWA2_PIT_33226586.pit"
+    },
+    {
+      "model": "N975U1UES8HWG1",
+      "pit_file": "N975U1UES8HWG1_PIT_b82340c4.pit",
+      "partitions": [],
+      "path": "samsung/pit/N975U1UES8HWG1_PIT_b82340c4.pit"
+    },
+    {
+      "model": "N976NKSU2FUH7",
+      "pit_file": "N976NKSU2FUH7_PIT_e10a0940.pit",
+      "partitions": [],
+      "path": "samsung/pit/N976NKSU2FUH7_PIT_e10a0940.pit"
+    },
+    {
+      "model": "N976NKSU2GULE",
+      "pit_file": "N976NKSU2GULE_PIT_28d552ee.pit",
+      "partitions": [],
+      "path": "samsung/pit/N976NKSU2GULE_PIT_28d552ee.pit"
+    },
+    {
+      "model": "N976NKSU2GULE",
+      "pit_file": "N976NKSU2GULE_PIT_33f19a4b.pit",
+      "partitions": [],
+      "path": "samsung/pit/N976NKSU2GULE_PIT_33f19a4b.pit"
+    },
+    {
+      "model": "N976NKSU2GULE",
+      "pit_file": "N976NKSU2GULE_PIT_485287d9.pit",
+      "partitions": [],
+      "path": "samsung/pit/N976NKSU2GULE_PIT_485287d9.pit"
+    },
+    {
+      "model": "N976NKSU2GULE",
+      "pit_file": "N976NKSU2GULE_PIT_5e6eced0.pit",
+      "partitions": [],
+      "path": "samsung/pit/N976NKSU2GULE_PIT_5e6eced0.pit"
+    },
+    {
+      "model": "N986B",
+      "pit_file": "N986BXXS8HWJ1_PIT_ef6b953b.pit",
+      "partitions": [],
+      "path": "samsung/pit/N986BXXS8HWJ1_PIT_ef6b953b.pit"
+    },
+    {
+      "model": "P615",
+      "pit_file": "P615XXS7FWK1_PIT_00620eba.pit",
+      "partitions": [],
+      "path": "samsung/pit/P615XXS7FWK1_PIT_00620eba.pit"
+    },
+    {
+      "model": "S908E",
+      "pit_file": "S908EXXU7DWL1_PIT_d39f430b.pit",
+      "partitions": [],
+      "path": "samsung/pit/S908EXXU7DWL1_PIT_d39f430b.pit"
+    },
+    {
+      "model": "S918U1UEU1BWK4",
+      "pit_file": "S918U1UEU1BWK4_PIT_c1ec6d74.pit",
+      "partitions": [],
+      "path": "samsung/pit/S918U1UEU1BWK4_PIT_c1ec6d74.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_189613c6.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_189613c6.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_193a214a.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_193a214a.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_3018638b.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_3018638b.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_43229670.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_43229670.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_50dbce14.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_50dbce14.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_579c1d71.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_579c1d71.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_7fd5c762.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_7fd5c762.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_9206ddc0.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_9206ddc0.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_a6955e21.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_a6955e21.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_b3b07801.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_b3b07801.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_b3e5dae4.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_b3e5dae4.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_ba747c92.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_ba747c92.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_ce3a5de0.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_ce3a5de0.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_de765636.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_de765636.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_e7bf1df6.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_e7bf1df6.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_f2a6d61e.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_f2a6d61e.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_f3d3eab2.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_f3d3eab2.pit"
+    },
+    {
+      "model": "SAMDev",
+      "pit_file": "SAMDev_PIT_f6f68e34.pit",
+      "partitions": [],
+      "path": "samsung/pit/SAMDev_PIT_f6f68e34.pit"
+    },
+    {
+      "model": "T290",
+      "pit_file": "T290XXS4CWA1_PIT_abfe49a3.pit",
+      "partitions": [],
+      "path": "samsung/pit/T290XXS4CWA1_PIT_abfe49a3.pit"
+    },
+    {
+      "model": "T290",
+      "pit_file": "T290XXS4CWC1_PIT_30c23a14.pit",
+      "partitions": [],
+      "path": "samsung/pit/T290XXS4CWC1_PIT_30c23a14.pit"
+    },
+    {
+      "model": "T290",
+      "pit_file": "T290XXU4CWC3_PIT_90a62726.pit",
+      "partitions": [],
+      "path": "samsung/pit/T290XXU4CWC3_PIT_90a62726.pit"
+    },
+    {
+      "model": "T290",
+      "pit_file": "T290XXU4CWC3_PIT_e666b070.pit",
+      "partitions": [],
+      "path": "samsung/pit/T290XXU4CWC3_PIT_e666b070.pit"
+    },
+    {
+      "model": "T505NDXS4CVJ1",
+      "pit_file": "T505NDXS4CVJ1_PIT_2fa7239c.pit",
+      "partitions": [],
+      "path": "samsung/pit/T505NDXS4CVJ1_PIT_2fa7239c.pit"
+    },
+    {
+      "model": "T505NDXU4CWD1",
+      "pit_file": "T505NDXU4CWD1_PIT_4ac498fe.pit",
+      "partitions": [],
+      "path": "samsung/pit/T505NDXU4CWD1_PIT_4ac498fe.pit"
+    },
+    {
+      "model": "T505NDXU4CWD1",
+      "pit_file": "T505NDXU4CWD1_PIT_75af2c21.pit",
+      "partitions": [],
+      "path": "samsung/pit/T505NDXU4CWD1_PIT_75af2c21.pit"
+    },
+    {
+      "model": "T505NDXU4CWD1",
+      "pit_file": "T505NDXU4CWD1_PIT_78e00e21.pit",
+      "partitions": [],
+      "path": "samsung/pit/T505NDXU4CWD1_PIT_78e00e21.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWG3_PIT_215ee6e2.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWG3_PIT_215ee6e2.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWG3_PIT_48a1162d.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWG3_PIT_48a1162d.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWG3_PIT_54d8f300.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWG3_PIT_54d8f300.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWG3_PIT_77f69a02.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWG3_PIT_77f69a02.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWG3_PIT_864c207f.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWG3_PIT_864c207f.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWG3_PIT_8ae87bd2.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWG3_PIT_8ae87bd2.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWG3_PIT_d0b3b56e.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWG3_PIT_d0b3b56e.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_001ca890.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_001ca890.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_0169f9a5.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_0169f9a5.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_0464be61.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_0464be61.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_0615b8be.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_0615b8be.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_067e61c4.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_067e61c4.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_08a5acdd.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_08a5acdd.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_0f1baf30.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_0f1baf30.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_11cd8d40.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_11cd8d40.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_12015ec4.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_12015ec4.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_171bd14d.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_171bd14d.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_19004929.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_19004929.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_19fc2532.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_19fc2532.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_1c7adbcf.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_1c7adbcf.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_1eb7c05f.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_1eb7c05f.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_20418d99.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_20418d99.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_2197bbac.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_2197bbac.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_225c4aa3.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_225c4aa3.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_225fbc75.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_225fbc75.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_23a74f7f.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_23a74f7f.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_24f46404.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_24f46404.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_24fcc077.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_24fcc077.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_26cfd9ef.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_26cfd9ef.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_2820de10.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_2820de10.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_2b36b2ee.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_2b36b2ee.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_2f47c135.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_2f47c135.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_2f7f57c4.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_2f7f57c4.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_33f982f2.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_33f982f2.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_3cbc0802.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_3cbc0802.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_3cea1cd4.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_3cea1cd4.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_3e7f76b1.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_3e7f76b1.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_3f25b1be.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_3f25b1be.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_3f2c495c.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_3f2c495c.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_3fa0d4d6.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_3fa0d4d6.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_48d3f7ca.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_48d3f7ca.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_48e7c831.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_48e7c831.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_4ba9b2ed.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_4ba9b2ed.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_4d2ba3c7.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_4d2ba3c7.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_503c020a.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_503c020a.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_51e62675.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_51e62675.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_5a84c4ff.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_5a84c4ff.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_5bb6933b.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_5bb6933b.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_60992578.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_60992578.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_61025bbd.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_61025bbd.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_61816220.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_61816220.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_6655ec8a.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_6655ec8a.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_67edacd5.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_67edacd5.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_6a5f7ac2.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_6a5f7ac2.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_6f536a26.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_6f536a26.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_73c982a7.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_73c982a7.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_75ab37cf.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_75ab37cf.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_76bd3e05.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_76bd3e05.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_774b84ef.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_774b84ef.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_78ba2488.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_78ba2488.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_7e10e7c6.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_7e10e7c6.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_816310a1.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_816310a1.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_829c3aba.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_829c3aba.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_833be5ab.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_833be5ab.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_842b49f1.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_842b49f1.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_843c1e9c.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_843c1e9c.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_85ea0d6b.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_85ea0d6b.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_8799eec9.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_8799eec9.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_887c88c2.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_887c88c2.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_8a3fdc52.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_8a3fdc52.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_a5d28e67.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_a5d28e67.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_a70e9076.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_a70e9076.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_abc5aab4.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_abc5aab4.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_ade098f3.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_ade098f3.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b15a1dd1.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b15a1dd1.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b1c486a3.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b1c486a3.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b2b5b751.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b2b5b751.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b2b7408b.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b2b7408b.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b2b83ba3.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b2b83ba3.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b3c0499a.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b3c0499a.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b3f2268b.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b3f2268b.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b5340823.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b5340823.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b5e8f1da.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b5e8f1da.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b8620367.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b8620367.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_b8f1bf06.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_b8f1bf06.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_ba906936.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_ba906936.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_bb64ae86.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_bb64ae86.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_bea400b9.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_bea400b9.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_c106468d.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_c106468d.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_c5d1cc78.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_c5d1cc78.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_cb6ed82f.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_cb6ed82f.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_d07b6ee2.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_d07b6ee2.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_d3a641f4.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_d3a641f4.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_d4690943.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_d4690943.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_dad81eec.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_dad81eec.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_dd8019ad.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_dd8019ad.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_dfb56324.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_dfb56324.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_e381b98a.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_e381b98a.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_e96e6468.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_e96e6468.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_eb87df3e.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_eb87df3e.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_ecd959d5.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_ecd959d5.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_f025b836.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_f025b836.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_f918cf01.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_f918cf01.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_f987c3d5.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_f987c3d5.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_fa6fe043.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_fa6fe043.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_fa9893c3.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_fa9893c3.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_fe43e8d2.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_fe43e8d2.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_fe4b6beb.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_fe4b6beb.pit"
+    },
+    {
+      "model": "X200",
+      "pit_file": "X200XXS3CWK1_PIT_ff7f9b70.pit",
+      "partitions": [],
+      "path": "samsung/pit/X200XXS3CWK1_PIT_ff7f9b70.pit"
+    },
+    {
+      "model": "X205",
+      "pit_file": "X205XXU1AUKH_PIT_30ebc417.pit",
+      "partitions": [],
+      "path": "samsung/pit/X205XXU1AUKH_PIT_30ebc417.pit"
+    },
+    {
+      "model": "X216B",
+      "pit_file": "X216BXXS7DYE5_PIT_71b03b1e.pit",
+      "partitions": [],
+      "path": "samsung/pit/X216BXXS7DYE5_PIT_71b03b1e.pit"
+    }
+  ]
+}

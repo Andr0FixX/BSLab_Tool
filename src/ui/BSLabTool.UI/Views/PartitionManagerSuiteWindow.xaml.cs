@@ -29,11 +29,16 @@ namespace BSLabTool.UI.Views
         private bool _busy;
 
         public PartitionManagerSuiteWindow()
-            : this(string.Empty, false, null)
+            : this(string.Empty, false, false, null)
         {
         }
 
         public PartitionManagerSuiteWindow(string? initialPort, bool isQualcomm, string? loaderPath)
+            : this(initialPort, isQualcomm, false, loaderPath)
+        {
+        }
+
+        public PartitionManagerSuiteWindow(string? initialPort, bool isQualcomm, bool isUnisoc, string? loaderPath)
         {
             InitializeComponent();
             _progressCallback = OnNativeProgress;
@@ -43,7 +48,7 @@ namespace BSLabTool.UI.Views
             if (_loaderPath != null)
                 TxtLoaderName.Text = Path.GetFileName(_loaderPath);
 
-            CmbPlatform.SelectedIndex = isQualcomm ? 1 : 0;
+            CmbPlatform.SelectedIndex = isUnisoc ? 2 : (isQualcomm ? 1 : 0);
             RefreshPorts(initialPort);
 
             AppendLog("[*] BS LAB TOOL™ PRO — ADVANCED GPT PARTITION ENGINE (LIVE)");
@@ -55,6 +60,12 @@ namespace BSLabTool.UI.Views
         }
 
         private bool IsQualcomm => CmbPlatform.SelectedIndex == 1;
+
+        private bool IsUnisoc => CmbPlatform.SelectedIndex == 2;
+
+        private string PlatformName => IsQualcomm
+            ? "Qualcomm EDL"
+            : IsUnisoc ? "Unisoc BROM / FDL" : "MediaTek BROM / DA";
 
         private string CurrentPort => (CmbPort.Text ?? string.Empty).Trim();
 
@@ -89,8 +100,12 @@ namespace BSLabTool.UI.Views
             {
                 Title = IsQualcomm
                     ? "Select Qualcomm Firehose Programmer (.mbn / .elf)"
-                    : "Select MediaTek Download Agent (.bin / .da)",
-                Filter = "Loader (*.bin;*.da;*.mbn;*.elf)|*.bin;*.da;*.mbn;*.elf|All Files (*.*)|*.*"
+                    : IsUnisoc
+                        ? "Select Unisoc PAC firmware (.pac) — it holds FDL1 and FDL2"
+                        : "Select MediaTek Download Agent (.bin / .da)",
+                Filter = IsUnisoc
+                    ? "PAC firmware (*.pac)|*.pac|All Files (*.*)|*.*"
+                    : "Loader (*.bin;*.da;*.mbn;*.elf)|*.bin;*.da;*.mbn;*.elf|All Files (*.*)|*.*"
             };
 
             if (dlg.ShowDialog() == true)
@@ -123,12 +138,16 @@ namespace BSLabTool.UI.Views
 
             AppendLog(IsQualcomm
                 ? "[-] No Firehose programmer selected. Click 'Loader…' and pick a .mbn/.elf."
-                : "[-] No Download Agent selected. Click 'Loader…' and pick a DA (.bin/.da).");
+                : IsUnisoc
+                    ? "[-] No PAC firmware selected. Click 'Loader…' and pick a .pac: FDL1/FDL2 live inside it."
+                    : "[-] No Download Agent selected. Click 'Loader…' and pick a DA (.bin/.da).");
 
             MessageBox.Show(
                 IsQualcomm
                     ? "Select a Qualcomm Firehose programmer (.mbn / .elf) first."
-                    : "Select a MediaTek Download Agent (DA) first.",
+                    : IsUnisoc
+                        ? "Select the Unisoc PAC firmware (.pac) first."
+                        : "Select a MediaTek Download Agent (DA) first.",
                 "Loader Required",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -184,6 +203,33 @@ namespace BSLabTool.UI.Views
             {
                 SetProgress(0, "EDL connect failed");
                 AppendLog("[-] Qualcomm EDL connect failed (Sahara/Firehose). Device must be in 9008 mode.");
+                return false;
+            }
+
+            return true;
+        }
+
+        private async Task<bool> EnsureUnisocReadyAsync(string port)
+        {
+            if (!RequireLoader())
+                return false;
+
+            SetProgress(5, "Unisoc BROM sync 0x7E and FDL1/FDL2 load...");
+            bool ok = await Task.Run(() =>
+            {
+                try { return BSLabBridge.BSLab_Unisoc_Connect(port, _loaderPath!, _progressCallback, 115200); }
+                catch (EntryPointNotFoundException)
+                {
+                    AppendLogThreadSafe("[-] The installed BSLabCore.dll has no Unisoc connect export; rebuild the native engine.");
+                    return false;
+                }
+                catch { return false; }
+            });
+
+            if (!ok)
+            {
+                SetProgress(0, "Unisoc connect failed");
+                AppendLog("[-] Unisoc BROM/FDL connect failed. Check the cable, the WinUSB driver for VID_1782, the port and the PAC.");
                 return false;
             }
 
@@ -274,21 +320,34 @@ namespace BSLabTool.UI.Views
             try
             {
                 bool isQc = IsQualcomm;
-                AppendLog($"\n[*] Reading live GPT from {port} ({(isQc ? "Qualcomm EDL" : "MediaTek BROM/DA")})...");
-                SetProgress(15, "Reading GPT header (LBA 1)...");
+                bool isUnisoc = IsUnisoc;
+                AppendLog($"\n[*] Reading live partition table from {port} ({PlatformName})...");
+
+                if (isUnisoc)
+                {
+                    if (!await EnsureUnisocReadyAsync(port)) return;
+                    SetProgress(30, "Reading the device partition table (0x2D)...");
+                }
+                else
+                {
+                    SetProgress(15, "Reading GPT header (LBA 1)...");
+                }
 
                 string json = string.Empty;
                 int count = 0;
                 bool ok = false;
 
+                string pacPath = _loaderPath ?? string.Empty;
                 await Task.Run(() =>
                 {
                     try
                     {
                         var sb = new StringBuilder(262144);
-                        ok = isQc
-                            ? BSLabBridge.BSLab_QC_ReadGPT(port, sb, sb.Capacity, out count)
-                            : BSLabBridge.BSLab_MTK_ReadGPT(port, sb, sb.Capacity, out count);
+                        ok = isUnisoc
+                            ? BSLabBridge.BSLab_Unisoc_ReadGPT(port, pacPath, sb, sb.Capacity, out count, _progressCallback)
+                            : isQc
+                                ? BSLabBridge.BSLab_QC_ReadGPT(port, sb, sb.Capacity, out count)
+                                : BSLabBridge.BSLab_MTK_ReadGPT(port, sb, sb.Capacity, out count);
                         json = sb.ToString();
                     }
                     catch (Exception ex)
@@ -303,7 +362,9 @@ namespace BSLabTool.UI.Views
                     SetProgress(0, "GPT read failed");
                     AppendLog(isQc
                         ? "[-] Could not read GPT. Connect the device in EDL 9008, load a Firehose programmer and retry."
-                        : "[-] Could not read GPT. Connect the device in BROM/Preloader, load a DA and retry.");
+                        : isUnisoc
+                            ? "[-] Could not read the partition table. Connect the device in Unisoc BROM, load the PAC and retry."
+                            : "[-] Could not read GPT. Connect the device in BROM/Preloader, load a DA and retry.");
                     return;
                 }
 
@@ -319,8 +380,13 @@ namespace BSLabTool.UI.Views
 
                 ApplyFilter(TxtSearchFilter?.Text?.Trim() ?? string.Empty);
                 UpdateStats();
-                SetProgress(100, $"GPT SCAN COMPLETE // {_allPartitions.Count} PARTITIONS");
-                AppendLog($"[+] Live GPT read OK: {_allPartitions.Count} partitions.");
+                SetProgress(100, $"PARTITION SCAN COMPLETE // {_allPartitions.Count} PARTITIONS");
+                AppendLog($"[+] Live partition table read OK: {_allPartitions.Count} partitions.");
+                if (isUnisoc)
+                {
+                    AppendLog("[!] Unisoc entries that carry no UEFI GPT have a size only: start LBA, end LBA and sector count stay 0.");
+                    AppendLog("[*] Dump, flash and erase use the partition name, not a sector address.");
+                }
             }
             finally
             {
@@ -337,16 +403,28 @@ namespace BSLabTool.UI.Views
             try
             {
                 using var doc = JsonDocument.Parse(json);
-                if (doc.RootElement.ValueKind != JsonValueKind.Array)
+
+                // MediaTek and Qualcomm return a bare array. Unisoc returns an object
+                // that wraps the array in "partitions".
+                JsonElement array = doc.RootElement;
+                if (array.ValueKind == JsonValueKind.Object)
+                {
+                    if (!array.TryGetProperty("partitions", out var parts) || parts.ValueKind != JsonValueKind.Array)
+                        return list;
+                    array = parts;
+                }
+
+                if (array.ValueKind != JsonValueKind.Array)
                     return list;
 
-                foreach (var el in doc.RootElement.EnumerateArray())
+                foreach (var el in array.EnumerateArray())
                 {
                     ulong start = ReadULong(el, "start_lba");
                     ulong end = ReadULong(el, "end_lba");
                     ulong sectors = ReadULong(el, "sector_count");
                     ulong bytes = ReadULong(el, "size_bytes");
                     ulong computed = end >= start ? end - start + 1 : 0;
+                    string fs = ReadString(el, "filesystem");
 
                     list.Add(new GptPartitionItem
                     {
@@ -355,7 +433,7 @@ namespace BSLabTool.UI.Views
                         EndLba = end,
                         SectorCount = sectors > 0 ? sectors : computed,
                         ByteSize = bytes > 0 ? bytes : computed * 512,
-                        FileSystem = "raw",
+                        FileSystem = string.IsNullOrWhiteSpace(fs) ? "raw" : fs,
                         IsSelected = false
                     });
                 }
@@ -468,6 +546,7 @@ namespace BSLabTool.UI.Views
             {
                 bool nativeReady = false;
                 bool nativeIsQc = false;
+                bool nativeIsUnisoc = false;
                 bool hasLoader = !string.IsNullOrWhiteSpace(_loaderPath) && File.Exists(_loaderPath);
                 bool canNative = !string.IsNullOrWhiteSpace(port) && hasLoader;
 
@@ -477,6 +556,13 @@ namespace BSLabTool.UI.Views
                     nativeIsQc = true;
                     if (!nativeReady)
                         AppendLog("[!] Qualcomm EDL session could not start. Falling back to ADB root 'dd' pull.");
+                }
+                else if (canNative && IsUnisoc)
+                {
+                    nativeReady = await EnsureUnisocReadyAsync(port);
+                    nativeIsUnisoc = true;
+                    if (!nativeReady)
+                        AppendLog("[!] Unisoc FDL session could not start. A Unisoc dump runs over BROM only, so no ADB fallback is tried.");
                 }
                 else if (canNative)
                 {
@@ -508,7 +594,48 @@ namespace BSLabTool.UI.Views
                     bool dumped = false;
                     string method = string.Empty;
 
-                    if (nativeReady)
+                    if (nativeReady && nativeIsUnisoc)
+                    {
+                        if (part.ByteSize == 0)
+                        {
+                            AppendLog($"[!] '{part.Name}' skipped: the loader reports no size, so a complete read cannot be proven.");
+                        }
+                        else
+                        {
+                            string pacPath = _loaderPath!;
+                            await Task.Run(() =>
+                            {
+                                try
+                                {
+                                    dumped = BSLabBridge.BSLab_Unisoc_ReadPartition(
+                                        port, pacPath, part.Name, part.ByteSize, path, _progressCallback);
+                                }
+                                catch (EntryPointNotFoundException)
+                                {
+                                    AppendLogThreadSafe("[-] The installed BSLabCore.dll has no Unisoc read export; rebuild the native engine.");
+                                    dumped = false;
+                                }
+                                catch { dumped = false; }
+                            });
+
+                            long actual = -1;
+                            try { actual = new FileInfo(path).Length; } catch { }
+
+                            if (dumped && actual == (long)part.ByteSize)
+                            {
+                                method = "Unisoc FDL read (byte count matched)";
+                            }
+                            else
+                            {
+                                if (dumped)
+                                    AppendLog($"[!] '{part.Name}': engine said OK but the file is {actual} bytes, expected {part.ByteSize}. Counting as FAILED.");
+                                else
+                                    AppendLog($"[-] Unisoc read failed for '{part.Name}'; no file was kept.");
+                                dumped = false;
+                            }
+                        }
+                    }
+                    else if (nativeReady)
                     {
                         bool useQc = nativeIsQc;
                         await Task.Run(() =>
@@ -540,7 +667,7 @@ namespace BSLabTool.UI.Views
                         }
                     }
 
-                    if (!dumped)
+                    if (!dumped && !nativeIsUnisoc)
                     {
                         var adb = await TryAdbDumpAsync(part, path);
                         if (adb.Ok)
@@ -742,17 +869,26 @@ namespace BSLabTool.UI.Views
             if (dlg.ShowDialog() != true) return;
 
             // Header/type validation against the target partition before touching hardware.
+            // Skipped on Unisoc: its loader table carries a name and a size, not a partition type.
             var errBuf = new StringBuilder(1024);
             bool verified = false;
-            await Task.Run(() =>
+            if (IsUnisoc)
             {
-                try
+                verified = true;
+                AppendLog("[*] Unisoc: image header check skipped (the loader table carries no partition type).");
+            }
+            else
+            {
+                await Task.Run(() =>
                 {
-                    verified = BSLabBridge.BSLab_PartitionDoctor_VerifyImageBeforeFlash(
-                        selected.Name, dlg.FileName, errBuf, errBuf.Capacity);
-                }
-                catch { verified = false; }
-            });
+                    try
+                    {
+                        verified = BSLabBridge.BSLab_PartitionDoctor_VerifyImageBeforeFlash(
+                            selected.Name, dlg.FileName, errBuf, errBuf.Capacity);
+                    }
+                    catch { verified = false; }
+                });
+            }
 
             if (!verified)
             {
@@ -773,8 +909,11 @@ namespace BSLabTool.UI.Views
             }
 
             var fi = new FileInfo(dlg.FileName);
+            string flashQuestion = IsUnisoc
+                ? $"Flash {fi.Name} to partition {selected.Name}? This overwrites data."
+                : $"⚠️ CRITICAL WARNING ⚠️\n\nWrite '{fi.Name}' ({fi.Length / 1024 / 1024} MB)\nto partition [{selected.Name}] at LBA 0x{selected.StartLba:X8}?\n\nThis overwrites all data in the partition.";
             var confirm = MessageBox.Show(
-                $"⚠️ CRITICAL WARNING ⚠️\n\nWrite '{fi.Name}' ({fi.Length / 1024 / 1024} MB)\nto partition [{selected.Name}] at LBA 0x{selected.StartLba:X8}?\n\nThis overwrites all data in the partition.",
+                flashQuestion,
                 "Confirm Raw Partition Flash",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
@@ -825,6 +964,46 @@ namespace BSLabTool.UI.Views
                     {
                         SetProgress(0, $"Flash {result.Status}");
                         AppendLog($"[-] Flash '{selected.Name}' failed: {result.Status} {result.Message}");
+                    }
+                }
+                else if (IsUnisoc)
+                {
+                    if (!await EnsureUnisocReadyAsync(port)) return;
+
+                    if (selected.ByteSize > 0 && (ulong)fi.Length > selected.ByteSize)
+                    {
+                        SetProgress(0, "Flash refused");
+                        AppendLog($"[-] Image rejected: {fi.Length} bytes is larger than partition '{selected.Name}' ({selected.FormattedSize}).");
+                        return;
+                    }
+
+                    string pacPath = _loaderPath!;
+                    bool flashed = false;
+                    await Task.Run(() =>
+                    {
+                        try
+                        {
+                            flashed = BSLabBridge.BSLab_Unisoc_FlashPartition(
+                                port, pacPath, selected.Name, dlg.FileName, _progressCallback);
+                        }
+                        catch (EntryPointNotFoundException)
+                        {
+                            AppendLogThreadSafe("[-] The installed BSLabCore.dll has no Unisoc flash export; rebuild the native engine.");
+                            flashed = false;
+                        }
+                        catch { flashed = false; }
+                    });
+
+                    if (flashed)
+                    {
+                        SetProgress(100, "FLASH ACKED // UNVERIFIED");
+                        AppendLog($"[ACK] '{selected.Name}' write was acknowledged by the Unisoc loader.");
+                        AppendLog($"[UNVERIFIED] The partition was NOT read back. Dump '{selected.Name}' and compare SHA-256 to prove the content.");
+                    }
+                    else
+                    {
+                        SetProgress(0, "Flash failed");
+                        AppendLog($"[-] Failed to flash '{selected.Name}': no ACK. Do not assume the image was written.");
                     }
                 }
                 else
@@ -949,6 +1128,39 @@ namespace BSLabTool.UI.Views
                         AppendLog($"[-] Erase '{selected.Name}' failed: {result.Status} {result.Message}");
                     }
                 }
+                else if (IsUnisoc)
+                {
+                    if (!await EnsureUnisocReadyAsync(port)) return;
+
+                    string pacPath = _loaderPath!;
+                    bool erased = false;
+                    await Task.Run(() =>
+                    {
+                        try
+                        {
+                            erased = BSLabBridge.BSLab_Unisoc_ErasePartition(
+                                port, pacPath, selected.Name, _progressCallback);
+                        }
+                        catch (EntryPointNotFoundException)
+                        {
+                            AppendLogThreadSafe("[-] The installed BSLabCore.dll has no Unisoc erase export; rebuild the native engine.");
+                            erased = false;
+                        }
+                        catch { erased = false; }
+                    });
+
+                    if (erased)
+                    {
+                        SetProgress(100, "ERASE ACKED // UNVERIFIED");
+                        AppendLog($"[ACK] '{selected.Name}' erase was acknowledged by the Unisoc loader.");
+                        AppendLog("[UNVERIFIED] Content was NOT read back, so the erase is not proven.");
+                    }
+                    else
+                    {
+                        SetProgress(0, "Erase failed");
+                        AppendLog($"[-] Failed to erase '{selected.Name}': no ACK from the device.");
+                    }
+                }
                 else
                 {
                     if (!await EnsureMtkReadyAsync(port)) return;
@@ -1009,6 +1221,54 @@ namespace BSLabTool.UI.Views
             _busy = true;
             try
             {
+                bool isUnisoc = IsUnisoc;
+                if (isUnisoc)
+                {
+                    if (!await EnsureUnisocReadyAsync(port)) return;
+
+                    string unisocFolder = Path.Combine(
+                        AppDomain.CurrentDomain.BaseDirectory,
+                        "backups", "security_nv", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+                    Directory.CreateDirectory(unisocFolder);
+
+                    AppendLog($"\n[*] Unisoc NV / calibration backup → {unisocFolder}");
+                    AppendLog("[*] Only partitions the loader reports with a known size are read.");
+                    SetProgress(10, "Backing up security partitions...");
+
+                    string pacPath = _loaderPath!;
+                    var job = await Task.Run(() =>
+                    {
+                        var json = new StringBuilder(131072);
+                        bool jobOk = false;
+                        try
+                        {
+                            jobOk = BSLabBridge.BSLab_Unisoc_BackupSecurity(
+                                port, pacPath, unisocFolder, string.Empty, json, json.Capacity, _progressCallback);
+                        }
+                        catch (EntryPointNotFoundException)
+                        {
+                            AppendLogThreadSafe("[-] The installed BSLabCore.dll has no Unisoc backup export; rebuild the native engine.");
+                        }
+                        catch (Exception ex)
+                        {
+                            AppendLogThreadSafe($"[-] Native Unisoc backup threw: {ex.Message}");
+                        }
+                        return (jobOk, json.ToString());
+                    });
+
+                    if (!job.Item1)
+                    {
+                        SetProgress(0, "Backup failed");
+                        AppendLog("[-] Unisoc security backup FAILED. No partition is claimed as saved.");
+                        return;
+                    }
+
+                    AppendLog($"[+] Unisoc security backup finished → {unisocFolder}");
+                    AppendLog($"[*] Manifest: {Path.Combine(unisocFolder, "backup_manifest.json")}");
+                    SetProgress(100, "SECURITY BACKUP COMPLETE");
+                    return;
+                }
+
                 if (!await EnsureMtkReadyAsync(port)) return;
 
                 string folder = Path.Combine(
@@ -1059,6 +1319,13 @@ namespace BSLabTool.UI.Views
         /// </summary>
         private async Task<byte[]?> ReadOneSectorAsync(string port, string partitionName, ulong startLba)
         {
+            if (IsUnisoc)
+            {
+                // The Unisoc FDL reads whole partitions by name and size; one sector cannot be read alone.
+                AppendLog("[!] Unisoc has no single-sector read, so a read-back check is not possible here.");
+                return null;
+            }
+
             string temp = Path.Combine(Path.GetTempPath(), $"bslab_readback_{Guid.NewGuid():N}.bin");
             bool isQc = IsQualcomm;
 
@@ -1178,7 +1445,7 @@ namespace BSLabTool.UI.Views
                     QcDestructiveOperation.ResetFrp, "Qualcomm FRP reset", "RESET", AppendLog);
                 if (auth == null) return;
             }
-            else if (!QcCriticalPartitionGuard.Guard("MediaTek FRP reset", "RESET", AppendLog))
+            else if (!QcCriticalPartitionGuard.Guard($"{PlatformName} FRP reset", "RESET", AppendLog))
             {
                 return;
             }
@@ -1189,7 +1456,7 @@ namespace BSLabTool.UI.Views
             if (!isQc)
             {
                 var confirm = MessageBox.Show(
-                    $"⚠️ FRP RESET on {port} (MediaTek BROM)\n\n" +
+                    $"⚠️ FRP RESET on {port} ({PlatformName})\n\n" +
                     "The FRP partition is erased through the loaded DA.\n" +
                     "User data is not touched, but the FRP lock state is cleared.\n\nContinue?",
                     "Confirm FRP Reset",
@@ -1236,6 +1503,33 @@ namespace BSLabTool.UI.Views
                 }
 
                 bool ok = false;
+                if (IsUnisoc)
+                {
+                    string pacPath = _loaderPath!;
+                    await Task.Run(() =>
+                    {
+                        try { ok = BSLabBridge.BSLab_Unisoc_ResetFRP(port, pacPath, _progressCallback); }
+                        catch (EntryPointNotFoundException)
+                        {
+                            AppendLogThreadSafe("[-] The installed BSLabCore.dll has no Unisoc FRP export; rebuild the native engine.");
+                            ok = false;
+                        }
+                        catch { ok = false; }
+                    });
+
+                    if (!ok)
+                    {
+                        SetProgress(0, "FRP reset failed");
+                        AppendLog("[-] Unisoc FRP reset FAILED: no erase was acknowledged. Check the PAC, cable and BROM mode.");
+                        return;
+                    }
+
+                    SetProgress(100, "FRP RESET — NATIVE ACK");
+                    AppendLog("[ACK] Unisoc loader acknowledged the FRP erase.");
+                    AppendLog("[!] Lock state was not read back, so the FRP state is UNVERIFIED.");
+                    return;
+                }
+
                 await Task.Run(() =>
                 {
                     try { ok = BSLabBridge.BSLab_MTK_ResetFRP(port, _loaderPath!, _progressCallback); }
@@ -1297,7 +1591,7 @@ namespace BSLabTool.UI.Views
             }
 
             var confirm = MessageBox.Show(
-                $"⚠️ FACTORY RESET on {port} ({(isQc ? "Qualcomm EDL" : "MediaTek BROM")})\n\n" +
+                $"⚠️ FACTORY RESET on {port} ({PlatformName})\n\n" +
                 $"Userdata will be wiped{(wipeFrp ? " and FRP cleared" : string.Empty)}.\n" +
                 "This is irreversible. Continue?",
                 "Confirm Factory Reset",
@@ -1323,6 +1617,33 @@ namespace BSLabTool.UI.Views
                     {
                         SetProgress(0, $"Factory reset {result.Status}");
                         AppendLog($"[-] Factory reset failed: {result.Status} {result.Message}");
+                        return;
+                    }
+                }
+                else if (IsUnisoc)
+                {
+                    // The Unisoc factory reset always erases userdata and cache; the FRP
+                    // choice is reported instead of being silently ignored.
+                    if (wipeFrp)
+                        AppendLog("[!] Unisoc factory reset does not erase FRP in this build. Use FRP RESET for that.");
+
+                    ok = false;
+                    string pacPath = _loaderPath!;
+                    await Task.Run(() =>
+                    {
+                        try { ok = BSLabBridge.BSLab_Unisoc_FactoryReset(port, pacPath, _progressCallback); }
+                        catch (EntryPointNotFoundException)
+                        {
+                            AppendLogThreadSafe("[-] The installed BSLabCore.dll has no Unisoc factory-reset export; rebuild the native engine.");
+                            ok = false;
+                        }
+                        catch { ok = false; }
+                    });
+
+                    if (!ok)
+                    {
+                        SetProgress(0, "Factory reset failed");
+                        AppendLog("[-] Unisoc factory reset FAILED: no erase was acknowledged. Check the PAC, cable and BROM mode.");
                         return;
                     }
                 }
@@ -1368,6 +1689,11 @@ namespace BSLabTool.UI.Views
                     BSLabBridge.BSLab_QC_Abort();
                     AppendLog("[*] Abort requested — Firehose read stops at the next 256 KB chunk " +
                               "(an in-progress partition write cannot be interrupted safely).");
+                }
+                else if (IsUnisoc)
+                {
+                    BSLabBridge.BSLab_Unisoc_Abort();
+                    AppendLog("[*] Abort requested — the Unisoc FDL engine stops at the next chunk boundary.");
                 }
                 else
                 {

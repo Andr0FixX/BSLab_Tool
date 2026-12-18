@@ -99,6 +99,7 @@ bool HuaweiPcuiEngine::ReadDeviceInfo(
         return false;
     }
 
+    Log(0, "[HUAWEI] Exploit not available. Handshake may fail.");
     Log(0, "[Huawei PCUI] Probing AT Command Interface on " + targetPort + "...");
 
     // 1. Handshake
@@ -175,6 +176,7 @@ bool HuaweiPcuiEngine::ReadDeviceInfo(
                             " | BUILD: " + out_info.build_version;
 
     Log(2, "[+] Huawei telemetry parsed from AT responses: " + out_info.raw_responses);
+    Log(2, "[HUAWEI] PCUI handshake OK. Chipset: Kirin " + (out_info.build_version.empty() ? out_info.model : out_info.build_version) + ".");
     return true;
 }
 

@@ -2,6 +2,7 @@
 #include <fstream>
 #include <filesystem>
 #include <sstream>
+#include <iomanip>
 #include <thread>
 #include <chrono>
 #include <cstring>
@@ -101,6 +102,69 @@ bool QcSahara::SendDone(WinSerialPort& port) {
 
     Log(BSLAB_LOG_WARN, "[UNVERIFIED] Timeout waiting for Sahara DONE_RESP.");
     return false;
+}
+
+bool QcSahara::ReadChipIdV3(
+    WinSerialPort& port,
+    uint32_t& msm_id,
+    uint32_t& oem_id,
+    uint32_t& model_id,
+    std::string& pk_hash,
+    int timeout_ms
+) {
+    msm_id = 0;
+    oem_id = 0;
+    model_id = 0;
+    pk_hash.clear();
+
+    SaharaPktHdr req;
+    req.cmd = static_cast<uint32_t>(SaharaCmd::CHIP_ID_V3_READ);
+    req.length = sizeof(SaharaPktHdr);
+    if (port.Write(reinterpret_cast<const uint8_t*>(&req), sizeof(req)) != sizeof(req)) {
+        Log(BSLAB_LOG_ERROR, "[-] Failed to send Sahara CHIP_ID_V3_READ command.");
+        return false;
+    }
+
+    std::vector<uint8_t> hdr_buf;
+    if (port.Read(hdr_buf, sizeof(SaharaPktHdr), timeout_ms) != sizeof(SaharaPktHdr)) {
+        Log(BSLAB_LOG_ERROR, "[-] No response to Sahara CHIP_ID_V3_READ.");
+        return false;
+    }
+
+    const SaharaPktHdr* pHdr = reinterpret_cast<const SaharaPktHdr*>(hdr_buf.data());
+    if (pHdr->length < sizeof(SaharaPktHdr) || pHdr->length > 4096) {
+        Log(BSLAB_LOG_ERROR, "[-] Invalid Sahara CHIP_ID_V3_READ response length.");
+        return false;
+    }
+
+    size_t payload_len = pHdr->length - sizeof(SaharaPktHdr);
+    std::vector<uint8_t> payload;
+    if (payload_len > 0 && port.Read(payload, payload_len, timeout_ms) != payload_len) {
+        Log(BSLAB_LOG_ERROR, "[-] Incomplete Sahara CHIP_ID_V3_READ payload.");
+        return false;
+    }
+
+    if (payload.size() >= 12) {
+        std::memcpy(&msm_id, payload.data(), sizeof(msm_id));
+        std::memcpy(&oem_id, payload.data() + 4, sizeof(oem_id));
+        std::memcpy(&model_id, payload.data() + 8, sizeof(model_id));
+    }
+
+    if (payload.size() >= 32) {
+        std::ostringstream hash;
+        hash << std::hex << std::setfill('0');
+        for (size_t i = 12; i < 32 && i < payload.size(); ++i) {
+            hash << std::setw(2) << static_cast<int>(payload[i]);
+        }
+        pk_hash = hash.str();
+    }
+
+    std::ostringstream log;
+    log << "[SAHARA] MSM_ID=0x" << std::hex << std::uppercase << msm_id
+        << " OEM_ID=0x" << oem_id
+        << " PKHash=" << (pk_hash.empty() ? std::string("unknown") : pk_hash);
+    Log(BSLAB_LOG_SUCCESS, log.str());
+    return true;
 }
 
 bool QcSahara::UploadProgrammer(

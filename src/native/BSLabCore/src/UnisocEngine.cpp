@@ -719,6 +719,92 @@ bool UnisocEngine::ErasePartition(
     return ok;
 }
 
+bool UnisocEngine::FlashPartition(
+    const std::string& portName,
+    const std::string& pacPath,
+    const std::string& partitionName,
+    const std::string& imagePath,
+    ProgressCallback progressCb
+) {
+    if (partitionName.empty()) {
+        Log(4, "Flash refused: no partition name given.");
+        return false;
+    }
+    if (imagePath.empty()) {
+        Log(4, "Flash refused: no image path given.");
+        return false;
+    }
+
+    // Load the image before the session is opened, so a bad file never touches the device.
+    std::ifstream imageFile(imagePath, std::ios::binary | std::ios::ate);
+    if (!imageFile) {
+        Log(4, "Flash refused: image could not be opened: " + imagePath);
+        return false;
+    }
+    const std::streamoff imageSize = imageFile.tellg();
+    if (imageSize <= 0) {
+        Log(4, "Flash refused: image is empty: " + imagePath);
+        return false;
+    }
+
+    std::vector<uint8_t> image(static_cast<size_t>(imageSize));
+    imageFile.seekg(0, std::ios::beg);
+    if (!imageFile.read(reinterpret_cast<char*>(image.data()), static_cast<std::streamsize>(imageSize))) {
+        Log(4, "Flash refused: the whole image could not be read: " + imagePath);
+        return false;
+    }
+    imageFile.close();
+
+    if (!EnsureSession(portName, pacPath, progressCb)) {
+        return false;
+    }
+
+    auto fdl = CreateFdl();
+
+    // Reject an oversized image against the loader's own size when it reports one.
+    std::vector<SpdPartitionEntry> table;
+    if (fdl->ReadDevicePartitionTable(table)) {
+        const SpdPartitionEntry* entry = FindEntry(table, partitionName);
+        if (!entry) {
+            Log(4, "Flash refused: partition '" + partitionName + "' is not in the table the loader reports.");
+            return false;
+        }
+        if (entry->size > 0 && image.size() > entry->size) {
+            Log(4, "Flash refused: image is " + std::to_string(image.size()) +
+                   " bytes but partition '" + partitionName + "' is " + std::to_string(entry->size) + " bytes.");
+            return false;
+        }
+        if (entry->size > 0 && image.size() < entry->size) {
+            Log(3, "Image is " + std::to_string(image.size()) + " of " + std::to_string(entry->size) +
+                   " bytes for '" + partitionName + "'; the rest of the partition keeps its old content.");
+        }
+    } else {
+        Log(3, "Partition table not reported by the loader: image size vs partition size was not checked.");
+    }
+
+    Log(0, "Writing " + std::to_string(image.size()) + " bytes into '" + partitionName + "'...");
+
+    const bool ok = fdl->WritePartition(partitionName, image.data(), image.size(),
+        [&](float pct, const std::string& status) {
+            if (progressCb) {
+                const int pctInt = static_cast<int>(pct * 100.0f);
+                progressCb(pctInt, pctInt, partitionName.c_str(), status.c_str());
+            }
+        });
+
+    if (!ok) {
+        Log(4, "Write failed on partition '" + partitionName + "'; the device reported no ACK.");
+        if (progressCb) progressCb(0, 0, partitionName.c_str(), "Flash FAILED (no ACK)");
+        return false;
+    }
+
+    Log(2, "[ACK] Write of '" + partitionName + "' was acknowledged. Content was NOT read back - UNVERIFIED.");
+    if (progressCb) {
+        progressCb(100, 100, partitionName.c_str(), "Flash ACKed - not read back");
+    }
+    return true;
+}
+
 bool UnisocEngine::ReadPartition(
     const std::string& portName,
     const std::string& pacPath,

@@ -163,7 +163,7 @@
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
                             <TextBlock Text="INSTALLED" FontSize="9.5" Foreground="#64748B" FontWeight="Bold" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtCurrentVersion" Text="v2.7.0-PRO" FontSize="12" Foreground="#38BDF8" FontWeight="Bold" FontFamily="Consolas" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtCurrentVersion" Text="" FontSize="12" Foreground="#38BDF8" FontWeight="Bold" FontFamily="Consolas" Margin="6,0,0,0" VerticalAlignment="Center"/>
                             <TextBlock Text="➔" FontSize="11" Foreground="#475569" Margin="10,0" VerticalAlignment="Center"/>
                             <TextBlock Text="LATEST" FontSize="9.5" Foreground="#64748B" FontWeight="Bold" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtLatestVersion" Text="checking…" FontSize="12" Foreground="#00FFA3" FontWeight="Bold" FontFamily="Consolas" Margin="6,0,0,0" VerticalAlignment="Center"/>
