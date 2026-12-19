@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Win32;
 
@@ -45,33 +46,81 @@ public sealed class DeviceService
         try
         {
             string bestPort = "", bestDesc = "", bestUsb = "", bestMode = "";
+            string bestVid = "", bestPid = "", bestPlatform = "";
             int bestScore = 0;
             foreach (string port in _serialPorts())
             {
                 string cleanPort = port?.Trim() ?? "";
                 if (cleanPort.Length == 0) continue;
                 var (description, hardwareId) = _portDetails(cleanPort);
-                string combined = $"{description} {hardwareId} {cleanPort}".ToUpperInvariant();
+                // Safe mode detection: match the USB VID/PID from the PnP hardware ID.
+                // A generic COM port name alone never labels a hardware mode.
+                var (vid, pid) = ParseUsbIds($"{hardwareId} {description}");
+                string descUpper = (description ?? string.Empty).ToUpperInvariant();
                 int score = 1;
                 string mode = "SERIAL COM";
+                string platform = "";
                 string usbName = string.IsNullOrEmpty(description) ? cleanPort : description;
-                if (ContainsAny(combined, "SPRD", "U2S", "SCI", "1782"))
+                if (vid == "1782")
                 {
-                    if (ContainsAny(combined, "DIAG", "CALI"))
+                    platform = "Unisoc";
+                    if (ContainsAny(descUpper, "DIAG", "CALI"))
                     { score = 10; mode = "SPRD DIAG"; usbName = "SPRD U2S Diag (Calibration Port)"; }
                     else
                     { score = 9; mode = "UNISOC BROM"; usbName = "Unisoc Tiger BootROM (0x1782)"; }
                 }
-                else if (ContainsAny(combined, "0E8D", "MEDIATEK", "PRELOADER", "MTK"))
-                { score = 8; mode = "MTK BROM"; usbName = "MediaTek High-Speed USB (0x0E8D)"; }
-                else if (ContainsAny(combined, "05C6", "9008", "QDLOADER", "QUALCOMM"))
-                { score = 8; mode = "EDL 9008"; usbName = "Qualcomm HS-USB QDLoader 9008 (0x05C6)"; }
-                else if (ContainsAny(combined, "04E8", "SAMSUNG"))
-                { score = 7; mode = "SAMSUNG USB"; usbName = "Samsung Mobile USB Modem (0x04E8)"; }
-                else if (ContainsAny(combined, "12D1", "PCUI", "HUAWEI"))
-                { score = 7; mode = "HUAWEI PCUI"; usbName = "Huawei PCUI / Kirin Interface (0x12D1)"; }
+                else if (vid == "0E8D")
+                {
+                    platform = "MediaTek";
+                    if (ContainsAny(descUpper, "PRELOADER") || pid == "2000")
+                    { score = 8; mode = "MTK PRELOADER"; usbName = "MediaTek PreLoader USB VCOM (0x0E8D:2000)"; }
+                    else
+                    { score = 8; mode = "MTK BROM"; usbName = "MediaTek BootROM USB VCOM (0x0E8D)"; }
+                }
+                else if (vid == "05C6")
+                { platform = "Qualcomm"; score = 8; mode = "EDL 9008"; usbName = "Qualcomm HS-USB QDLoader 9008 (0x05C6)"; }
+                else if (vid == "04E8")
+                { platform = "Samsung"; score = 7; mode = "SAMSUNG USB"; usbName = "Samsung Mobile USB Modem (0x04E8)"; }
+                else if (vid == "12D1")
+                {
+                    platform = "Huawei";
+                    score = 7;
+                    if (ContainsAny(descUpper, "COM 1.0") || pid == "3609")
+                    { mode = "HUAWEI USB COM 1.0"; usbName = "Huawei USB COM 1.0 (VID_12D1&PID_3609)"; }
+                    else if (ContainsAny(descUpper, "PCUI"))
+                    { mode = "HUAWEI PCUI"; usbName = "Huawei PCUI / Kirin Interface (0x12D1)"; }
+                    else
+                    { mode = "HUAWEI USB"; usbName = "Huawei USB Serial Interface (0x12D1)"; }
+                }
+                else if (vid == "18D1")
+                { platform = "Google"; score = 6; mode = "GOOGLE USB"; usbName = "Google / Pixel USB Interface (0x18D1)"; }
+                else if (ContainsAny(descUpper, "SPRD", "U2S", "SCI"))
+                {
+                    platform = "Unisoc";
+                    if (ContainsAny(descUpper, "DIAG", "CALI"))
+                    { score = 10; mode = "SPRD DIAG"; usbName = "SPRD U2S Diag (Calibration Port)"; }
+                    else
+                    { score = 9; mode = "UNISOC BROM"; usbName = "Unisoc Tiger BootROM (0x1782)"; }
+                }
+                else if (ContainsAny(descUpper, "MEDIATEK", "PRELOADER", "MTK"))
+                {
+                    platform = "MediaTek";
+                    if (ContainsAny(descUpper, "PRELOADER") || pid == "2000")
+                    { score = 8; mode = "MTK PRELOADER"; usbName = "MediaTek PreLoader USB VCOM (0x0E8D:2000)"; }
+                    else
+                    { score = 8; mode = "MTK BROM"; usbName = "MediaTek BootROM USB VCOM (0x0E8D)"; }
+                }
+                else if (ContainsAny(descUpper, "QDLOADER", "QUALCOMM", "9008"))
+                { platform = "Qualcomm"; score = 8; mode = "EDL 9008"; usbName = "Qualcomm HS-USB QDLoader 9008 (0x05C6)"; }
+                else if (ContainsAny(descUpper, "SAMSUNG"))
+                { platform = "Samsung"; score = 7; mode = "SAMSUNG USB"; usbName = "Samsung Mobile USB Modem (0x04E8)"; }
+                else if (ContainsAny(descUpper, "PCUI", "HUAWEI"))
+                { platform = "Huawei"; score = 7; mode = "HUAWEI PCUI"; usbName = "Huawei PCUI / Kirin Interface (0x12D1)"; }
                 if (score > bestScore)
-                { bestScore = score; bestPort = cleanPort; bestDesc = description; bestUsb = usbName; bestMode = mode; }
+                {
+                    bestScore = score; bestPort = cleanPort; bestDesc = description ?? string.Empty; bestUsb = usbName; bestMode = mode;
+                    bestVid = vid; bestPid = pid; bestPlatform = platform;
+                }
             }
             if (bestScore > 0)
             {
@@ -80,6 +129,9 @@ public sealed class DeviceService
                 result.ComDesc = string.IsNullOrEmpty(bestDesc) ? bestMode : bestDesc;
                 result.UsbName = bestUsb;
                 result.UsbMode = bestMode;
+                result.UsbVendorId = bestVid;
+                result.UsbProductId = bestPid;
+                result.HardwarePlatform = bestPlatform;
                 LastResult = result;
                 return result;
             }
@@ -177,6 +229,9 @@ public sealed class DeviceService
         else if (model.Contains("REDMI") || model.Contains("XIAOMI") || model.Contains("POCO")) result.DeviceBrand = "XIAOMI";
         else if (model.Contains("ONEPLUS") || model.Contains("KB") || model.Contains("IN20")) result.DeviceBrand = "ONEPLUS";
         else if (model.Contains("RMX") || model.Contains("REALME")) result.DeviceBrand = "REALME";
+        else if (model.Contains("HUAWEI") || model.Contains("HONOR") || product.Contains("HUAWEI") || product.Contains("HONOR")) result.DeviceBrand = "HUAWEI";
+        else if (model.Contains("MOTOROLA") || model.Contains("MOTO") || product.Contains("MOTOROLA")) result.DeviceBrand = "MOTOROLA";
+        else if (model.Contains("PIXEL") || product.Contains("PIXEL")) result.DeviceBrand = "PIXEL";
         else if (model.Length > 0) result.DeviceBrand = "ANDROID";
     }
 
@@ -201,4 +256,14 @@ public sealed class DeviceService
     }
 
     private static bool ContainsAny(string value, params string[] tokens) => tokens.Any(value.Contains);
+
+    /// <summary>Extract USB VID/PID (4 hex digits each) from a PnP hardware ID or device text.</summary>
+    public static (string vid, string pid) ParseUsbIds(string? text)
+    {
+        string s = text ?? string.Empty;
+        var vidMatch = Regex.Match(s, @"VID_([0-9A-Fa-f]{4})", RegexOptions.IgnoreCase);
+        var pidMatch = Regex.Match(s, @"PID_([0-9A-Fa-f]{4})", RegexOptions.IgnoreCase);
+        return (vidMatch.Success ? vidMatch.Groups[1].Value.ToUpperInvariant() : string.Empty,
+                pidMatch.Success ? pidMatch.Groups[1].Value.ToUpperInvariant() : string.Empty);
+    }
 }
