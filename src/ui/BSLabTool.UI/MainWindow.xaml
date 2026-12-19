@@ -150,6 +150,35 @@
             </Setter>
         </Style>
 
+        <!-- Module Action Button: keeps its color and a readable label when disabled -->
+        <Style x:Key="ModuleActionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="8.5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="btnBorder" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Cyber Bullet Action Button (Checklist-style from screenshot) -->
         <Style x:Key="CyberBulletButton" TargetType="Button">
             <Setter Property="Height" Value="25"/>
@@ -1077,7 +1106,7 @@
                                 <CheckBox x:Name="ChkUatSkipPreloader" Content="🛡️ Safe Flash (Protect Preloader/BL)" IsChecked="True" Foreground="#FBBF24" FontSize="9.5"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button x:Name="BtnUatFlashAbort" Content="⏹ Stop" Width="60" Height="28" Background="#1E293B" Foreground="#F87171" BorderBrush="#475569" FontWeight="Bold" FontSize="10" Margin="0,0,8,0" IsEnabled="False" Click="OnAbortUatFlashClicked"/>
+                                <Button x:Name="BtnUatFlashAbort" Style="{StaticResource ModuleActionButton}" Content="⏹ Stop" Width="60" Height="28" Background="#1E293B" Foreground="#F87171" BorderBrush="#475569" FontWeight="Bold" FontSize="10" Margin="0,0,8,0" IsEnabled="False" Click="OnAbortUatFlashClicked"/>
                                 <Button x:Name="BtnUatFlashStart" Content="⚡ FLASH FIRMWARE" Height="28" Padding="18,0" Background="#10B981" Foreground="#022C22" FontWeight="ExtraBold" FontSize="11" BorderThickness="0" Click="OnStartUatFlashClicked"/>
                             </StackPanel>
                         </DockPanel>
@@ -2097,8 +2126,8 @@
                                         <TextBlock Text="🚀 QUICK ACTIONS" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
                                         <UniformGrid Columns="3">
                                             <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="24" Margin="0,0,3,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Auto-Detect" Click="OnMtkAutoDetectClicked"/>
-                                            <Button x:Name="BtnMtkReadInfo" Content="📖 Read Info" Height="24" Margin="0,0,3,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Read Info" Click="OnMtkReadInfoClicked"/>
-                                            <Button x:Name="BtnMtkFlash" Content="⚡ Flash" Height="26" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Flash" Click="OnMtkFlashClicked"/>
+                                            <Button x:Name="BtnMtkReadInfo" Style="{StaticResource ModuleActionButton}" Content="📖 Read Info" Height="24" Margin="0,0,3,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Read Info" Click="OnMtkReadInfoClicked"/>
+                                            <Button x:Name="BtnMtkFlash" Style="{StaticResource ModuleActionButton}" Content="⚡ Flash" Height="26" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Flash" Click="OnMtkFlashClicked"/>
                                         </UniformGrid>
                                     </StackPanel>
                                 </Border>
@@ -2150,7 +2179,7 @@
                                     <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,2">
-                                                <Button x:Name="BtnMtkAutoSelectAll" DockPanel.Dock="Right" Content="⚡ Auto-Select All" Height="18" Padding="6,0" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" ToolTip="Auto-Select All" Click="OnMtkAutoSelectAllClicked"/>
+                                                <Button x:Name="BtnMtkAutoSelectAll" Style="{StaticResource ModuleActionButton}" DockPanel.Dock="Right" Content="⚡ Auto-Select All" Height="18" Padding="6,0" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" ToolTip="Auto-Select All" Click="OnMtkAutoSelectAllClicked"/>
                                                 <TextBlock Text="📦 LOADER" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
 
@@ -2264,7 +2293,7 @@
                                                     <CheckBox x:Name="ChkMtkPreloaderExploit" Content="Preloader Exploit" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged" FontSize="8.5"/>
                                                 </StackPanel>
                                                 <TextBlock x:Name="TxtMtkExploitStatus" Text="Device requires SLA/DAA bypass" FontSize="8" Foreground="#F59E0B" Margin="0,0,0,2" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnMtkApplyBypass" Content="🛡️ Apply Bypass" Height="22" IsEnabled="False" Background="#064E3B" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Apply Bypass" Click="OnMtkApplyBypassClicked"/>
+                                                <Button x:Name="BtnMtkApplyBypass" Style="{StaticResource ModuleActionButton}" Content="🛡️ Apply Bypass" Height="22" IsEnabled="False" Background="#064E3B" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Apply Bypass" Click="OnMtkApplyBypassClicked"/>
                                                 <!-- Legacy bypass controls kept hidden for code compatibility. -->
                                                 <StackPanel Visibility="Collapsed">
                                                     <Border x:Name="BadgeBypassStatus"><TextBlock x:Name="TxtBypassStatus" Text="● READY"/></Border>
@@ -2537,10 +2566,10 @@
                                         <Button Content="☑️ All" Height="20" Padding="6,0" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="All" Click="OnSelectAllPartitionsClicked"/>
                                         <Button Content="◻️ None" Height="20" Padding="6,0" Background="#1E293B" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="None" Click="OnDeselectAllPartitionsClicked"/>
                                         <Button Content="🔄 Reload" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="6,0" Margin="0,0,3,0" ToolTip="Reload" Click="OnReloadGptClicked"/>
-                                        <Button x:Name="BtnMtkDumpPartition" Content="💾 Dump" Background="#0284C7" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" IsEnabled="False" ToolTip="Dump" Click="OnDumpSelectedClicked"/>
+                                        <Button x:Name="BtnMtkDumpPartition" Style="{StaticResource ModuleActionButton}" Content="💾 Dump" Background="#0284C7" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" IsEnabled="False" ToolTip="Dump" Click="OnDumpSelectedClicked"/>
                                         <Button Content="✍️ Flash Single" Background="#7C3AED" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" ToolTip="Flash Single" Click="OnFlashSinglePartitionClicked"/>
                                         <Button Content="🔍 Inspect Hex" Background="#0F766E" Foreground="#5EEAD4" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" ToolTip="Inspect Hex" Click="OnInspectHexSectorClicked"/>
-                                        <Button x:Name="BtnMtkErase" Content="🗑️ Erase" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" IsEnabled="False" ToolTip="Erase" Click="OnEraseSelectedClicked"/>
+                                        <Button x:Name="BtnMtkErase" Style="{StaticResource ModuleActionButton}" Content="🗑️ Erase" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" IsEnabled="False" ToolTip="Erase" Click="OnEraseSelectedClicked"/>
                                     </WrapPanel>
                                 </StackPanel>
 
