@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "updated": "2026-12-13",
+  "schema": 2,
+  "updated": "2026-12-19",
   "source": "https://github.com/fynks/awesome-temporary-root",
   "warning": "Temporary root disappears on reboot. Match the exact uname -r, page size and build. A listed entry is a documented report, not a guarantee for your device.",
   "loaders": [
@@ -56,7 +56,11 @@
             "sapphire"
           ]
         }
-      ]
+      ],
+      "kernel_range": "5.10",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/mitschud/DirtyFrag",
+      "download_url": "https://github.com/mitschud/DirtyFrag/releases/download/v1.19/DirtyFrag-v1.19.apk"
     },
     {
       "id": "dfroot",
@@ -143,7 +147,11 @@
             "24040RN64Y"
           ]
         }
-      ]
+      ],
+      "kernel_range": "5.4–6.12",
+      "verification_status": "user-reported",
+      "source_repo": "https://github.com/diabl0w/DFRoot",
+      "download_url": "https://github.com/diabl0w/DFRoot/releases/download/v4.7/DFRoot_4.7.apk"
     },
     {
       "id": "rootmygalaxy",
@@ -675,7 +683,11 @@
             "SM-S948N (m3q)"
           ]
         }
-      ]
+      ],
+      "kernel_range": "5.10–6.12",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/BuSung-dev/Root-My-Galaxy",
+      "download_url": "https://github.com/BuSung-dev/Root-My-Galaxy/releases/download/v0.2.65/app-debug.apk"
     },
     {
       "id": "rootmygalaxyext",
@@ -732,7 +744,11 @@
             "SM-S938B (pa3q)"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.6",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/igorcv88/Root-My-Galaxy-Extended",
+      "download_url": "https://github.com/igorcv88/Root-My-Galaxy-Extended/releases"
     },
     {
       "id": "shark",
@@ -1347,7 +1363,11 @@
             "25097RP43G (Global)"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.1–6.18",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/kpgc10kai/Shark-en",
+      "download_url": "https://github.com/kpgc10kai/Shark-en/releases/download/v2.6.1/Shark-en_2.6.1.apk"
     },
     {
       "id": "rootmyvivo",
@@ -1394,7 +1414,11 @@
             "V2453A"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.6",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/zenyxx-xd/RootMyVivo",
+      "download_url": "https://github.com/zenyxx-xd/RootMyVivo/releases/download/1.5.6/RootMyVivo-release.apk"
     },
     {
       "id": "dirtyfalgvr",
@@ -1408,7 +1432,11 @@
       "size": 4352046,
       "support": "https://github.com/DONGDERS/DirtyFalg-vr#readme",
       "notes": "Hardened DirtyFrag fork for vivo/iQOO. vr.ko tracepoint disarm via BTF or Rust libvrext.so boot/OTA extraction. 8 LKMs from 5.10 to 6.18.",
-      "supported_devices": []
+      "supported_devices": [],
+      "kernel_range": "5.10–6.18",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/DONGDERS/DirtyFalg-vr",
+      "download_url": "https://github.com/DONGDERS/DirtyFalg-vr/releases/download/v1.16-vr.2/DirtyFrag-v1.16-vr.2.apk"
     },
     {
       "id": "timerroot",
@@ -1438,7 +1466,11 @@
             "24090RA29G"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.1",
+      "verification_status": "user-reported",
+      "source_repo": "https://github.com/MVN123123123123123/TimerRoot",
+      "download_url": "https://github.com/MVN123123123123123/TimerRoot/releases/download/bingchiling/TimerRoot.apk"
     },
     {
       "id": "lsprivilege",
@@ -1496,7 +1528,11 @@
             "24090RA29G"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.1–6.12",
+      "verification_status": "user-reported",
+      "source_repo": "https://github.com/LSPosed/LSPrivilege",
+      "download_url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk"
     },
     {
       "id": "ghostlock",
@@ -1614,7 +1650,11 @@
             "pudding"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.1–6.12",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/LSPosed/LSPrivilege",
+      "download_url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/GhostLock-release.apk"
     },
     {
       "id": "uniroot",
@@ -1643,7 +1683,11 @@
             "SM-A155F (CSC not supplied)"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.12",
+      "verification_status": "user-reported",
+      "source_repo": "https://github.com/kuuky29/UniRoot",
+      "download_url": "https://github.com/kuuky29/UniRoot/releases/download/v5.0.0/UniRoot-v5.0.0.apk"
     },
     {
       "id": "rootmypixel",
@@ -1657,7 +1701,11 @@
       "size": 69876215,
       "support": "https://github.com/alex193a/Root-My-Pixel#supported-devices--build-profiles",
       "notes": "Pixel 6 to 11, Shizuku. Retries are common.",
-      "supported_devices": []
+      "supported_devices": [],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/alex193a/Root-My-Pixel",
+      "download_url": "https://github.com/alex193a/Root-My-Pixel/releases/download/v1.5/app-debug.apk"
     },
     {
       "id": "rootmydevice",
@@ -1714,7 +1762,11 @@
             "XIG07"
           ]
         }
-      ]
+      ],
+      "kernel_range": "6.1–6.12",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/WitAqua-tools/Root-My-Device",
+      "download_url": "https://github.com/WitAqua-tools/Root-My-Device/releases/download/v0.0.8/Root-My-Device-v0.0.8.apk"
     },
     {
       "id": "rootmynothing",
@@ -1728,7 +1780,11 @@
       "size": 17740045,
       "support": "https://github.com/tqmane/Root-My-Device/blob/main/devices/nothing-phone-3a/README.md#supported-target",
       "notes": "Nothing Phone (3a) build. The same release also ships RootMyOnePlusPad3.apk and the Asteroids variant.",
-      "supported_devices": []
+      "supported_devices": [],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/tqmane/Root-My-Device",
+      "download_url": "https://github.com/tqmane/Root-My-Device/releases/download/rmd-20260922-0aac524/RootMyNothing.apk"
     },
     {
       "id": "ghostsam",
@@ -1757,7 +1813,11 @@
             "SM-S948x"
           ]
         }
-      ]
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/snothin/GhostSam",
+      "download_url": "https://github.com/snothin/GhostSam/releases/download/v0.2.4/GhostSam_0.2.4_62_release.apk"
     },
     {
       "id": "anbroot",
@@ -1771,7 +1831,877 @@
       "size": 8329080,
       "support": "https://github.com/Chuniex-0631/honor-anb-an00-root",
       "notes": "HONOR 80 Pro Flat ANB-AN00 over Shizuku. Single MagicOS build. Includes signing-key migration.",
-      "supported_devices": []
+      "supported_devices": [],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/Chuniex-0631/honor-anb-an00-root",
+      "download_url": "https://github.com/Chuniex-0631/honor-anb-an00-root/releases/download/v2.4.1/ANB-Root-2.4.1.apk"
+    },
+    {
+      "id": "ksuroot",
+      "name": "KSuRoot",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/hmascs/KSuRoot",
+      "version": "4.1.2",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/hmascs/KSuRoot",
+      "notes": "GhostLock fork of Root My Galaxy (v0.2.6 line) with 6.1 / 6.6 / 6.12 baselines, built-in vendor payloads and on-device payload building from boot.img. No ADB/Shizuku needed. Repository archived 2026-10-03; upstream issue #53 reports a failure on iQOO Neo9S Pro (PD2339, 6.1.57).",
+      "supported_devices": [],
+      "kernel_range": "6.1–6.12",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/hmascs/KSuRoot",
+      "download_url": "https://github.com/hmascs/KSuRoot/releases"
+    },
+    {
+      "id": "ghostlockapp",
+      "name": "GhostLock App",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/YuKongA/ghostlock-app",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/YuKongA/ghostlock-app",
+      "notes": "Multi-brand uname -r profiles, on-device or Shizuku. Upstream profile list is docs/kernel_profiles/SUPPORTED_DEVICES.md.",
+      "supported_devices": [
+        {
+          "model": "24117RN76L",
+          "device": "Redmi Note 14 4G",
+          "build": "GhostLock App v1.2",
+          "status": "User Reported",
+          "brand": "xiaomi",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "24117RN76L"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "user-reported",
+      "source_repo": "https://github.com/YuKongA/ghostlock-app",
+      "download_url": "https://github.com/YuKongA/ghostlock-app/releases"
+    },
+    {
+      "id": "lspromise",
+      "name": "LSPromise",
+      "method": "CVE-2026-49881 (TLPE) + DirtyFrag",
+      "cve": "CVE-2026-49881; CVE-2026-43284",
+      "repo": "https://github.com/LSPosed/LSPromise",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/LSPosed/LSPromise",
+      "notes": "Android 17 untrusted_app to KernelSU chain without Shizuku. Pixel 10 initial Android 17 release tested (pre-2026-09-01 SPL). Fails on Pixel 6a / 6.1.xxx-android14.",
+      "supported_devices": [
+        {
+          "model": "Pixel 10",
+          "device": "Pixel 10 (Android 17 initial release)",
+          "build": "Android 17 initial release, SPL before 2026-09-01",
+          "status": "Tested",
+          "brand": "google",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "Pixel 10"
+          ]
+        }
+      ],
+      "kernel_range": "6.6",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/LSPosed/LSPromise",
+      "download_url": "https://github.com/LSPosed/LSPromise/releases"
+    },
+    {
+      "id": "dfreroot",
+      "name": "DFReroot",
+      "method": "DirtyFrag (second stage)",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/polygraphene/DFReroot",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/polygraphene/DFReroot",
+      "notes": "Persists a system-UID app in packages.xml after an initial temporary root so later boots run DirtyFrag directly. Tested on Galaxy S26 One UI 8.5; the author recommends DFRoot for simpler use.",
+      "supported_devices": [
+        {
+          "model": "Galaxy S26",
+          "device": "Galaxy S26 (One UI 8.5)",
+          "build": "One UI 8.5",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "Galaxy S26"
+          ]
+        }
+      ],
+      "kernel_range": "6.12",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/polygraphene/DFReroot",
+      "download_url": "https://github.com/polygraphene/DFReroot/releases"
+    },
+    {
+      "id": "galaxycrash",
+      "name": "GalaxyCrash",
+      "method": "DirtyFrag",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/RemiPelloux/GalaxyCrash",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/RemiPelloux/GalaxyCrash",
+      "notes": "Stability fork of DirtyFrag for Galaxy devices. One SM-S948B build verified; reboot clears root.",
+      "supported_devices": [
+        {
+          "model": "SM-S948B",
+          "device": "Galaxy S26 Ultra",
+          "build": "One verified build (build id not published in the index)",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-S948B"
+          ]
+        }
+      ],
+      "kernel_range": "6.12",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/RemiPelloux/GalaxyCrash",
+      "download_url": "https://github.com/RemiPelloux/GalaxyCrash/releases"
+    },
+    {
+      "id": "samsungrootkit",
+      "name": "Samsung Root Kit",
+      "method": "DirtyFrag + GhostLock",
+      "cve": "CVE-2026-43284; CVE-2026-43499",
+      "repo": "https://github.com/shangu2003/SamsungRootKit",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/shangu2003/SamsungRootKit",
+      "notes": "Offline Samsung toolbox: DirtyFrag first, GhostLock fallback, then DFReroot persistence. Per-model firmware counts; upstream claims no hardware run.",
+      "supported_devices": [],
+      "kernel_range": "5.10–6.12",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/shangu2003/SamsungRootKit",
+      "download_url": "https://github.com/shangu2003/SamsungRootKit/releases"
+    },
+    {
+      "id": "samsungrootmanagers",
+      "name": "Samsung Root Managers",
+      "method": "KernelSU-Next + BakaSU late-load",
+      "cve": "",
+      "repo": "https://github.com/thecaticorn01/Samsung-Root-Managers",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/thecaticorn01/Samsung-Root-Managers",
+      "notes": "Continuously rebuilt Samsung managers with ksud and .ko for LKM late-load on SM-S948U1. A manager alone does not provide root.",
+      "supported_devices": [
+        {
+          "model": "SM-S948U1",
+          "device": "Galaxy S26 Ultra (manager pairing)",
+          "build": "KMI 6.12",
+          "status": "Upstream profile",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-S948U1"
+          ]
+        }
+      ],
+      "kernel_range": "6.12",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/thecaticorn01/Samsung-Root-Managers",
+      "download_url": "https://github.com/thecaticorn01/Samsung-Root-Managers/releases"
+    },
+    {
+      "id": "rootmys23",
+      "name": "root-my-s23",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/zxsos/root-my-s23",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/zxsos/root-my-s23",
+      "notes": "Galaxy S23 (SM-S9110) boot-time re-arm: re-runs CVE-2026-43499 and the KernelSU late-load without a PC.",
+      "supported_devices": [
+        {
+          "model": "SM-S9110",
+          "device": "Galaxy S23",
+          "build": "",
+          "status": "Documented",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-S9110"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/zxsos/root-my-s23",
+      "download_url": "https://github.com/zxsos/root-my-s23/releases"
+    },
+    {
+      "id": "timemygalaxy",
+      "name": "Time-My-Galaxy",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/MocLG/Time-My-Galaxy",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/MocLG/Time-My-Galaxy",
+      "notes": "Samsung CVE-2026-98260 Shizuku launcher that downloads a signed per-build bundle keyed on ro.build.version.incremental.",
+      "supported_devices": [],
+      "kernel_range": "not specified",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/MocLG/Time-My-Galaxy",
+      "download_url": "https://github.com/MocLG/Time-My-Galaxy/releases"
+    },
+    {
+      "id": "galaxyxrroot",
+      "name": "galaxyxr-root",
+      "method": "DirtyFrag",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/booinspace/galaxyxr-root",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/booinspace/galaxyxr-root",
+      "notes": "Galaxy XR (SM-I610) AZJ2 build with a locally built DirtyFrag helper and KernelSU GXR manager.",
+      "supported_devices": [
+        {
+          "model": "SM-I610",
+          "device": "Galaxy XR",
+          "build": "AZJ2 build",
+          "status": "Documented",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-I610"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/booinspace/galaxyxr-root",
+      "download_url": "https://github.com/booinspace/galaxyxr-root/releases"
+    },
+    {
+      "id": "ksulateload",
+      "name": "KsuLateLoad",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/NanoTurtle1145/KsuLateLoad",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/NanoTurtle1145/KsuLateLoad",
+      "notes": "One-tap KernelSU late-load helper over Shizuku.",
+      "supported_devices": [],
+      "kernel_range": "not specified",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/NanoTurtle1145/KsuLateLoad",
+      "download_url": "https://github.com/NanoTurtle1145/KsuLateLoad/releases"
+    },
+    {
+      "id": "oppojailbreak",
+      "name": "oppo-jailbreak",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/tw0m8/oppo-jailbreak",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/tw0m8/oppo-jailbreak",
+      "notes": "App RootNow; field-tested on a retail OPPO Find X8s (PKT110, ColorOS 17).",
+      "supported_devices": [
+        {
+          "model": "PKT110",
+          "device": "OPPO Find X8s",
+          "build": "ColorOS 17",
+          "status": "Tested",
+          "brand": "oppo",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "PKT110"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/tw0m8/oppo-jailbreak",
+      "download_url": "https://github.com/tw0m8/oppo-jailbreak/releases"
+    },
+    {
+      "id": "findn2ksuchain",
+      "name": "findn2-ksu-chain",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/pubglite55/findn2-ksu-chain",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/pubglite55/findn2-ksu-chain",
+      "notes": "OPPO Find N2 (PGU110): futex-PI write, cred overwrite, self-built KernelSU LKM, SELinux stays Enforcing. Lists 5.10.236 and 5.10.246.",
+      "supported_devices": [
+        {
+          "model": "PGU110",
+          "device": "OPPO Find N2",
+          "build": "",
+          "status": "Documented",
+          "brand": "oppo",
+          "kernel": "5.10.236",
+          "kernels": [
+            "5.10.236",
+            "5.10.246"
+          ],
+          "models": [
+            "PGU110"
+          ]
+        }
+      ],
+      "kernel_range": "5.10",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/pubglite55/findn2-ksu-chain",
+      "download_url": "https://github.com/pubglite55/findn2-ksu-chain/releases"
+    },
+    {
+      "id": "infinitylock",
+      "name": "infinitylock-app",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/kailashrs/infinitylock-app",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/kailashrs/infinitylock-app",
+      "notes": "vivo X200 Ultra (V2454A / PD2454) Shizuku launcher with firmware + kernel pairing and an optional one-attempt-per-boot mode.",
+      "supported_devices": [
+        {
+          "model": "V2454A / PD2454",
+          "device": "vivo X200 Ultra",
+          "build": "",
+          "status": "Documented",
+          "brand": "vivo",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "V2454A",
+            "PD2454"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/kailashrs/infinitylock-app",
+      "download_url": "https://github.com/kailashrs/infinitylock-app/releases"
+    },
+    {
+      "id": "asteroids",
+      "name": "CVE-2026-98260-Asteroids",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/arkylin/CVE-2026-98260-Asteroids",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/arkylin/CVE-2026-98260-Asteroids",
+      "notes": "Nothing Phone (3a) / (3a) Pro on 6.1.172; patches KernelSU .ko symbols before finit_module.",
+      "supported_devices": [
+        {
+          "model": "Nothing Phone (3a) / (3a) Pro",
+          "device": "Nothing Phone (3a) / (3a) Pro",
+          "build": "6.1.172",
+          "status": "Documented",
+          "brand": "nothing",
+          "kernel": "6.1.172",
+          "kernels": [
+            "6.1.172"
+          ],
+          "models": [
+            "Nothing Phone (3a) / (3a) Pro"
+          ]
+        }
+      ],
+      "kernel_range": "6.1",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/arkylin/CVE-2026-98260-Asteroids",
+      "download_url": "https://github.com/arkylin/CVE-2026-98260-Asteroids/releases"
+    },
+    {
+      "id": "sharkmoto",
+      "name": "Shark-Moto",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/CYB3R0ID694/Shark-Moto",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/CYB3R0ID694/Shark-Moto",
+      "notes": "Multi-brand Shark fork with the kernel-chain table extended to Motorola.",
+      "supported_devices": [],
+      "kernel_range": "6.1–6.18",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/CYB3R0ID694/Shark-Moto",
+      "download_url": "https://github.com/CYB3R0ID694/Shark-Moto/releases"
+    },
+    {
+      "id": "rootmygalaxynext",
+      "name": "Root My Galaxy Next",
+      "method": "GhostLock + DirtyFrag",
+      "cve": "CVE-2026-43499; CVE-2026-43284",
+      "repo": "https://github.com/rushiranpise/Root-My-Galaxy-Next",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/rushiranpise/Root-My-Galaxy-Next",
+      "notes": "Independent fork of Root My Galaxy with KernelSU, KernelSU-Next and BakaSU payload flavours; on-device, wireless ADB or Shizuku.",
+      "supported_devices": [],
+      "kernel_range": "5.15–6.12",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/rushiranpise/Root-My-Galaxy-Next",
+      "download_url": "https://github.com/rushiranpise/Root-My-Galaxy-Next/releases"
+    },
+    {
+      "id": "rootmygalaxyultra",
+      "name": "Root My Galaxy Ultra",
+      "method": "GhostLock + DirtyFrag",
+      "cve": "CVE-2026-43499; CVE-2026-43284",
+      "repo": "https://github.com/xorpix/Root-My-Galaxy-Ultra",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/xorpix/Root-My-Galaxy-Ultra",
+      "notes": "Fork of Root My Galaxy Next for Galaxy S26 Ultra (m3q); KernelSU, KernelSU-Next, BakaSU and KowSU managers.",
+      "supported_devices": [
+        {
+          "model": "SM-S948B (m3q)",
+          "device": "Galaxy S26 Ultra",
+          "build": "",
+          "status": "Documented",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-S948B (m3q)"
+          ]
+        }
+      ],
+      "kernel_range": "6.12",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/xorpix/Root-My-Galaxy-Ultra",
+      "download_url": "https://github.com/xorpix/Root-My-Galaxy-Ultra/releases"
+    },
+    {
+      "id": "rootmys24",
+      "name": "RootMyS24",
+      "method": "GhostLock + CVE-2026-98260",
+      "cve": "CVE-2026-43499; CVE-2026-98260",
+      "repo": "https://github.com/NanoTurtle1145/root-my-s24",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/NanoTurtle1145/root-my-s24",
+      "notes": "Selected Galaxy S24 / S24 Ultra, Z Flip6 and China Z Fold6 builds over Shizuku or ADB. Verified and pending firmware lists are upstream.",
+      "supported_devices": [
+        {
+          "model": "SM-S928B",
+          "device": "Galaxy S24 Ultra",
+          "build": "",
+          "status": "Documented",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-S928B"
+          ]
+        }
+      ],
+      "kernel_range": "6.1",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/NanoTurtle1145/root-my-s24",
+      "download_url": "https://github.com/NanoTurtle1145/root-my-s24/releases"
+    },
+    {
+      "id": "samtimer",
+      "name": "SamTimer",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/Leo141212/SamTimer",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/Leo141212/SamTimer",
+      "notes": "Samsung Galaxy CVE-2026-98260 Shizuku app to KernelSU-Next 3.4.2 (ksud-next-generic-kdp), auto-root and safe-boot module disabler. Tested on SM-S921N (6.1.162, One UI 9).",
+      "supported_devices": [
+        {
+          "model": "SM-S921N",
+          "device": "Galaxy S24 (Korea)",
+          "build": "One UI 9",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
+          "models": [
+            "SM-S921N"
+          ]
+        }
+      ],
+      "kernel_range": "6.1",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/Leo141212/SamTimer",
+      "download_url": "https://github.com/Leo141212/SamTimer/releases"
+    },
+    {
+      "id": "ghostkey",
+      "name": "GhostKey",
+      "method": "CVE-2026-98260 (POSIX CPU timers)",
+      "cve": "CVE-2026-98260",
+      "repo": "https://github.com/Feiman55/CVE-2026-98260-GhostKey",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/Feiman55/CVE-2026-98260-GhostKey",
+      "notes": "CVE-2026-98260 Shizuku + NDK app with exact uname -r profiles, boot.img profile parsing and KernelSU staging. No GitHub Releases and no documented Samsung run.",
+      "supported_devices": [],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/Feiman55/CVE-2026-98260-GhostKey",
+      "download_url": "https://github.com/Feiman55/CVE-2026-98260-GhostKey/releases"
+    },
+    {
+      "id": "ghostlockgalaxy",
+      "name": "GhostLock-Galaxy",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/wxxsfxyzm/GhostLock-Galaxy",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/wxxsfxyzm/GhostLock-Galaxy",
+      "notes": "Galaxy Z Fold6 SM-F9560 over ADB or Shizuku. Registered kernel profile list lives upstream.",
+      "supported_devices": [
+        {
+          "model": "SM-F9560",
+          "device": "Galaxy Z Fold6",
+          "build": "",
+          "status": "Documented",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-F9560"
+          ]
+        }
+      ],
+      "kernel_range": "6.1",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/wxxsfxyzm/GhostLock-Galaxy",
+      "download_url": "https://github.com/wxxsfxyzm/GhostLock-Galaxy/releases"
+    },
+    {
+      "id": "ghostlockoneplus",
+      "name": "ghostlock-oneplus",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/JoinChang/ghostlock-oneplus",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/JoinChang/ghostlock-oneplus",
+      "notes": "OnePlus, OPPO and Xiaomi targets over ADB. Verified list and infeasible stack-layout list live upstream.",
+      "supported_devices": [],
+      "kernel_range": "5.15–6.12",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/JoinChang/ghostlock-oneplus",
+      "download_url": "https://github.com/JoinChang/ghostlock-oneplus/releases"
+    },
+    {
+      "id": "ghostlocka17",
+      "name": "ghostlock-a17",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/mobilehackinglab/ghostlock-a17",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/mobilehackinglab/ghostlock-a17",
+      "notes": "Galaxy A17 SM-A175F over ADB; shell only (no manager).",
+      "supported_devices": [
+        {
+          "model": "SM-A175F",
+          "device": "Galaxy A17",
+          "build": "",
+          "status": "Documented",
+          "brand": "samsung",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "SM-A175F"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/mobilehackinglab/ghostlock-a17",
+      "download_url": "https://github.com/mobilehackinglab/ghostlock-a17/releases"
+    },
+    {
+      "id": "ghostlockr0rt1z2",
+      "name": "R0rt1z2/GhostLock",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/R0rt1z2/GhostLock",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/R0rt1z2/GhostLock",
+      "notes": "Amazon Fire devices and TCL T653T02 over ADB. Branches: 4.14 default, 5.4, 4.4, 5.10 and 5.15; choose the exact kernel branch.",
+      "supported_devices": [],
+      "kernel_range": "4.4–5.15",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/R0rt1z2/GhostLock",
+      "download_url": "https://github.com/R0rt1z2/GhostLock/releases"
+    },
+    {
+      "id": "rmx6699_64560",
+      "name": "cve-2026-64560-rmx6699",
+      "method": "CVE-2026-64560 UAF",
+      "cve": "CVE-2026-64560",
+      "repo": "https://github.com/totsiaw/cve-2026-64560-rmx6699",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/totsiaw/cve-2026-64560-rmx6699",
+      "notes": "realme RMX6699 on 6.6.118 (Android 17); POSIX CPU timer use-after-free.",
+      "supported_devices": [
+        {
+          "model": "RMX6699",
+          "device": "realme RMX6699",
+          "build": "Android 17",
+          "status": "Documented",
+          "brand": "realme",
+          "kernel": "6.6.118",
+          "kernels": [
+            "6.6.118"
+          ],
+          "models": [
+            "RMX6699"
+          ]
+        }
+      ],
+      "kernel_range": "6.6",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/totsiaw/cve-2026-64560-rmx6699",
+      "download_url": "https://github.com/totsiaw/cve-2026-64560-rmx6699/releases"
+    },
+    {
+      "id": "opd2415_64560",
+      "name": "OnePlus Pad 3 CVE-2026-64560 port",
+      "method": "CVE-2026-64560 UAF",
+      "cve": "CVE-2026-64560",
+      "repo": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu",
+      "notes": "Experimental exact-build OPD2415 port; KernelSU late-load. The race may freeze or panic the device.",
+      "supported_devices": [
+        {
+          "model": "OPD2415",
+          "device": "OnePlus Pad 3",
+          "build": "6.6.118",
+          "status": "Experimental",
+          "brand": "oneplus",
+          "kernel": "6.6.118",
+          "kernels": [
+            "6.6.118"
+          ],
+          "models": [
+            "OPD2415"
+          ]
+        }
+      ],
+      "kernel_range": "6.6",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu",
+      "download_url": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu/releases"
+    },
+    {
+      "id": "dirtyinit",
+      "name": "DirtyInit",
+      "method": "DirtyFrag",
+      "cve": "CVE-2026-43284",
+      "repo": "https://github.com/combeng6th/DirtyInit",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/combeng6th/DirtyInit",
+      "notes": "Samsung devices with the page-cache write bug over ADB; hooks init (u:r:init:s0) for a dirtyinit socket shell. Not KernelSU and not su.",
+      "supported_devices": [],
+      "kernel_range": "5.10–6.18",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/combeng6th/DirtyInit",
+      "download_url": "https://github.com/combeng6th/DirtyInit/releases"
+    },
+    {
+      "id": "yuehong",
+      "name": "yuehong-privilege-assistant",
+      "method": "Multi-method (DirtyFrag, GhostLock, GhostKey, 98260)",
+      "cve": "CVE-2026-43284; CVE-2026-43499; CVE-2026-98260",
+      "repo": "https://github.com/qq2070006042-create/yuehong-privilege-assistant",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/qq2070006042-create/yuehong-privilege-assistant",
+      "notes": "Multi-method launcher (roro.stellar.yuehong, Android 10+, arm64) integrating Stellar wireless debugging, DirtyFalg-vr, GhostLock, GhostKey and vivo/iQOO wired OTG mode.",
+      "supported_devices": [],
+      "kernel_range": "not specified",
+      "verification_status": "experimental",
+      "source_repo": "https://github.com/qq2070006042-create/yuehong-privilege-assistant",
+      "download_url": "https://github.com/qq2070006042-create/yuehong-privilege-assistant/releases"
+    },
+    {
+      "id": "ghostlockx200",
+      "name": "GhostLock-X200",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/xiaohj233/ghostlock-x200-root",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/xiaohj233/ghostlock-x200-root",
+      "notes": "vivo X200 PD2415 b57, PC or companion app.",
+      "supported_devices": [
+        {
+          "model": "PD2415, V2415A",
+          "device": "vivo X200",
+          "build": "Port 16.1.12.2.W10",
+          "status": "Tested",
+          "brand": "vivo",
+          "kernel": "6.6.89-android15-8-gb57af212129c",
+          "kernels": [
+            "6.6.89-android15-8-gb57af212129c"
+          ],
+          "models": [
+            "PD2415",
+            "V2415A"
+          ]
+        }
+      ],
+      "kernel_range": "6.6",
+      "verification_status": "verified",
+      "source_repo": "https://github.com/xiaohj233/ghostlock-x200-root",
+      "download_url": "https://github.com/xiaohj233/ghostlock-x200-root/releases"
+    },
+    {
+      "id": "ghostlockp50pro",
+      "name": "GhostLock-P50Pro-JAD-AL00",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/anVzdGFtb25/GhostLock-P50Pro-JAD-AL00",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/anVzdGFtb25/GhostLock-P50Pro-JAD-AL00",
+      "notes": "Huawei P50 Pro (JAD-AL00) device port listed in the awesome-temporary-root index.",
+      "supported_devices": [
+        {
+          "model": "JAD-AL00",
+          "device": "Huawei P50 Pro",
+          "build": "",
+          "status": "Documented",
+          "brand": "huawei",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "JAD-AL00"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/anVzdGFtb25/GhostLock-P50Pro-JAD-AL00",
+      "download_url": "https://github.com/anVzdGFtb25/GhostLock-P50Pro-JAD-AL00/releases"
+    },
+    {
+      "id": "ghostlockmatepad11",
+      "name": "GhostLock-MatePad11",
+      "method": "GhostLock",
+      "cve": "CVE-2026-43499",
+      "repo": "https://github.com/natsuu233/GhostLock-MatePad11",
+      "version": "",
+      "url": "",
+      "sha": "",
+      "size": 0,
+      "support": "https://github.com/natsuu233/GhostLock-MatePad11",
+      "notes": "Huawei MatePad 11 device port listed in the awesome-temporary-root index.",
+      "supported_devices": [
+        {
+          "model": "MatePad 11",
+          "device": "Huawei MatePad 11",
+          "build": "",
+          "status": "Documented",
+          "brand": "huawei",
+          "kernel": "",
+          "kernels": [],
+          "models": [
+            "MatePad 11"
+          ]
+        }
+      ],
+      "kernel_range": "not specified",
+      "verification_status": "unverified",
+      "source_repo": "https://github.com/natsuu233/GhostLock-MatePad11",
+      "download_url": "https://github.com/natsuu233/GhostLock-MatePad11/releases"
     }
   ]
 }

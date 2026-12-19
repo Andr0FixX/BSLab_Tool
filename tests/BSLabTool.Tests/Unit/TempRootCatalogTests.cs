@@ -198,5 +198,113 @@ namespace BSLabTool.Tests.Unit
             manifest!.Loaders.Count(l => l.IsInstallable).Should().BeGreaterThanOrEqualTo(8);
             manifest.Loaders.Sum(l => l.SupportedDevices.Count).Should().BeGreaterThanOrEqualTo(50);
         }
+
+        private static string RepoRoot()
+        {
+            var dir = new DirectoryInfo(System.AppContext.BaseDirectory);
+            for (int i = 0; i < 8 && dir != null && !File.Exists(Path.Combine(dir.FullName, "BSLabTool.sln")); i++)
+            {
+                dir = dir.Parent;
+            }
+
+            dir.Should().NotBeNull("the test must run from inside the repository");
+            return dir!.FullName;
+        }
+
+        [Fact]
+        public void Shipped_manifest_has_at_least_thirty_loaders_with_real_metadata()
+        {
+            string path = Path.Combine(RepoRoot(), "resources", "temp_root", "loaders.json");
+            var manifest = TempRootCatalog.TryLoad(path);
+
+            manifest.Should().NotBeNull();
+            manifest!.Loaders.Count.Should().BeGreaterThanOrEqualTo(30);
+            manifest.Loaders.Select(l => l.Id).Should().OnlyHaveUniqueItems();
+
+            foreach (var loader in manifest.Loaders)
+            {
+                loader.Id.Should().NotBeNullOrWhiteSpace();
+                loader.Name.Should().NotBeNullOrWhiteSpace();
+                loader.Method.Should().NotBeNullOrWhiteSpace();
+                loader.KernelRange.Should().NotBeNullOrWhiteSpace();
+                loader.Repo.Should().StartWith("https://github.com/");
+                loader.SourceRepo.Should().Be(loader.Repo);
+                loader.DownloadUrl.Should().NotBeNullOrWhiteSpace();
+                TempRootVerification.IsKnown(loader.VerificationStatus)
+                    .Should().BeTrue($"loader '{loader.Id}' has verification_status '{loader.VerificationStatus}'");
+            }
+        }
+
+        [Fact]
+        public void Shipped_compatibility_table_is_valid_and_matches_manifest_loaders()
+        {
+            string root = RepoRoot();
+            string path = Path.Combine(root, "resources", "temp_root", "compatibility.json");
+            File.Exists(path).Should().BeTrue($"the compatibility table must exist at {path}");
+
+            var table = TempRootCompatibilityCatalog.TryLoad(path);
+            table.Should().NotBeNull();
+            table!.Entries.Count.Should().BeGreaterThanOrEqualTo(50);
+
+            var manifest = TempRootCatalog.TryLoad(Path.Combine(root, "resources", "temp_root", "loaders.json"));
+            var loaderIds = manifest!.Loaders.Select(l => l.Id).ToHashSet();
+
+            foreach (var entry in table.Entries)
+            {
+                entry.Model.Should().NotBeNullOrWhiteSpace();
+                entry.Loader.Should().NotBeNullOrWhiteSpace();
+                entry.Brand.Should().NotBeNullOrWhiteSpace();
+                entry.Source.Should().StartWith("https://github.com/");
+                loaderIds.Should().Contain(entry.LoaderId);
+                TempRootVerification.IsKnown(entry.Verification)
+                    .Should().BeTrue($"entry '{entry.Loader}' has verification '{entry.Verification}'");
+            }
+        }
+
+        [Theory]
+        [InlineData("Tested", "verified")]
+        [InlineData("Maintainer Verified", "verified")]
+        [InlineData("Field-tested", "verified")]
+        [InlineData("User Reported", "user-reported")]
+        [InlineData("Experimental", "experimental")]
+        [InlineData("Upstream profile", "experimental")]
+        [InlineData("Unverified candidate", "experimental")]
+        [InlineData("Documented", "unverified")]
+        [InlineData("", "unverified")]
+        [InlineData(null, "unverified")]
+        public void Verification_labels_never_upgrade_an_unproven_status(string? input, string expected)
+        {
+            TempRootVerification.Normalize(input).Should().Be(expected);
+        }
+
+        [Fact]
+        public void Compatibility_lookup_puts_kernel_match_first_and_requires_a_model_match()
+        {
+            var table = new TempRootCompatibility
+            {
+                Entries =
+                {
+                    new TempRootCompatibilityEntry
+                    {
+                        Brand = "samsung", Model = "SM-S928B", Firmware = "S928BXXS6DZF2", Kernel = "6.1.145",
+                        Loader = "Root My Galaxy v0.2.65", LoaderId = "rootmygalaxy", Method = "GhostLock",
+                        Verification = "verified", Source = "https://github.com/BuSung-dev/Root-My-Galaxy"
+                    },
+                    new TempRootCompatibilityEntry
+                    {
+                        Brand = "samsung", Model = "SM-S928B", Firmware = "S928BXXU6EZIF", Kernel = "6.1.162",
+                        Loader = "Root My Galaxy v0.2.65", LoaderId = "rootmygalaxy", Method = "GhostLock",
+                        Verification = "user-reported", Source = "https://github.com/BuSung-dev/Root-My-Galaxy"
+                    }
+                }
+            };
+
+            var rows = TempRootCompatibilityCatalog.Lookup(table, "SM-S928B", "6.1.162-android14-11", 8);
+
+            rows.Should().HaveCount(2);
+            rows[0].Kernel.Should().Be("6.1.162");
+            TempRootCompatibilityCatalog.Lookup(table, "Pixel 10", "6.1.145", 8).Should().BeEmpty();
+            TempRootCompatibilityCatalog.Lookup(table, "", "6.1.145", 8).Should().BeEmpty();
+        }
     }
 }

@@ -383,12 +383,28 @@ namespace BSLabTool.UI
                 {
                     sb.AppendLine("  Loaders matched in the local manifest for this exact model + kernel:");
                     foreach (var match in supported.Take(6))
-                        sb.AppendLine($"    - {match.Describe()}");
+                        sb.AppendLine($"    - {match.Describe()} [verification: {match.VerificationLabel}; kernel range: {match.Loader.KernelRange}]");
                 }
                 else
                 {
                     sb.AppendLine("  Loaders matched in the local manifest: none for this exact model + kernel.");
                 }
+            }
+
+            // Compatibility table rows (model + firmware + kernel -> loader) with honest labels.
+            var table = LoadTempRootCompatibility(false);
+            var compatRows = TempRootCompatibilityCatalog.Lookup(table, device.Model, device.KernelRelease, 8);
+            if (compatRows.Count > 0)
+            {
+                sb.AppendLine("  Compatibility table rows for this model (verification label as recorded upstream):");
+                foreach (var row in compatRows)
+                {
+                    sb.AppendLine($"    - {row.Loader} [{row.Verification}] — {row.Model} · kernel {(string.IsNullOrWhiteSpace(row.Kernel) ? "not published" : row.Kernel)} · method {row.Method} · source {row.Source}");
+                }
+            }
+            else if (table != null)
+            {
+                sb.AppendLine("  Compatibility table: no row lists this model. Treat it as unsupported unless upstream says otherwise.");
             }
         }
 

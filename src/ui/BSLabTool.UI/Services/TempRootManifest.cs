@@ -38,6 +38,52 @@ namespace BSLabTool.UI.Services
         /// <summary>Individual model codes parsed from the model cell ("SM-S928B", "CPH2573", ...).</summary>
         [JsonPropertyName("models")]
         public List<string> Models { get; set; } = new();
+
+        /// <summary>Normalised verification label: verified, user-reported, experimental or unverified.</summary>
+        [JsonPropertyName("verification")]
+        public string Verification { get; set; } = "";
+    }
+
+    /// <summary>
+    /// Maps upstream status labels to the four honest verification labels used across the
+    /// Temp Root workspace and the compatibility table. Nothing is promoted to
+    /// "verified" without a documented upstream hardware run.
+    /// </summary>
+    public static class TempRootVerification
+    {
+        public const string Verified = "verified";
+        public const string UserReported = "user-reported";
+        public const string Experimental = "experimental";
+        public const string Unverified = "unverified";
+
+        public static string Normalize(string? status)
+        {
+            string s = (status ?? "").Trim().ToLowerInvariant();
+            return s switch
+            {
+                "tested" or "maintainer verified" or "field-tested" or "verified" => Verified,
+                "user reported" or "user-reported" => UserReported,
+                "experimental" or "upstream profile" or "unverified candidate" => Experimental,
+                _ => Unverified
+            };
+        }
+
+        public static int Rank(string? status)
+        {
+            return Normalize(status) switch
+            {
+                Verified => 3,
+                UserReported => 2,
+                Experimental => 1,
+                _ => 0
+            };
+        }
+
+        public static bool IsKnown(string? status)
+        {
+            string s = (status ?? "").Trim().ToLowerInvariant();
+            return s is Verified or UserReported or Experimental or Unverified;
+        }
     }
 
     /// <summary>
@@ -78,6 +124,22 @@ namespace BSLabTool.UI.Services
 
         [JsonPropertyName("notes")]
         public string Notes { get; set; } = "";
+
+        /// <summary>Kernel families documented for this loader, e.g. "6.1–6.12", or "not specified".</summary>
+        [JsonPropertyName("kernel_range")]
+        public string KernelRange { get; set; } = "";
+
+        /// <summary>Highest verification level among the loader's documented rows.</summary>
+        [JsonPropertyName("verification_status")]
+        public string VerificationStatus { get; set; } = "";
+
+        /// <summary>Upstream source repository (same value as <see cref="Repo"/>; kept for the manifest schema).</summary>
+        [JsonPropertyName("source_repo")]
+        public string SourceRepo { get; set; } = "";
+
+        /// <summary>Upstream release URL (pinned asset URL when one exists, otherwise the releases page).</summary>
+        [JsonPropertyName("download_url")]
+        public string DownloadUrl { get; set; } = "";
 
         [JsonPropertyName("supported_devices")]
         public List<TempRootDeviceEntry> SupportedDevices { get; set; } = new();
@@ -141,16 +203,22 @@ namespace BSLabTool.UI.Services
 
         public bool IsSupported => Kind == TempRootMatchKind.ExactBuild || Kind == TempRootMatchKind.KernelMatch;
 
+        /// <summary>Verification label for the matched row (or for the loader when no row matched).</summary>
+        public string VerificationLabel =>
+            Kind == TempRootMatchKind.NotSupported || Kind == TempRootMatchKind.Unknown
+                ? TempRootVerification.Normalize(Loader.VerificationStatus)
+                : TempRootVerification.Normalize(Entry.Verification.Length > 0 ? Entry.Verification : Entry.Status);
+
         public string Describe()
         {
             return Kind switch
             {
                 TempRootMatchKind.ExactBuild =>
-                    $"{Loader.Name}: exact build match ({Entry.Device}, {Entry.Status}).",
+                    $"{Loader.Name}: exact build match ({Entry.Device}, {Entry.Status}) [{VerificationLabel}].",
                 TempRootMatchKind.KernelMatch =>
-                    $"{Loader.Name}: model + kernel {Entry.Kernel} match ({Entry.Device}, {Entry.Status}). Build differs from the documented row.",
+                    $"{Loader.Name}: model + kernel {Entry.Kernel} match ({Entry.Device}, {Entry.Status}) [{VerificationLabel}]. Build differs from the documented row.",
                 TempRootMatchKind.ModelOnly =>
-                    $"{Loader.Name}: model listed, but the documented kernel is {DescribeKernel(Entry)} and yours differs.",
+                    $"{Loader.Name}: model listed, but the documented kernel is {DescribeKernel(Entry)} and yours differs [{VerificationLabel}].",
                 TempRootMatchKind.NotSupported =>
                     $"{Loader.Name}: no matching row.",
                 _ => $"{Loader.Name}: cannot be evaluated without device data."
@@ -206,6 +274,36 @@ namespace BSLabTool.UI.Services
                 foreach (var loader in manifest.Loaders)
                 {
                     loader.SupportedDevices ??= new List<TempRootDeviceEntry>();
+
+                    // Accept both the legacy keys (repo/url) and the catalog keys (source_repo/download_url).
+                    if (string.IsNullOrWhiteSpace(loader.Repo)) loader.Repo = loader.SourceRepo ?? "";
+                    if (string.IsNullOrWhiteSpace(loader.SourceRepo)) loader.SourceRepo = loader.Repo ?? "";
+                    if (string.IsNullOrWhiteSpace(loader.DownloadUrl))
+                    {
+                        loader.DownloadUrl = !string.IsNullOrWhiteSpace(loader.Url)
+                            ? loader.Url
+                            : (string.IsNullOrWhiteSpace(loader.Repo) ? "" : loader.Repo.TrimEnd('/') + "/releases");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(loader.KernelRange)) loader.KernelRange = "not specified";
+                    if (string.IsNullOrWhiteSpace(loader.VerificationStatus))
+                    {
+                        loader.VerificationStatus = loader.SupportedDevices.Count == 0
+                            ? TempRootVerification.Unverified
+                            : HighestVerification(loader.SupportedDevices);
+                    }
+                    else
+                    {
+                        loader.VerificationStatus = TempRootVerification.Normalize(loader.VerificationStatus);
+                    }
+
+                    foreach (var entry in loader.SupportedDevices)
+                    {
+                        entry.Kernels ??= new List<string>();
+                        entry.Models ??= new List<string>();
+                        if (string.IsNullOrWhiteSpace(entry.Verification))
+                            entry.Verification = TempRootVerification.Normalize(entry.Status);
+                    }
                 }
 
                 return manifest;
@@ -250,6 +348,25 @@ namespace BSLabTool.UI.Services
                 .OrderByDescending(m => m.Kind)
                 .ThenBy(m => m.Loader.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
+        }
+
+        private static string HighestVerification(IEnumerable<TempRootDeviceEntry> entries)
+        {
+            string best = TempRootVerification.Unverified;
+            int bestRank = -1;
+            foreach (var entry in entries)
+            {
+                string label = TempRootVerification.Normalize(entry.Status);
+                if (string.Equals(entry.Status?.Trim(), "Not supported", StringComparison.OrdinalIgnoreCase)) continue;
+                int rank = TempRootVerification.Rank(label);
+                if (rank > bestRank)
+                {
+                    bestRank = rank;
+                    best = label;
+                }
+            }
+
+            return bestRank < 0 ? TempRootVerification.Unverified : best;
         }
 
         private static TempRootMatchKind GradeEntry(
@@ -327,6 +444,150 @@ namespace BSLabTool.UI.Services
             int dash = value.IndexOf('-');
             if (dash > 0) value = value.Substring(0, dash);
             return value;
+        }
+    }
+
+    /// <summary>One row of the compatibility table: device + firmware + kernel -> loader.</summary>
+    public sealed class TempRootCompatibilityEntry
+    {
+        [JsonPropertyName("brand")]
+        public string Brand { get; set; } = "";
+
+        [JsonPropertyName("model")]
+        public string Model { get; set; } = "";
+
+        [JsonPropertyName("firmware")]
+        public string Firmware { get; set; } = "";
+
+        [JsonPropertyName("kernel")]
+        public string Kernel { get; set; } = "";
+
+        [JsonPropertyName("loader")]
+        public string Loader { get; set; } = "";
+
+        [JsonPropertyName("loader_id")]
+        public string LoaderId { get; set; } = "";
+
+        [JsonPropertyName("method")]
+        public string Method { get; set; } = "";
+
+        [JsonPropertyName("verification")]
+        public string Verification { get; set; } = "";
+
+        [JsonPropertyName("source")]
+        public string Source { get; set; } = "";
+    }
+
+    public sealed class TempRootCompatibility
+    {
+        [JsonPropertyName("schema")]
+        public int Schema { get; set; }
+
+        [JsonPropertyName("updated")]
+        public string Updated { get; set; } = "";
+
+        [JsonPropertyName("source")]
+        public string Source { get; set; } = "";
+
+        [JsonPropertyName("warning")]
+        public string Warning { get; set; } = "";
+
+        [JsonPropertyName("entries")]
+        public List<TempRootCompatibilityEntry> Entries { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Loads <c>resources/temp_root/compatibility.json</c> and looks up a device by model,
+    /// firmware and kernel. It is generated from the manifest's documented rows; it never
+    /// adds a device that the upstream projects do not list.
+    /// </summary>
+    public static class TempRootCompatibilityCatalog
+    {
+        public const string RelativeCompatibilityPath = "resources/temp_root/compatibility.json";
+
+        private static readonly JsonSerializerOptions Options = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true
+        };
+
+        public static string ResolveCompatibilityPath(string baseDirectory)
+        {
+            string direct = Path.Combine(baseDirectory, "resources", "temp_root", "compatibility.json");
+            if (File.Exists(direct)) return direct;
+
+            var dir = new DirectoryInfo(baseDirectory);
+            for (int i = 0; i < 6 && dir != null; i++)
+            {
+                string candidate = Path.Combine(dir.FullName, "resources", "temp_root", "compatibility.json");
+                if (File.Exists(candidate)) return candidate;
+                dir = dir.Parent;
+            }
+
+            return direct;
+        }
+
+        public static TempRootCompatibility? TryLoad(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return null;
+                string json = File.ReadAllText(path);
+                var table = JsonSerializer.Deserialize<TempRootCompatibility>(json, Options);
+                if (table?.Entries == null) return null;
+                table.Entries.RemoveAll(e => e == null);
+                foreach (var entry in table.Entries)
+                {
+                    entry.Verification = TempRootVerification.Normalize(entry.Verification);
+                }
+
+                return table;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Finds compatibility rows for a model. Rows that also match the connected kernel
+        /// come first; rows that only match the model are kept (the caller must label them).
+        /// </summary>
+        public static IReadOnlyList<TempRootCompatibilityEntry> Lookup(
+            TempRootCompatibility? table,
+            string? model,
+            string? kernel,
+            int limit = 8)
+        {
+            var results = new List<(TempRootCompatibilityEntry Entry, bool KernelHit)>();
+            if (table?.Entries == null || string.IsNullOrWhiteSpace(model)) return Array.Empty<TempRootCompatibilityEntry>();
+
+            string probe = model.Trim().ToUpperInvariant();
+            string probeKernel = TempRootCatalog.BaseRelease(kernel);
+
+            foreach (var entry in table.Entries)
+            {
+                if (string.IsNullOrWhiteSpace(entry.Model)) continue;
+                string candidate = entry.Model.Trim().ToUpperInvariant();
+                bool modelHit = candidate == probe
+                    || (probe.Length >= 5 && candidate.Contains(probe, StringComparison.Ordinal))
+                    || (candidate.Length >= 5 && probe.Contains(candidate, StringComparison.Ordinal));
+                if (!modelHit) continue;
+
+                bool kernelHit = !string.IsNullOrWhiteSpace(probeKernel)
+                    && string.Equals(TempRootCatalog.BaseRelease(entry.Kernel), probeKernel, StringComparison.OrdinalIgnoreCase);
+
+                results.Add((entry, kernelHit));
+            }
+
+            return results
+                .OrderByDescending(r => r.KernelHit)
+                .ThenByDescending(r => TempRootVerification.Rank(r.Entry.Verification))
+                .ThenBy(r => r.Entry.Loader, StringComparer.OrdinalIgnoreCase)
+                .Select(r => r.Entry)
+                .Take(limit)
+                .ToList();
         }
     }
 }

@@ -50,6 +50,12 @@
       <Link>resources\temp_root\loaders.json</Link>
       <Visible>false</Visible>
     </Content>
+    <!-- Temp Root compatibility table (device + firmware + kernel -> loader), generated from loaders.json -->
+    <Content Include="..\..\..\resources\temp_root\compatibility.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>resources\temp_root\compatibility.json</Link>
+      <Visible>false</Visible>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

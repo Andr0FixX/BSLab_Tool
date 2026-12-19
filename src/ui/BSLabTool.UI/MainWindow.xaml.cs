@@ -1883,6 +1883,7 @@ namespace BSLabTool.UI
         private TempRootManifest? _tempRootManifest;
         private IReadOnlyList<TempRootMatch> _tempRootMatches = Array.Empty<TempRootMatch>();
         private TempRootLoader? _tempRootSelectedLoader;
+        private TempRootCompatibility? _tempRootCompatibility;
         private bool _tempRootBusy;
 
         private void AppendTempRootLog(string message)
@@ -1961,11 +1962,32 @@ namespace BSLabTool.UI
             if (log)
             {
                 int installable = manifest.Loaders.Count(l => l.IsInstallable);
+                AppendTempRootLog($"[TEMP ROOT] Manifest: {manifest.Loaders.Count} loaders loaded.");
                 AppendTempRootLog($"[+] Loader manifest loaded: {manifest.Loaders.Count} loaders ({installable} with a pinned APK), {manifest.Loaders.Sum(l => l.SupportedDevices.Count)} documented device rows. Updated {manifest.Updated}.");
                 AppendTempRootLog($"    Source: {manifest.Source}");
+                AppendTempRootLog($"    Verification levels: verified={manifest.Loaders.Count(l => l.VerificationStatus == TempRootVerification.Verified)}, user-reported={manifest.Loaders.Count(l => l.VerificationStatus == TempRootVerification.UserReported)}, experimental={manifest.Loaders.Count(l => l.VerificationStatus == TempRootVerification.Experimental)}, unverified={manifest.Loaders.Count(l => l.VerificationStatus == TempRootVerification.Unverified)}.");
             }
 
             return manifest;
+        }
+
+        /// <summary>Loads the generated compatibility table (device + firmware + kernel → loader).</summary>
+        private TempRootCompatibility? LoadTempRootCompatibility(bool log)
+        {
+            if (_tempRootCompatibility != null) return _tempRootCompatibility;
+
+            string path = TempRootCompatibilityCatalog.ResolveCompatibilityPath(AppPaths.BaseDirectory);
+            var table = TempRootCompatibilityCatalog.TryLoad(path);
+
+            if (table == null)
+            {
+                if (log) AppendTempRootLog($"[-] Compatibility table not found or unreadable: {path}");
+                return null;
+            }
+
+            _tempRootCompatibility = table;
+            if (log) AppendTempRootLog($"[TEMP ROOT] Compatibility table: {table.Entries.Count} entries loaded.");
+            return table;
         }
 
         /// <summary>Runs the ADB probe and stores a real <see cref="TempRootDeviceInfo"/>.</summary>
@@ -2203,7 +2225,8 @@ namespace BSLabTool.UI
                     foreach (var m in supported)
                     {
                         sb.AppendLine($"  • {m.Describe()}");
-                        sb.AppendLine($"    method {m.Loader.Method} · {m.Loader.Cve} · {m.Loader.Repo}");
+                        sb.AppendLine($"    method {m.Loader.Method} · {m.Loader.Cve} · kernel range {m.Loader.KernelRange} · verification {m.VerificationLabel}");
+                        sb.AppendLine($"    source {m.Loader.SourceRepo}");
                     }
                 }
                 else if (modelOnly.Count > 0)
@@ -2220,6 +2243,20 @@ namespace BSLabTool.UI
                     sb.AppendLine("[-] UNKNOWN — no loader in the manifest lists this model.");
                     sb.AppendLine($"    Model '{device.Model}' and kernel '{device.KernelBase}' are not in resources/temp_root/loaders.json.");
                     sb.AppendLine("    Check the upstream project tables before trying anything.");
+                }
+
+                var compatRows = TempRootCompatibilityCatalog.Lookup(
+                    LoadTempRootCompatibility(true), device.Model, device.KernelRelease);
+                if (compatRows.Count > 0)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine("Compatibility table (model + firmware + kernel -> loader):");
+                    foreach (var row in compatRows)
+                    {
+                        string kernelNote = string.IsNullOrWhiteSpace(row.Kernel) ? "kernel not published" : row.Kernel;
+                        sb.AppendLine($"  • {row.Loader} [{row.Verification}] — {row.Model} · {kernelNote}");
+                        sb.AppendLine($"    method {row.Method} · source {row.Source}");
+                    }
                 }
 
                 TxtTempRootLoaderResult.Text = sb.ToString();
@@ -2264,7 +2301,7 @@ namespace BSLabTool.UI
             {
                 CmbTempRootLoader.Items.Add(new ComboBoxItem
                 {
-                    Content = $"{loader.Name}  ·  {loader.Method}  ·  {loader.Version}",
+                    Content = $"{loader.Name}  ·  {loader.Method}  ·  {loader.Version}  ·  {TempRootVerification.Normalize(loader.VerificationStatus)}",
                     Tag = loader
                 });
             }
@@ -2273,7 +2310,7 @@ namespace BSLabTool.UI
             {
                 CmbTempRootLoader.Items.Add(new ComboBoxItem
                 {
-                    Content = $"{loader.Name}  ·  {loader.Method}  ·  no published APK (build from source)",
+                    Content = $"{loader.Name}  ·  {loader.Method}  ·  no published APK (build from source)  ·  {TempRootVerification.Normalize(loader.VerificationStatus)}",
                     Tag = loader
                 });
             }
@@ -2735,7 +2772,7 @@ namespace BSLabTool.UI
                         candidateLines.AppendLine("Manifest candidates (already filtered locally by model/kernel):");
                         foreach (var m in matches.Take(8))
                         {
-                            candidateLines.AppendLine($"- {m.Loader.Name} [{m.Loader.Method}, {m.Loader.Cve}] match={m.Kind} :: {m.Describe()}");
+                            candidateLines.AppendLine($"- {m.Loader.Name} [{m.Loader.Method}, {m.Loader.Cve}] kernel_range={m.Loader.KernelRange} verification={m.VerificationLabel} match={m.Kind} :: {m.Describe()}");
                         }
                     }
                     else
@@ -2744,10 +2781,26 @@ namespace BSLabTool.UI
                     }
 
                     candidateLines.AppendLine();
-                    candidateLines.AppendLine("All loaders in the manifest:");
+                    candidateLines.AppendLine("Compatibility table rows for this model (model + firmware + kernel -> loader):");
+                    var compatRows = TempRootCompatibilityCatalog.Lookup(
+                        LoadTempRootCompatibility(false), device.Model, device.KernelRelease, 12);
+                    if (compatRows.Count > 0)
+                    {
+                        foreach (var row in compatRows)
+                        {
+                            candidateLines.AppendLine($"- {row.Loader} [{row.Verification}] model={row.Model} kernel={(string.IsNullOrWhiteSpace(row.Kernel) ? "not published" : row.Kernel)} firmware={row.Firmware} source={row.Source}");
+                        }
+                    }
+                    else
+                    {
+                        candidateLines.AppendLine("No compatibility row matches this model. Treat the device as unsupported unless upstream lists it.");
+                    }
+
+                    candidateLines.AppendLine();
+                    candidateLines.AppendLine("All loaders in the manifest (name, method, kernel range, verification, source):");
                     foreach (var l in manifest.Loaders)
                     {
-                        candidateLines.AppendLine($"- {l.Name} [{l.Method}, {l.Cve}] repo {l.Repo}");
+                        candidateLines.AppendLine($"- {l.Name} [{l.Method}, {l.Cve}] kernels {l.KernelRange} verification {TempRootVerification.Normalize(l.VerificationStatus)} source {l.SourceRepo}");
                     }
                 }
 
@@ -2756,10 +2809,12 @@ namespace BSLabTool.UI
                     "from the awesome-temporary-root project (https://github.com/fynks/awesome-temporary-root) is compatible " +
                     "with this exact device.\n\n" +
                     "Answer with: (1) the single best loader and why, matched on the exact model, build and kernel release; " +
-                    "(2) any alternative loader if the first fails; (3) the exact prerequisites (page size, patch level, manager); " +
-                    "(4) the concrete risk if the device does not match. " +
+                    "(2) its verification status exactly as listed in the compatibility data (verified, user-reported, experimental or unverified) " +
+                    "and what that label means for this device; " +
+                    "(3) any alternative loader if the first fails; (4) the exact prerequisites (page size, patch level, manager); " +
+                    "(5) the concrete risk if the device does not match. " +
                     "If the kernel or build does not match any documented row, say so plainly and recommend against running an exploit. " +
-                    "Do not claim anything was installed and do not claim root was obtained.\n\n" +
+                    "Never upgrade a verification label. Do not claim anything was installed and do not claim root was obtained.\n\n" +
                     candidateLines;
 
                 string context = device.ToAiContext();
