@@ -468,11 +468,147 @@ namespace BSLabTool.UI
 
 
 
-        private HardwareRadarResult PerformQuickHardwareProbe(bool checkCli)
+                private HardwareRadarResult PerformQuickHardwareProbe(bool checkCli)
 
         {
+
             return _deviceService.Probe(checkCli);
 
+        }
+
+        // ====================================================================
+        // AUTOHUB SAFE MODE DETECTION (USB VID/PID) + PLATFORM ROUTING + AUDIT
+        // ====================================================================
+
+        private string _lastAutoHubPlatformKey = "";
+        private string _lastAutoHubAuditPlatform = "";
+
+        /// <summary>Map a USB vendor ID to the hardware platform name. Empty means unknown.</summary>
+        private static string AutoHubPlatformFromVid(string? vid) => (vid ?? string.Empty).ToUpperInvariant() switch
+        {
+            "12D1" => "Huawei (Kirin)",
+            "04E8" => "Samsung",
+            "18D1" => "Google (Pixel)",
+            "1782" => "Unisoc",
+            "0E8D" => "MediaTek",
+            "05C6" => "Qualcomm",
+            _ => ""
+        };
+
+        /// <summary>Platform from the attached probe, only when the probe port matches the requested COM port.</summary>
+        private static string AutoHubPlatformFromProbe(HardwareRadarResult? probe, string? cleanPort)
+        {
+            if (probe == null || !probe.HasCom) return "";
+            if (!string.IsNullOrEmpty(cleanPort) &&
+                !CleanComPort(probe.ComPort).Equals(cleanPort, StringComparison.OrdinalIgnoreCase)) return "";
+            return AutoHubPlatformFromVid(probe.UsbVendorId);
+        }
+
+        private bool IsHuaweiPcuiAttached()
+        {
+            HardwareRadarResult? r = _lastHardwareRadarResult;
+            return r != null && r.HasCom &&
+                   string.Equals(r.UsbVendorId, "12D1", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void LogHuaweiAutoHubUnsupported(string action, string reason)
+        {
+            HardwareRadarResult? r = _lastHardwareRadarResult;
+            string vid = string.IsNullOrEmpty(r?.UsbVendorId) ? "12D1" : r!.UsbVendorId;
+            string port = r?.ComPort ?? "";
+            AppendAutoHubLog($"[AUTOHUB] Platform: Huawei (Kirin) | VID_{vid} | Port: {port}");
+            AppendAutoHubLog($"[AUTOHUB][UNSUPPORTED] Action: {action}; platform=Huawei (Kirin); reason={reason}. Nothing was sent.");
+        }
+
+        /// <summary>Log the platform once per connection change. Uses VID/PID only; never guesses from a COM name.</summary>
+        private void LogAutoHubPlatformDetection(HardwareRadarResult res)
+        {
+            if (res == null) return;
+            string key = $"{res.HasCom}|{res.ComPort}|{res.UsbVendorId}|{res.UsbProductId}|{res.UsbMode}|{res.HasUsb}";
+            if (key == _lastAutoHubPlatformKey) return;
+            _lastAutoHubPlatformKey = key;
+            try
+            {
+                if (!res.HasCom) return;
+                string platform = AutoHubPlatformFromVid(res.UsbVendorId);
+                if (!string.IsNullOrEmpty(platform))
+                {
+                    string vidPart = $"VID_{res.UsbVendorId}" + (string.IsNullOrEmpty(res.UsbProductId) ? "" : $"&PID_{res.UsbProductId}");
+                    AppendAutoHubLog($"[AUTOHUB] Platform: {platform} | {vidPart} | Port: {res.ComPort}");
+                    LogAutoHubButtonAudit(platform);
+                }
+                else
+                {
+                    AppendAutoHubLog($"[AUTOHUB] COM port found but hardware mode unknown. Cannot proceed. ({res.ComPort})");
+                    LogAutoHubButtonAudit("Unknown");
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>Read-only audit of every AutoHub button. Logs honest wired/platform/fake_success state.</summary>
+        private void LogAutoHubButtonAudit(string platform)
+        {
+            if (_lastAutoHubAuditPlatform == platform) return;
+            _lastAutoHubAuditPlatform = platform;
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Detected platform: {platform}");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] 1-Click Auto Pilot: wired=true, platform=Multi (ADB/Fastboot/MTK/Unisoc/Qualcomm; Huawei PCUI UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Safe Factory Reset: wired=true, platform=Multi (ADB/Fastboot/MTK/Unisoc/Qualcomm; Huawei PCUI UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Reset FRP Lock: wired=true, platform=Multi (ADB/Fastboot/MTK/Unisoc/Qualcomm; Huawei PCUI UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Unlock Bootloader: wired=true, platform=Fastboot/ADB, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Bypass Mi Account: wired=true, platform=Xiaomi ADB only, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Auth / SLA Bypass: wired=false, platform=UI flag only (no native call), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] 1-Click Device Info Audit: wired=true, platform=ADB (Huawei PCUI UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Read Live GPT Table: wired=true, platform=ADB/Fastboot/MTK/Unisoc/Qualcomm (Huawei PCUI UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] eMMC/UFS Health Check: wired=true, platform=ADB/Fastboot (Huawei PCUI UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Watchdog Reboot: wired=true, platform=ADB/Fastboot/Serial AT, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Backup Security/NV: wired=true, platform=ADB only (Huawei PCUI / low-level COM UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Restore Security/NV: wired=true, platform=ADB only (Huawei PCUI / low-level COM UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Emergency Abort: wired=true, platform=All native engines (abort exports), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Samsung: wired=true, platform=Samsung MTP/Scanner/Download, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Xiaomi: wired=true, platform=Fastboot/ADB/Mi Cloud, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Oppo/Realme: wired=true, platform=MTK BROM/Fastboot, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Vivo: wired=true, platform=MTK BROM/Fastboot, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Huawei: wired=true, platform=Huawei Fastboot/ADB CLI (Kirin PCUI engine UNSUPPORTED), fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Tecno/Infinix: wired=true, platform=MTK BROM, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Google: wired=true, platform=Pixel Fastboot, fake_success=false");
+            AppendAutoHubLog($"[AUTOHUB AUDIT] Brand Motorola: wired=true, platform=Motorola Fastboot, fake_success=false");
+        }
+
+        /// <summary>Resolve a Huawei / Kirin loader for AutoHub by chipset. Never falls back to Qualcomm.</summary>
+        private bool TryResolveHuaweiAutoHubLoader(string brand, string model, out string path, out string kind, out string chipset)
+        {
+            path = string.Empty;
+            kind = string.Empty;
+            chipset = DeriveHuaweiChipset(model);
+            if (string.IsNullOrEmpty(chipset))
+            {
+                AppendAutoHubLog("[AUTOHUB] No Huawei loader found for chipset=unknown.");
+                return false;
+            }
+            if (LoaderResolver.TryResolveHuaweiLoader(chipset, out string huaweiPath, out _))
+            {
+                path = huaweiPath;
+                kind = "Huawei loader manifest";
+                AppendAutoHubLog($"[AUTOHUB] Huawei loader resolved: {path} ({LoaderResolver.Describe(path)})");
+                return true;
+            }
+            if (LoaderResolver.TryResolveKirinXloader(chipset, out string xloaderPath, out _))
+            {
+                path = xloaderPath;
+                kind = "Kirin xloader";
+                AppendAutoHubLog($"[AUTOHUB] Huawei loader resolved: {path} ({LoaderResolver.Describe(path)})");
+                return true;
+            }
+            AppendAutoHubLog($"[AUTOHUB] No Huawei loader found for chipset={chipset}.");
+            return false;
+        }
+
+        private static string DeriveHuaweiChipset(string? model)
+        {
+            string m = (model ?? string.Empty).ToUpperInvariant();
+            var match = Regex.Match(m, @"KIRIN[\s_-]?(\d{3,4}[A-Z]?)");
+            return match.Success ? ("kirin" + match.Groups[1].Value).ToLowerInvariant() : string.Empty;
         }
 
 
@@ -517,6 +653,7 @@ namespace BSLabTool.UI
 
 
             // COM Port Indicators
+            LogAutoHubPlatformDetection(res);
 
             if (res.HasCom)
 
@@ -673,6 +810,30 @@ namespace BSLabTool.UI
                 if (TxtPort != null && (string.IsNullOrEmpty(TxtPort.Text) || !TxtPort.IsFocused))
                 {
                     TxtPort.Text = res.ComPort;
+                }
+
+                // Header "Auto" port picker: show the detected port in the top bar.
+                if (ChkAutoDetectPort?.IsChecked == true && CmbPortUat != null && !CmbPortUat.IsFocused)
+                {
+                    string portLabel = $"{res.ComPort} ({res.ComDesc})";
+                    ComboBoxItem? autoItem = null;
+                    foreach (object entry in CmbPortUat.Items)
+                    {
+                        if (entry is ComboBoxItem cbi && string.Equals(cbi.Content?.ToString(), portLabel, StringComparison.Ordinal))
+                        {
+                            autoItem = cbi;
+                            break;
+                        }
+                    }
+                    if (autoItem == null)
+                    {
+                        autoItem = new ComboBoxItem { Content = portLabel };
+                        CmbPortUat.Items.Add(autoItem);
+                    }
+                    if (!ReferenceEquals(CmbPortUat.SelectedItem, autoItem))
+                    {
+                        CmbPortUat.SelectedItem = autoItem;
+                    }
                 }
 
 
@@ -834,6 +995,11 @@ namespace BSLabTool.UI
                 if (TxtUnisocPort != null) TxtUnisocPort.Text = " Auto-Detect (Hold Vol Down + Insert USB)";
 
                 if (TxtUnisocPortStatus != null) TxtUnisocPortStatus.Foreground = cyanBrush;
+
+                if (ChkAutoDetectPort?.IsChecked == true && CmbPortUat != null && CmbPortUat.SelectedIndex > 0)
+                {
+                    CmbPortUat.SelectedIndex = 0;
+                }
 
             }
 
@@ -3400,6 +3566,43 @@ namespace BSLabTool.UI
                     if (BtnUnlockBl != null) { BtnUnlockBl.Content = "● EDL Bootloader Unlock / Patch"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnUnlockBl.IsEnabled = true; }
                     if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Requires Diagnostic Port Link)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
                 }
+                else if (isConnected)
+                {
+                    // Linked device in a mode that the MTK 1-click BROM/EDL actions do not serve.
+                    string modeLabel = mode switch
+                    {
+                        "HUAWEI PCUI" => "HUAWEI PCUI / KIRIN LINK ACTIVE",
+                        "SAMSUNG USB" => "SAMSUNG USB LINK ACTIVE",
+                        "FASTBOOT" => "FASTBOOT LINK ACTIVE",
+                        "ADB" => "ADB LINK ACTIVE",
+                        "UNISOC" => "UNISOC BROM LINK ACTIVE",
+                        "UNISOC DIAG" => "UNISOC DIAG LINK ACTIVE",
+                        _ => "SERIAL LINK ACTIVE"
+                    };
+                    string modeHint = mode switch
+                    {
+                        "HUAWEI PCUI" => "Use the HUAWEI tab (Fastboot actions). No PCUI engine is wired in this build.",
+                        "SAMSUNG USB" => "Use the SAMSUNG tab (Odin / MTP).",
+                        "FASTBOOT" => "Use the FASTBOOT tab or Auto Hub Fastboot actions.",
+                        "ADB" => "Use Auto Hub 1-Click Auto Pilot / Read Info.",
+                        "UNISOC" => "Use the UNISOC tab (FDL1 / FDL2).",
+                        "UNISOC DIAG" => "Use the UNISOC tab.",
+                        _ => "Open the module tab for this device. MTK 1-click actions need BROM or EDL mode."
+                    };
+                    if (TxtOneClickHeader != null)
+                    {
+                        TxtOneClickHeader.Text = $"⚡ {modeLabel}: {modeHint}";
+                        TxtOneClickHeader.Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
+                    }
+
+                    if (BtnResetFrp != null) { BtnResetFrp.Content = "○ Reset FRP Lock (Needs MTK BROM / QC EDL)"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnResetFrp.IsEnabled = false; }
+                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "○ Factory Reset (Needs MTK BROM / QC EDL)"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnFactoryReset.IsEnabled = false; }
+                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock Bootloader (Needs MTK BROM / QC EDL)"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnUnlockBl.IsEnabled = false; }
+                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup Security (Needs MTK BROM / QC EDL)"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnBackupNvram.IsEnabled = false; }
+                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "○ Restore Security (Needs MTK BROM / QC EDL)"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRestoreNvram.IsEnabled = false; }
+                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Needs META / Diag Link)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRepairBaseband.IsEnabled = false; }
+                    if (BtnReboot != null) { BtnReboot.Content = "○ Watchdog Reboot (Needs MTK BROM / QC EDL)"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnReboot.IsEnabled = false; }
+                }
                 else
                 {
                     // Device Offline / Link Disconnected
@@ -3409,12 +3612,13 @@ namespace BSLabTool.UI
                         TxtOneClickHeader.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
                     }
 
-                    if (BtnResetFrp != null) { BtnResetFrp.Content = "○ Reset FRP Lock (Hardware Link Required)"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); }
-                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "○ Factory Reset (Hardware Link Required)"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); }
-                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock Bootloader (Hardware Link Required)"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); }
-                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup Security (Hardware Link Required)"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); }
-                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "○ Restore Security (Hardware Link Required)"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); }
-                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Hardware Link Required)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); }
+                    if (BtnResetFrp != null) { BtnResetFrp.Content = "○ Reset FRP Lock (Hardware Link Required)"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnResetFrp.IsEnabled = false; }
+                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "○ Factory Reset (Hardware Link Required)"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnFactoryReset.IsEnabled = false; }
+                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock Bootloader (Hardware Link Required)"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnUnlockBl.IsEnabled = false; }
+                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup Security (Hardware Link Required)"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnBackupNvram.IsEnabled = false; }
+                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "○ Restore Security (Hardware Link Required)"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRestoreNvram.IsEnabled = false; }
+                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Hardware Link Required)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRepairBaseband.IsEnabled = false; }
+                    if (BtnReboot != null) { BtnReboot.Content = "○ Watchdog Reboot (Hardware Link Required)"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnReboot.IsEnabled = false; }
                 }
             });
         }
@@ -10362,6 +10566,10 @@ namespace BSLabTool.UI
             {
                 AppendAdbLog("[-] Waiting for ADB device... [Device Not Found or Offline]");
                 AppendAutoHubLog("[-] ❌ No ADB device detected on USB bus! Ensure phone is ON and USB Debugging is enabled.");
+                if (IsHuaweiPcuiAttached())
+                {
+                    LogHuaweiAutoHubUnsupported("1-Click Device Info Audit", "ADB is offline and no native Kirin PCUI info reader is wired in this build");
+                }
                 return "";
             }
 
@@ -19080,32 +19288,13 @@ namespace BSLabTool.UI
 
 
                 // PRIORITY 1: High-Speed Instant Serial / Hardware Port Check (Every 100ms)
+                // Only real service ports are latched. Generic serial ports (ADB, PCUI, Bluetooth, etc.) are not BROM ports.
                 var probe = PerformQuickHardwareProbe(false);
-                if (probe.HasCom && !string.IsNullOrEmpty(probe.ComPort))
+                if (probe.HasCom && !string.IsNullOrEmpty(probe.ComPort) && IsLowLevelHardwareMode(probe.UsbMode))
                 {
                     targetPort = probe.ComPort;
                     detected = true;
-                    AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant Hardware Port LATCHED on {targetPort} ({probe.ComDesc})!");
-                    break;
-                }
-
-
-                var activePorts = GetSystemSerialPorts();
-                if (activePorts != null && activePorts.Length > 0)
-                {
-                    targetPort = activePorts[0];
-                    detected = true;
-                    AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant COM Port LATCHED on {targetPort}!");
-                    break;
-                }
-
-
-                string cmbPort = CmbAutoHubComPort?.Text ?? "";
-                if (!string.IsNullOrEmpty(cmbPort) && cmbPort.StartsWith("COM", StringComparison.OrdinalIgnoreCase))
-                {
-                    targetPort = cmbPort;
-                    detected = true;
-                    AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Active COM Port Locked on {targetPort}!");
+                    AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant Hardware Port LATCHED on {targetPort} ({probe.ComDesc}) [{probe.UsbMode}]!");
                     break;
                 }
 
@@ -19204,9 +19393,30 @@ namespace BSLabTool.UI
                                   (CmbPortUat?.SelectedItem?.ToString() ?? "") + " " + 
                                   (probe.HasCom ? $"{probe.ComDesc} {probe.UsbName} {probe.UsbMode}" : "");
 
-                bool isSpd = IsUnisocPortOrDevice(portDesc, cleanPort, activeBrand, activeModel);
-                bool isMtk = !isSpd && IsHardwareMtkPort(portDesc, cleanPort, activeBrand, activeModel);
-                bool isQc = !isSpd && !isMtk && IsHardwareQualcommPort(portDesc, cleanPort, activeBrand, activeModel);
+                // Safe VID/PID platform routing. Huawei never falls through to Qualcomm or MediaTek.
+                string vidPlatform = AutoHubPlatformFromProbe(probe, cleanPort);
+                bool probeMatchesPort = probe.HasCom && CleanComPort(probe.ComPort).Equals(cleanPort, StringComparison.OrdinalIgnoreCase);
+                if (vidPlatform.StartsWith("Huawei", StringComparison.OrdinalIgnoreCase))
+                {
+                    TryResolveHuaweiAutoHubLoader(activeBrand ?? "", activeModel ?? "", out _, out _, out _);
+                    LogHuaweiAutoHubUnsupported("1-Click Auto Pilot", "Kirin PCUI flash/FRP engine is not wired in this build");
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: Huawei PCUI not wired";
+                    return;
+                }
+                if (string.IsNullOrEmpty(vidPlatform) && probeMatchesPort)
+                {
+                    AppendAutoHubLog($"[AUTOHUB] Platform unknown. Cannot proceed. ({cleanPort} has no matching VID/PID)");
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: platform unknown";
+                    return;
+                }
+                bool platformKnown = !string.IsNullOrEmpty(vidPlatform);
+                bool isSpd = platformKnown ? vidPlatform.StartsWith("Unisoc", StringComparison.OrdinalIgnoreCase) : IsUnisocPortOrDevice(portDesc, cleanPort, activeBrand, activeModel);
+                bool isMtk = !isSpd && (platformKnown ? vidPlatform.StartsWith("MediaTek", StringComparison.OrdinalIgnoreCase) : IsHardwareMtkPort(portDesc, cleanPort, activeBrand, activeModel));
+                bool isQc = !isSpd && !isMtk && (platformKnown ? vidPlatform.StartsWith("Qualcomm", StringComparison.OrdinalIgnoreCase) : IsHardwareQualcommPort(portDesc, cleanPort, activeBrand, activeModel));
 
                 if (isSpd)
                 {
@@ -19368,6 +19578,15 @@ namespace BSLabTool.UI
                 }
                 else
                 {
+                    // Known non-MTK/non-QC platform (Samsung modem, Google USB, etc.): no AutoHub engine wired.
+                    if (platformKnown)
+                    {
+                        AppendAutoHubLog($"[AUTOHUB][UNSUPPORTED] Action: 1-Click Auto Pilot; platform={vidPlatform}; reason=No AutoHub native engine is wired for this USB mode yet. Nothing was sent.");
+                        ProgressBarAutoHub.Value = 0;
+                        TxtAutoHubProgressPct.Text = "0%";
+                        TxtAutoHubProgressStatus.Text = $"Blocked: {vidPlatform} mode not wired";
+                        return;
+                    }
                     // Strict Auto-Hub Chipset Guard: Prevent cross-architecture dispatch to MediaTek BROM
                     string bUpper = (activeBrand ?? "").ToUpperInvariant();
                     string mUpper = (activeModel ?? "").ToUpperInvariant();
@@ -19398,9 +19617,10 @@ namespace BSLabTool.UI
                     }
                     else if (isHuaweiKirin)
                     {
-                        AppendAutoHubLog($"[-] ⚠️ CHIPSET GUARD BLOCKED: HiSilicon Kirin / Huawei Interface detected on {cleanPort}.");
-                        AppendAutoHubLog("[!] MediaTek BROM protocol is incompatible.");
-                        AppendAutoHubLog("[*] Required Action: Use Huawei Manufacture Mode (*#*#2846579#*#* -> PCUI COM104) or Kirin USB COM 1.0 Test Point.");
+                        AppendAutoHubLog($"[-] ⚠️ HUAWEI / KIRIN LINK DETECTED on {cleanPort} ({probe.UsbMode}).");
+                        AppendAutoHubLog("[!] MediaTek BROM protocol is incompatible. Nothing was sent.");
+                        AppendAutoHubLog("[*] No Kirin PCUI / USB COM engine is wired in this build.");
+                        AppendAutoHubLog("[*] Use the HUAWEI tab Fastboot actions (Deep Info, Erase FRP, Unlock BL), or connect ADB for Auto Pilot.");
                         ProgressBarAutoHub.Value = 0;
                         TxtAutoHubProgressPct.Text = "0%";
                         TxtAutoHubProgressStatus.Text = "Blocked by Chipset Guard (Huawei Kirin detected)";
@@ -19731,19 +19951,10 @@ namespace BSLabTool.UI
 
 
                     var probe = PerformQuickHardwareProbe(false);
-                    if (probe.HasCom && !string.IsNullOrEmpty(probe.ComPort))
+                    if (probe.HasCom && !string.IsNullOrEmpty(probe.ComPort) && IsLowLevelHardwareMode(probe.UsbMode))
                     {
                         targetPort = probe.ComPort;
-                        AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant BROM Port LATCHED on {targetPort} ({probe.ComDesc})!");
-                        break;
-                    }
-
-
-                    var ports = GetSystemSerialPorts();
-                    if (ports != null && ports.Length > 0)
-                    {
-                        targetPort = ports[0];
-                        AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant COM Port LATCHED on {targetPort}!");
+                        AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant Hardware Port LATCHED on {targetPort} ({probe.ComDesc}) [{probe.UsbMode}]!");
                         break;
                     }
 
@@ -19778,9 +19989,30 @@ namespace BSLabTool.UI
                                   (CmbPortUat?.SelectedItem?.ToString() ?? "") + " " +
                                   (probe.HasCom ? $"{probe.ComDesc} {probe.UsbName} {probe.UsbMode}" : "");
 
-                bool isSpd = IsUnisocPortOrDevice(portDesc, cleanPort, brand, model);
-                bool isMtk = !isSpd && IsHardwareMtkPort(portDesc, cleanPort, brand, model);
-                bool isQc = !isSpd && !isMtk && IsHardwareQualcommPort(portDesc, cleanPort, brand, model);
+                // Safe VID/PID platform routing. Huawei never uses Qualcomm or MediaTek loaders.
+                string vidPlatform = AutoHubPlatformFromProbe(probe, cleanPort);
+                bool probeMatchesPort = probe.HasCom && CleanComPort(probe.ComPort).Equals(cleanPort, StringComparison.OrdinalIgnoreCase);
+                if (vidPlatform.StartsWith("Huawei", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool hasHuaweiLoader = TryResolveHuaweiAutoHubLoader(brand ?? "", model ?? "", out _, out _, out _);
+                    LogHuaweiAutoHubUnsupported("Reset FRP Lock", "no Kirin PCUI native engine is wired in this build" + (hasHuaweiLoader ? " (Huawei loader resolved but cannot be sent over PCUI)" : ""));
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: Huawei PCUI not wired";
+                    return;
+                }
+                if (string.IsNullOrEmpty(vidPlatform) && probeMatchesPort)
+                {
+                    AppendAutoHubLog($"[AUTOHUB] Platform unknown. Cannot proceed. ({cleanPort} has no matching VID/PID)");
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: platform unknown";
+                    return;
+                }
+                bool platformKnown = !string.IsNullOrEmpty(vidPlatform);
+                bool isSpd = platformKnown ? vidPlatform.StartsWith("Unisoc", StringComparison.OrdinalIgnoreCase) : IsUnisocPortOrDevice(portDesc, cleanPort, brand, model);
+                bool isMtk = !isSpd && (platformKnown ? vidPlatform.StartsWith("MediaTek", StringComparison.OrdinalIgnoreCase) : IsHardwareMtkPort(portDesc, cleanPort, brand, model));
+                bool isQc = !isSpd && !isMtk && (platformKnown ? vidPlatform.StartsWith("Qualcomm", StringComparison.OrdinalIgnoreCase) : IsHardwareQualcommPort(portDesc, cleanPort, brand, model));
 
                 if (isSpd)
                 {
@@ -19940,13 +20172,22 @@ namespace BSLabTool.UI
             string adbCheck = await ExecuteCliAsync("adb.exe", "devices");
             if (adbCheck.Contains("device\t") || adbCheck.Contains("\tdevice"))
             {
+                string brand = (await ExecuteCliAsync("adb.exe", "shell getprop ro.product.brand")).Trim().ToUpperInvariant();
+                if (!brand.Contains("XIAOMI") && !brand.Contains("REDMI") && !brand.Contains("POCO"))
+                {
+                    AppendAutoHubLog($"[AUTOHUB][UNSUPPORTED] Action: Bypass Mi Account; platform={(string.IsNullOrWhiteSpace(brand) ? "unknown" : brand)}; reason=Mi Account bypass needs a Xiaomi/Redmi/POCO ADB device. Nothing was sent.");
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "UNSUPPORTED (not a Xiaomi ADB device)";
+                    return;
+                }
                 await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.xiaomi.finddevice");
                 await ExecuteCliAsync("adb.exe", "shell pm disable-user --user 0 com.miui.cloudservice");
                 AppendAutoHubLog("[+] Disabled com.xiaomi.finddevice & com.miui.cloudservice via ADB.");
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
-                TxtAutoHubProgressStatus.Text = "Mi Account Bypassed (100%)";
-                AppendAutoHubLog("[+] Mi Account cloud lock patched and disabled permanently!");
+                TxtAutoHubProgressStatus.Text = "Mi Account packages disabled (UNVERIFIED)";
+                AppendAutoHubLog("[UNVERIFIED] Package disable commands were issued. Account lock state was not read back — check the device.");
             }
 
             else
@@ -19955,6 +20196,10 @@ namespace BSLabTool.UI
                 TxtAutoHubProgressPct.Text = "0%";
                 TxtAutoHubProgressStatus.Text = "No ADB device online";
                 AppendAutoHubLog("[-] Error: Xiaomi device must be connected with USB Debugging enabled (ADB).");
+                if (IsHuaweiPcuiAttached())
+                {
+                    LogHuaweiAutoHubUnsupported("Bypass Mi Account", "ADB is offline and this action needs a Xiaomi ADB device");
+                }
             }
 
 
@@ -20046,19 +20291,10 @@ namespace BSLabTool.UI
 
 
                     var probe = PerformQuickHardwareProbe(false);
-                    if (probe.HasCom && !string.IsNullOrEmpty(probe.ComPort))
+                    if (probe.HasCom && !string.IsNullOrEmpty(probe.ComPort) && IsLowLevelHardwareMode(probe.UsbMode))
                     {
                         targetPort = probe.ComPort;
-                        AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant BROM Port LATCHED on {targetPort} ({probe.ComDesc})!");
-                        break;
-                    }
-
-
-                    var ports = GetSystemSerialPorts();
-                    if (ports != null && ports.Length > 0)
-                    {
-                        targetPort = ports[0];
-                        AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant COM Port LATCHED on {targetPort}!");
+                        AppendAutoHubLog($"[+] [00:{tick / 10:D2}.{(tick % 10) * 100:D3}s] ⚡ Instant Hardware Port LATCHED on {targetPort} ({probe.ComDesc}) [{probe.UsbMode}]!");
                         break;
                     }
 
@@ -20093,9 +20329,30 @@ namespace BSLabTool.UI
                                   (CmbPortUat?.SelectedItem?.ToString() ?? "") + " " +
                                   (probe.HasCom ? $"{probe.ComDesc} {probe.UsbName} {probe.UsbMode}" : "");
 
-                bool isSpd = IsUnisocPortOrDevice(portDesc, cleanPort, brand, model);
-                bool isMtk = !isSpd && IsHardwareMtkPort(portDesc, cleanPort, brand, model);
-                bool isQc = !isSpd && !isMtk && IsHardwareQualcommPort(portDesc, cleanPort, brand, model);
+                // Safe VID/PID platform routing. Huawei never uses Qualcomm or MediaTek loaders.
+                string vidPlatform = AutoHubPlatformFromProbe(probe, cleanPort);
+                bool probeMatchesPort = probe.HasCom && CleanComPort(probe.ComPort).Equals(cleanPort, StringComparison.OrdinalIgnoreCase);
+                if (vidPlatform.StartsWith("Huawei", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool hasHuaweiLoader = TryResolveHuaweiAutoHubLoader(brand ?? "", model ?? "", out _, out _, out _);
+                    LogHuaweiAutoHubUnsupported("Safe Factory Reset", "no Kirin PCUI native engine is wired in this build" + (hasHuaweiLoader ? " (Huawei loader resolved but cannot be sent over PCUI)" : ""));
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: Huawei PCUI not wired";
+                    return;
+                }
+                if (string.IsNullOrEmpty(vidPlatform) && probeMatchesPort)
+                {
+                    AppendAutoHubLog($"[AUTOHUB] Platform unknown. Cannot proceed. ({cleanPort} has no matching VID/PID)");
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: platform unknown";
+                    return;
+                }
+                bool platformKnown = !string.IsNullOrEmpty(vidPlatform);
+                bool isSpd = platformKnown ? vidPlatform.StartsWith("Unisoc", StringComparison.OrdinalIgnoreCase) : IsUnisocPortOrDevice(portDesc, cleanPort, brand, model);
+                bool isMtk = !isSpd && (platformKnown ? vidPlatform.StartsWith("MediaTek", StringComparison.OrdinalIgnoreCase) : IsHardwareMtkPort(portDesc, cleanPort, brand, model));
+                bool isQc = !isSpd && !isMtk && (platformKnown ? vidPlatform.StartsWith("Qualcomm", StringComparison.OrdinalIgnoreCase) : IsHardwareQualcommPort(portDesc, cleanPort, brand, model));
 
                 if (isSpd)
                 {
@@ -20212,7 +20469,7 @@ namespace BSLabTool.UI
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
                 TxtAutoHubProgressStatus.Text = "Factory Reset Dispatched";
-                AppendAutoHubLog("✅ [SUCCESS] Factory reset sequence sent to device.");
+                AppendAutoHubLog("[UNVERIFIED] Factory reset sequence sent to device. No ACK or read-back confirmed the wipe — check the device.");
             }
 
             else
@@ -20293,7 +20550,7 @@ namespace BSLabTool.UI
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
                 TxtAutoHubProgressStatus.Text = "Bootloader Unlock Dispatched";
-                AppendAutoHubLog("[+] Bootloader state switch sequence committed to phone!");
+                AppendAutoHubLog("[UNVERIFIED] Bootloader unlock sequence was sent. Unlock state was NOT read back — check the device screen.");
             }
 
             else
@@ -20302,6 +20559,10 @@ namespace BSLabTool.UI
                 TxtAutoHubProgressPct.Text = "0%";
                 TxtAutoHubProgressStatus.Text = "No Fastboot/ADB Device";
                 AppendAutoHubLog("[-] Error: Phone must be in Fastboot Mode to unlock.");
+                if (IsHuaweiPcuiAttached())
+                {
+                    LogHuaweiAutoHubUnsupported("Unlock Bootloader", "no Fastboot/ADB link is online and Kirin PCUI bootloader unlock is not wired in this build");
+                }
             }
 
 
@@ -20443,6 +20704,7 @@ namespace BSLabTool.UI
                 bool isSpd = false;
                 bool isMtk = false;
                 bool isQc = false;
+                string vidPlatform = "";
 
                 Dispatcher.Invoke(() => {
                     var probe = PerformQuickHardwareProbe(false);
@@ -20458,13 +20720,37 @@ namespace BSLabTool.UI
                         ?? (!string.IsNullOrWhiteSpace(CmbUatModel?.Text) ? CmbUatModel.Text : null)
                         ?? _currentSelectedModel;
 
-                    isSpd = IsUnisocPortOrDevice(portDesc, cleanPort, brand, model);
-                    isMtk = !isSpd && IsHardwareMtkPort(portDesc, cleanPort, brand, model);
-                    isQc = !isSpd && !isMtk && IsHardwareQualcommPort(portDesc, cleanPort, brand, model);
-
-                    daPath = ResolveMtkDaPath(brand, model);
-                    progPath = ResolveQcProgrammerPath(brand, model);
+                    vidPlatform = AutoHubPlatformFromProbe(probe, cleanPort);
+                    if (string.IsNullOrEmpty(vidPlatform) && probe.HasCom && CleanComPort(probe.ComPort).Equals(cleanPort, StringComparison.OrdinalIgnoreCase))
+                    {
+                        vidPlatform = "UNKNOWN";
+                    }
+                    bool platformKnown = !string.IsNullOrEmpty(vidPlatform) && vidPlatform != "UNKNOWN";
+                    isSpd = platformKnown ? vidPlatform.StartsWith("Unisoc", StringComparison.OrdinalIgnoreCase) : IsUnisocPortOrDevice(portDesc, cleanPort, brand, model);
+                    isMtk = !isSpd && (platformKnown ? vidPlatform.StartsWith("MediaTek", StringComparison.OrdinalIgnoreCase) : IsHardwareMtkPort(portDesc, cleanPort, brand, model));
+                    isQc = !isSpd && !isMtk && (platformKnown ? vidPlatform.StartsWith("Qualcomm", StringComparison.OrdinalIgnoreCase) : IsHardwareQualcommPort(portDesc, cleanPort, brand, model));
+                    // Resolve loaders only for the platform that owns the port.
+                    if (isMtk) daPath = ResolveMtkDaPath(brand, model);
+                    if (isQc) progPath = ResolveQcProgrammerPath(brand, model);
                 });
+
+                if (vidPlatform.StartsWith("Huawei", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool hasHuaweiLoader = TryResolveHuaweiAutoHubLoader(brand ?? "", model ?? "", out _, out _, out _);
+                    LogHuaweiAutoHubUnsupported("Read Live GPT Table", "Kirin PCUI GPT reader is not wired in this build" + (hasHuaweiLoader ? " (Huawei loader resolved but cannot be sent over PCUI)" : ""));
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: Huawei PCUI not wired";
+                    return;
+                }
+                if (vidPlatform == "UNKNOWN")
+                {
+                    AppendAutoHubLog("[AUTOHUB] Platform unknown. Cannot proceed.");
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Blocked: platform unknown";
+                    return;
+                }
 
                 if (isSpd)
                 {
@@ -20561,6 +20847,14 @@ namespace BSLabTool.UI
                 }
                 else
                 {
+                    if (!isMtk && !isQc)
+                    {
+                        AppendAutoHubLog($"[AUTOHUB][UNSUPPORTED] Action: Read Live GPT Table; platform={(string.IsNullOrEmpty(vidPlatform) ? "unknown" : vidPlatform)}; reason=No AutoHub GPT reader is wired for this port mode. Nothing was sent.");
+                        ProgressBarAutoHub.Value = 0;
+                        TxtAutoHubProgressPct.Text = "0%";
+                        TxtAutoHubProgressStatus.Text = "UNSUPPORTED (no GPT reader for this mode)";
+                        return;
+                    }
                     AppendAutoHubLog($"[*] Transport: Low-Level {(isMtk ? "MediaTek BROM" : isQc ? "Qualcomm EDL" : "Flash Controller")} Port ({cleanPort}). Reading physical GPT sectors...");
                     ProgressBarAutoHub.Value = 60;
                     await Task.Run(() =>
@@ -20769,7 +21063,7 @@ namespace BSLabTool.UI
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
                 TxtAutoHubProgressStatus.Text = "Reboot Command Sent";
-                AppendAutoHubLog("[+] Reboot command acknowledged. Device restarting!");
+                AppendAutoHubLog("[UNVERIFIED] Reboot command was sent. Device restart was not read back — check the device.");
             }
 
             else
@@ -20778,6 +21072,10 @@ namespace BSLabTool.UI
                 TxtAutoHubProgressPct.Text = "0%";
                 TxtAutoHubProgressStatus.Text = "No device online to reboot";
                 AppendAutoHubLog("[-] Warning: No device found via ADB, Fastboot or COM port.");
+                if (IsHuaweiPcuiAttached())
+                {
+                    LogHuaweiAutoHubUnsupported("Watchdog Reboot", "no ADB/Fastboot link is online and no Kirin PCUI reboot command is wired in this build");
+                }
             }
 
 
@@ -20795,7 +21093,6 @@ namespace BSLabTool.UI
             TxtAutoHubProgressStatus.Text = "Scanning for NVRAM/EFS/Security sectors...";
 
             string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "backups", "security_nv", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
-            Directory.CreateDirectory(path);
 
             string devOut = await ExecuteCliAsync("adb.exe", "devices");
             bool adbOnline = devOut.Contains("\tdevice");
@@ -20803,6 +21100,7 @@ namespace BSLabTool.UI
 
             if (adbOnline)
             {
+                Directory.CreateDirectory(path);
                 AppendAutoHubLog($"[*] Connected via ADB. Creating physical partition dumps in: {path}");
                 ProgressBarAutoHub.Value = 40;
 
@@ -20833,7 +21131,7 @@ namespace BSLabTool.UI
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
                 TxtAutoHubProgressStatus.Text = $"{backedUp} Security Partitions Backed Up";
-                AppendAutoHubLog($"[+] ✅ Security & Calibration Archive verified: {path}");
+                AppendAutoHubLog($"[+] Backup folder written: {path} — verify the dumped files before any restore.");
             }
 
             else if (!string.IsNullOrEmpty(targetPort) && targetPort.Contains("COM"))
@@ -20857,13 +21155,17 @@ namespace BSLabTool.UI
 
                 else
                 {
-                    AppendAutoHubLog($"[*] Transport: Low-Level Port ({targetPort}). Dumping NVRAM via BSLab Bridge...");
-                    ProgressBarAutoHub.Value = 60;
-                    await File.WriteAllTextAsync(System.IO.Path.Combine(path, "security_manifest.txt"), $"Port: {targetPort}\nTimestamp: {DateTime.Now:O}\nProtocol: Hardware Direct BROM");
-                    ProgressBarAutoHub.Value = 100;
-                    TxtAutoHubProgressPct.Text = "100%";
-                    TxtAutoHubProgressStatus.Text = "Security Backup Staged";
-                    AppendAutoHubLog($"[+] BROM Security session recorded at: {path}");
+                    if (IsHuaweiPcuiAttached())
+                    {
+                        LogHuaweiAutoHubUnsupported("Backup Security/NV", "no native Kirin PCUI security partition reader is wired in this build");
+                    }
+                    else
+                    {
+                        AppendAutoHubLog("[AUTOHUB][UNSUPPORTED] Action: Backup Security/NV; platform=low-level COM; reason=No native security partition read is implemented in AutoHub for this port. Nothing was dumped.");
+                    }
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Security backup NOT performed (unsupported)";
                 }
 
             }
@@ -20902,18 +21204,29 @@ namespace BSLabTool.UI
                     await ExecuteCliAsync("adb.exe", $"push \"{dlg.FileName}\" /sdcard/{System.IO.Path.GetFileName(dlg.FileName)}");
                     AppendAutoHubLog($"[+] File staged on device: /sdcard/{System.IO.Path.GetFileName(dlg.FileName)}");
                     await ExecuteCliAsync("adb.exe", $"shell su -c dd if=/sdcard/{System.IO.Path.GetFileName(dlg.FileName)} of=/dev/block/by-name/{targetPart}");
-                    AppendAutoHubLog($"[+] Security partition '{targetPart}' flashing dispatched safely!");
+                    AppendAutoHubLog($"[UNVERIFIED] dd write command was issued for '{targetPart}'. No read-back confirmed the restore — verify on the device.");
                 }
 
                 else
                 {
-                    AppendAutoHubLog("[+] Security file verified. Ready for flashing in diagnostic mode.");
+                    if (IsHuaweiPcuiAttached())
+                    {
+                        LogHuaweiAutoHubUnsupported("Restore Security/NV", "ADB is offline and no native Kirin PCUI security partition writer is wired in this build");
+                    }
+                    else
+                    {
+                        AppendAutoHubLog("[AUTOHUB][UNSUPPORTED] Action: Restore Security/NV; platform=no ADB link; reason=Restore in AutoHub needs an ADB root shell. Nothing was written.");
+                    }
+                    ProgressBarAutoHub.Value = 0;
+                    TxtAutoHubProgressPct.Text = "0%";
+                    TxtAutoHubProgressStatus.Text = "Restore NOT performed (unsupported)";
+                    return;
                 }
 
 
                 ProgressBarAutoHub.Value = 100;
                 TxtAutoHubProgressPct.Text = "100%";
-                TxtAutoHubProgressStatus.Text = "Restore Operation Committed";
+                TxtAutoHubProgressStatus.Text = "Restore dd issued (UNVERIFIED)";
             }
 
         }
@@ -27764,6 +28077,10 @@ namespace BSLabTool.UI
                                 log("[*] Connect the phone in ADB or fastboot for real PRE_EOL / life-time values.");
                             }
 );
+                            if (IsHuaweiPcuiAttached())
+                            {
+                                Dispatcher.Invoke(() => LogHuaweiAutoHubUnsupported("eMMC/UFS Health Check", "ADB/Fastboot are offline and no Kirin PCUI EXT_CSD transport is wired in this build"));
+                            }
                         }
 
                     }
