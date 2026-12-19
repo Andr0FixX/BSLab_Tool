@@ -968,9 +968,19 @@ namespace BSLabTool.UI
 
                     UpdateUatLiveDeviceCard(!string.IsNullOrEmpty(_currentSelectedBrand) ? _currentSelectedBrand : activeBrand, displayModel, brandColor, isConnected: true);
 
-                    string detMode = "BROM";
-                    if (res.UsbMode.Contains("EDL") || res.UsbName.Contains("9008")) detMode = "EDL";
-                    else if (res.UsbMode.Contains("META")) detMode = "META";
+                    string detMode = "SERIAL";
+                    string radarMode = (res.UsbMode ?? "").ToUpperInvariant();
+                    string radarName = (res.UsbName ?? "").ToUpperInvariant();
+                    string radarCombined = $"{res.ComDesc} {radarName} {radarMode}".ToUpperInvariant();
+                    if (radarMode.Contains("EDL") || radarName.Contains("9008")) detMode = "EDL";
+                    else if (radarMode.Contains("META")) detMode = "META";
+                    else if (radarCombined.Contains("SPRD DIAG")) detMode = "UNISOC DIAG";
+                    else if (radarMode.Contains("UNISOC") || radarMode.Contains("SPRD")) detMode = "UNISOC";
+                    else if (radarMode.Contains("HUAWEI") || radarMode.Contains("PCUI") || radarCombined.Contains("HUAWEI")) detMode = "HUAWEI PCUI";
+                    else if (radarMode.Contains("SAMSUNG") || radarCombined.Contains("SAMSUNG")) detMode = "SAMSUNG USB";
+                    else if (radarMode.Contains("FASTBOOT")) detMode = "FASTBOOT";
+                    else if (radarMode.Contains("ADB")) detMode = "ADB";
+                    else if (radarMode.Contains("MTK") || radarMode.Contains("BROM") || radarMode.Contains("PRELOADER")) detMode = "BROM";
                     UpdateHardwareActionLedStatus(true, detMode);
                 }
                 else
@@ -1503,6 +1513,15 @@ namespace BSLabTool.UI
 
         public string ResolveQcProgrammerPath(string brand = "", string model = "")
         {
+            // Safe platform routing: never resolve a Qualcomm loader for a known non-Qualcomm device.
+            HardwareRadarResult? connected = _lastHardwareRadarResult;
+            string connectedVid = connected?.UsbVendorId ?? "";
+            if (connected != null && connected.HasCom && !string.IsNullOrEmpty(connectedVid) && connectedVid != "05C6")
+            {
+                string connectedPlatform = AutoHubPlatformFromVid(connectedVid);
+                AppendAutoHubLog($"[AUTOHUB] Qualcomm loader skipped: connected device is {connectedPlatform} (VID_{connectedVid}), not Qualcomm.");
+                return string.Empty;
+            }
             // 1. Explicit UI Path from TxtUatLoaderPath (Thread-Safe)
             string userPath = "";
             try

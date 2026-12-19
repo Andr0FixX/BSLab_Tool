@@ -413,6 +413,18 @@ namespace BSLabTool.UI
         }
 
         /// <summary>
+        /// True only for real low-level service ports (BROM, Preloader, EDL, META, Unisoc, Samsung, Huawei).
+        /// Generic serial ports such as Bluetooth or debug COM ports return false.
+        /// </summary>
+        public static bool IsLowLevelHardwareMode(string usbMode)
+        {
+            string m = (usbMode ?? "").ToUpperInvariant();
+            return m.Contains("MTK") || m.Contains("BROM") || m.Contains("PRELOADER") ||
+                   m.Contains("UNISOC") || m.Contains("SPRD") || m.Contains("EDL") ||
+                   m.Contains("SAMSUNG") || m.Contains("HUAWEI") || m.Contains("PCUI") || m.Contains("META");
+        }
+
+        /// <summary>
         /// Absolute Priority Detection for MediaTek Hardware Port
         /// MediaTek MUST take absolute precedence over Qualcomm whenever port or device is MTK.
         /// </summary>
@@ -423,6 +435,9 @@ namespace BSLabTool.UI
             string cleanPort = CleanComPort(targetPort ?? "");
             string bUpper = (brand ?? _currentSelectedBrand ?? "").ToUpperInvariant();
             string mUpper = (model ?? _currentSelectedModel ?? "").ToUpperInvariant();
+
+            // Safe mode guard: a Huawei / Kirin PCUI port (VID_12D1) is never MediaTek.
+            if (pDesc.Contains("HUAWEI") || pDesc.Contains("PCUI") || pDesc.Contains("12D1")) return false;
 
             // 1. Explicit MTK Port signatures in driver or description
             if (pDesc.Contains("MEDIATEK") || pDesc.Contains("0E8D") || pDesc.Contains("PRELOADER") ||
@@ -486,6 +501,9 @@ namespace BSLabTool.UI
             string tPort = (targetPort ?? "").ToUpperInvariant();
             string bUpper = (brand ?? _currentSelectedBrand ?? "").ToUpperInvariant();
             string mUpper = (model ?? _currentSelectedModel ?? "").ToUpperInvariant();
+
+            // Safe mode guard: a Huawei / Kirin PCUI port (VID_12D1) is never Qualcomm.
+            if (pDesc.Contains("HUAWEI") || pDesc.Contains("PCUI") || pDesc.Contains("12D1")) return false;
 
             // 1. Hardware physical descriptor has highest priority
             if (pDesc.Contains("9008") || pDesc.Contains("QDLOADER") || pDesc.Contains("05C6") || pDesc.Contains("QUSB_BULK") ||
