@@ -1866,8 +1866,18 @@
 
                                     <TextBlock Grid.Row="0" Text="STEP 2 · LOADER DETECTION" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4"/>
 
-                                    <Button x:Name="BtnTempRootDetectLoader" Grid.Row="1" Content="🧭 DETECT LOADER" Height="26" Background="#1E3A8A" Foreground="#FFFFFF"
-                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootDetectLoaderClicked"/>
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BtnTempRootDetectLoader" Grid.Column="0" Content="🧭 DETECT LOADER" Height="26" Background="#1E3A8A" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootDetectLoaderClicked"/>
+                                        <Button x:Name="BtnTempRootCheckCompatibility" Grid.Column="2" Content="🧩 CHECK COMPATIBILITY" Width="158" Height="26" Background="#0F766E" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootCheckCompatibilityClicked"
+                                                ToolTip="Looks up the connected device in the compatibility table and the loader manifest."/>
+                                    </Grid>
 
                                     <Border Grid.Row="2" Background="#070709" CornerRadius="3" Padding="7" Margin="0,6,0,0">
                                         <TextBox x:Name="TxtTempRootLoaderResult" Style="{StaticResource DarkCyberConsoleTextBox}"
@@ -1880,13 +1890,18 @@
                                     <Grid Grid.Row="3" Margin="0,5,0,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="5"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <ComboBox x:Name="CmbTempRootLoader" Grid.Column="0" Style="{StaticResource DarkCyberComboBox}" Height="24"
-                                                  ToolTip="Verified loaders that publish an APK asset with a pinned SHA256"/>
-                                        <Button x:Name="BtnTempRootInstallLoader" Grid.Column="2" Content="⬇ INSTALL LOADER" Width="128" Height="24" Background="#047857" Foreground="#FFFFFF"
+                                                  ToolTip="All loaders in the manifest. Only loaders with a pinned APK and SHA256 can be downloaded."/>
+                                        <Button x:Name="BtnTempRootInstallLoader" Grid.Column="2" Content="⬇ INSTALL" Width="86" Height="24" Background="#047857" Foreground="#FFFFFF"
                                                 FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootInstallLoaderClicked"/>
+                                        <Button x:Name="BtnTempRootRunLoader" Grid.Column="4" Content="▶ RUN LOADER" Width="108" Height="24" Background="#7C2D12" Foreground="#FFFFFF"
+                                                FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootRunLoaderClicked"
+                                                ToolTip="Download, verify SHA256, push, install and launch the selected loader."/>
                                     </Grid>
                                     <ProgressBar x:Name="PrgTempRootDownload" Grid.Row="3" Height="0" Margin="0,0,0,0" Background="#1F2937" Foreground="#10B981" BorderThickness="0" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
                                 </Grid>
