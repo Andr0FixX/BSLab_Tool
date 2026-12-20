@@ -437,6 +437,86 @@ EXTRA_LOADERS = [
 ]
 
 
+# Real kernel/firmware values read from the upstream device tables on 2026-12-20:
+#   docs/devices/samsung.md, vivo.md, xiaomi.md, pixel.md, oppo.md, other-brands.md
+#   of https://github.com/fynks/awesome-temporary-root
+# Each entry updates one documented device row in loaders.json before the compatibility
+# table is generated, so a rebuild keeps the filled values. Nothing here is invented:
+# only values printed in the upstream table for that exact model are copied.
+DOCUMENTED_DEVICE_UPDATES = [
+    # vivo.md: vivo Pad (2022) User Reported/Experimental, 4.19.152-perf+ (non-GKI)
+    {"loader": "dfroot", "model": "PA2170 / DPD2106", "match": "",
+     "kernel": "4.19.152-perf+"},
+    # samsung.md: Galaxy S26 Ultra (BZJA), Android 16, 6.12 family (full release not supplied)
+    {"loader": "rootmygalaxy", "model": "SM-S948B (m3q)", "match": "BZJA",
+     "kernel": "6.12"},
+    # samsung.md: Galaxy S26/S26+/S26 Ultra, 6.12 (Snapdragon and Exynos builds listed)
+    {"loader": "ghostsam", "model": "SM-S942x, SM-S947x, SM-S948x", "match": "",
+     "kernel": "6.12"},
+    # xiaomi.md: Redmi Note 14 4G User Reported, BP2A.250605.031.A3, 6.12.30...
+    {"loader": "ghostlockapp", "model": "24117RN76L", "match": "GhostLock App",
+     "build": "`BP2A.250605.031.A3`, `6.12.30-android16-5-g6e872b4863d6-ab13847919-4k`",
+     "kernel": "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
+     "kernels": ["6.12.30-android16-5-g6e872b4863d6-ab13847919-4k"]},
+    # samsung.md compatibility notes: DFReroot tested on Galaxy S26 One UI 8.5 S942QOPU1AZDE
+    {"loader": "dfreroot", "model": "Galaxy S26", "match": "One UI 8.5",
+     "build": "One UI 8.5 (`S942QOPU1AZDE`)"},
+    # samsung.md: GalaxyCrash SM-S948B (m3q), Android 17 SPL 2026-09 build and kernel
+    {"loader": "galaxycrash", "model": "SM-S948B", "match": "",
+     "build": "`6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k` (Android 17, SPL `2026-09`)",
+     "kernel": "6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k",
+     "kernels": ["6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k"]},
+    # samsung.md: Samsung Root Managers SM-S948U1, One UI 9.5 / Android 17, Knox 3.15
+    {"loader": "samsungrootmanagers", "model": "SM-S948U1", "match": "",
+     "build": "One UI 9.5 / Android 17, Knox 3.15",
+     "kernel": "6.12.69-android16-6", "kernels": ["6.12.69-android16-6"]},
+    # samsung.md: Galaxy S23 SM-S9110 (dm1q, TGY), S9110ZHS8FZI1, 5.15.189...
+    {"loader": "rootmys23", "model": "SM-S9110", "match": "",
+     "build": "`S9110ZHS8FZI1`, `5.15.189-android13-8-33413713-abS9110ZHS8FZI1`",
+     "kernel": "5.15.189-android13-8-33413713-abS9110ZHS8FZI1",
+     "kernels": ["5.15.189-android13-8-33413713-abS9110ZHS8FZI1"]},
+    # samsung.md: Galaxy XR SM-I610 (AZJ2), 5.10.240-android12-9-perf-33775878-abI610UES3AZJ2
+    {"loader": "galaxyxrroot", "model": "SM-I610", "match": "",
+     "build": "AZJ2 build (`I610UES3AZJ2`)",
+     "kernel": "5.10.240-android12-9-perf-33775878-abI610UES3AZJ2",
+     "kernels": ["5.10.240-android12-9-perf-33775878-abI610UES3AZJ2"]},
+    # oppo.md: OPPO Find X8s PKT110, ColorOS 17 / Android 17, 6.6.118...
+    {"loader": "oppojailbreak", "model": "PKT110", "match": "",
+     "build": "ColorOS 17 / Android 17",
+     "kernel": "6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k",
+     "kernels": ["6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k"]},
+    # vivo.md: vivo X200 Ultra V2454A / PD2454, firmware + 6.6.127 kernel pair
+    {"loader": "infinitylock", "model": "V2454A / PD2454", "match": "",
+     "build": "`PD2454_A_17.2.13.3.W10` / `17.2.12.0` / `17.2.11.5`",
+     "kernel": "6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k",
+     "kernels": ["6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k"]},
+    # samsung.md: Root My Galaxy Ultra, Galaxy S26 Ultra (BZIG) hardware-confirmed build
+    {"loader": "rootmygalaxyultra", "model": "SM-S948B (m3q)", "match": "",
+     "build": "`S948BXXS4BZIG`, `6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k` (4 KB pages)",
+     "kernel": "6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k",
+     "kernels": ["6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k"]},
+    # samsung.md: RootMyS24, Galaxy S24 Ultra SM-S928B One UI 9 builds, 6.1.162
+    {"loader": "rootmys24", "model": "SM-S928B", "match": "",
+     "build": "`S928BXXU6EZIF`, `S928BXXS6EZJ1`, `S928BXXU6EZJB`, `S928BXXU6EZJD` (One UI 9)",
+     "kernel": "6.1.162", "kernels": ["6.1.162"]},
+    # samsung.md: GhostLock-Galaxy, Galaxy Z Fold6 SM-F9560 builds (kernel 6.1.145)
+    {"loader": "ghostlockgalaxy", "model": "SM-F9560", "match": "",
+     "build": "`F9560ZCS4DZI1`, `F9560ZCS4DZH5`, `F9560ZCS4DZG3`"},
+    # samsung.md: ghostlock-a17, Galaxy A17 SM-A175F, two documented builds/kernels
+    {"loader": "ghostlocka17", "model": "SM-A175F", "match": "",
+     "build": "`A175FXXS3BZA5` (`6.12.23`), `A175FXXS6CZG1` (`6.12.38`)",
+     "kernel": "6.12.23", "kernels": ["6.12.23", "6.12.38"]},
+    # other-brands.md: Huawei P50 Pro JAD-AL00, HarmonyOS 3.0.0.205/4.0.0.132/4.2.0.211, 5.4.86-qgki
+    {"loader": "ghostlockp50pro", "model": "JAD-AL00", "match": "",
+     "build": "HarmonyOS `3.0.0.205` / `4.0.0.132` / `4.2.0.211`",
+     "kernel": "5.4.86-qgki", "kernels": ["5.4.86-qgki"]},
+    # other-brands.md: Huawei MatePad 11 (2021) DBY-W09, HarmonyOS 4.2.0.213, 4.19.157
+    {"loader": "ghostlockmatepad11", "model": "MatePad 11", "match": "",
+     "build": "HarmonyOS `4.2.0.213`",
+     "kernel": "4.19.157", "kernels": ["4.19.157"]},
+]
+
+
 def norm_status(status):
     s = (status or "").strip().lower()
     if s in ("tested", "maintainer verified", "field-tested"):
@@ -524,6 +604,30 @@ def main():
             full["verification_status"] = extra["verification_status"]
         manifest["loaders"].append(full)
 
+    # Apply the documented upstream fills to the matching device rows.
+    for fix in DOCUMENTED_DEVICE_UPDATES:
+        loader = next((l for l in manifest["loaders"] if l["id"] == fix["loader"]), None)
+        if loader is None:
+            print(f"[TEMP ROOT] Update skipped: loader '{fix['loader']}' not in manifest.")
+            continue
+        matched = False
+        for d in loader.get("supported_devices", []):
+            if d.get("model") != fix["model"]:
+                continue
+            if fix.get("match") and fix["match"] not in (d.get("build") or ""):
+                continue
+            if "build" in fix:
+                d["build"] = fix["build"]
+            if "kernel" in fix:
+                d["kernel"] = fix["kernel"]
+            if "kernels" in fix:
+                d["kernels"] = list(fix["kernels"])
+            elif "kernel" in fix:
+                d["kernels"] = [fix["kernel"]]
+            matched = True
+        if not matched:
+            print(f"[TEMP ROOT] Update skipped: {fix['loader']} / {fix['model']} row not found.")
+
     # Kernel ranges stated in the loader notes (kept in sync with the manifest text).
     kernel_overrides = {
         "dirtyfalgvr": "5.10\u20136.18",
@@ -545,7 +649,7 @@ def main():
         loader.setdefault("notes", "")
 
     manifest["schema"] = 2
-    manifest["updated"] = "2026-12-19"
+    manifest["updated"] = "2026-12-20"
 
     with open(MANIFEST, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
@@ -559,21 +663,31 @@ def main():
             if verification == "not-supported":
                 continue
             kernel = d.get("kernel") or (d.get("kernels") or [""])[0]
-            entries.append({
+            firmware = (d.get("build") or "").replace("`", "").strip()
+            entry = {
                 "brand": d.get("brand", ""),
                 "model": d.get("model", ""),
-                "firmware": (d.get("build") or "").replace("`", "").strip(),
+                "firmware": firmware,
                 "kernel": kernel,
                 "loader": label,
                 "loader_id": loader["id"],
                 "method": loader["method"],
                 "verification": verification,
                 "source": loader.get("source_repo", loader["repo"]),
-            })
+            }
+            # A blank stays blank when upstream gives no value; the note says why.
+            missing = []
+            if not kernel.strip():
+                missing.append("kernel")
+            if not firmware.strip():
+                missing.append("firmware")
+            if missing:
+                entry["note"] = " and ".join(missing) + " not documented upstream"
+            entries.append(entry)
 
     compat = {
         "schema": 1,
-        "updated": "2026-12-19",
+        "updated": "2026-12-20",
         "source": UPSTREAM,
         "generated_from": "resources/temp_root/loaders.json",
         "warning": "Each row is a documented report from the upstream project. A match on model and kernel is evidence, not a guarantee. A full reboot clears temporary root. Rows marked not supported upstream are left out of this table.",
@@ -584,8 +698,12 @@ def main():
         json.dump(compat, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
+    blank_kernel = sum(1 for e in entries if not e["kernel"].strip())
+    blank_firmware = sum(1 for e in entries if not e["firmware"].strip())
     print(f"loaders: {len(manifest['loaders'])}")
     print(f"compatibility entries: {len(entries)}")
+    print(f"[TEMP ROOT] Blank rows: {blank_kernel} kernel, {blank_firmware} firmware.")
+    print(f"[TEMP ROOT] Compatibility: {len(entries)} rows, {blank_kernel} blank kernel, {blank_firmware} blank firmware.")
     for loader in manifest["loaders"]:
         if loader.get("url") and loader.get("sha") and loader.get("size", 0) > 0:
             continue

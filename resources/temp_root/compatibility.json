@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "source": "https://github.com/fynks/awesome-temporary-root",
   "generated_from": "resources/temp_root/loaders.json",
   "warning": "Each row is a documented report from the upstream project. A match on model and kernel is evidence, not a guarantee. A full reboot clears temporary root. Rows marked not supported upstream are left out of this table.",
@@ -14,7 +14,8 @@
       "loader_id": "dirtyfrag",
       "method": "DirtyFrag",
       "verification": "verified",
-      "source": "https://github.com/mitschud/DirtyFrag"
+      "source": "https://github.com/mitschud/DirtyFrag",
+      "note": "kernel not documented upstream"
     },
     {
       "brand": "vivo",
@@ -36,7 +37,8 @@
       "loader_id": "dirtyfrag",
       "method": "DirtyFrag",
       "verification": "verified",
-      "source": "https://github.com/mitschud/DirtyFrag"
+      "source": "https://github.com/mitschud/DirtyFrag",
+      "note": "kernel not documented upstream"
     },
     {
       "brand": "samsung",
@@ -53,7 +55,7 @@
       "brand": "vivo",
       "model": "PA2170 / DPD2106",
       "firmware": "Android 11 DPD2106D_A_1.36.14 (SPL 2022-12-01), 4.19.152-perf+ (non-GKI)",
-      "kernel": "",
+      "kernel": "4.19.152-perf+",
       "loader": "DFRoot v4.7",
       "loader_id": "dfroot",
       "method": "DirtyFrag",
@@ -438,7 +440,7 @@
       "brand": "samsung",
       "model": "SM-S948B (m3q)",
       "firmware": "S948BXXU5BZJA, Android 16, 6.12 family (full release not supplied)",
-      "kernel": "",
+      "kernel": "6.12",
       "loader": "Root My Galaxy v0.2.65",
       "loader_id": "rootmygalaxy",
       "method": "GhostLock",
@@ -1131,7 +1133,7 @@
       "brand": "samsung",
       "model": "SM-S942x, SM-S947x, SM-S948x",
       "firmware": "6.12 (Snapdragon S9420ZCS4AZG1 and Exynos S942BXXS4AZG5, S947BXXS4AZG5, plus other tested builds)",
-      "kernel": "",
+      "kernel": "6.12",
       "loader": "GhostSam v0.2.4",
       "loader_id": "ghostsam",
       "method": "GhostLock",
@@ -1141,8 +1143,8 @@
     {
       "brand": "xiaomi",
       "model": "24117RN76L",
-      "firmware": "GhostLock App v1.2",
-      "kernel": "",
+      "firmware": "BP2A.250605.031.A3, 6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
+      "kernel": "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
       "loader": "GhostLock App",
       "loader_id": "ghostlockapp",
       "method": "GhostLock",
@@ -1158,24 +1160,26 @@
       "loader_id": "lspromise",
       "method": "CVE-2026-49881 (TLPE) + DirtyFrag",
       "verification": "verified",
-      "source": "https://github.com/LSPosed/LSPromise"
+      "source": "https://github.com/LSPosed/LSPromise",
+      "note": "kernel not documented upstream"
     },
     {
       "brand": "samsung",
       "model": "Galaxy S26",
-      "firmware": "One UI 8.5",
+      "firmware": "One UI 8.5 (S942QOPU1AZDE)",
       "kernel": "",
       "loader": "DFReroot",
       "loader_id": "dfreroot",
       "method": "DirtyFrag (second stage)",
       "verification": "verified",
-      "source": "https://github.com/polygraphene/DFReroot"
+      "source": "https://github.com/polygraphene/DFReroot",
+      "note": "kernel not documented upstream"
     },
     {
       "brand": "samsung",
       "model": "SM-S948B",
-      "firmware": "One verified build (build id not published in the index)",
-      "kernel": "",
+      "firmware": "6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k (Android 17, SPL 2026-09)",
+      "kernel": "6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k",
       "loader": "GalaxyCrash",
       "loader_id": "galaxycrash",
       "method": "DirtyFrag",
@@ -1185,8 +1189,8 @@
     {
       "brand": "samsung",
       "model": "SM-S948U1",
-      "firmware": "KMI 6.12",
-      "kernel": "",
+      "firmware": "One UI 9.5 / Android 17, Knox 3.15",
+      "kernel": "6.12.69-android16-6",
       "loader": "Samsung Root Managers",
       "loader_id": "samsungrootmanagers",
       "method": "KernelSU-Next + BakaSU late-load",
@@ -1196,8 +1200,8 @@
     {
       "brand": "samsung",
       "model": "SM-S9110",
-      "firmware": "",
-      "kernel": "",
+      "firmware": "S9110ZHS8FZI1, 5.15.189-android13-8-33413713-abS9110ZHS8FZI1",
+      "kernel": "5.15.189-android13-8-33413713-abS9110ZHS8FZI1",
       "loader": "root-my-s23",
       "loader_id": "rootmys23",
       "method": "GhostLock",
@@ -1207,8 +1211,8 @@
     {
       "brand": "samsung",
       "model": "SM-I610",
-      "firmware": "AZJ2 build",
-      "kernel": "",
+      "firmware": "AZJ2 build (I610UES3AZJ2)",
+      "kernel": "5.10.240-android12-9-perf-33775878-abI610UES3AZJ2",
       "loader": "galaxyxr-root",
       "loader_id": "galaxyxrroot",
       "method": "DirtyFrag",
@@ -1218,8 +1222,8 @@
     {
       "brand": "oppo",
       "model": "PKT110",
-      "firmware": "ColorOS 17",
-      "kernel": "",
+      "firmware": "ColorOS 17 / Android 17",
+      "kernel": "6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k",
       "loader": "oppo-jailbreak",
       "loader_id": "oppojailbreak",
       "method": "GhostLock",
@@ -1235,13 +1239,14 @@
       "loader_id": "findn2ksuchain",
       "method": "GhostLock",
       "verification": "unverified",
-      "source": "https://github.com/pubglite55/findn2-ksu-chain"
+      "source": "https://github.com/pubglite55/findn2-ksu-chain",
+      "note": "firmware not documented upstream"
     },
     {
       "brand": "vivo",
       "model": "V2454A / PD2454",
-      "firmware": "",
-      "kernel": "",
+      "firmware": "PD2454_A_17.2.13.3.W10 / 17.2.12.0 / 17.2.11.5",
+      "kernel": "6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k",
       "loader": "infinitylock-app",
       "loader_id": "infinitylock",
       "method": "CVE-2026-98260 (POSIX CPU timers)",
@@ -1262,8 +1267,8 @@
     {
       "brand": "samsung",
       "model": "SM-S948B (m3q)",
-      "firmware": "",
-      "kernel": "",
+      "firmware": "S948BXXS4BZIG, 6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k (4 KB pages)",
+      "kernel": "6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k",
       "loader": "Root My Galaxy Ultra",
       "loader_id": "rootmygalaxyultra",
       "method": "GhostLock + DirtyFrag",
@@ -1273,8 +1278,8 @@
     {
       "brand": "samsung",
       "model": "SM-S928B",
-      "firmware": "",
-      "kernel": "",
+      "firmware": "S928BXXU6EZIF, S928BXXS6EZJ1, S928BXXU6EZJB, S928BXXU6EZJD (One UI 9)",
+      "kernel": "6.1.162",
       "loader": "RootMyS24",
       "loader_id": "rootmys24",
       "method": "GhostLock + CVE-2026-98260",
@@ -1295,7 +1300,7 @@
     {
       "brand": "samsung",
       "model": "SM-F9560",
-      "firmware": "",
+      "firmware": "F9560ZCS4DZI1, F9560ZCS4DZH5, F9560ZCS4DZG3",
       "kernel": "6.1.145",
       "loader": "GhostLock-Galaxy",
       "loader_id": "ghostlockgalaxy",
@@ -1306,8 +1311,8 @@
     {
       "brand": "samsung",
       "model": "SM-A175F",
-      "firmware": "",
-      "kernel": "",
+      "firmware": "A175FXXS3BZA5 (6.12.23), A175FXXS6CZG1 (6.12.38)",
+      "kernel": "6.12.23",
       "loader": "ghostlock-a17",
       "loader_id": "ghostlocka17",
       "method": "GhostLock",
@@ -1350,8 +1355,8 @@
     {
       "brand": "huawei",
       "model": "JAD-AL00",
-      "firmware": "",
-      "kernel": "",
+      "firmware": "HarmonyOS 3.0.0.205 / 4.0.0.132 / 4.2.0.211",
+      "kernel": "5.4.86-qgki",
       "loader": "GhostLock-P50Pro-JAD-AL00",
       "loader_id": "ghostlockp50pro",
       "method": "GhostLock",
@@ -1361,8 +1366,8 @@
     {
       "brand": "huawei",
       "model": "MatePad 11",
-      "firmware": "",
-      "kernel": "",
+      "firmware": "HarmonyOS 4.2.0.213",
+      "kernel": "4.19.157",
       "loader": "GhostLock-MatePad11",
       "loader_id": "ghostlockmatepad11",
       "method": "GhostLock",

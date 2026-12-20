@@ -476,6 +476,10 @@ namespace BSLabTool.UI.Services
 
         [JsonPropertyName("source")]
         public string Source { get; set; } = "";
+
+        /// <summary>Why a field is blank, e.g. "kernel not documented upstream". Empty on complete rows.</summary>
+        [JsonPropertyName("note")]
+        public string Note { get; set; } = "";
     }
 
     public sealed class TempRootCompatibility

@@ -261,6 +261,82 @@ namespace BSLabTool.Tests.Unit
             }
         }
 
+        [Fact]
+        public void Shipped_compatibility_blanks_are_explained_by_a_note_and_nothing_else_is_blank()
+        {
+            string path = Path.Combine(RepoRoot(), "resources", "temp_root", "compatibility.json");
+            var table = TempRootCompatibilityCatalog.TryLoad(path);
+
+            foreach (var entry in table!.Entries)
+            {
+                bool kernelBlank = string.IsNullOrWhiteSpace(entry.Kernel);
+                bool firmwareBlank = string.IsNullOrWhiteSpace(entry.Firmware);
+
+                if (kernelBlank)
+                    entry.Note.Should().Contain("kernel not documented upstream",
+                        $"blank kernel on {entry.Loader} / {entry.Model} must say why it is blank");
+                if (firmwareBlank)
+                    entry.Note.Should().Contain("firmware not documented upstream",
+                        $"blank firmware on {entry.Loader} / {entry.Model} must say why it is blank");
+                if (!kernelBlank && !firmwareBlank)
+                    entry.Note.Should().BeNullOrWhiteSpace(
+                        $"complete row {entry.Loader} / {entry.Model} must not carry a blank-field note");
+            }
+
+            // Only the rows where upstream publishes no value may stay blank.
+            table.Entries.Where(e => string.IsNullOrWhiteSpace(e.Kernel))
+                .Select(e => $"{e.LoaderId}|{e.Model}")
+                .Should().BeEquivalentTo(new[]
+                {
+                    "dirtyfrag|PD2301 / V2301A", // vivo.md: DirtyFrag row has no kernel
+                    "dirtyfrag|sapphire",          // xiaomi.md: "Kernel and loader version: unknown"
+                    "lspromise|Pixel 10",          // pixel.md: only KMI android15-6.6 / android16-6.12
+                    "dfreroot|Galaxy S26"          // samsung.md: only build S942QOPU1AZDE, no kernel
+                });
+
+            table.Entries.Where(e => string.IsNullOrWhiteSpace(e.Firmware))
+                .Select(e => $"{e.LoaderId}|{e.Model}")
+                .Should().BeEquivalentTo(new[] { "findn2ksuchain|PGU110" });
+        }
+
+        [Fact]
+        public void Shipped_compatibility_keeps_upstream_documented_kernels_and_firmware()
+        {
+            string path = Path.Combine(RepoRoot(), "resources", "temp_root", "compatibility.json");
+            var table = TempRootCompatibilityCatalog.TryLoad(path);
+
+            TempRootCompatibilityEntry Row(string loaderId, string model) =>
+                table!.Entries.Single(e => e.LoaderId == loaderId && e.Model == model);
+
+            // Values copied from the awesome-temporary-root device tables (2026-12-20).
+            Row("dfroot", "PA2170 / DPD2106").Kernel.Should().Be("4.19.152-perf+");
+            Row("galaxycrash", "SM-S948B").Kernel.Should().Be("6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k");
+            Row("galaxycrash", "SM-S948B").Firmware.Should().Contain("S948BXXU4BZI6");
+            Row("rootmys23", "SM-S9110").Kernel.Should().Be("5.15.189-android13-8-33413713-abS9110ZHS8FZI1");
+            Row("rootmys23", "SM-S9110").Firmware.Should().Contain("S9110ZHS8FZI1");
+            Row("galaxyxrroot", "SM-I610").Kernel.Should().Be("5.10.240-android12-9-perf-33775878-abI610UES3AZJ2");
+            Row("oppojailbreak", "PKT110").Kernel.Should().Be("6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k");
+            Row("infinitylock", "V2454A / PD2454").Kernel.Should().Be("6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k");
+            Row("infinitylock", "V2454A / PD2454").Firmware.Should().Contain("PD2454_A_17.2.13.3.W10");
+            Row("ghostlockapp", "24117RN76L").Kernel.Should().Be("6.12.30-android16-5-g6e872b4863d6-ab13847919-4k");
+            Row("ghostlockapp", "24117RN76L").Firmware.Should().Contain("BP2A.250605.031.A3");
+            Row("rootmys24", "SM-S928B").Kernel.Should().Be("6.1.162");
+            Row("ghostlockgalaxy", "SM-F9560").Firmware.Should().Contain("F9560ZCS4DZH5");
+            Row("ghostlocka17", "SM-A175F").Firmware.Should().Contain("A175FXXS3BZA5");
+            Row("ghostlocka17", "SM-A175F").Firmware.Should().Contain("A175FXXS6CZG1");
+            Row("ghostlockp50pro", "JAD-AL00").Kernel.Should().Be("5.4.86-qgki");
+            Row("ghostlockp50pro", "JAD-AL00").Firmware.Should().Contain("3.0.0.205");
+            Row("ghostlockmatepad11", "MatePad 11").Kernel.Should().Be("4.19.157");
+            Row("ghostlockmatepad11", "MatePad 11").Firmware.Should().Contain("4.2.0.213");
+
+            // Blank fields stay blank and say so instead of inventing a value.
+            Row("infinitylock", "V2454A / PD2454").Note.Should().BeNullOrWhiteSpace();
+            Row("findn2ksuchain", "PGU110").Firmware.Should().BeNullOrWhiteSpace();
+            Row("findn2ksuchain", "PGU110").Note.Should().Be("firmware not documented upstream");
+            Row("dirtyfrag", "sapphire").Kernel.Should().BeNullOrWhiteSpace();
+            Row("dirtyfrag", "sapphire").Note.Should().Be("kernel not documented upstream");
+        }
+
         [Theory]
         [InlineData("Tested", "verified")]
         [InlineData("Maintainer Verified", "verified")]

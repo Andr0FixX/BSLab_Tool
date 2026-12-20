@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "source": "https://github.com/fynks/awesome-temporary-root",
   "warning": "Temporary root disappears on reboot. Match the exact uname -r, page size and build. A listed entry is a documented report, not a guarantee for your device.",
   "loaders": [
@@ -96,8 +96,10 @@
           "build": "Android 11 `DPD2106D_A_1.36.14` (SPL `2022-12-01`), `4.19.152-perf+` (non-GKI)",
           "status": "User Reported",
           "brand": "vivo",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "4.19.152-perf+",
+          "kernels": [
+            "4.19.152-perf+"
+          ],
           "models": [
             "PA2170",
             "DPD2106"
@@ -635,8 +637,10 @@
           "build": "`S948BXXU5BZJA`, Android 16, `6.12` family (full release not supplied)",
           "status": "Tested",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.12",
+          "kernels": [
+            "6.12"
+          ],
           "models": [
             "SM-S948B (m3q)"
           ]
@@ -1805,8 +1809,10 @@
           "build": "`6.12` (Snapdragon `S9420ZCS4AZG1` and Exynos `S942BXXS4AZG5`, `S947BXXS4AZG5`, plus other tested builds)",
           "status": "Tested",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.12",
+          "kernels": [
+            "6.12"
+          ],
           "models": [
             "SM-S942x",
             "SM-S947x",
@@ -1871,11 +1877,13 @@
         {
           "model": "24117RN76L",
           "device": "Redmi Note 14 4G",
-          "build": "GhostLock App v1.2",
+          "build": "`BP2A.250605.031.A3`, `6.12.30-android16-5-g6e872b4863d6-ab13847919-4k`",
           "status": "User Reported",
           "brand": "xiaomi",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
+          "kernels": [
+            "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k"
+          ],
           "models": [
             "24117RN76L"
           ]
@@ -1933,7 +1941,7 @@
         {
           "model": "Galaxy S26",
           "device": "Galaxy S26 (One UI 8.5)",
-          "build": "One UI 8.5",
+          "build": "One UI 8.5 (`S942QOPU1AZDE`)",
           "status": "Tested",
           "brand": "samsung",
           "kernel": "",
@@ -1964,11 +1972,13 @@
         {
           "model": "SM-S948B",
           "device": "Galaxy S26 Ultra",
-          "build": "One verified build (build id not published in the index)",
+          "build": "`6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k` (Android 17, SPL `2026-09`)",
           "status": "Tested",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k",
+          "kernels": [
+            "6.12.69-android16-6-pee899be-abogkiS948BXXU4BZI6-4k"
+          ],
           "models": [
             "SM-S948B"
           ]
@@ -2013,11 +2023,13 @@
         {
           "model": "SM-S948U1",
           "device": "Galaxy S26 Ultra (manager pairing)",
-          "build": "KMI 6.12",
+          "build": "One UI 9.5 / Android 17, Knox 3.15",
           "status": "Upstream profile",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.12.69-android16-6",
+          "kernels": [
+            "6.12.69-android16-6"
+          ],
           "models": [
             "SM-S948U1"
           ]
@@ -2044,11 +2056,13 @@
         {
           "model": "SM-S9110",
           "device": "Galaxy S23",
-          "build": "",
+          "build": "`S9110ZHS8FZI1`, `5.15.189-android13-8-33413713-abS9110ZHS8FZI1`",
           "status": "Documented",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "5.15.189-android13-8-33413713-abS9110ZHS8FZI1",
+          "kernels": [
+            "5.15.189-android13-8-33413713-abS9110ZHS8FZI1"
+          ],
           "models": [
             "SM-S9110"
           ]
@@ -2093,11 +2107,13 @@
         {
           "model": "SM-I610",
           "device": "Galaxy XR",
-          "build": "AZJ2 build",
+          "build": "AZJ2 build (`I610UES3AZJ2`)",
           "status": "Documented",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "5.10.240-android12-9-perf-33775878-abI610UES3AZJ2",
+          "kernels": [
+            "5.10.240-android12-9-perf-33775878-abI610UES3AZJ2"
+          ],
           "models": [
             "SM-I610"
           ]
@@ -2142,11 +2158,13 @@
         {
           "model": "PKT110",
           "device": "OPPO Find X8s",
-          "build": "ColorOS 17",
+          "build": "ColorOS 17 / Android 17",
           "status": "Tested",
           "brand": "oppo",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k",
+          "kernels": [
+            "6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k"
+          ],
           "models": [
             "PKT110"
           ]
@@ -2207,11 +2225,13 @@
         {
           "model": "V2454A / PD2454",
           "device": "vivo X200 Ultra",
-          "build": "",
+          "build": "`PD2454_A_17.2.13.3.W10` / `17.2.12.0` / `17.2.11.5`",
           "status": "Documented",
           "brand": "vivo",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k",
+          "kernels": [
+            "6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k"
+          ],
           "models": [
             "V2454A",
             "PD2454"
@@ -2308,11 +2328,13 @@
         {
           "model": "SM-S948B (m3q)",
           "device": "Galaxy S26 Ultra",
-          "build": "",
+          "build": "`S948BXXS4BZIG`, `6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k` (4 KB pages)",
           "status": "Documented",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k",
+          "kernels": [
+            "6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k"
+          ],
           "models": [
             "SM-S948B (m3q)"
           ]
@@ -2339,11 +2361,13 @@
         {
           "model": "SM-S928B",
           "device": "Galaxy S24 Ultra",
-          "build": "",
+          "build": "`S928BXXU6EZIF`, `S928BXXS6EZJ1`, `S928BXXU6EZJB`, `S928BXXU6EZJD` (One UI 9)",
           "status": "Documented",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.1.162",
+          "kernels": [
+            "6.1.162"
+          ],
           "models": [
             "SM-S928B"
           ]
@@ -2421,7 +2445,7 @@
         {
           "model": "SM-F9560",
           "device": "Galaxy Z Fold6",
-          "build": "",
+          "build": "`F9560ZCS4DZI1`, `F9560ZCS4DZH5`, `F9560ZCS4DZG3`",
           "status": "Documented",
           "brand": "samsung",
           "kernel": "6.1.145",
@@ -2472,11 +2496,14 @@
         {
           "model": "SM-A175F",
           "device": "Galaxy A17",
-          "build": "",
+          "build": "`A175FXXS3BZA5` (`6.12.23`), `A175FXXS6CZG1` (`6.12.38`)",
           "status": "Documented",
           "brand": "samsung",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "6.12.23",
+          "kernels": [
+            "6.12.23",
+            "6.12.38"
+          ],
           "models": [
             "SM-A175F"
           ]
@@ -2657,11 +2684,13 @@
         {
           "model": "JAD-AL00",
           "device": "Huawei P50 Pro",
-          "build": "",
+          "build": "HarmonyOS `3.0.0.205` / `4.0.0.132` / `4.2.0.211`",
           "status": "Documented",
           "brand": "huawei",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "5.4.86-qgki",
+          "kernels": [
+            "5.4.86-qgki"
+          ],
           "models": [
             "JAD-AL00"
           ]
@@ -2688,11 +2717,13 @@
         {
           "model": "MatePad 11",
           "device": "Huawei MatePad 11",
-          "build": "",
+          "build": "HarmonyOS `4.2.0.213`",
           "status": "Documented",
           "brand": "huawei",
-          "kernel": "",
-          "kernels": [],
+          "kernel": "4.19.157",
+          "kernels": [
+            "4.19.157"
+          ],
           "models": [
             "MatePad 11"
           ]
