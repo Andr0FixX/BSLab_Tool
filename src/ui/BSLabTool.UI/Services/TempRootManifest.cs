@@ -119,6 +119,12 @@ namespace BSLabTool.UI.Services
         [JsonPropertyName("size")]
         public long Size { get; set; }
 
+        [JsonPropertyName("apk_available")]
+        public bool ApkAvailable { get; set; }
+
+        [JsonPropertyName("apk_note")]
+        public string ApkNote { get; set; } = "";
+
         [JsonPropertyName("support")]
         public string Support { get; set; } = "";
 

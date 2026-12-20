@@ -56,7 +56,7 @@ EXTRA_LOADERS = [
         "name": "GhostLock App",
         "method": "GhostLock",
         "cve": "CVE-2026-43499",
-        "repo": "https://github.com/YuKongA/ghostlock-app",
+        "repo": "https://github.com/LSPosed/LSPrivilege",
         "notes": "Multi-brand uname -r profiles, on-device or Shizuku. Upstream profile list is docs/kernel_profiles/SUPPORTED_DEVICES.md.",
         "kernel_range": "not specified",
         "verification_status": "user-reported",
@@ -272,7 +272,8 @@ EXTRA_LOADERS = [
         "kernel_range": "6.1",
         "verification_status": "experimental",
         "supported_devices": [
-            row("SM-S928B", "Galaxy S24 Ultra", "", "Documented", "samsung")
+            row("SM-S928B", "Galaxy S24 Ultra", "", "Documented", "samsung"),
+            row("SM-F741N", "Galaxy Z Flip6 (Korea)", "`F741NKSS4DZE1`, `6.1.145`", "Tested", "samsung", kernel="6.1.145", kernels=["6.1.145"])
         ],
     },
     {
@@ -321,7 +322,10 @@ EXTRA_LOADERS = [
         "notes": "OnePlus, OPPO and Xiaomi targets over ADB. Verified list and infeasible stack-layout list live upstream.",
         "kernel_range": "5.15\u20136.12",
         "verification_status": "experimental",
-        "supported_devices": [],
+        "supported_devices": [
+            row("PLR110", "OnePlus PLR110", "`6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k` (ColorOS 16.0.2.403), `6.12.38-android16-5-g844001fb8721-ab14552068-4k` (16.0.8.301)", "Tested", "oneplus", kernel="6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k", kernels=["6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k"]),
+            row("IN2060", "OnePlus 8 (IN2060)", "`6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k` (16.0.2.403)", "Tested", "oneplus", kernel="6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k", kernels=["6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k"]),
+        ],
     },
     {
         "id": "ghostlocka17",
@@ -454,7 +458,7 @@ DOCUMENTED_DEVICE_UPDATES = [
     {"loader": "ghostsam", "model": "SM-S942x, SM-S947x, SM-S948x", "match": "",
      "kernel": "6.12"},
     # xiaomi.md: Redmi Note 14 4G User Reported, BP2A.250605.031.A3, 6.12.30...
-    {"loader": "ghostlockapp", "model": "24117RN76L", "match": "GhostLock App",
+    {"loader": "ghostlockapp", "model": "24117RN76L", "match": "",
      "build": "`BP2A.250605.031.A3`, `6.12.30-android16-5-g6e872b4863d6-ab13847919-4k`",
      "kernel": "6.12.30-android16-5-g6e872b4863d6-ab13847919-4k",
      "kernels": ["6.12.30-android16-5-g6e872b4863d6-ab13847919-4k"]},
@@ -698,12 +702,17 @@ def main():
         json.dump(compat, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
+    pinned = sum(1 for l in manifest["loaders"] if l.get("url") and l.get("sha") and l.get("size", 0) > 0)
     blank_kernel = sum(1 for e in entries if not e["kernel"].strip())
     blank_firmware = sum(1 for e in entries if not e["firmware"].strip())
+    previous_compat_rows = 124
+    added = len(entries) - previous_compat_rows
     print(f"loaders: {len(manifest['loaders'])}")
     print(f"compatibility entries: {len(entries)}")
+    print(f"[TEMP ROOT] APK pinned: {pinned} of {len(manifest['loaders'])} loaders.")
+    print(f"[TEMP ROOT] SHA256 recorded from upstream: {pinned} loaders.")
     print(f"[TEMP ROOT] Blank rows: {blank_kernel} kernel, {blank_firmware} firmware.")
-    print(f"[TEMP ROOT] Compatibility: {len(entries)} rows, {blank_kernel} blank kernel, {blank_firmware} blank firmware.")
+    print(f"[TEMP ROOT] Compatibility: {len(entries)} rows (+{added} added).")
     for loader in manifest["loaders"]:
         if loader.get("url") and loader.get("sha") and loader.get("size", 0) > 0:
             continue

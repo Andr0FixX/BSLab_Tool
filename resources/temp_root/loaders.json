@@ -60,7 +60,8 @@
       "kernel_range": "5.10",
       "verification_status": "verified",
       "source_repo": "https://github.com/mitschud/DirtyFrag",
-      "download_url": "https://github.com/mitschud/DirtyFrag/releases/download/v1.19/DirtyFrag-v1.19.apk"
+      "download_url": "https://github.com/mitschud/DirtyFrag/releases/download/v1.19/DirtyFrag-v1.19.apk",
+      "apk_available": true
     },
     {
       "id": "dfroot",
@@ -153,7 +154,8 @@
       "kernel_range": "5.4–6.12",
       "verification_status": "user-reported",
       "source_repo": "https://github.com/diabl0w/DFRoot",
-      "download_url": "https://github.com/diabl0w/DFRoot/releases/download/v4.7/DFRoot_4.7.apk"
+      "download_url": "https://github.com/diabl0w/DFRoot/releases/download/v4.7/DFRoot_4.7.apk",
+      "apk_available": true
     },
     {
       "id": "rootmygalaxy",
@@ -691,7 +693,8 @@
       "kernel_range": "5.10–6.12",
       "verification_status": "verified",
       "source_repo": "https://github.com/BuSung-dev/Root-My-Galaxy",
-      "download_url": "https://github.com/BuSung-dev/Root-My-Galaxy/releases/download/v0.2.65/app-debug.apk"
+      "download_url": "https://github.com/BuSung-dev/Root-My-Galaxy/releases/download/v0.2.65/app-debug.apk",
+      "apk_available": true
     },
     {
       "id": "rootmygalaxyext",
@@ -699,10 +702,10 @@
       "method": "GhostLock",
       "cve": "CVE-2026-43499",
       "repo": "https://github.com/igorcv88/Root-My-Galaxy-Extended",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v0.3.104",
+      "url": "https://github.com/igorcv88/Root-My-Galaxy-Extended/releases/download/v0.3.104/Root-My-Galaxy-0.3.104.apk",
+      "sha": "32617daaec2fbf8b7a8f38504fbc9193f70009e68f187b3106d86baac8d72033",
+      "size": 72246008,
       "support": "https://github.com/igorcv88/Root-My-Galaxy-Extended#supported-devices",
       "notes": "Independent fork of Root My Galaxy for the Galaxy S25 series. GhostLock plus CVE-2026-98260. No GitHub release asset is published; build from source.",
       "supported_devices": [
@@ -752,7 +755,8 @@
       "kernel_range": "6.6",
       "verification_status": "verified",
       "source_repo": "https://github.com/igorcv88/Root-My-Galaxy-Extended",
-      "download_url": "https://github.com/igorcv88/Root-My-Galaxy-Extended/releases"
+      "download_url": "https://github.com/igorcv88/Root-My-Galaxy-Extended/releases/download/v0.3.104/Root-My-Galaxy-0.3.104.apk",
+      "apk_available": true
     },
     {
       "id": "shark",
@@ -1371,7 +1375,8 @@
       "kernel_range": "6.1–6.18",
       "verification_status": "verified",
       "source_repo": "https://github.com/kpgc10kai/Shark-en",
-      "download_url": "https://github.com/kpgc10kai/Shark-en/releases/download/v2.6.1/Shark-en_2.6.1.apk"
+      "download_url": "https://github.com/kpgc10kai/Shark-en/releases/download/v2.6.1/Shark-en_2.6.1.apk",
+      "apk_available": true
     },
     {
       "id": "rootmyvivo",
@@ -1422,7 +1427,8 @@
       "kernel_range": "6.6",
       "verification_status": "verified",
       "source_repo": "https://github.com/zenyxx-xd/RootMyVivo",
-      "download_url": "https://github.com/zenyxx-xd/RootMyVivo/releases/download/1.5.6/RootMyVivo-release.apk"
+      "download_url": "https://github.com/zenyxx-xd/RootMyVivo/releases/download/1.5.6/RootMyVivo-release.apk",
+      "apk_available": true
     },
     {
       "id": "dirtyfalgvr",
@@ -1440,18 +1446,19 @@
       "kernel_range": "5.10–6.18",
       "verification_status": "unverified",
       "source_repo": "https://github.com/DONGDERS/DirtyFalg-vr",
-      "download_url": "https://github.com/DONGDERS/DirtyFalg-vr/releases/download/v1.16-vr.2/DirtyFrag-v1.16-vr.2.apk"
+      "download_url": "https://github.com/DONGDERS/DirtyFalg-vr/releases/download/v1.16-vr.2/DirtyFrag-v1.16-vr.2.apk",
+      "apk_available": true
     },
     {
       "id": "timerroot",
       "name": "TimerRoot",
       "method": "CVE-2026-98260 (POSIX CPU timers)",
       "cve": "CVE-2026-98260",
-      "repo": "https://github.com/MVN123123123123123/TimerRoot",
+      "repo": "https://github.com/MVN123123123123123/chillets-laboratory",
       "version": "bingchiling",
-      "url": "https://github.com/MVN123123123123123/TimerRoot/releases/download/bingchiling/TimerRoot.apk",
-      "sha": "a44f2be19ae547d66a1e58f0349b97141e41ed3d8bc3f8d9903e4f5631384d53",
-      "size": 17518307,
+      "url": "https://github.com/MVN123123123123123/chillets-laboratory/releases/download/bingchiling/ChilletsLab.apk",
+      "sha": "948a3e110220652194b8be4eded89d6a9eed5fbc52e380f3ef94a9e00c2d0c26",
+      "size": 17941457,
       "support": "https://github.com/MVN123123123123123/TimerRoot/blob/main/docs/supported-devices.md",
       "notes": "Pixel 6 to 11 (4 KB and 16 KB profiles), Samsung mode, and selected Xiaomi/Redmi/OPPO/realme/Meizu kernels. Requires the exact uname -r, page size, and on Samsung the model.",
       "supported_devices": [
@@ -1473,8 +1480,10 @@
       ],
       "kernel_range": "6.1",
       "verification_status": "user-reported",
-      "source_repo": "https://github.com/MVN123123123123123/TimerRoot",
-      "download_url": "https://github.com/MVN123123123123123/TimerRoot/releases/download/bingchiling/TimerRoot.apk"
+      "source_repo": "https://github.com/MVN123123123123123/chillets-laboratory",
+      "download_url": "https://github.com/MVN123123123123123/chillets-laboratory/releases/download/bingchiling/ChilletsLab.apk",
+      "apk_available": true,
+      "apk_note": ""
     },
     {
       "id": "lsprivilege",
@@ -1484,8 +1493,8 @@
       "repo": "https://github.com/LSPosed/LSPrivilege",
       "version": "pre-release",
       "url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk",
-      "sha": "6c41c32821b29a6d6f9a6c9a52bea3c51e58c4e517d86ae342edde5d55b903f5",
-      "size": 2569319,
+      "sha": "90844ba76ce8b3bb9830e6ff873a98218ce722099acb0adec13eba283cefa608",
+      "size": 2643716,
       "support": "https://github.com/LSPosed/LSPrivilege/releases/tag/pre-release",
       "notes": "Multi-brand uname -r profile set. The same release also ships GhostLock-release.apk with a larger profile bundle. sha256 confirmed against the upstream sha256sum.txt.",
       "supported_devices": [
@@ -1536,7 +1545,9 @@
       "kernel_range": "6.1–6.12",
       "verification_status": "user-reported",
       "source_repo": "https://github.com/LSPosed/LSPrivilege",
-      "download_url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk"
+      "download_url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk",
+      "apk_available": true,
+      "apk_note": ""
     },
     {
       "id": "ghostlock",
@@ -1545,9 +1556,9 @@
       "cve": "CVE-2026-43499",
       "repo": "https://github.com/LSPosed/LSPrivilege",
       "version": "pre-release",
-      "url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/GhostLock-release.apk",
-      "sha": "a50206fb2ab27c071e5afcd6d15ef9d9d05639e9fc3e0639861f8063b923197d",
-      "size": 2566521,
+      "url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk",
+      "sha": "90844ba76ce8b3bb9830e6ff873a98218ce722099acb0adec13eba283cefa608",
+      "size": 2643716,
       "support": "https://github.com/LSPosed/LSPrivilege/releases/tag/pre-release",
       "notes": "GhostLock build of the LSPrivilege app. On-device or Shizuku.",
       "supported_devices": [
@@ -1658,7 +1669,9 @@
       "kernel_range": "6.1–6.12",
       "verification_status": "verified",
       "source_repo": "https://github.com/LSPosed/LSPrivilege",
-      "download_url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/GhostLock-release.apk"
+      "download_url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk",
+      "apk_available": true,
+      "apk_note": ""
     },
     {
       "id": "uniroot",
@@ -1668,8 +1681,8 @@
       "repo": "https://github.com/kuuky29/UniRoot",
       "version": "v5.0.0",
       "url": "https://github.com/kuuky29/UniRoot/releases/download/v5.0.0/UniRoot-v5.0.0.apk",
-      "sha": "43c73f7feb6ff69b8bcf60b5dc8e7fafed99b0e740b355009aae5717dcac1006",
-      "size": 39940096,
+      "sha": "f00a1ad6d1e8aa9acd2360a2f84e9db66ca84a0ab13102384f72da8f5db348bc",
+      "size": 156697894,
       "support": "https://github.com/kuuky29/UniRoot",
       "notes": "Samsung Galaxy, on-device. V5 is DirtyFrag-first with an in-app ksud patcher and no Shizuku; the classic GhostLock path is retained. Galaxy A15 4G confirmed.",
       "supported_devices": [
@@ -1691,7 +1704,9 @@
       "kernel_range": "6.12",
       "verification_status": "user-reported",
       "source_repo": "https://github.com/kuuky29/UniRoot",
-      "download_url": "https://github.com/kuuky29/UniRoot/releases/download/v5.0.0/UniRoot-v5.0.0.apk"
+      "download_url": "https://github.com/kuuky29/UniRoot/releases/download/v5.0.0/UniRoot-v5.0.0.apk",
+      "apk_available": true,
+      "apk_note": ""
     },
     {
       "id": "rootmypixel",
@@ -1709,7 +1724,8 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/alex193a/Root-My-Pixel",
-      "download_url": "https://github.com/alex193a/Root-My-Pixel/releases/download/v1.5/app-debug.apk"
+      "download_url": "https://github.com/alex193a/Root-My-Pixel/releases/download/v1.5/app-debug.apk",
+      "apk_available": true
     },
     {
       "id": "rootmydevice",
@@ -1765,12 +1781,55 @@
           "models": [
             "XIG07"
           ]
+        },
+        {
+          "model": "A059 / Asteroids",
+          "device": "Nothing Phone (A059)",
+          "build": "`B4.1-260618-1048`, `6.1.157-android14-11-g82d681c9b06b-ab14634535`",
+          "status": "Tested",
+          "brand": "nothing",
+          "kernel": "6.1.157-android14-11-g82d681c9b06b-ab14634535",
+          "kernels": [
+            "6.1.157-android14-11-g82d681c9b06b-ab14634535"
+          ],
+          "models": [
+            "A059 / Asteroids"
+          ]
+        },
+        {
+          "model": "PMG110",
+          "device": "OPPO PMG110",
+          "build": "`PMG110_16.0.9.400(CN01)`, `6.6.118-android15-8-g93e223c276e7-abogki500782043-4k`",
+          "status": "Experimental",
+          "brand": "oppo",
+          "kernel": "6.6.118-android15-8-g93e223c276e7-abogki500782043-4k",
+          "kernels": [
+            "6.6.118-android15-8-g93e223c276e7-abogki500782043-4k"
+          ],
+          "models": [
+            "PMG110"
+          ]
+        },
+        {
+          "model": "eureka",
+          "device": "NVIDIA Shield (eureka)",
+          "build": "`5.10.240-g55be3759aea4`",
+          "status": "Tested",
+          "brand": "nvidia",
+          "kernel": "5.10.240-g55be3759aea4",
+          "kernels": [
+            "5.10.240-g55be3759aea4"
+          ],
+          "models": [
+            "eureka"
+          ]
         }
       ],
       "kernel_range": "6.1–6.12",
       "verification_status": "verified",
       "source_repo": "https://github.com/WitAqua-tools/Root-My-Device",
-      "download_url": "https://github.com/WitAqua-tools/Root-My-Device/releases/download/v0.0.8/Root-My-Device-v0.0.8.apk"
+      "download_url": "https://github.com/WitAqua-tools/Root-My-Device/releases/download/v0.0.8/Root-My-Device-v0.0.8.apk",
+      "apk_available": true
     },
     {
       "id": "rootmynothing",
@@ -1780,15 +1839,17 @@
       "repo": "https://github.com/tqmane/Root-My-Device",
       "version": "rmd-20260922-0aac524",
       "url": "https://github.com/tqmane/Root-My-Device/releases/download/rmd-20260922-0aac524/RootMyNothing.apk",
-      "sha": "fcdc869b9d543589aac222fab3d1b0436b219731f1cef29430f1a7f972ef3f50",
-      "size": 17740045,
+      "sha": "df87eb3737ef241cc04097b86c8815eff0945e3035e8fa3e8e018299baf58985",
+      "size": 49631572,
       "support": "https://github.com/tqmane/Root-My-Device/blob/main/devices/nothing-phone-3a/README.md#supported-target",
       "notes": "Nothing Phone (3a) build. The same release also ships RootMyOnePlusPad3.apk and the Asteroids variant.",
       "supported_devices": [],
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/tqmane/Root-My-Device",
-      "download_url": "https://github.com/tqmane/Root-My-Device/releases/download/rmd-20260922-0aac524/RootMyNothing.apk"
+      "download_url": "https://github.com/tqmane/Root-My-Device/releases/download/rmd-20260922-0aac524/RootMyNothing.apk",
+      "apk_available": true,
+      "apk_note": ""
     },
     {
       "id": "ghostsam",
@@ -1823,7 +1884,8 @@
       "kernel_range": "not specified",
       "verification_status": "verified",
       "source_repo": "https://github.com/snothin/GhostSam",
-      "download_url": "https://github.com/snothin/GhostSam/releases/download/v0.2.4/GhostSam_0.2.4_62_release.apk"
+      "download_url": "https://github.com/snothin/GhostSam/releases/download/v0.2.4/GhostSam_0.2.4_62_release.apk",
+      "apk_available": true
     },
     {
       "id": "anbroot",
@@ -1837,11 +1899,27 @@
       "size": 8329080,
       "support": "https://github.com/Chuniex-0631/honor-anb-an00-root",
       "notes": "HONOR 80 Pro Flat ANB-AN00 over Shizuku. Single MagicOS build. Includes signing-key migration.",
-      "supported_devices": [],
+      "supported_devices": [
+        {
+          "model": "ANB-AN00 / HNANB",
+          "device": "Honor ANB-AN00",
+          "build": "MagicOS `9.0.0.230` (`ANB-AN00 9.0.0.230(CHNC00E230R2P5)`), `5.10.236-android12-9-gd671cf8c2b02`",
+          "status": "Tested",
+          "brand": "honor",
+          "kernel": "5.10.236-android12-9-gd671cf8c2b02",
+          "kernels": [
+            "5.10.236-android12-9-gd671cf8c2b02"
+          ],
+          "models": [
+            "ANB-AN00 / HNANB"
+          ]
+        }
+      ],
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/Chuniex-0631/honor-anb-an00-root",
-      "download_url": "https://github.com/Chuniex-0631/honor-anb-an00-root/releases/download/v2.4.1/ANB-Root-2.4.1.apk"
+      "download_url": "https://github.com/Chuniex-0631/honor-anb-an00-root/releases/download/v2.4.1/ANB-Root-2.4.1.apk",
+      "apk_available": true
     },
     {
       "id": "ksuroot",
@@ -1850,27 +1928,28 @@
       "cve": "CVE-2026-43499",
       "repo": "https://github.com/hmascs/KSuRoot",
       "version": "4.1.2",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "url": "https://github.com/hmascs/KSuRoot/releases/download/v4.1.2/KSuRoot-4.1.2.apk",
+      "sha": "1660e288a46287f8e592931f1f0e1670e0b1eb6714833fe92263dc8b7bbc3d9d",
+      "size": 65353922,
       "support": "https://github.com/hmascs/KSuRoot",
       "notes": "GhostLock fork of Root My Galaxy (v0.2.6 line) with 6.1 / 6.6 / 6.12 baselines, built-in vendor payloads and on-device payload building from boot.img. No ADB/Shizuku needed. Repository archived 2026-10-03; upstream issue #53 reports a failure on iQOO Neo9S Pro (PD2339, 6.1.57).",
       "supported_devices": [],
       "kernel_range": "6.1–6.12",
       "verification_status": "experimental",
       "source_repo": "https://github.com/hmascs/KSuRoot",
-      "download_url": "https://github.com/hmascs/KSuRoot/releases"
+      "download_url": "https://github.com/hmascs/KSuRoot/releases/download/v4.1.2/KSuRoot-4.1.2.apk",
+      "apk_available": true
     },
     {
       "id": "ghostlockapp",
       "name": "GhostLock App",
       "method": "GhostLock",
       "cve": "CVE-2026-43499",
-      "repo": "https://github.com/YuKongA/ghostlock-app",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "repo": "https://github.com/LSPosed/LSPrivilege",
+      "version": "pre-release",
+      "url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk",
+      "sha": "90844ba76ce8b3bb9830e6ff873a98218ce722099acb0adec13eba283cefa608",
+      "size": 2643716,
       "support": "https://github.com/YuKongA/ghostlock-app",
       "notes": "Multi-brand uname -r profiles, on-device or Shizuku. Upstream profile list is docs/kernel_profiles/SUPPORTED_DEVICES.md.",
       "supported_devices": [
@@ -1891,8 +1970,9 @@
       ],
       "kernel_range": "not specified",
       "verification_status": "user-reported",
-      "source_repo": "https://github.com/YuKongA/ghostlock-app",
-      "download_url": "https://github.com/YuKongA/ghostlock-app/releases"
+      "source_repo": "https://github.com/LSPosed/LSPrivilege",
+      "download_url": "https://github.com/LSPosed/LSPrivilege/releases/download/pre-release/LSPrivilege-release.apk",
+      "apk_available": true
     },
     {
       "id": "lspromise",
@@ -1923,7 +2003,9 @@
       "kernel_range": "6.6",
       "verification_status": "verified",
       "source_repo": "https://github.com/LSPosed/LSPromise",
-      "download_url": "https://github.com/LSPosed/LSPromise/releases"
+      "download_url": "https://github.com/LSPosed/LSPromise/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only module"
     },
     {
       "id": "dfreroot",
@@ -1931,10 +2013,10 @@
       "method": "DirtyFrag (second stage)",
       "cve": "CVE-2026-43284",
       "repo": "https://github.com/polygraphene/DFReroot",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v2.2.0",
+      "url": "https://github.com/polygraphene/DFReroot/releases/download/v2.2.0/df_reroot_v2.2.0.apk",
+      "sha": "e56e5ad0199155d2a40423584e12c4fe501851a988e6a5dcbed66e2b0b6aadd8",
+      "size": 8239762,
       "support": "https://github.com/polygraphene/DFReroot",
       "notes": "Persists a system-UID app in packages.xml after an initial temporary root so later boots run DirtyFrag directly. Tested on Galaxy S26 One UI 8.5; the author recommends DFRoot for simpler use.",
       "supported_devices": [
@@ -1954,7 +2036,8 @@
       "kernel_range": "6.12",
       "verification_status": "verified",
       "source_repo": "https://github.com/polygraphene/DFReroot",
-      "download_url": "https://github.com/polygraphene/DFReroot/releases"
+      "download_url": "https://github.com/polygraphene/DFReroot/releases/download/v2.2.0/df_reroot_v2.2.0.apk",
+      "apk_available": true
     },
     {
       "id": "galaxycrash",
@@ -1962,10 +2045,10 @@
       "method": "DirtyFrag",
       "cve": "CVE-2026-43284",
       "repo": "https://github.com/RemiPelloux/GalaxyCrash",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1.17",
+      "url": "https://github.com/RemiPelloux/GalaxyCrash/releases/download/v1.17/GalaxyCrash-v1.17.apk",
+      "sha": "3fcbea26197af8d6da6828be33f8b3300d97c3148aa9ee3d5b2cf15db7ec7f55",
+      "size": 1939086,
       "support": "https://github.com/RemiPelloux/GalaxyCrash",
       "notes": "Stability fork of DirtyFrag for Galaxy devices. One SM-S948B build verified; reboot clears root.",
       "supported_devices": [
@@ -1987,7 +2070,8 @@
       "kernel_range": "6.12",
       "verification_status": "verified",
       "source_repo": "https://github.com/RemiPelloux/GalaxyCrash",
-      "download_url": "https://github.com/RemiPelloux/GalaxyCrash/releases"
+      "download_url": "https://github.com/RemiPelloux/GalaxyCrash/releases/download/v1.17/GalaxyCrash-v1.17.apk",
+      "apk_available": true
     },
     {
       "id": "samsungrootkit",
@@ -1995,17 +2079,18 @@
       "method": "DirtyFrag + GhostLock",
       "cve": "CVE-2026-43284; CVE-2026-43499",
       "repo": "https://github.com/shangu2003/SamsungRootKit",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1.0.0",
+      "url": "https://github.com/shangu2003/SamsungRootKit/releases/download/v1.0.0/SamsungRootKit_v1.0.0.apk",
+      "sha": "875d74a51bd6e27c669af61d7217c86c58f74a2c6ae0571c2e851edacb4f58da",
+      "size": 45519436,
       "support": "https://github.com/shangu2003/SamsungRootKit",
       "notes": "Offline Samsung toolbox: DirtyFrag first, GhostLock fallback, then DFReroot persistence. Per-model firmware counts; upstream claims no hardware run.",
       "supported_devices": [],
       "kernel_range": "5.10–6.12",
       "verification_status": "unverified",
       "source_repo": "https://github.com/shangu2003/SamsungRootKit",
-      "download_url": "https://github.com/shangu2003/SamsungRootKit/releases"
+      "download_url": "https://github.com/shangu2003/SamsungRootKit/releases/download/v1.0.0/SamsungRootKit_v1.0.0.apk",
+      "apk_available": true
     },
     {
       "id": "samsungrootmanagers",
@@ -2038,7 +2123,9 @@
       "kernel_range": "6.12",
       "verification_status": "experimental",
       "source_repo": "https://github.com/thecaticorn01/Samsung-Root-Managers",
-      "download_url": "https://github.com/thecaticorn01/Samsung-Root-Managers/releases"
+      "download_url": "https://github.com/thecaticorn01/Samsung-Root-Managers/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — manager modules only (.ko files), not an installable loader"
     },
     {
       "id": "rootmys23",
@@ -2046,10 +2133,10 @@
       "method": "GhostLock",
       "cve": "CVE-2026-43499",
       "repo": "https://github.com/zxsos/root-my-s23",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1.0.0",
+      "url": "https://github.com/zxsos/root-my-s23/releases/download/v1.0.0/root-my-s23.apk",
+      "sha": "af3e4089411f7e264352e5018fbd4a2018f24e52c73008de8abd396ca785dc6e",
+      "size": 2954925,
       "support": "https://github.com/zxsos/root-my-s23",
       "notes": "Galaxy S23 (SM-S9110) boot-time re-arm: re-runs CVE-2026-43499 and the KernelSU late-load without a PC.",
       "supported_devices": [
@@ -2071,7 +2158,8 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/zxsos/root-my-s23",
-      "download_url": "https://github.com/zxsos/root-my-s23/releases"
+      "download_url": "https://github.com/zxsos/root-my-s23/releases/download/v1.0.0/root-my-s23.apk",
+      "apk_available": true
     },
     {
       "id": "timemygalaxy",
@@ -2079,17 +2167,18 @@
       "method": "CVE-2026-98260 (POSIX CPU timers)",
       "cve": "CVE-2026-98260",
       "repo": "https://github.com/MocLG/Time-My-Galaxy",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1.7.4",
+      "url": "https://github.com/MocLG/Time-My-Galaxy/releases/download/v1.7.4/Time-My-Galaxy-1.7.4.apk",
+      "sha": "94f14492b24405d4eb6a227c9e268ba165a1cdcf34c3f6c0d06531b68e5b7c8c",
+      "size": 10147246,
       "support": "https://github.com/MocLG/Time-My-Galaxy",
       "notes": "Samsung CVE-2026-98260 Shizuku launcher that downloads a signed per-build bundle keyed on ro.build.version.incremental.",
       "supported_devices": [],
       "kernel_range": "not specified",
       "verification_status": "experimental",
       "source_repo": "https://github.com/MocLG/Time-My-Galaxy",
-      "download_url": "https://github.com/MocLG/Time-My-Galaxy/releases"
+      "download_url": "https://github.com/MocLG/Time-My-Galaxy/releases/download/v1.7.4/Time-My-Galaxy-1.7.4.apk",
+      "apk_available": true
     },
     {
       "id": "galaxyxrroot",
@@ -2097,10 +2186,10 @@
       "method": "DirtyFrag",
       "cve": "CVE-2026-43284",
       "repo": "https://github.com/booinspace/galaxyxr-root",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "gxr-manager-install-enabled-azj2-local4",
+      "url": "https://github.com/booinspace/galaxyxr-root/releases/download/gxr-manager-install-enabled-azj2-local4/KernelSU-GXR-AZJ2-install-enabled.apk",
+      "sha": "33af85c6dbce9cded39a2d8663ff1b5dab4c1d4b2d7b8d4b777c484c7516f4bd",
+      "size": 8467635,
       "support": "https://github.com/booinspace/galaxyxr-root",
       "notes": "Galaxy XR (SM-I610) AZJ2 build with a locally built DirtyFrag helper and KernelSU GXR manager.",
       "supported_devices": [
@@ -2122,7 +2211,8 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/booinspace/galaxyxr-root",
-      "download_url": "https://github.com/booinspace/galaxyxr-root/releases"
+      "download_url": "https://github.com/booinspace/galaxyxr-root/releases/download/gxr-manager-install-enabled-azj2-local4/KernelSU-GXR-AZJ2-install-enabled.apk",
+      "apk_available": true
     },
     {
       "id": "ksulateload",
@@ -2130,17 +2220,18 @@
       "method": "CVE-2026-98260 (POSIX CPU timers)",
       "cve": "CVE-2026-98260",
       "repo": "https://github.com/NanoTurtle1145/KsuLateLoad",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1.2",
+      "url": "https://github.com/NanoTurtle1145/KsuLateLoad/releases/download/v1.2/KsuLateLoad-v1.2.apk",
+      "sha": "baee9cb67c77765bd1b99b952763aaddca3c249edd636bd80e92904110cfd6d0",
+      "size": 2184453,
       "support": "https://github.com/NanoTurtle1145/KsuLateLoad",
       "notes": "One-tap KernelSU late-load helper over Shizuku.",
       "supported_devices": [],
       "kernel_range": "not specified",
       "verification_status": "experimental",
       "source_repo": "https://github.com/NanoTurtle1145/KsuLateLoad",
-      "download_url": "https://github.com/NanoTurtle1145/KsuLateLoad/releases"
+      "download_url": "https://github.com/NanoTurtle1145/KsuLateLoad/releases/download/v1.2/KsuLateLoad-v1.2.apk",
+      "apk_available": true
     },
     {
       "id": "oppojailbreak",
@@ -2148,10 +2239,10 @@
       "method": "GhostLock",
       "cve": "CVE-2026-43499",
       "repo": "https://github.com/tw0m8/oppo-jailbreak",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v4.9",
+      "url": "https://github.com/tw0m8/oppo-jailbreak/releases/download/v4.9/RootNow-v4.9.apk",
+      "sha": "bd1817002b618db823c05710911d3cf5467a066dc0687e98f0ad7a28e963d6de",
+      "size": 5707911,
       "support": "https://github.com/tw0m8/oppo-jailbreak",
       "notes": "App RootNow; field-tested on a retail OPPO Find X8s (PKT110, ColorOS 17).",
       "supported_devices": [
@@ -2173,7 +2264,8 @@
       "kernel_range": "not specified",
       "verification_status": "verified",
       "source_repo": "https://github.com/tw0m8/oppo-jailbreak",
-      "download_url": "https://github.com/tw0m8/oppo-jailbreak/releases"
+      "download_url": "https://github.com/tw0m8/oppo-jailbreak/releases/download/v4.9/RootNow-v4.9.apk",
+      "apk_available": true
     },
     {
       "id": "findn2ksuchain",
@@ -2207,7 +2299,9 @@
       "kernel_range": "5.10",
       "verification_status": "unverified",
       "source_repo": "https://github.com/pubglite55/findn2-ksu-chain",
-      "download_url": "https://github.com/pubglite55/findn2-ksu-chain/releases"
+      "download_url": "https://github.com/pubglite55/findn2-ksu-chain/releases",
+      "apk_available": false,
+      "apk_note": "no APK — loader is a script/module (boot.img/elf/vmlinux)"
     },
     {
       "id": "infinitylock",
@@ -2215,10 +2309,10 @@
       "method": "CVE-2026-98260 (POSIX CPU timers)",
       "cve": "CVE-2026-98260",
       "repo": "https://github.com/kailashrs/infinitylock-app",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1.1.0-rc.10",
+      "url": "https://github.com/kailashrs/infinitylock-app/releases/download/v1.1.0-rc.10/InfinityLock-v1.1.0-rc.10-debug.apk",
+      "sha": "a826ef732486ad418e29addb135df2c1960f0014ce84362bcbade7d36e19280b",
+      "size": 19050322,
       "support": "https://github.com/kailashrs/infinitylock-app",
       "notes": "vivo X200 Ultra (V2454A / PD2454) Shizuku launcher with firmware + kernel pairing and an optional one-attempt-per-boot mode.",
       "supported_devices": [
@@ -2241,7 +2335,8 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/kailashrs/infinitylock-app",
-      "download_url": "https://github.com/kailashrs/infinitylock-app/releases"
+      "download_url": "https://github.com/kailashrs/infinitylock-app/releases/download/v1.1.0-rc.10/InfinityLock-v1.1.0-rc.10-debug.apk",
+      "apk_available": true
     },
     {
       "id": "asteroids",
@@ -2274,7 +2369,9 @@
       "kernel_range": "6.1",
       "verification_status": "unverified",
       "source_repo": "https://github.com/arkylin/CVE-2026-98260-Asteroids",
-      "download_url": "https://github.com/arkylin/CVE-2026-98260-Asteroids/releases"
+      "download_url": "https://github.com/arkylin/CVE-2026-98260-Asteroids/releases",
+      "apk_available": false,
+      "apk_note": "no APK — loader is a script/module (zip + ELF payloads)"
     },
     {
       "id": "sharkmoto",
@@ -2282,17 +2379,18 @@
       "method": "CVE-2026-98260 (POSIX CPU timers)",
       "cve": "CVE-2026-98260",
       "repo": "https://github.com/CYB3R0ID694/Shark-Moto",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v2.7.0",
+      "url": "https://github.com/CYB3R0ID694/Shark-Moto/releases/download/v2.7.0/Shark-Neo-v2.7.0.apk",
+      "sha": "f10543a051e09dbcd37e5f0ba2c7bcde311635c609eb4241c7a78988c029b743",
+      "size": 18927631,
       "support": "https://github.com/CYB3R0ID694/Shark-Moto",
       "notes": "Multi-brand Shark fork with the kernel-chain table extended to Motorola.",
       "supported_devices": [],
       "kernel_range": "6.1–6.18",
       "verification_status": "experimental",
       "source_repo": "https://github.com/CYB3R0ID694/Shark-Moto",
-      "download_url": "https://github.com/CYB3R0ID694/Shark-Moto/releases"
+      "download_url": "https://github.com/CYB3R0ID694/Shark-Moto/releases/download/v2.7.0/Shark-Neo-v2.7.0.apk",
+      "apk_available": true
     },
     {
       "id": "rootmygalaxynext",
@@ -2300,17 +2398,18 @@
       "method": "GhostLock + DirtyFrag",
       "cve": "CVE-2026-43499; CVE-2026-43284",
       "repo": "https://github.com/rushiranpise/Root-My-Galaxy-Next",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "ci-1.0-59",
+      "url": "https://github.com/rushiranpise/Root-My-Galaxy-Next/releases/download/ci-1.0-59/RootMyGalaxyNext-1.0-ci59.apk",
+      "sha": "73486d9d9bc3af30b42a2590b9a3d1c8c88e99cf6ade38671b92bdb99610fd14",
+      "size": 6843990,
       "support": "https://github.com/rushiranpise/Root-My-Galaxy-Next",
       "notes": "Independent fork of Root My Galaxy with KernelSU, KernelSU-Next and BakaSU payload flavours; on-device, wireless ADB or Shizuku.",
       "supported_devices": [],
       "kernel_range": "5.15–6.12",
       "verification_status": "experimental",
       "source_repo": "https://github.com/rushiranpise/Root-My-Galaxy-Next",
-      "download_url": "https://github.com/rushiranpise/Root-My-Galaxy-Next/releases"
+      "download_url": "https://github.com/rushiranpise/Root-My-Galaxy-Next/releases/download/ci-1.0-59/RootMyGalaxyNext-1.0-ci59.apk",
+      "apk_available": true
     },
     {
       "id": "rootmygalaxyultra",
@@ -2318,10 +2417,10 @@
       "method": "GhostLock + DirtyFrag",
       "cve": "CVE-2026-43499; CVE-2026-43284",
       "repo": "https://github.com/xorpix/Root-My-Galaxy-Ultra",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "1.5.3",
+      "url": "https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/download/1.5.3/RootMyGalaxyUltra-1.5.3.apk",
+      "sha": "0c91f3514cc7c399cf55adaecd35010d811259a8976ff33e04095955cb5b6610",
+      "size": 93895370,
       "support": "https://github.com/xorpix/Root-My-Galaxy-Ultra",
       "notes": "Fork of Root My Galaxy Next for Galaxy S26 Ultra (m3q); KernelSU, KernelSU-Next, BakaSU and KowSU managers.",
       "supported_devices": [
@@ -2343,7 +2442,8 @@
       "kernel_range": "6.12",
       "verification_status": "experimental",
       "source_repo": "https://github.com/xorpix/Root-My-Galaxy-Ultra",
-      "download_url": "https://github.com/xorpix/Root-My-Galaxy-Ultra/releases"
+      "download_url": "https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/download/1.5.3/RootMyGalaxyUltra-1.5.3.apk",
+      "apk_available": true
     },
     {
       "id": "rootmys24",
@@ -2351,10 +2451,10 @@
       "method": "GhostLock + CVE-2026-98260",
       "cve": "CVE-2026-43499; CVE-2026-98260",
       "repo": "https://github.com/NanoTurtle1145/root-my-s24",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v3.7.2",
+      "url": "https://github.com/NanoTurtle1145/root-my-s24/releases/download/v3.7.2/RootMyS24-v3.7.2-build341.apk",
+      "sha": "fc8ed211cb71ddfca49f911b94df71cce010205500df9697523a8eee8d235bc3",
+      "size": 64729455,
       "support": "https://github.com/NanoTurtle1145/root-my-s24",
       "notes": "Selected Galaxy S24 / S24 Ultra, Z Flip6 and China Z Fold6 builds over Shizuku or ADB. Verified and pending firmware lists are upstream.",
       "supported_devices": [
@@ -2371,12 +2471,27 @@
           "models": [
             "SM-S928B"
           ]
+        },
+        {
+          "model": "SM-F741N",
+          "device": "Galaxy Z Flip6 (Korea)",
+          "build": "`F741NKSS4DZE1`, `6.1.145`",
+          "status": "Tested",
+          "brand": "samsung",
+          "kernel": "6.1.145",
+          "kernels": [
+            "6.1.145"
+          ],
+          "models": [
+            "SM-F741N"
+          ]
         }
       ],
       "kernel_range": "6.1",
       "verification_status": "experimental",
       "source_repo": "https://github.com/NanoTurtle1145/root-my-s24",
-      "download_url": "https://github.com/NanoTurtle1145/root-my-s24/releases"
+      "download_url": "https://github.com/NanoTurtle1145/root-my-s24/releases/download/v3.7.2/RootMyS24-v3.7.2-build341.apk",
+      "apk_available": true
     },
     {
       "id": "samtimer",
@@ -2409,7 +2524,9 @@
       "kernel_range": "6.1",
       "verification_status": "verified",
       "source_repo": "https://github.com/Leo141212/SamTimer",
-      "download_url": "https://github.com/Leo141212/SamTimer/releases"
+      "download_url": "https://github.com/Leo141212/SamTimer/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build"
     },
     {
       "id": "ghostkey",
@@ -2427,7 +2544,9 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/Feiman55/CVE-2026-98260-GhostKey",
-      "download_url": "https://github.com/Feiman55/CVE-2026-98260-GhostKey/releases"
+      "download_url": "https://github.com/Feiman55/CVE-2026-98260-GhostKey/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build, no GitHub Releases"
     },
     {
       "id": "ghostlockgalaxy",
@@ -2460,7 +2579,9 @@
       "kernel_range": "6.1",
       "verification_status": "unverified",
       "source_repo": "https://github.com/wxxsfxyzm/GhostLock-Galaxy",
-      "download_url": "https://github.com/wxxsfxyzm/GhostLock-Galaxy/releases"
+      "download_url": "https://github.com/wxxsfxyzm/GhostLock-Galaxy/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build"
     },
     {
       "id": "ghostlockoneplus",
@@ -2474,11 +2595,42 @@
       "size": 0,
       "support": "https://github.com/JoinChang/ghostlock-oneplus",
       "notes": "OnePlus, OPPO and Xiaomi targets over ADB. Verified list and infeasible stack-layout list live upstream.",
-      "supported_devices": [],
+      "supported_devices": [
+        {
+          "model": "PLR110",
+          "device": "OnePlus PLR110",
+          "build": "`6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k` (ColorOS 16.0.2.403), `6.12.38-android16-5-g844001fb8721-ab14552068-4k` (16.0.8.301)",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k",
+          "kernels": [
+            "6.12.38-android16-5-g8c67d4274c0a-ab14275539-4k"
+          ],
+          "models": [
+            "PLR110"
+          ]
+        },
+        {
+          "model": "IN2060",
+          "device": "OnePlus 8 (IN2060)",
+          "build": "`6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k` (16.0.2.403)",
+          "status": "Tested",
+          "brand": "oneplus",
+          "kernel": "6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k",
+          "kernels": [
+            "6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k"
+          ],
+          "models": [
+            "IN2060"
+          ]
+        }
+      ],
       "kernel_range": "5.15–6.12",
       "verification_status": "experimental",
       "source_repo": "https://github.com/JoinChang/ghostlock-oneplus",
-      "download_url": "https://github.com/JoinChang/ghostlock-oneplus/releases"
+      "download_url": "https://github.com/JoinChang/ghostlock-oneplus/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build"
     },
     {
       "id": "ghostlocka17",
@@ -2512,7 +2664,9 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/mobilehackinglab/ghostlock-a17",
-      "download_url": "https://github.com/mobilehackinglab/ghostlock-a17/releases"
+      "download_url": "https://github.com/mobilehackinglab/ghostlock-a17/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build (ADB shell)"
     },
     {
       "id": "ghostlockr0rt1z2",
@@ -2530,7 +2684,9 @@
       "kernel_range": "4.4–5.15",
       "verification_status": "experimental",
       "source_repo": "https://github.com/R0rt1z2/GhostLock",
-      "download_url": "https://github.com/R0rt1z2/GhostLock/releases"
+      "download_url": "https://github.com/R0rt1z2/GhostLock/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build (ADB)"
     },
     {
       "id": "rmx6699_64560",
@@ -2538,10 +2694,10 @@
       "method": "CVE-2026-64560 UAF",
       "cve": "CVE-2026-64560",
       "repo": "https://github.com/totsiaw/cve-2026-64560-rmx6699",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "app-latest",
+      "url": "https://github.com/totsiaw/cve-2026-64560-rmx6699/releases/download/app-latest/RMX6699-root-main.apk",
+      "sha": "45346be9590c9e526f72c37f7f5c1a96b7f4b6005d2676e0a489a66df89f88ab",
+      "size": 10071677,
       "support": "https://github.com/totsiaw/cve-2026-64560-rmx6699",
       "notes": "realme RMX6699 on 6.6.118 (Android 17); POSIX CPU timer use-after-free.",
       "supported_devices": [
@@ -2563,7 +2719,8 @@
       "kernel_range": "6.6",
       "verification_status": "unverified",
       "source_repo": "https://github.com/totsiaw/cve-2026-64560-rmx6699",
-      "download_url": "https://github.com/totsiaw/cve-2026-64560-rmx6699/releases"
+      "download_url": "https://github.com/totsiaw/cve-2026-64560-rmx6699/releases/download/app-latest/RMX6699-root-main.apk",
+      "apk_available": true
     },
     {
       "id": "opd2415_64560",
@@ -2571,10 +2728,10 @@
       "method": "CVE-2026-64560 UAF",
       "cve": "CVE-2026-64560",
       "repo": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1.1.3",
+      "url": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu/releases/download/v1.1.3/opd2415-root-1.1.3.apk",
+      "sha": "88ddb83242ba8a4321847308635b3f36d236b38fead9a9c9e3bf5fa136a2d022",
+      "size": 26986563,
       "support": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu",
       "notes": "Experimental exact-build OPD2415 port; KernelSU late-load. The race may freeze or panic the device.",
       "supported_devices": [
@@ -2596,7 +2753,8 @@
       "kernel_range": "6.6",
       "verification_status": "experimental",
       "source_repo": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu",
-      "download_url": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu/releases"
+      "download_url": "https://github.com/youssefnoser/opd2415-6.6.118-cve-2026-64560-ksu/releases/download/v1.1.3/opd2415-root-1.1.3.apk",
+      "apk_available": true
     },
     {
       "id": "dirtyinit",
@@ -2604,17 +2762,18 @@
       "method": "DirtyFrag",
       "cve": "CVE-2026-43284",
       "repo": "https://github.com/combeng6th/DirtyInit",
-      "version": "",
-      "url": "",
-      "sha": "",
-      "size": 0,
+      "version": "v1",
+      "url": "https://github.com/combeng6th/DirtyInit/releases/download/v1/DirtyInit.apk",
+      "sha": "2a7515a60f4e63004469f4d2d6ff93b900b660c547eaeeb0369e88d5bb7d0607",
+      "size": 279468,
       "support": "https://github.com/combeng6th/DirtyInit",
       "notes": "Samsung devices with the page-cache write bug over ADB; hooks init (u:r:init:s0) for a dirtyinit socket shell. Not KernelSU and not su.",
       "supported_devices": [],
       "kernel_range": "5.10–6.18",
       "verification_status": "experimental",
       "source_repo": "https://github.com/combeng6th/DirtyInit",
-      "download_url": "https://github.com/combeng6th/DirtyInit/releases"
+      "download_url": "https://github.com/combeng6th/DirtyInit/releases/download/v1/DirtyInit.apk",
+      "apk_available": true
     },
     {
       "id": "yuehong",
@@ -2632,7 +2791,9 @@
       "kernel_range": "not specified",
       "verification_status": "experimental",
       "source_repo": "https://github.com/qq2070006042-create/yuehong-privilege-assistant",
-      "download_url": "https://github.com/qq2070006042-create/yuehong-privilege-assistant/releases"
+      "download_url": "https://github.com/qq2070006042-create/yuehong-privilege-assistant/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build"
     },
     {
       "id": "ghostlockx200",
@@ -2666,7 +2827,9 @@
       "kernel_range": "6.6",
       "verification_status": "verified",
       "source_repo": "https://github.com/xiaohj233/ghostlock-x200-root",
-      "download_url": "https://github.com/xiaohj233/ghostlock-x200-root/releases"
+      "download_url": "https://github.com/xiaohj233/ghostlock-x200-root/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — asset is a ZIP package"
     },
     {
       "id": "ghostlockp50pro",
@@ -2699,7 +2862,9 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/anVzdGFtb25/GhostLock-P50Pro-JAD-AL00",
-      "download_url": "https://github.com/anVzdGFtb25/GhostLock-P50Pro-JAD-AL00/releases"
+      "download_url": "https://github.com/anVzdGFtb25/GhostLock-P50Pro-JAD-AL00/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — asset is a tar.gz package"
     },
     {
       "id": "ghostlockmatepad11",
@@ -2732,7 +2897,9 @@
       "kernel_range": "not specified",
       "verification_status": "unverified",
       "source_repo": "https://github.com/natsuu233/GhostLock-MatePad11",
-      "download_url": "https://github.com/natsuu233/GhostLock-MatePad11/releases"
+      "download_url": "https://github.com/natsuu233/GhostLock-MatePad11/releases",
+      "apk_available": false,
+      "apk_note": "no APK release — source-only build"
     }
   ]
 }
