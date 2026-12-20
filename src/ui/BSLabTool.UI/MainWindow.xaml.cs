@@ -25,6 +25,8 @@ using System.Windows.Media;
 
 using System.Windows.Media.Effects;
 
+using System.Windows.Documents;
+
 using System.Windows.Threading;
 
 using Microsoft.Win32;
@@ -1885,19 +1887,191 @@ namespace BSLabTool.UI
         private TempRootLoader? _tempRootSelectedLoader;
         private TempRootCompatibility? _tempRootCompatibility;
         private bool _tempRootBusy;
+        private bool _tempRootCompatChecked;
+        private bool _tempRootCompatSupported;
+        private int _tempRootCompatCount;
+
+        private const int TempRootLogMaxLines = 3000;
+
+        /// <summary>Maps a log line prefix to a status icon and colour.</summary>
+        private static (string Icon, string Color, string Text) ClassifyTempRootLog(string message)
+        {
+            string trimmed = message.TrimStart();
+            string indent = message.Substring(0, message.Length - trimmed.Length);
+
+            if (trimmed.StartsWith("[+]", StringComparison.Ordinal))
+                return ("✓", "#34D399", trimmed.Substring(3).TrimStart());
+            if (trimmed.StartsWith("[!]", StringComparison.Ordinal))
+                return ("⚠", "#FBBF24", trimmed.Substring(3).TrimStart());
+            if (trimmed.StartsWith("[-]", StringComparison.Ordinal))
+                return ("✗", "#F87171", trimmed.Substring(3).TrimStart());
+            if (trimmed.StartsWith("[TEMP ROOT]", StringComparison.Ordinal))
+                return ("✗", "#F87171", trimmed);
+            if (trimmed.StartsWith("[*]", StringComparison.Ordinal))
+                return ("ℹ", "#60A5FA", trimmed.Substring(3).TrimStart());
+            if (trimmed.StartsWith("===", StringComparison.Ordinal))
+                return ("ℹ", "#38BDF8", trimmed);
+
+            return (" ", "#CBD5E1", indent + trimmed);
+        }
 
         private void AppendTempRootLog(string message)
         {
-            if (TxtTempRootLog == null) return;
+            if (RtbTempRootLog == null) return;
             string time = DateTime.Now.ToString("HH:mm:ss");
-            if (Dispatcher.CheckAccess())
+            if (!Dispatcher.CheckAccess())
             {
-                SafeAppendWithCap(TxtTempRootLog, $"[{time}] {message}\n");
+                Dispatcher.BeginInvoke(new Action(() => AppendTempRootLog(message)));
+                return;
             }
-            else
+
+            var (icon, colorHex, text) = ClassifyTempRootLog(message);
+            Color color;
+            try { color = (Color)ColorConverter.ConvertFromString(colorHex); }
+            catch { color = Color.FromRgb(0xCB, 0xD5, 0xE1); }
+
+            var doc = RtbTempRootLog.Document;
+            var paragraph = new Paragraph { Margin = new Thickness(0) };
+            paragraph.Inlines.Add(new Run(time + "  ")
             {
-                Dispatcher.BeginInvoke(new Action(() => SafeAppendWithCap(TxtTempRootLog, $"[{time}] {message}\n")));
+                Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)),
+                FontFamily = new FontFamily("Consolas")
+            });
+            paragraph.Inlines.Add(new Run(icon + " ")
+            {
+                Foreground = new SolidColorBrush(color),
+                FontWeight = FontWeights.Bold
+            });
+            paragraph.Inlines.Add(new Run(text) { Foreground = new SolidColorBrush(color) });
+
+            while (doc.Blocks.Count >= TempRootLogMaxLines)
+            {
+                Block? first = doc.Blocks.FirstBlock;
+                if (first == null || !doc.Blocks.Remove(first)) break;
             }
+
+            doc.Blocks.Add(paragraph);
+            RtbTempRootLog.ScrollToEnd();
+        }
+
+        private string GetTempRootLogText()
+        {
+            if (RtbTempRootLog == null) return string.Empty;
+            var lines = new List<string>();
+            foreach (Block block in RtbTempRootLog.Document.Blocks)
+            {
+                lines.Add(new TextRange(block.ContentStart, block.ContentEnd).Text);
+            }
+            return string.Join(Environment.NewLine, lines);
+        }
+
+        private static SolidColorBrush TempRootBrush(string hex)
+        {
+            try { return new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
+            catch { return new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
+        }
+
+        /// <summary>Repaints the 2-line header status bar from the cached state.</summary>
+        private void UpdateTempRootHeader()
+        {
+            void Apply()
+            {
+                TempRootDeviceInfo? info = _tempRootDevice;
+                bool hasDevice = info != null && info.HasIdentity;
+
+                if (TxtTempRootHeaderLine1 != null)
+                {
+                    TxtTempRootHeaderLine1.Inlines.Clear();
+                    string name = hasDevice ? TempRootAdvice.DisplayName(info!) : "No device";
+                    string android = hasDevice && !string.IsNullOrWhiteSpace(info!.AndroidRelease)
+                        ? $"Android {info.AndroidRelease}"
+                        : "Android —";
+                    string kernel = hasDevice && !string.IsNullOrWhiteSpace(info!.KernelRelease)
+                        ? $"Kernel {TempRootAdvice.KernelShort(info.KernelRelease)}"
+                        : "Kernel —";
+                    TxtTempRootHeaderLine1.Inlines.Add(new Run($"📱 {name}  ·  {android}  ·  {kernel}  ·  ADB ")
+                    {
+                        Foreground = TempRootBrush("#E2E8F0")
+                    });
+                    bool adbOk = hasDevice && info!.AdbConnected;
+                    TxtTempRootHeaderLine1.Inlines.Add(new Run(adbOk ? "● ON" : "● OFF")
+                    {
+                        Foreground = TempRootBrush(adbOk ? "#22C55E" : "#EF4444"),
+                        FontWeight = FontWeights.Bold
+                    });
+                }
+
+                if (TxtTempRootHeaderLine2 != null)
+                {
+                    TxtTempRootHeaderLine2.Inlines.Clear();
+                    string compatSymbol = !_tempRootCompatChecked ? "○" : _tempRootCompatSupported ? "✅" : "❌";
+                    string compatColor = !_tempRootCompatChecked ? "#94A3B8" : _tempRootCompatSupported ? "#34D399" : "#F87171";
+                    TxtTempRootHeaderLine2.Inlines.Add(new Run("Compatibility ")
+                    {
+                        Foreground = TempRootBrush("#94A3B8")
+                    });
+                    TxtTempRootHeaderLine2.Inlines.Add(new Run(compatSymbol)
+                    {
+                        Foreground = TempRootBrush(compatColor),
+                        FontWeight = FontWeights.Bold
+                    });
+                    if (_tempRootCompatChecked)
+                    {
+                        TxtTempRootHeaderLine2.Inlines.Add(new Run(_tempRootCompatSupported
+                            ? $" supported ({_tempRootCompatCount} loader(s))"
+                            : " not supported")
+                        {
+                            Foreground = TempRootBrush(compatColor)
+                        });
+                    }
+
+                    TxtTempRootHeaderLine2.Inlines.Add(new Run("  ·  AI ")
+                    {
+                        Foreground = TempRootBrush("#94A3B8")
+                    });
+                    bool aiOn = _tempRootAiClient.IsConfigured;
+                    TxtTempRootHeaderLine2.Inlines.Add(new Run(aiOn ? "●" : "○")
+                    {
+                        Foreground = TempRootBrush(aiOn ? "#22C55E" : "#94A3B8"),
+                        FontWeight = FontWeights.Bold
+                    });
+                    if (aiOn)
+                    {
+                        TxtTempRootHeaderLine2.Inlines.Add(new Run($" {_tempRootAiClient.ModelName}")
+                        {
+                            Foreground = TempRootBrush("#94A3B8")
+                        });
+                    }
+                }
+
+                if (BdgTempRootNotSupported != null)
+                {
+                    BdgTempRootNotSupported.Visibility = _tempRootCompatChecked && !_tempRootCompatSupported
+                        ? Visibility.Visible
+                        : Visibility.Collapsed;
+                }
+            }
+
+            if (Dispatcher.CheckAccess()) Apply();
+            else Dispatcher.BeginInvoke(new Action(Apply));
+        }
+
+        private void OnTempRootConfigureAiClicked(object sender, RoutedEventArgs e)
+        {
+            // The API key and model live in the AI Analyse tab.
+            OnNavTabClicked(TabBtnAiAnalyse, new RoutedEventArgs());
+            if (PanelAiLlmSettings != null && PanelAiLlmSettings.Visibility != Visibility.Visible)
+            {
+                OnAiLlmSettingsClicked(BtnAiLlmSettings, new RoutedEventArgs());
+            }
+        }
+
+        private void OnTempRootAiWhyClicked(object sender, RoutedEventArgs e)
+        {
+            if (TxtTempRootAiWhy == null) return;
+            TxtTempRootAiWhy.Visibility = TxtTempRootAiWhy.Visibility == Visibility.Visible
+                ? Visibility.Collapsed
+                : Visibility.Visible;
         }
 
         private void SetTempRootStatus(string text, string color)
@@ -2080,16 +2254,11 @@ namespace BSLabTool.UI
 
             TxtTempRootDeviceInfo.Text = info.ToReadableBlock();
 
-            // The badge is the at-a-glance answer to "is this the device I think it is?".
-            // It reports what ADB actually said, including the already-rooted case.
-            string identity = string.IsNullOrWhiteSpace(info.Model) ? info.DeviceCodename : info.Model;
-            if (string.IsNullOrWhiteSpace(identity)) identity = "DEVICE";
-
-            string badge = info.RootShell
-                ? $"{identity.ToUpperInvariant()} · ALREADY ROOT"
-                : $"{identity.ToUpperInvariant()} · ADB OK";
+            // The badge is the short at-a-glance state; the full name is in the header bar.
+            string badge = info.RootShell ? "ALREADY ROOT" : "ADB OK";
 
             SetTempRootDeviceBadge(badge, info.RootShell ? "#34D399" : "#38BDF8");
+            UpdateTempRootHeader();
         }
 
         /// <summary>Updates the STEP 1 status badge without throwing on a bad colour string.</summary>
@@ -2269,7 +2438,11 @@ namespace BSLabTool.UI
                 }
 
                 PopulateTempRootLoaderCombo(manifest, supported, modelOnly);
-                SetTempRootBusy(false, supported.Count > 0 ? "● SUPPORTED" : "● NOT SUPPORTED",
+                _tempRootCompatChecked = true;
+                _tempRootCompatSupported = supported.Count > 0;
+                _tempRootCompatCount = supported.Count;
+                UpdateTempRootHeader();
+                SetTempRootBusy(false, supported.Count > 0 ? "● SUPPORTED" : "● CHECKED",
                     supported.Count > 0 ? "#34D399" : "#F87171");
             }
             catch (Exception ex)
@@ -2826,16 +2999,17 @@ namespace BSLabTool.UI
         // ------------------------------------------------------------------ LOG TOOLS
         private void OnTempRootClearLogClicked(object sender, RoutedEventArgs e)
         {
-            if (TxtTempRootLog != null) TxtTempRootLog.Clear();
+            if (RtbTempRootLog != null) RtbTempRootLog.Document.Blocks.Clear();
         }
 
         private void OnTempRootCopyLogClicked(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (TxtTempRootLog != null && !string.IsNullOrEmpty(TxtTempRootLog.Text))
+                string text = GetTempRootLogText();
+                if (!string.IsNullOrEmpty(text))
                 {
-                    Clipboard.SetText(TxtTempRootLog.Text);
+                    Clipboard.SetText(text);
                     SetTempRootStatus("● LOG COPIED", "#34D399");
                 }
             }
@@ -2857,17 +3031,30 @@ namespace BSLabTool.UI
 
         private void RefreshTempRootAiStatus()
         {
-            if (TxtTempRootAiStatus == null) return;
-
-            if (!_tempRootAiClient.IsConfigured)
+            void Apply()
             {
-                TxtTempRootAiStatus.Text = "● AI: not configured — add an API key in Settings.";
-                TxtTempRootAiStatus.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
-                return;
+                bool configured = _tempRootAiClient.IsConfigured;
+
+                if (SpTempRootAiNotConfigured != null)
+                    SpTempRootAiNotConfigured.Visibility = configured ? Visibility.Collapsed : Visibility.Visible;
+                if (SpTempRootAiConfigured != null)
+                    SpTempRootAiConfigured.Visibility = configured ? Visibility.Visible : Visibility.Collapsed;
+
+                if (TxtTempRootAiStatus != null)
+                {
+                    TxtTempRootAiStatus.Text = configured
+                        ? $"● AI ready ({_tempRootAiClient.ModelName}). Click AI ANALYSE for a recommendation."
+                        : "● AI not configured.";
+                    TxtTempRootAiStatus.Foreground = new SolidColorBrush(configured
+                        ? Color.FromRgb(0x34, 0xD3, 0x99)
+                        : Color.FromRgb(0xF8, 0x71, 0x71));
+                }
+
+                UpdateTempRootHeader();
             }
 
-            TxtTempRootAiStatus.Text = $"● AI: ready ({_tempRootAiClient.ModelName})";
-            TxtTempRootAiStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
+            if (Dispatcher.CheckAccess()) Apply();
+            else Dispatcher.BeginInvoke(new Action(Apply));
         }
 
         private async void OnTempRootAiAnalyseClicked(object sender, RoutedEventArgs e)
@@ -2917,19 +3104,18 @@ namespace BSLabTool.UI
                         TxtTempRootLoaderResult.Text = noLoader + Environment.NewLine + TempRootAdvice.PermanentRootHint(device);
                     }
 
+                    _tempRootCompatChecked = true;
+                    _tempRootCompatSupported = false;
+                    _tempRootCompatCount = 0;
+                    UpdateTempRootHeader();
                     SetTempRootBusy(false, "● NO LOADER", "#F87171");
                     return;
                 }
 
                 if (!_tempRootAiClient.IsConfigured)
                 {
-                    AppendTempRootLog("[-] AI Analysis requires an API key. Configure it in Settings.");
-                    if (TxtTempRootAiStatus != null)
-                    {
-                        TxtTempRootAiStatus.Text = "● AI: not configured — add an API key in Settings.";
-                        TxtTempRootAiStatus.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
-                    }
-
+                    AppendTempRootLog("[-] AI Analysis requires an API key. Click Configure AI to add a key.");
+                    RefreshTempRootAiStatus();
                     SetTempRootBusy(false, "● AI NOT CONFIGURED", "#F87171");
                     return;
                 }
@@ -3039,11 +3225,23 @@ namespace BSLabTool.UI
                     TxtTempRootLoaderResult.Text = sb.ToString();
                 }
 
+                if (TxtTempRootAiRecommendation != null)
+                {
+                    var rec = new StringBuilder();
+                    rec.AppendLine(string.IsNullOrWhiteSpace(reply.Title) ? "AI recommendation" : reply.Title.Trim());
+                    if (!string.IsNullOrWhiteSpace(reply.Diagnosis)) rec.AppendLine().AppendLine(reply.Diagnosis.Trim());
+                    if (!string.IsNullOrWhiteSpace(reply.Risk)) rec.AppendLine().AppendLine("Risk: " + reply.Risk.Trim());
+                    if (!string.IsNullOrWhiteSpace(reply.SuggestedAction)) rec.AppendLine("Next: " + reply.SuggestedAction.Trim());
+                    TxtTempRootAiRecommendation.Text = rec.ToString().Trim();
+                }
+
+                RefreshTempRootAiStatus();
                 SetTempRootBusy(false, "● AI DONE", "#A5B4FC");
             }
             catch (AiAssistantNotConfiguredException)
             {
-                AppendTempRootLog("[-] AI Analysis requires an API key. Configure it in Settings.");
+                AppendTempRootLog("[-] AI Analysis requires an API key. Click Configure AI to add a key.");
+                RefreshTempRootAiStatus();
                 SetTempRootBusy(false, "● AI NOT CONFIGURED", "#F87171");
             }
             catch (Exception ex)
