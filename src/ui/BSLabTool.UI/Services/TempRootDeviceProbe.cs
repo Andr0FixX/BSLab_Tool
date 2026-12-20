@@ -66,6 +66,20 @@ namespace BSLabTool.UI.Services
             Row("ADB root shell", RootShell ? "yes (uid=0)" : "no");
             return sb.ToString();
         }
+
+        /// <summary>Compact pipe-separated block for the narrow device card. Long values wrap.</summary>
+        public string ToCompactBlock()
+        {
+            string V(string value) => string.IsNullOrWhiteSpace(value) ? "(not reported)" : value.Trim();
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"Serial: {V(Serial)}  |  Model: {V(Model)}");
+            sb.AppendLine($"Manufacturer: {V(Manufacturer)}  |  Codename: {V(DeviceCodename)}");
+            sb.AppendLine($"Android: {V(AndroidRelease)}  |  Build: {V(BuildDisplayId)}  |  SPL: {V(SecurityPatch)}");
+            sb.AppendLine($"Kernel: {V(KernelRelease)}  |  Page: {V(PageSize)}  |  ABI: {V(Abi)}");
+            sb.AppendLine($"SELinux: {V(Selinux)}  |  ADB shell: {(RootShell ? "uid=0 (root)" : "not root")}");
+            return sb.ToString();
+        }
     }
 
     /// <summary>

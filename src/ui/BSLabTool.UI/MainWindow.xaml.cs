@@ -103,6 +103,7 @@ namespace BSLabTool.UI
                 serial => _activeAdbSerial = serial);
             InitializeComponent();
             if (ViewMtk != null) ViewMtk.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
+            if (ViewTempRoot != null) ViewTempRoot.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             Title = $"BS Lab Tool v{_displayVersion} PRO Enterprise — Professional GSM Service Platform";
             if (TxtTitleBarVersion != null) TxtTitleBarVersion.Text = $"BS LAB TOOL™ v{_displayVersion}";
             if (TxtBottomVersion != null) TxtBottomVersion.Text = $"Updated : 13-Dec-2026 (v{_displayVersion})";
@@ -2246,13 +2247,13 @@ namespace BSLabTool.UI
             if (info == null || !info.HasIdentity)
             {
                 TxtTempRootDeviceInfo.Text =
-                    "[ ] No device read." + Environment.NewLine +
-                    "    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB.";
+                    "[ ] No device read yet." + Environment.NewLine +
+                    "    Click CHECK DEVICE to read the model, build, kernel and page size over ADB.";
                 SetTempRootDeviceBadge("NO DEVICE", "#F87171");
                 return;
             }
 
-            TxtTempRootDeviceInfo.Text = info.ToReadableBlock();
+            TxtTempRootDeviceInfo.Text = info.ToCompactBlock();
 
             // The badge is the short at-a-glance state; the full name is in the header bar.
             string badge = info.RootShell ? "ALREADY ROOT" : "ADB OK";
@@ -3686,6 +3687,7 @@ namespace BSLabTool.UI
             else if (btn == TabBtnTestPoints)
             {
                 OnOpenTestPointGalleryClicked(sender, e);
+                UpdateMainSelectionVisibility();
                 return;
             }
 
@@ -3714,6 +3716,8 @@ namespace BSLabTool.UI
 
 
 
+
+            UpdateMainSelectionVisibility();
 
             if (_activeEffectiveTheme == "Light")
 
@@ -5300,10 +5304,11 @@ namespace BSLabTool.UI
 
         private void UpdateMainSelectionVisibility()
         {
-            // Hide the duplicate right column (Main Selection) while the MediaTek view is active.
-            bool mtkActive = ViewMtk != null && ViewMtk.Visibility == Visibility.Visible;
-            if (ColMainSelection != null) ColMainSelection.Width = new GridLength(mtkActive ? 0 : 360);
-            if (PanelMainSelection != null) PanelMainSelection.Visibility = mtkActive ? Visibility.Collapsed : Visibility.Visible;
+            // Hide the duplicate right column (Main Selection) while a view that does not use it is active.
+            bool hide = (ViewMtk != null && ViewMtk.Visibility == Visibility.Visible)
+                        || (ViewTempRoot != null && ViewTempRoot.Visibility == Visibility.Visible);
+            if (ColMainSelection != null) ColMainSelection.Width = new GridLength(hide ? 0 : 360);
+            if (PanelMainSelection != null) PanelMainSelection.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void OnCopyMtkLogClicked(object sender, RoutedEventArgs e)
