@@ -1927,14 +1927,12 @@ namespace BSLabTool.UI
 
             void Apply()
             {
-                BtnTempRootCheckDevice.IsEnabled = !busy;
-                BtnTempRootDetectLoader.IsEnabled = !busy;
-                if (BtnTempRootCheckCompatibility != null) BtnTempRootCheckCompatibility.IsEnabled = !busy;
-                BtnTempRootInstallLoader.IsEnabled = !busy;
-                if (BtnTempRootRunLoader != null) BtnTempRootRunLoader.IsEnabled = !busy;
-                BtnTempRootRunExploit.IsEnabled = !busy;
-                BtnTempRootVerify.IsEnabled = !busy;
-                BtnTempRootAiAnalyse.IsEnabled = !busy;
+                if (BtnTempRootCheckDevice != null) BtnTempRootCheckDevice.IsEnabled = !busy;
+                if (BtnTempRootDetectLoader != null) BtnTempRootDetectLoader.IsEnabled = !busy;
+                if (BtnTempRootInstallRun != null) BtnTempRootInstallRun.IsEnabled = !busy;
+                if (BtnTempRootRunExploit != null) BtnTempRootRunExploit.IsEnabled = !busy;
+                if (BtnTempRootVerify != null) BtnTempRootVerify.IsEnabled = !busy;
+                if (BtnTempRootAiAnalyse != null) BtnTempRootAiAnalyse.IsEnabled = !busy;
                 if (BtnTempRootRefreshDevice != null) BtnTempRootRefreshDevice.IsEnabled = !busy;
             }
 
@@ -2249,6 +2247,8 @@ namespace BSLabTool.UI
 
                 var compatRows = TempRootCompatibilityCatalog.Lookup(
                     LoadTempRootCompatibility(true), device.Model, device.KernelRelease);
+                sb.AppendLine();
+                sb.AppendLine(TempRootAdvice.BuildCompatibilityLine(device, compatRows, supported));
                 if (compatRows.Count > 0)
                 {
                     sb.AppendLine();
@@ -2324,93 +2324,6 @@ namespace BSLabTool.UI
             else
             {
                 _tempRootSelectedLoader = null;
-            }
-        }
-
-        // ------------------------------------------------------------------ CHECK COMPATIBILITY
-        private async void OnTempRootCheckCompatibilityClicked(object sender, RoutedEventArgs e)
-        {
-            if (_tempRootBusy) return;
-            try
-            {
-                SetTempRootBusy(true, "● CHECKING COMPATIBILITY", "#FBBF24");
-                AppendTempRootLog("=== CHECK COMPATIBILITY ===");
-
-                var manifest = LoadTempRootManifest(true);
-                var table = LoadTempRootCompatibility(true);
-
-                if (_tempRootDevice == null || !_tempRootDevice.HasIdentity)
-                {
-                    AppendTempRootLog("[*] No device cached — reading it first.");
-                    var probed = await ProbeTempRootDeviceAsync(true);
-                    RenderTempRootDevicePanel(probed);
-                    if (probed == null)
-                    {
-                        AppendTempRootLog("[TEMP ROOT] Compatibility: No device found. Connect the phone and accept the ADB prompt.");
-                        SetTempRootBusy(false, "● NO DEVICE", "#F87171");
-                        return;
-                    }
-                }
-
-                var device = _tempRootDevice!;
-                _tempRootMatches = manifest != null
-                    ? TempRootCatalog.Match(manifest, device.Model, device.BuildDisplayId, device.KernelRelease)
-                    : Array.Empty<TempRootMatch>();
-                var supported = _tempRootMatches.Where(m => m.IsSupported).ToList();
-                var compatRows = TempRootCompatibilityCatalog.Lookup(table, device.Model, device.KernelRelease, 8);
-
-                string line = TempRootAdvice.BuildCompatibilityLine(device, compatRows, supported);
-                AppendTempRootLog(line);
-
-                foreach (var row in compatRows.Skip(1))
-                {
-                    string kernelNote = string.IsNullOrWhiteSpace(row.Kernel) ? "kernel not published" : row.Kernel;
-                    AppendTempRootLog($"[TEMP ROOT] Compatibility: {TempRootAdvice.DisplayName(device)} → {row.Loader} [{row.Verification}] ({row.Model}, {kernelNote})");
-                }
-
-                foreach (var match in supported)
-                {
-                    AppendTempRootLog($"[TEMP ROOT] Compatibility: {TempRootAdvice.DisplayName(device)} → {match.Loader.Name} [{match.VerificationLabel}] ({match.Describe()})");
-                }
-
-                bool found = compatRows.Count > 0 || supported.Count > 0;
-                if (!found)
-                {
-                    AppendTempRootLog($"[TEMP ROOT] {TempRootAdvice.PermanentRootHint(device)}");
-                }
-
-                if (TxtTempRootLoaderResult != null)
-                {
-                    var sb = new StringBuilder();
-                    sb.AppendLine(line);
-                    foreach (var row in compatRows)
-                    {
-                        string kernelNote = string.IsNullOrWhiteSpace(row.Kernel) ? "kernel not published" : row.Kernel;
-                        sb.AppendLine($"  • {row.Loader} [{row.Verification}] — {row.Model} · {kernelNote}");
-                        sb.AppendLine($"    method {row.Method} · source {row.Source}");
-                    }
-                    if (compatRows.Count == 0 && supported.Count > 0)
-                    {
-                        foreach (var match in supported)
-                        {
-                            sb.AppendLine($"  • {match.Describe()}");
-                            sb.AppendLine($"    source {match.Loader.SourceRepo}");
-                        }
-                    }
-                    if (!found)
-                    {
-                        sb.AppendLine("  " + TempRootAdvice.PermanentRootHint(device));
-                    }
-
-                    TxtTempRootLoaderResult.Text = sb.ToString();
-                }
-
-                SetTempRootBusy(false, found ? "● LOADER FOUND" : "● NO LOADER", found ? "#34D399" : "#F87171");
-            }
-            catch (Exception ex)
-            {
-                AppendTempRootLog($"[TEMP ROOT] Compatibility check failed: {ex.GetType().Name}: {ex.Message}");
-                SetTempRootBusy(false, "● ERROR", "#F87171");
             }
         }
 
@@ -2610,6 +2523,18 @@ namespace BSLabTool.UI
                 AppendTempRootLog($"[TEMP ROOT] Loader install failed: {ex.GetType().Name}: {ex.Message}");
                 SetTempRootBusy(false, "● ERROR", "#F87171");
             }
+        }
+
+        /// <summary>
+        /// Combined button: installs only when Auto-launch is unchecked, otherwise runs the
+        /// full download, verify, install and launch flow.
+        /// </summary>
+        private void OnTempRootInstallRunClicked(object sender, RoutedEventArgs e)
+        {
+            if (ChkTempRootLaunchAfterInstall?.IsChecked == true)
+                OnTempRootRunLoaderClicked(sender, e);
+            else
+                OnTempRootInstallLoaderClicked(sender, e);
         }
 
         /// <summary>

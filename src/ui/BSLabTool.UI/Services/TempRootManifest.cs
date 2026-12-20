@@ -119,18 +119,6 @@ namespace BSLabTool.UI.Services
         [JsonPropertyName("size")]
         public long Size { get; set; }
 
-        [JsonPropertyName("apk_available")]
-        public bool ApkAvailable { get; set; }
-
-        [JsonPropertyName("apk_note")]
-        public string ApkNote { get; set; } = "";
-
-        [JsonPropertyName("support")]
-        public string Support { get; set; } = "";
-
-        [JsonPropertyName("notes")]
-        public string Notes { get; set; } = "";
-
         /// <summary>Kernel families documented for this loader, e.g. "6.1–6.12", or "not specified".</summary>
         [JsonPropertyName("kernel_range")]
         public string KernelRange { get; set; } = "";
@@ -241,26 +229,25 @@ namespace BSLabTool.UI.Services
     /// </summary>
     public static class TempRootCatalog
     {
-        public const string RelativeManifestPath = "resources/temp_root/loaders.json";
-
-        private static readonly JsonSerializerOptions Options = new()
+        /// <summary>Shared JSON options for every Temp Root manifest file.</summary>
+        public static readonly JsonSerializerOptions JsonOptions = new()
         {
             PropertyNameCaseInsensitive = true,
             ReadCommentHandling = JsonCommentHandling.Skip,
             AllowTrailingCommas = true
         };
 
-        /// <summary>Resolves the manifest next to the executable, or in the repository root during development.</summary>
-        public static string ResolveManifestPath(string baseDirectory)
+        /// <summary>Resolves a Temp Root resource file next to the executable, or in the repository root during development.</summary>
+        public static string ResolveResourcePath(string baseDirectory, string fileName)
         {
-            string direct = Path.Combine(baseDirectory, "resources", "temp_root", "loaders.json");
+            string direct = Path.Combine(baseDirectory, "resources", "temp_root", fileName);
             if (File.Exists(direct)) return direct;
 
             // Walk up looking for the repository copy (bin/Debug/net8.0-windows -> repo root).
             var dir = new DirectoryInfo(baseDirectory);
             for (int i = 0; i < 6 && dir != null; i++)
             {
-                string candidate = Path.Combine(dir.FullName, "resources", "temp_root", "loaders.json");
+                string candidate = Path.Combine(dir.FullName, "resources", "temp_root", fileName);
                 if (File.Exists(candidate)) return candidate;
                 dir = dir.Parent;
             }
@@ -268,13 +255,17 @@ namespace BSLabTool.UI.Services
             return direct;
         }
 
+        /// <summary>Resolves the manifest next to the executable, or in the repository root during development.</summary>
+        public static string ResolveManifestPath(string baseDirectory)
+            => ResolveResourcePath(baseDirectory, "loaders.json");
+
         public static TempRootManifest? TryLoad(string path)
         {
             try
             {
                 if (!File.Exists(path)) return null;
                 string json = File.ReadAllText(path);
-                var manifest = JsonSerializer.Deserialize<TempRootManifest>(json, Options);
+                var manifest = JsonSerializer.Deserialize<TempRootManifest>(json, JsonOptions);
                 if (manifest?.Loaders == null) return null;
 
                 foreach (var loader in manifest.Loaders)
@@ -513,30 +504,8 @@ namespace BSLabTool.UI.Services
     /// </summary>
     public static class TempRootCompatibilityCatalog
     {
-        public const string RelativeCompatibilityPath = "resources/temp_root/compatibility.json";
-
-        private static readonly JsonSerializerOptions Options = new()
-        {
-            PropertyNameCaseInsensitive = true,
-            ReadCommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true
-        };
-
         public static string ResolveCompatibilityPath(string baseDirectory)
-        {
-            string direct = Path.Combine(baseDirectory, "resources", "temp_root", "compatibility.json");
-            if (File.Exists(direct)) return direct;
-
-            var dir = new DirectoryInfo(baseDirectory);
-            for (int i = 0; i < 6 && dir != null; i++)
-            {
-                string candidate = Path.Combine(dir.FullName, "resources", "temp_root", "compatibility.json");
-                if (File.Exists(candidate)) return candidate;
-                dir = dir.Parent;
-            }
-
-            return direct;
-        }
+            => TempRootCatalog.ResolveResourcePath(baseDirectory, "compatibility.json");
 
         public static TempRootCompatibility? TryLoad(string path)
         {
@@ -544,7 +513,7 @@ namespace BSLabTool.UI.Services
             {
                 if (!File.Exists(path)) return null;
                 string json = File.ReadAllText(path);
-                var table = JsonSerializer.Deserialize<TempRootCompatibility>(json, Options);
+                var table = JsonSerializer.Deserialize<TempRootCompatibility>(json, TempRootCatalog.JsonOptions);
                 if (table?.Entries == null) return null;
                 table.Entries.RemoveAll(e => e == null);
                 foreach (var entry in table.Entries)

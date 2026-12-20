@@ -705,17 +705,10 @@ def main():
     pinned = sum(1 for l in manifest["loaders"] if l.get("url") and l.get("sha") and l.get("size", 0) > 0)
     blank_kernel = sum(1 for e in entries if not e["kernel"].strip())
     blank_firmware = sum(1 for e in entries if not e["firmware"].strip())
-    previous_compat_rows = 124
-    added = len(entries) - previous_compat_rows
     print(f"loaders: {len(manifest['loaders'])}")
     print(f"compatibility entries: {len(entries)}")
     print(f"[TEMP ROOT] APK pinned: {pinned} of {len(manifest['loaders'])} loaders.")
-    print(f"[TEMP ROOT] SHA256 recorded from upstream: {pinned} loaders.")
     print(f"[TEMP ROOT] Blank rows: {blank_kernel} kernel, {blank_firmware} firmware.")
-    print(f"[TEMP ROOT] Compatibility: {len(entries)} rows (+{added} added).")
-    for loader in manifest["loaders"]:
-        if loader.get("url") and loader.get("sha") and loader.get("size", 0) > 0:
-            continue
     empty = [l["id"] for l in manifest["loaders"] if not l["name"] or not l["method"] or not l["repo"]]
     print("invalid loaders:", empty)
 

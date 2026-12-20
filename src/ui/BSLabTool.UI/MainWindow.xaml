@@ -1761,11 +1761,11 @@
             <Grid x:Name="ViewTempRoot" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/> <!-- Row 0: Header -->
-                    <RowDefinition Height="*"/>    <!-- Row 1: Steps + Log -->
+                    <RowDefinition Height="*"/>    <!-- Row 1: 40% steps / 60% AI + log -->
                 </Grid.RowDefinitions>
 
                 <!-- ROW 0: HEADER -->
-                <Border Grid.Row="0" Background="#1A1206" BorderBrush="#B45309" BorderThickness="1" CornerRadius="5" Padding="10,6" Margin="0,0,0,8">
+                <Border Grid.Row="0" Background="#1A1206" BorderBrush="#B45309" BorderThickness="1" CornerRadius="5" Padding="10,5" Margin="0,0,0,6">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -1781,246 +1781,245 @@
                                        FontSize="9" Foreground="#D6D3D1" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="#0F172A" CornerRadius="3" Padding="8,2" VerticalAlignment="Center" Margin="0,0,8,0">
-                                <TextBlock x:Name="TxtTempRootStatus" Text="● IDLE" FontSize="8.5" FontWeight="Bold" Foreground="#CBD5E1"/>
-                            </Border>
-                            <Button x:Name="BtnTempRootRefreshDevice" Content="⟳ REFRESH DEVICE INFO" Height="22" Padding="9,0"
-                                    Background="#1E3A8A" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold"
-                                    BorderThickness="0" Cursor="Hand" Click="OnTempRootRefreshDeviceClicked"
-                                    ToolTip="Re-reads model, build, kernel and page size over ADB."/>
-                        </StackPanel>
+                        <Border Grid.Column="1" Background="#0F172A" CornerRadius="3" Padding="8,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtTempRootStatus" Text="● IDLE" FontSize="8.5" FontWeight="Bold" Foreground="#CBD5E1"/>
+                        </Border>
                     </Grid>
                 </Border>
 
-                <!-- ROW 1: LEFT STEPS + RIGHT LOG -->
+                <!-- ROW 1: 2-COLUMN LAYOUT (LEFT 40% STEPS, RIGHT 60% AI + LOG) -->
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
-                        <!-- Proportional so the step column shrinks with the window instead
-                             of pushing the log panel off a 1024px screen. -->
-                        <ColumnDefinition Width="1.05*" MinWidth="330" MaxWidth="560"/>
-                        <ColumnDefinition Width="8"/>
-                        <ColumnDefinition Width="1*" MinWidth="280"/>
+                        <ColumnDefinition Width="2*" MinWidth="330"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="3*" MinWidth="420"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- ======================================================== -->
-                    <!-- LEFT COLUMN — the four steps, all visible without scroll -->
+                    <!-- LEFT COLUMN (40%): STEP 1-4 CARDS, NO SCROLLBAR          -->
                     <!-- ======================================================== -->
-                    <Border Grid.Column="0" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
-                        <Grid>
-                            <!-- Proportional rows with a floor: five Auto rows overflowed the
-                                 panel at 768px and pushed STEP 4 off-screen. Each step now
-                                 takes a share of the height and its log box absorbs the
-                                 difference, so nothing is ever clipped. -->
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="1.2*"/> <!-- Row 0: STEP 1 device -->
-                                <RowDefinition Height="1.05*"/> <!-- Row 1: STEP 2 loader -->
-                                <RowDefinition Height="1.0*"/> <!-- Row 2: STEP 3 run -->
-                                <RowDefinition Height="1.0*"/> <!-- Row 3: STEP 4 verify -->
-                                <RowDefinition Height="Auto"/> <!-- Row 4: AI -->
-                            </Grid.RowDefinitions>
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="1.65*" MinHeight="168"/> <!-- STEP 1 device info -->
+                            <RowDefinition Height="1.15*" MinHeight="126"/> <!-- STEP 2 loader -->
+                            <RowDefinition Height="0.95*" MinHeight="104"/> <!-- STEP 3 run exploit -->
+                            <RowDefinition Height="0.85*" MinHeight="96"/>  <!-- STEP 4 verify root -->
+                        </Grid.RowDefinitions>
 
-                            <!-- ============ STEP 1 · DEVICE INFO (real-time via ADB) ============ -->
-                            <Border Grid.Row="0" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
+                        <!-- ============ STEP 1 · DEVICE INFO ============ -->
+                        <Border Grid.Row="0" Background="#1E293B" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="6" Margin="0,0,0,5">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
 
-                                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
-                                        <TextBlock Text="STEP 1 · DEVICE INFO" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" VerticalAlignment="Center" Margin="0,0,0,4"/>
-                                        <TextBlock x:Name="TxtTempRootDeviceBadge" Text="NO DEVICE"
-                                                   FontSize="8" FontWeight="Bold" Foreground="#F87171"
-                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                    </DockPanel>
+                                <DockPanel Grid.Row="0">
+                                    <TextBlock x:Name="TxtTempRootDeviceBadge" DockPanel.Dock="Right" Text="NO DEVICE"
+                                               FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="🔧 STEP 1 · DEVICE INFO" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                </DockPanel>
 
-                                    <Button x:Name="BtnTempRootCheckDevice" Grid.Row="1" Content="🔍 CHECK DEVICE (ADB)" Height="26" Background="#B45309" Foreground="#FFFFFF"
-                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootCheckDeviceClicked"/>
-
-                                    <!-- Live device identity: model, kernel, build, page size.
-                                         No MinHeight here: the row it lives in is proportional,
-                                         so the box flexes to fill whatever height is left over. -->
-                                    <Border Grid.Row="2" Background="#070709" CornerRadius="3" Padding="7" Margin="0,6,0,0">
-                                        <TextBox x:Name="TxtTempRootDeviceInfo" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                                 Background="#070709" Foreground="#D1D5DB" FontFamily="Consolas" FontSize="10"
-                                                 IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
-                                                 MinHeight="54" TextWrapping="NoWrap"
-                                                 HorizontalScrollBarVisibility="Hidden"
-                                                 Text="[ ] No device read yet.&#x0a;    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB."/>
-                                    </Border>
-                                </Grid>
-                            </Border>
-
-                            <!-- ============ STEP 2 · LOADER ============ -->
-                            <Border Grid.Row="1" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock Grid.Row="0" Text="STEP 2 · LOADER DETECTION" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4"/>
-
-                                    <Grid Grid.Row="1">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Button x:Name="BtnTempRootDetectLoader" Grid.Column="0" Content="🧭 DETECT LOADER" Height="26" Background="#1E3A8A" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootDetectLoaderClicked"/>
-                                        <Button x:Name="BtnTempRootCheckCompatibility" Grid.Column="2" Content="🧩 CHECK COMPATIBILITY" Width="158" Height="26" Background="#0F766E" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootCheckCompatibilityClicked"
-                                                ToolTip="Looks up the connected device in the compatibility table and the loader manifest."/>
-                                    </Grid>
-
-                                    <Border Grid.Row="2" Background="#070709" CornerRadius="3" Padding="7" Margin="0,6,0,0">
-                                        <TextBox x:Name="TxtTempRootLoaderResult" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                                 Background="#070709" Foreground="#93C5FD" FontFamily="Consolas" FontSize="9.5"
-                                                 IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
-                                                 MinHeight="46" TextWrapping="Wrap"
-                                                 Text="[ ] No loader matched yet.&#x0a;    Detect Loader compares the connected device against resources/temp_root/loaders.json."/>
-                                    </Border>
-
-                                    <Grid Grid.Row="3" Margin="0,5,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="5"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="5"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="CmbTempRootLoader" Grid.Column="0" Style="{StaticResource DarkCyberComboBox}" Height="24"
-                                                  ToolTip="All loaders in the manifest. Only loaders with a pinned APK and SHA256 can be downloaded."/>
-                                        <Button x:Name="BtnTempRootInstallLoader" Grid.Column="2" Content="⬇ INSTALL" Width="86" Height="24" Background="#047857" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootInstallLoaderClicked"/>
-                                        <Button x:Name="BtnTempRootRunLoader" Grid.Column="4" Content="▶ RUN LOADER" Width="108" Height="24" Background="#7C2D12" Foreground="#FFFFFF"
-                                                FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootRunLoaderClicked"
-                                                ToolTip="Download, verify SHA256, push, install and launch the selected loader."/>
-                                    </Grid>
-                                    <ProgressBar x:Name="PrgTempRootDownload" Grid.Row="3" Height="0" Margin="0,0,0,0" Background="#1F2937" Foreground="#10B981" BorderThickness="0" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
-                                </Grid>
-                            </Border>
-
-                            <!-- ============ STEP 3 · RUN EXPLOIT ============ -->
-                            <Border Grid.Row="2" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock Grid.Row="0" Text="STEP 3 · RUN EXPLOIT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4"/>
-
-                                    <Grid Grid.Row="1" Margin="0,0,0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Package" FontSize="8" Foreground="#9CA3AF" Margin="0,0,0,1"/>
-                                            <TextBox x:Name="TxtTempRootPackage" Height="22" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#F3F4F6" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
-                                                     Text="com.dirtyfrag" ToolTip="Android package installed by the loader"/>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock Text="Activity (blank = default MAIN)" FontSize="8" Foreground="#9CA3AF" Margin="0,0,0,1"/>
-                                            <TextBox x:Name="TxtTempRootActivity" Height="22" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#F3F4F6" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
-                                                     Text="" ToolTip="Optional: package/activity to start explicitly"/>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <TextBlock Grid.Row="2" Text="⚠ Launches the loader app on the phone. A kernel exploit can fail, hang or reboot the device — that is a normal outcome, not a tool bug."
-                                               FontSize="7.5" Foreground="#FCA5A5" TextWrapping="Wrap" Margin="0,0,0,4"/>
-
-                                    <!-- The button must never be the row that gets squeezed, so it
-                                         sits in an Auto row; the leftover space goes to the
-                                         spacer row underneath instead. -->
-                                    <Button x:Name="BtnTempRootRunExploit" Grid.Row="3" Content="▶ RUN EXPLOIT" Height="26" Background="#7C2D12" Foreground="#FFFFFF"
-                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootRunExploitClicked"/>
-                                </Grid>
-                            </Border>
-
-                            <!-- ============ STEP 4 · VERIFY ROOT ============ -->
-                            <Border Grid.Row="3" Background="#0F1117" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,6">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock Grid.Row="0" Text="STEP 4 · VERIFY ROOT" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4"/>
-
-                                    <Button x:Name="BtnTempRootVerify" Grid.Row="1" Content="✅ VERIFY ROOT (su -c id)" Height="26" Background="#312E81" Foreground="#FFFFFF"
-                                            FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" Click="OnTempRootVerifyClicked"/>
-
-                                    <Border Grid.Row="2" Background="#070709" CornerRadius="3" Padding="7" Margin="0,5,0,0">
-                                        <TextBox x:Name="TxtTempRootResult" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                                 Background="#070709" Foreground="#FCA5A5" FontFamily="Consolas" FontSize="9.5"
-                                                 IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
-                                                 MinHeight="30" TextWrapping="Wrap"
-                                                 Text="[ ] Not verified.&#x0a;    Success is only reported when 'su -c id' returns uid=0."/>
-                                    </Border>
-                                </Grid>
-                            </Border>
-
-                            <!-- ============ AI LOADER RECOMMENDATION ============ -->
-                            <Border Grid.Row="4" Background="#1E1B4B" BorderBrush="#4338CA" BorderThickness="1" CornerRadius="4" Padding="8">
-                                <Grid>
+                                <Grid Grid.Row="1" Margin="0,4,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="4"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="AI LOADER RECOMMENDATION" FontSize="9" FontWeight="Bold" Foreground="#A5B4FC"/>
-                                        <TextBlock x:Name="TxtTempRootAiStatus" Text="● AI: checking configuration..."
-                                                   FontSize="8" Foreground="#C7D2FE" Margin="0,3,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
-
-                                    <Button x:Name="BtnTempRootAiAnalyse" Grid.Column="2" Content="🤖 AI ANALYSE" Width="118" Height="28" Background="#4338CA" Foreground="#FFFFFF"
-                                            FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootAiAnalyseClicked"/>
+                                    <Button x:Name="BtnTempRootCheckDevice" Grid.Column="0" Content="🔍 CHECK DEVICE" Height="24" Background="#B45309" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootCheckDeviceClicked"
+                                            ToolTip="Reads model, build, kernel and page size from the connected phone over ADB."/>
+                                    <Button x:Name="BtnTempRootRefreshDevice" Grid.Column="2" Content="⟳ REFRESH" Height="24" Padding="8,0" Background="#1E3A8A" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootRefreshDeviceClicked"
+                                            ToolTip="Re-reads the device info over ADB and updates the status."/>
                                 </Grid>
-                            </Border>
-                        </Grid>
-                    </Border>
+
+                                <Border Grid.Row="2" Background="#0C101C" CornerRadius="4" BorderBrush="#1E293B" BorderThickness="1" Padding="5" Margin="0,4,0,0">
+                                    <TextBox x:Name="TxtTempRootDeviceInfo" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                             Background="#0C101C" Foreground="#D1D5DB" FontFamily="Consolas" FontSize="9"
+                                             IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                             TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled"
+                                             Text="[ ] No device read yet.&#x0a;    Click CHECK DEVICE to read the real model, build, kernel and page size over ADB."/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- ============ STEP 2 · LOADER DETECTION ============ -->
+                        <Border Grid.Row="1" Background="#1E293B" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="6" Margin="0,0,0,5">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <CheckBox x:Name="ChkTempRootLaunchAfterInstall" DockPanel.Dock="Right" Content="Auto-launch" IsChecked="True"
+                                              FontSize="8" Foreground="#CBD5E1" VerticalAlignment="Center"
+                                              ToolTip="Checked: install the loader, then launch it. Unchecked: install only."/>
+                                    <TextBlock Text="🧭 STEP 2 · LOADER DETECTION" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                </DockPanel>
+
+                                <ComboBox x:Name="CmbTempRootLoader" Grid.Row="1" Style="{StaticResource DarkCyberComboBox}" Height="22" Margin="0,4,0,0"
+                                          ToolTip="All loaders in the manifest. Only loaders with a pinned APK and SHA256 can be downloaded."/>
+
+                                <Grid Grid.Row="2" Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="4"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="BtnTempRootDetectLoader" Grid.Column="0" Content="🔍 DETECT + CHECK" Height="24" Background="#1E3A8A" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootDetectLoaderClicked"
+                                            ToolTip="Matches the device against the loader manifest and the compatibility table."/>
+                                    <Button x:Name="BtnTempRootInstallRun" Grid.Column="2" Content="⬇ INSTALL / RUN" Height="24" Background="#047857" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootInstallRunClicked"
+                                            ToolTip="Downloads the loader, verifies SHA256, pushes it, installs it, and launches it when Auto-launch is checked."/>
+                                </Grid>
+
+                                <Grid Grid.Row="3" Margin="0,4,0,0">
+                                    <Border Background="#0C101C" CornerRadius="4" BorderBrush="#1E293B" BorderThickness="1" Padding="5">
+                                        <TextBox x:Name="TxtTempRootLoaderResult" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                                 Background="#0C101C" Foreground="#93C5FD" FontFamily="Consolas" FontSize="9"
+                                                 IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                                 TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled"
+                                                 Text="[ ] No loader matched yet.&#x0a;    DETECT + CHECK compares the connected device with resources/temp_root/loaders.json."/>
+                                    </Border>
+                                    <ProgressBar x:Name="PrgTempRootDownload" Height="3" VerticalAlignment="Bottom" Margin="2,0,2,0"
+                                                 Background="#1F2937" Foreground="#10B981" BorderThickness="0" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- ============ STEP 3 · RUN EXPLOIT ============ -->
+                        <Border Grid.Row="2" Background="#1E293B" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="6" Margin="0,0,0,5">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="⚡ STEP 3 · RUN EXPLOIT" FontSize="9" FontWeight="Bold" Foreground="#38BDF8"/>
+
+                                <Grid Grid.Row="1" Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="5"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Package" FontSize="7.5" Foreground="#9CA3AF" Margin="0,0,0,1"/>
+                                        <TextBox x:Name="TxtTempRootPackage" Height="22" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#F3F4F6" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
+                                                 Text="com.dirtyfrag" ToolTip="Android package name installed by the loader."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Activity (blank = MAIN)" FontSize="7.5" Foreground="#9CA3AF" Margin="0,0,0,1"/>
+                                        <TextBox x:Name="TxtTempRootActivity" Height="22" FontFamily="Consolas" FontSize="10" Background="#0B1220" Foreground="#F3F4F6" BorderBrush="#374151" BorderThickness="1" Padding="5,0" VerticalContentAlignment="Center"
+                                                 Text="" ToolTip="Optional: explicit package/activity to start instead of the default MAIN activity."/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Grid.Row="2" Text="⚠ Launches the loader app on the phone. A kernel exploit can fail, hang or reboot the device — that is a normal outcome, not a tool bug."
+                                           FontSize="7.5" Foreground="#FCA5A5" TextWrapping="Wrap" Margin="0,3,0,3"/>
+
+                                <Button x:Name="BtnTempRootRunExploit" Grid.Row="3" Content="▶ RUN EXPLOIT" Height="24" VerticalAlignment="Top" Background="#7C2D12" Foreground="#FFFFFF"
+                                        FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootRunExploitClicked"
+                                        ToolTip="Starts the typed package or activity on the phone after a confirmation prompt."/>
+                            </Grid>
+                        </Border>
+
+                        <!-- ============ STEP 4 · VERIFY ROOT ============ -->
+                        <Border Grid.Row="3" Background="#1E293B" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="6">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="✅ STEP 4 · VERIFY ROOT" FontSize="9" FontWeight="Bold" Foreground="#38BDF8"/>
+
+                                <Button x:Name="BtnTempRootVerify" Grid.Row="1" Margin="0,4,0,0" Content="✅ VERIFY ROOT (su -c id)" Height="24" Background="#312E81" Foreground="#FFFFFF"
+                                        FontWeight="Bold" FontSize="9.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootVerifyClicked"
+                                        ToolTip="Runs su -c id on the phone. Root is reported only when it returns uid=0."/>
+
+                                <Border Grid.Row="2" Background="#0C101C" CornerRadius="4" BorderBrush="#1E293B" BorderThickness="1" Padding="5" Margin="0,4,0,0">
+                                    <TextBox x:Name="TxtTempRootResult" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                             Background="#0C101C" Foreground="#FCA5A5" FontFamily="Consolas" FontSize="9"
+                                             IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                             TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled"
+                                             Text="[ ] Not verified.&#x0a;    Success is only reported when 'su -c id' returns uid=0."/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
 
                     <!-- ======================================================== -->
-                    <!-- RIGHT COLUMN: LOG                                          -->
+                    <!-- RIGHT COLUMN (60%): AI RECOMMENDATION + LIVE LOG         -->
                     <!-- ======================================================== -->
-                    <Border Grid.Column="2" Background="#070709" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <DockPanel Grid.Row="0" Margin="0,0,0,6">
-                                <TextBlock Text="REAL-TIME LOG" FontSize="9.5" FontWeight="Bold" Foreground="#F59E0B"/>
-                                <TextBlock x:Name="TxtTempRootLogHint" Text="every line is real command output"
-                                           FontSize="8.5" Foreground="#9CA3AF" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button x:Name="BtnTempRootCopyLog" Content="COPY" Height="20" Padding="8,0" Background="#1F2937" Foreground="#E5E7EB"
-                                            FontSize="8.5" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0" Click="OnTempRootCopyLogClicked"/>
-                                    <Button x:Name="BtnTempRootClearLog" Content="CLEAR" Height="20" Padding="8,0" Background="#1F2937" Foreground="#E5E7EB"
-                                            FontSize="8.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootClearLogClicked"/>
-                                </StackPanel>
-                            </DockPanel>
-                            <TextBox x:Name="TxtTempRootLog" Grid.Row="1" Style="{StaticResource DarkCyberConsoleTextBox}"
-                                     Background="#050507" Foreground="#E5E7EB" FontFamily="Consolas" FontSize="11"
-                                     IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
-                                     HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
-                        </Grid>
-                    </Border>
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="6"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- ============ AI LOADER RECOMMENDATION ============ -->
+                        <Border Grid.Row="0" Background="#1E1B4B" CornerRadius="6" BorderBrush="#4338CA" BorderThickness="1" Padding="6">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0">
+                                    <Button x:Name="BtnTempRootAiAnalyse" DockPanel.Dock="Right" Content="🤖 AI ANALYSE" Width="112" Height="24" Background="#4338CA" Foreground="#FFFFFF"
+                                            FontWeight="Bold" FontSize="9" BorderThickness="0" Cursor="Hand" Click="OnTempRootAiAnalyseClicked"
+                                            ToolTip="Reads the device, checks the local data, and asks the AI for a loader recommendation."/>
+                                    <TextBlock Text="🤖 AI LOADER RECOMMENDATION" FontSize="9" FontWeight="Bold" Foreground="#A5B4FC" VerticalAlignment="Center"/>
+                                </DockPanel>
+
+                                <TextBlock x:Name="TxtTempRootAiStatus" Grid.Row="1" Text="● AI: checking configuration..."
+                                           FontSize="8.5" Foreground="#C7D2FE" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- ============ LIVE LOG ============ -->
+                        <Border Grid.Row="2" Background="#1E293B" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="6">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0" Margin="0,0,0,5">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button x:Name="BtnTempRootCopyLog" Content="COPY" Height="20" Padding="8,0" Background="#1F2937" Foreground="#E5E7EB"
+                                                FontSize="8.5" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0" Click="OnTempRootCopyLogClicked"
+                                                ToolTip="Copies the full live log to the clipboard."/>
+                                        <Button x:Name="BtnTempRootClearLog" Content="CLEAR" Height="20" Padding="8,0" Background="#1F2937" Foreground="#E5E7EB"
+                                                FontSize="8.5" BorderThickness="0" Cursor="Hand" Click="OnTempRootClearLogClicked"
+                                                ToolTip="Clears the live log."/>
+                                    </StackPanel>
+                                    <TextBlock Text="📜 LIVE LOG" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtTempRootLogHint" Text="every line is real command output"
+                                               FontSize="8" Foreground="#9CA3AF" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+
+                                <Border Grid.Row="1" Background="#050507" CornerRadius="4" BorderBrush="#1E293B" BorderThickness="1">
+                                    <TextBox x:Name="TxtTempRootLog" Style="{StaticResource DarkCyberConsoleTextBox}"
+                                             Background="#050507" Foreground="#E5E7EB" FontFamily="Consolas" FontSize="10.5"
+                                             IsReadOnly="True" BorderThickness="0" VerticalScrollBarVisibility="Auto"
+                                             HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
             </Grid>
 

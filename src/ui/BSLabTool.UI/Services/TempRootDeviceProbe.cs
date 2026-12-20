@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -150,9 +149,5 @@ namespace BSLabTool.UI.Services
 
             return "";
         }
-
-        /// <summary>Formats a byte count as the human-readable page size Android reports.</summary>
-        public static string FormatPageSize(long bytes)
-            => bytes <= 0 ? "" : bytes.ToString("N0", CultureInfo.InvariantCulture) + " bytes";
     }
 }
