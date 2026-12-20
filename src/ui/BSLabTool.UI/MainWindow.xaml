@@ -414,145 +414,310 @@
             <Setter Property="BorderBrush" Value="{DynamicResource ActiveNavTabBorder}"/>
             <Setter Property="FontWeight" Value="ExtraBold"/>
         </Style>
+
+        <!-- ===== Global GSM UI Polish Styles ===== -->
+        <!-- Sidebar Icon Button -->
+        <Style x:Key="SidebarBtn" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SbBd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontWeight="{TemplateBinding FontWeight}" TextElement.FontSize="{TemplateBinding FontSize}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SbBd" Property="Background" Value="#162B3C"/>
+                                <Setter TargetName="SbBd" Property="BorderBrush" Value="#38BDF8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="SbBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SidebarBtnActive" TargetType="Button" BasedOn="{StaticResource SidebarBtn}">
+            <Setter Property="Background" Value="#0C4A6E"/>
+            <Setter Property="BorderBrush" Value="#38BDF8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style x:Key="SidebarGroupHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="6.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,4,0,1"/>
+        </Style>
+
+        <!-- Shared Card Style -->
+        <Style x:Key="GsCard" TargetType="Border">
+            <Setter Property="Background" Value="#1A242D"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+        <Style x:Key="GsCardHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#4DD0E1"/>
+        </Style>
+
+        <!-- Button Hierarchy Styles -->
+        <Style x:Key="GsBtnBase" TargetType="Button">
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="GsBd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontWeight="{TemplateBinding FontWeight}" TextElement.FontSize="{TemplateBinding FontSize}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="GsBd" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="GsBd" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="GsBd" Property="Background" Value="#2B3440"/>
+                                <Setter TargetName="GsBd" Property="BorderBrush" Value="#3A4654"/>
+                                <Setter Property="Foreground" Value="#7A8796"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GsBtnPrimary" TargetType="Button" BasedOn="{StaticResource GsBtnBase}">
+            <Setter Property="Background" Value="#0284C7"/>
+            <Setter Property="BorderBrush" Value="#38BDF8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style x:Key="GsBtnSecondary" TargetType="Button" BasedOn="{StaticResource GsBtnBase}">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#475569"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+        </Style>
+        <Style x:Key="GsBtnDestructive" TargetType="Button" BasedOn="{StaticResource GsBtnBase}">
+            <Setter Property="Background" Value="#B91C1C"/>
+            <Setter Property="BorderBrush" Value="#EF4444"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style x:Key="GsBtnNeutral" TargetType="Button" BasedOn="{StaticResource GsBtnBase}">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+        </Style>
     </Window.Resources>
 
     <Grid x:Name="RootLayoutGrid">
         <Grid.RowDefinitions>
-            <RowDefinition Height="56"/> <!-- Row 0: Top Header & Branding -->
+            <RowDefinition Height="74"/> <!-- Row 0: Two-Row Top Bar -->
             <RowDefinition Height="34"/> <!-- Row 1: Top Navigation Tabs -->
             <RowDefinition Height="*"/>  <!-- Row 2: Dynamic Main Workspace -->
             <RowDefinition Height="28"/> <!-- Row 3: Bottom Status Bar -->
         </Grid.RowDefinitions>
 
         <!-- ==================================================================== -->
-        <!-- ROW 0: UAT PRO MASTER SYSTEM & TELEMETRY HEADER                     -->
+        <!-- ROW 0: TWO-ROW PROFESSIONAL GSM TOP BAR                              -->
         <!-- ==================================================================== -->
         <Border Grid.Row="0" Background="{DynamicResource TitleBarBackground}" BorderBrush="{DynamicResource TitleBarBorder}" BorderThickness="0,0,0,1" MouseLeftButtonDown="OnTitleBarMouseDown">
-            <Grid Margin="8,0,8,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="32"/>
+                </Grid.RowDefinitions>
 
-                <!-- Col 0: Left Title & Version Badge -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtTitleBarVersion" Text="BS LAB TOOL™" FontSize="11.5" FontWeight="ExtraBold" Foreground="#4DD0E1" VerticalAlignment="Center"/>
-                    <Border Background="#1A3A54" BorderBrush="#0288D1" BorderThickness="1" CornerRadius="3" Padding="5,1" Margin="6,0,6,0" VerticalAlignment="Center">
-                        <TextBlock Text="PRO ENTERPRISE" FontSize="8" FontWeight="Bold" Foreground="#4FC3F7"/>
-                    </Border>
-                </StackPanel>
+                <!-- TOP BAR ROW 1: Device Model | Port Selector | ADB Status | Window Controls -->
+                <Grid Grid.Row="0" Margin="8,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <!-- Col 1: Centered Profile & Hardware Telemetry (Compact, Zero Overlap) -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <!-- User Profile Avatar & Account Launcher -->
-                    <Border Cursor="Hand" MouseDown="OnUserProfileHeaderClicked" ToolTip="Click to view Account, HWID Binding &amp; License Status" Background="Transparent" CornerRadius="6" Padding="3,2" Margin="0,0,5,0">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="24" Height="24" CornerRadius="12" Background="#FBC02D" Margin="0,0,5,0" VerticalAlignment="Center">
-                                <TextBlock Text="👤" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#37474F"/>
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtHeaderUserName" Text="Syed Bisharat Ali" FontSize="8.5" FontWeight="Bold" Foreground="#ECEFF1" MaxWidth="135" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock x:Name="TxtHeaderUserSubtitle" Text="Shop #5, Arif Center" FontSize="7.5" Foreground="#90A4AE" MaxWidth="135" TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtTitleBarVersion" Text="BS LAB TOOL™" FontSize="12" FontWeight="ExtraBold" Foreground="#4DD0E1" VerticalAlignment="Center"/>
+                        <Border Background="#1A3A54" BorderBrush="#0288D1" BorderThickness="1" CornerRadius="3" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="PRO ENTERPRISE" FontSize="8" FontWeight="Bold" Foreground="#4FC3F7"/>
+                        </Border>
+                    </StackPanel>
 
-                    <!-- Hidden LED indicators to preserve C# bindings -->
-                    <StackPanel Visibility="Collapsed">
-                        <Border x:Name="PillGlobalCom">
-                            <StackPanel>
-                                <Ellipse x:Name="LedGlobalCom">
-                                    <Ellipse.Effect><DropShadowEffect x:Name="GlowGlobalCom" BlurRadius="6" ShadowDepth="0" Color="#EF4444"/></Ellipse.Effect>
-                                </Ellipse>
-                                <TextBlock x:Name="TxtGlobalCom"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0">
+                        <Border x:Name="BorderDevicePreview" Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="0,0,6,0" VerticalAlignment="Center" ToolTip="Device Model: connected device preview and detected brand">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="📱" FontSize="13" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <Border x:Name="BadgeBrandContainer" Background="#008450" CornerRadius="3" Padding="4,1" Margin="0,0,5,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtUatBrandBadge" Text="oppo" FontSize="7.5" FontWeight="ExtraBold" Foreground="#FFFFFF"/>
+                                </Border>
+                                <TextBlock x:Name="TxtUatDeviceRenderName" Text="F21 PRO (CPH2363)" FontSize="9" FontWeight="Bold" Foreground="#ECEFF1" MaxWidth="150" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
-                        <Border x:Name="PillGlobalUsb">
-                            <StackPanel>
-                                <Ellipse x:Name="LedGlobalUsb">
-                                    <Ellipse.Effect><DropShadowEffect x:Name="GlowGlobalUsb" BlurRadius="6" ShadowDepth="0" Color="#EF4444"/></Ellipse.Effect>
-                                </Ellipse>
-                                <TextBlock x:Name="TxtGlobalUsb"/>
+
+                        <Border Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="0,0,6,0" VerticalAlignment="Center" ToolTip="Port Selector: choose the COM port for the connected device">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="🔌" FontSize="11" Foreground="#FFA726" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbPortUat" Style="{StaticResource DarkCyberComboBox}" Width="120" Height="22" FontSize="9" Foreground="#ECEFF1" VerticalContentAlignment="Center" Margin="0,0,5,0">
+                                    <ComboBoxItem Content="Port Selection..." IsSelected="True"/>
+                                    <ComboBoxItem Content="COM3: Qualcomm 9008"/>
+                                    <ComboBoxItem Content="COM4: MediaTek Port"/>
+                                </ComboBox>
+                                <CheckBox x:Name="ChkAutoDetectPort" Content="Auto" ToolTip="Auto: detect the COM port automatically" IsChecked="True" Foreground="#FFA726" FontSize="8.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#0F2A1E" BorderBrush="#1E4D36" BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center" ToolTip="ADB Status: shows if an Android device is connected over ADB">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="LedTopAdb" Width="7" Height="7" Fill="#EF4444" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtTopAdbStatus" Text="ADB: NO DEVICE" FontSize="9" FontWeight="Bold" Foreground="#F87171" FontFamily="Consolas" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
 
-                    <!-- System PC & CPU Telemetry Card -->
-                    <Border Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="5,2" Margin="0,0,5,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="💻" FontSize="12" Foreground="#4DD0E1" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                            <StackPanel VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="System: " FontSize="7.5" Foreground="#90A4AE"/>
-                                    <TextBlock x:Name="TxtUatPcName" Text="DESKTOP-IE9S34C" FontSize="8" FontWeight="Bold" Foreground="#4DD0E1" MaxWidth="105" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                                <TextBlock x:Name="TxtUatCpuModel" Text="Intel(R) Core(TM) i3-5005U" FontSize="7.5" Foreground="#CFD8DC" MaxWidth="120" TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Target Device Preview Card -->
-                    <Border x:Name="BorderDevicePreview" Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="5,2" Margin="0,0,5,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="📱" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                            <StackPanel VerticalAlignment="Center">
-                                <Border x:Name="BadgeBrandContainer" Background="#008450" CornerRadius="3" Padding="4,1" Margin="0,0,0,1" HorizontalAlignment="Left">
-                                    <TextBlock x:Name="TxtUatBrandBadge" Text="oppo" FontSize="7" FontWeight="ExtraBold" Foreground="#FFFFFF"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Cursor="Hand" MouseDown="OnUserProfileHeaderClicked" ToolTip="Account: view account, HWID binding and license status" Background="Transparent" CornerRadius="6" Padding="3,2" Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="24" Height="24" CornerRadius="12" Background="#FBC02D" Margin="0,0,5,0" VerticalAlignment="Center">
+                                    <TextBlock Text="👤" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#37474F"/>
                                 </Border>
-                                <TextBlock x:Name="TxtUatDeviceRenderName" Text="F21 PRO (CPH2363)" FontSize="7.5" FontWeight="Bold" Foreground="#ECEFF1" MaxWidth="125" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtHeaderUserName" Text="Syed Bisharat Ali" FontSize="9" FontWeight="Bold" Foreground="#ECEFF1" MaxWidth="125" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtHeaderUserSubtitle" Text="Shop #5, Arif Center" FontSize="7.5" Foreground="#90A4AE" MaxWidth="125" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
                             </StackPanel>
+                        </Border>
+                        <Button Content="📷" ToolTip="Snapshot: take an instant UI snapshot" Style="{StaticResource WindowCtrlButton}" Width="24" Height="24" Click="OnUatSnapshotClicked" Margin="0,0,2,0"/>
+                        <Button Content="🔄" ToolTip="Refresh Ports: scan and refresh COM ports" Style="{StaticResource WindowCtrlButton}" Width="24" Height="24" Click="OnScanPortsClicked" Margin="0,0,3,0"/>
+                        <Border Background="#1B5E20" CornerRadius="3" Padding="5,2" Margin="0,0,4,0" VerticalAlignment="Center">
+                            <TextBlock Text="LIVE" FontSize="8.5" FontWeight="ExtraBold" Foreground="#69F0AE"/>
+                        </Border>
+                        <Button x:Name="BtnMinimize" Content="—" ToolTip="Minimize: minimize the window" Style="{StaticResource WindowCtrlButton}" Click="OnMinimizeClicked"/>
+                        <Button x:Name="BtnMaximize" Content="🗗" ToolTip="Maximize / Restore: change window size" Style="{StaticResource WindowCtrlButton}" Click="OnMaximizeClicked"/>
+                        <Button x:Name="BtnClose" Content="✕" ToolTip="Close Application: close the program" Style="{StaticResource WindowCloseButton}" Click="OnCloseClicked"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- TOP BAR ROW 2: Battery | OTA Status | AI Status | System -->
+                <Border Grid.Row="1" Background="#141C22" BorderBrush="#24333E" BorderThickness="0,1,0,0">
+                    <Grid Margin="8,0,8,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,6,0" ToolTip="Battery: phone battery level when ADB is connected">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🔋" FontSize="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtTopBatteryStatus" Text="BATTERY: —" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" FontFamily="Consolas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,6,0" ToolTip="OTA Status: online update check status">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="☁" FontSize="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtTopOtaStatus" Text="OTA: CHECKING..." FontSize="8.5" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,6,0" ToolTip="AI Status: shows if the AI assistant is configured">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🤖" FontSize="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtTopAiStatus" Text="AI: NOT CONFIGURED" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" FontFamily="Consolas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="8,2" ToolTip="System: PC name and CPU model">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="💻" FontSize="10" Foreground="#4DD0E1" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="System: " FontSize="8" Foreground="#90A4AE" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtUatPcName" Text="DESKTOP-IE9S34C" FontSize="8.5" FontWeight="Bold" Foreground="#4DD0E1" MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <TextBlock Text="  ·  " FontSize="8" Foreground="#64748B" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtUatCpuModel" Text="Intel(R) Core(TM) i3-5005U" FontSize="8" Foreground="#CFD8DC" MaxWidth="150" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnLanguageSwitcher" Content="🌐 EN" ToolTip="Language: switch between English, Urdu and Arabic" Style="{StaticResource WindowCtrlButton}" Width="Auto" Padding="6,2" Height="22" Click="OnLanguageSwitchClicked" Margin="0,0,4,0" Foreground="#00FFA3" FontWeight="Bold" FontSize="9"/>
+                            <Button x:Name="BtnTitleAutoUpdate" Content="⚡ AUTO UPDATE" ToolTip="Auto Update: check online and update the tool" Style="{StaticResource WindowCtrlButton}" Width="Auto" Padding="7,2" Height="22" Click="OnOpenAutoUpdaterClicked" Margin="0,0,4,0" Foreground="#FFB800" Background="#261C04" BorderBrush="#FFB800" BorderThickness="1" FontWeight="ExtraBold" FontSize="9"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Hidden LED indicators kept for C# bindings -->
+                <StackPanel Visibility="Collapsed">
+                    <Border x:Name="PillGlobalCom">
+                        <StackPanel>
+                            <Ellipse x:Name="LedGlobalCom"><Ellipse.Effect><DropShadowEffect x:Name="GlowGlobalCom" BlurRadius="6" ShadowDepth="0" Color="#EF4444"/></Ellipse.Effect></Ellipse>
+                            <TextBlock x:Name="TxtGlobalCom"/>
                         </StackPanel>
                     </Border>
-
-                    <!-- COM Port Selection Dropdown (Dark Cyber Styled) -->
-                    <Border Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="5,2" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="🔌" FontSize="11" Foreground="#FFA726" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                            <ComboBox x:Name="CmbPortUat" Style="{StaticResource DarkCyberComboBox}" Width="105" Height="22" FontSize="8.5" Foreground="#ECEFF1" VerticalContentAlignment="Center" Margin="0,0,5,0">
-                                <ComboBoxItem Content="Port Selection..." IsSelected="True"/>
-                                <ComboBoxItem Content="COM3: Qualcomm 9008"/>
-                                <ComboBoxItem Content="COM4: MediaTek Port"/>
-                            </ComboBox>
-                            <CheckBox x:Name="ChkAutoDetectPort" Content="Auto" ToolTip="Auto detect COM Port" IsChecked="True" Foreground="#FFA726" FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Border x:Name="PillGlobalUsb">
+                        <StackPanel>
+                            <Ellipse x:Name="LedGlobalUsb"><Ellipse.Effect><DropShadowEffect x:Name="GlowGlobalUsb" BlurRadius="6" ShadowDepth="0" Color="#EF4444"/></Ellipse.Effect></Ellipse>
+                            <TextBlock x:Name="TxtGlobalUsb"/>
                         </StackPanel>
                     </Border>
-                </StackPanel>
-
-                <!-- Col 2: Right Controls & Snapshot -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="📷" ToolTip="Take Instant UI Snapshot" Style="{StaticResource WindowCtrlButton}" Width="24" Height="24" Click="OnUatSnapshotClicked" Margin="0,0,2,0"/>
-                    <Button Content="🔄" ToolTip="Refresh Ports" Style="{StaticResource WindowCtrlButton}" Width="24" Height="24" Click="OnScanPortsClicked" Margin="0,0,3,0"/>
-                    <Border Background="#1B5E20" CornerRadius="3" Padding="5,2" Margin="0,0,4,0" VerticalAlignment="Center">
-                        <TextBlock Text="LIVE" FontSize="8.5" FontWeight="ExtraBold" Foreground="#69F0AE"/>
-                    </Border>
-                    <!-- Multi-Language Switcher (Urdu / Arabic / English) -->
-                    <Button x:Name="BtnLanguageSwitcher" Content="🌐 EN" ToolTip="Switch Language: English / اردو / العربية" Style="{StaticResource WindowCtrlButton}" Width="Auto" Padding="6,2" Height="24" Click="OnLanguageSwitchClicked" Margin="0,0,4,0" Foreground="#00FFA3" FontWeight="Bold" FontSize="9.5"/>
-                    <!-- In-App Auto-Update Button (1-Click Silent Cloud Sync) -->
-                    <Button x:Name="BtnTitleAutoUpdate" Content="⚡ AUTO UPDATE" ToolTip="1-Click Silent Auto-Update: Checks online, downloads and upgrades software in-place without manual installation wizard" Style="{StaticResource WindowCtrlButton}" Width="Auto" Padding="7,2" Height="24" Click="OnOpenAutoUpdaterClicked" Margin="0,0,4,0" Foreground="#FFB800" Background="#261C04" BorderBrush="#FFB800" BorderThickness="1" FontWeight="ExtraBold" FontSize="9.5"/>
-                    <Button x:Name="BtnMinimize" Content="—" ToolTip="Minimize" Style="{StaticResource WindowCtrlButton}" Click="OnMinimizeClicked"/>
-                    <Button x:Name="BtnMaximize" Content="🗗" ToolTip="Maximize / Restore" Style="{StaticResource WindowCtrlButton}" Click="OnMaximizeClicked"/>
-                    <Button x:Name="BtnClose" Content="✕" ToolTip="Close Application" Style="{StaticResource WindowCloseButton}" Click="OnCloseClicked"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ROW 1: UAT PRO DOTTED SUB-NAVIGATION TABS                           -->
+        <!-- ==================================================================== -->
+        <!-- ROW 1: GROUPED TOP NAVIGATION (4 GROUPS + SUB-TABS)                  -->
         <!-- ==================================================================== -->
         <Border Grid.Row="1" Background="{DynamicResource NavBackground}" BorderBrush="{DynamicResource NavBorder}" BorderThickness="0,0,0,1" Height="34">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PanningMode="HorizontalOnly" Focusable="False">
                 <StackPanel Orientation="Horizontal" Margin="6,0" VerticalAlignment="Center">
-                    <Button x:Name="TabUatServices" Content="⋮ SERVICES" Style="{StaticResource ActiveNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
-                    <Button x:Name="TabUatFlasher" Content="⋮ FLASHER" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
-                    <Button x:Name="TabUatPartition" Content="💾 PARTITION" ToolTip="Advanced GPT Partition Manager &amp; Raw Read/Write Suite" Style="{StaticResource CyberNavTab}" Foreground="#00FFA3" FontWeight="ExtraBold" Click="OnOpenPartitionManagerClicked" Margin="0,0,3,0"/>
-                    <Button x:Name="TabUatBackup" Content="⋮ BACKUP" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
-                    <Button x:Name="TabUatDiag" Content="⋮ DIAG" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
-                    <Button x:Name="TabUatDump" Content="⋮ DUMP" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
-                    <Button x:Name="TabBtnAiAnalyse" Content="🤖 AI ANALYSE" ToolTip="AI Co-Pilot: live LLM diagnosis with user-authorized repair workflows" Style="{StaticResource CyberNavTab}" Foreground="#A78BFA" FontWeight="ExtraBold" Click="OnNavTabClicked" Margin="0,0,3,0"/>
-                    <Button x:Name="TabBtnTempRoot" Content="🔥 TEMP ROOT (AI)" ToolTip="ADB-only temporary root: real device read, SHA256-verified loader install, real su -c id verification" Style="{StaticResource CyberNavTab}" Foreground="#FBBF24" FontWeight="ExtraBold" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                    <Button x:Name="TopTabAutoHub" Content="🏠 AutoHub" Style="{StaticResource CyberNavTab}" Click="OnTopGroupClicked" Tag="AutoHub" Margin="0,0,3,0" ToolTip="AutoHub: main dashboard with brand matrix and live log"/>
+                    <Button x:Name="TopTabModules" Content="📦 Modules" Style="{StaticResource CyberNavTab}" Click="OnTopGroupClicked" Tag="Modules" Margin="0,0,3,0" ToolTip="Modules: Qualcomm, MediaTek, Samsung, Unisoc and Huawei modules"/>
+                    <Button x:Name="TopTabTools" Content="🛠 Tools" Style="{StaticResource CyberNavTab}" Click="OnTopGroupClicked" Tag="Tools" Margin="0,0,3,0" ToolTip="Tools: Partition, Backup, Diag and Dump tools"/>
+                    <Button x:Name="TopTabAi" Content="🤖 AI" Style="{StaticResource CyberNavTab}" Click="OnTopGroupClicked" Tag="Ai" Margin="0,0,3,0" ToolTip="AI: AI Analyse and Temp Root pages"/>
 
-                    <!-- Legacy & Left-Dock-Only Navigation Buttons Kept Hidden to preserve C# field bindings with 0 errors -->
+                    <Border Width="1" Height="18" Background="#334155" Margin="4,0,7,0" VerticalAlignment="Center"/>
+
+                    <StackPanel x:Name="SpSubAutoHub" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="TabBtnAutoHub" Content="AutoHub" ToolTip="AutoHub: main dashboard with brand matrix and live log" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked"/>
+                    </StackPanel>
+                    <StackPanel x:Name="SpSubModules" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                        <Button x:Name="TabBtnQualcomm" Content="Qualcomm" ToolTip="Qualcomm: EDL 9008 flashing, GPT read and diagnostics" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabBtnMtk" Content="MediaTek" ToolTip="MediaTek: BROM/Preloader flashing, GPT read and diagnostics" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabBtnSamsung" Content="Samsung" ToolTip="Samsung: Odin, MTP and PIT service tools" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabBtnUnisoc" Content="Unisoc" ToolTip="Unisoc: BROM, PAC, Diag and Fastboot tools" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabBtnHuawei" Content="Huawei" ToolTip="Huawei: HiSilicon Kirin COM1, Fastboot and DLOAD tools" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabBtnFastboot" Content="ADB / Fastboot" ToolTip="ADB / Fastboot: universal ADB and Fastboot service suite" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked"/>
+                    </StackPanel>
+                    <StackPanel x:Name="SpSubTools" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                        <Button x:Name="TabUatPartition" Content="Partition" ToolTip="Partition: GPT partition manager and raw read/write suite" Style="{StaticResource CyberNavTab}" Foreground="#00FFA3" FontWeight="Bold" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabUatBackup" Content="Backup" ToolTip="Backup: NVRAM and full dump backup vault" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabUatDiag" Content="Diag" ToolTip="Diag: Qualcomm diagnostic and calibration tools" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabUatDump" Content="Dump" ToolTip="Dump: eMMC/UFS sector dump matrix" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabUatFlasher" Content="Flasher" ToolTip="Flasher: scatter and firmware flashing engine" Style="{StaticResource CyberNavTab}" Click="OnNavTabClicked"/>
+                    </StackPanel>
+                    <StackPanel x:Name="SpSubAi" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                        <Button x:Name="TabBtnAiAnalyse" Content="AI Analyse" ToolTip="AI Analyse: AI co-pilot with live diagnosis and repair workflow" Style="{StaticResource CyberNavTab}" Foreground="#A78BFA" FontWeight="ExtraBold" Click="OnNavTabClicked" Margin="0,0,3,0"/>
+                        <Button x:Name="TabBtnTempRoot" Content="Temp Root" ToolTip="Temp Root: ADB-only temporary root with real verification" Style="{StaticResource CyberNavTab}" Foreground="#FBBF24" FontWeight="ExtraBold" Click="OnNavTabClicked"/>
+                    </StackPanel>
+
+                    <!-- Hidden compatibility buttons kept for C# field bindings -->
                     <StackPanel Visibility="Collapsed">
+                        <Button x:Name="TabUatServices" Click="OnNavTabClicked"/>
                         <Button x:Name="TabUatPinouts" Click="OnOpenTestPointGalleryClicked"/>
                         <Button x:Name="TabUatFrpWizard" Click="OnOpenFrpWizardClicked"/>
                         <Button x:Name="TabUatCloudLoader" Click="OnOpenCloudLoaderClicked"/>
@@ -562,13 +727,6 @@
                         <Button x:Name="TabUatCloudCredits" Click="OnOpenCloudCreditsClicked"/>
                         <Button x:Name="TabUatIspJtag" Click="OnOpenIspJtagSuiteClicked"/>
                         <Button x:Name="TabUatAutoUpdate" Click="OnOpenAutoUpdaterClicked"/>
-                        <Button x:Name="TabBtnAutoHub" Click="OnNavTabClicked"/>
-                        <Button x:Name="TabBtnMtk" Click="OnNavTabClicked"/>
-                        <Button x:Name="TabBtnQualcomm" Click="OnNavTabClicked"/>
-                        <Button x:Name="TabBtnFastboot" Click="OnNavTabClicked"/>
-                        <Button x:Name="TabBtnSamsung" Click="OnNavTabClicked"/>
-                        <Button x:Name="TabBtnUnisoc" Click="OnNavTabClicked"/>
-                        <Button x:Name="TabBtnHuawei" Click="OnNavTabClicked"/>
                         <Button x:Name="TabBtnTestPoints" Click="OnNavTabClicked"/>
                         <Button x:Name="TabBtnPartDoctor" Click="OnNavTabClicked"/>
                         <Button x:Name="TabBtnBackup" Click="OnNavTabClicked"/>
@@ -588,43 +746,54 @@
             </Grid.ColumnDefinitions>
 
             <!-- ================================================================ -->
-            <!-- COL 0: LEFTMOST VERTICAL ACTION DOCK (15 ACTION ICONS)           -->
+            <!-- COL 0: GROUPED LEFT SIDEBAR (26 ICONS)                           -->
             <!-- ================================================================ -->
             <Border Grid.Column="0" Background="#171F26" BorderBrush="#24333E" BorderThickness="0,0,1,0" CornerRadius="4,0,0,4">
                 <DockPanel LastChildFill="True">
-                    <!-- Bottom Power Button (Pinned at bottom so it never clips) -->
                     <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,4,0,6">
-                        <Button Content="⏻" ToolTip="Emergency Exit / Safe Shutdown" Width="36" Height="28" FontSize="14" Foreground="#FF5252" Background="#261C1F" BorderBrush="#5C1D24" BorderThickness="1" Click="OnUatPowerExitClicked"/>
+                        <Button Content="⏻" ToolTip="Power: emergency exit and safe shutdown" Style="{StaticResource SidebarBtn}" Height="28" FontSize="14" Foreground="#FF5252" Background="#261C1F" BorderBrush="#5C1D24" Click="OnUatPowerExitClicked"/>
                     </StackPanel>
 
-                    <!-- Scrollable Action Icons Stack -->
                     <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
-                        <StackPanel HorizontalAlignment="Center" Margin="0,4,0,4">
-                            <Button Content="🏛️" ToolTip="Master Dashboard" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatHomeClicked"/>
-                            <Button Content="🖥️" ToolTip="Windows Device Manager" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatDeviceManagerClicked"/>
-                            <Button Content="⚙️" ToolTip="Tool &amp; Driver Settings" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatSettingsClicked"/>
-                            <Button Content="🔗" ToolTip="Share / Export Logs" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatShareClicked"/>
-                            <Button Content="👥" ToolTip="User Account &amp; Credits" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatAccountsClicked"/>
-                            <Button Content="🔌" ToolTip="USB Driver &amp; Filter Wizard" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatUsbWizardClicked"/>
-                            <Button Content="💻" ToolTip="Serial AT Command Terminal" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatTerminalClicked"/>
-                            <Button Content="📱" ToolTip="ADB &amp; Fastboot Toolkit" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatFastbootSuiteClicked"/>
-                            <Button Content="🦊" ToolTip="Hardware Pinout &amp; EDL Testpoint Database" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatTestPointsClicked"/>
-                            <Button Content="⚡" ToolTip="Universal 1-Click FRP &amp; Cloud Lock Wizard" Width="36" Height="24" Margin="0,1" Foreground="#F59E0B" Style="{StaticResource WindowCtrlButton}" Click="OnOpenFrpWizardClicked"/>
-                            <Button Content="📶" ToolTip="Qualcomm QCN &amp; MTK NVRAM Network / Baseband Suite" Width="36" Height="24" Margin="0,1" Foreground="#00E5FF" Style="{StaticResource WindowCtrlButton}" Click="OnOpenNetworkSuiteClicked"/>
-                            <Button Content="☁️" ToolTip="Cloud Loader &amp; TestPoint Auto-Downloader" Width="36" Height="24" Margin="0,1" Foreground="#38BDF8" Style="{StaticResource WindowCtrlButton}" Click="OnOpenCloudLoaderClicked"/>
-                            <Button Content="💾" ToolTip="Advanced GPT Partition Manager &amp; Raw Read/Write Suite" Width="36" Height="24" Margin="0,1" Foreground="#00FFA3" Style="{StaticResource WindowCtrlButton}" Click="OnOpenPartitionManagerClicked"/>
-                            <Button Content="📡" ToolTip="Real-Time USB Hex Packet Sniffer &amp; Protocol Radar" Width="36" Height="24" Margin="0,1" Foreground="#00F0FF" Style="{StaticResource WindowCtrlButton}" Click="OnOpenLiveUsbSnifferClicked"/>
-                            <Button Content="🔒" ToolTip="Samsung Knox Guard (KG) &amp; PayJoy MDM Killer Suite" Width="36" Height="24" Margin="0,1" Foreground="#38BDF8" Style="{StaticResource WindowCtrlButton}" Click="OnOpenKnoxGuardSuiteClicked"/>
-                            <Button Content="🧪" ToolTip="Virtual Phone Hardware Simulator &amp; Playground" Width="36" Height="24" Margin="0,1" Foreground="#A855F7" Style="{StaticResource WindowCtrlButton}" Click="OnOpenVirtualSimulatorClicked"/>
-                            <Button Content="📥" ToolTip="High-Speed Official Stock Firmware Downloader" Width="36" Height="24" Margin="0,1" Foreground="#00F0FF" Style="{StaticResource WindowCtrlButton}" Click="OnOpenFirmwareDownloaderClicked"/>
-                            <Button Content="🧾" ToolTip="Workshop POS, Job Ticket &amp; Invoice Generator" Width="36" Height="24" Margin="0,1" Foreground="#00FFA3" Style="{StaticResource WindowCtrlButton}" Click="OnOpenWorkshopPosClicked"/>
-                            <Button Content="💳" ToolTip="Cloud User Profile, Server Credits &amp; Reseller Hub" Width="36" Height="24" Margin="0,1" Foreground="#38BDF8" Style="{StaticResource WindowCtrlButton}" Click="OnOpenCloudCreditsClicked"/>
-                            <Button Content="🔬" ToolTip="Direct ISP eMMC/UFS JTAG Flasher &amp; Boot Repair Suite" Width="36" Height="24" Margin="0,1" Foreground="#EC4899" Style="{StaticResource WindowCtrlButton}" Click="OnOpenIspJtagSuiteClicked"/>
-                            <Button Content="f" FontWeight="ExtraBold" FontSize="12" Foreground="#4267B2" ToolTip="Facebook Community Support" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatFacebookClicked"/>
-                            <Button Content="✈️" ToolTip="Official Telegram Updates" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatTelegramClicked"/>
-                            <Button Content="▶️" ToolTip="Official Video Guides" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatYouTubeClicked"/>
-                            <Button Content="🛒" ToolTip="Buy Credits &amp; Renew License" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatCartClicked"/>
-                            <Button Content="🛡️" ToolTip="Anti-Brick Protection Guard" Width="36" Height="24" Margin="0,1" Style="{StaticResource WindowCtrlButton}" Click="OnUatShieldClicked"/>
+                        <StackPanel HorizontalAlignment="Center" Margin="0,3,0,3">
+                            <!-- Group: AutoHub -->
+                            <Button x:Name="BtnSideAutoHub" Content="🏠" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="autohub" ToolTip="AutoHub — Main Display Page"/>
+
+                            <!-- Group: Modules -->
+                            <TextBlock Text="MODULES" Style="{StaticResource SidebarGroupHeader}"/>
+                            <Button x:Name="BtnSideQualcomm" Content="QC" FontSize="8" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="qualcomm" ToolTip="Qualcomm — Qualcomm EDL/9008 module"/>
+                            <Button x:Name="BtnSideMtk" Content="MTK" FontSize="7.5" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="mtk" ToolTip="MediaTek — MTK BROM/Preloader module"/>
+                            <Button x:Name="BtnSideSamsung" Content="SS" FontSize="8.5" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="samsung" ToolTip="Samsung — Samsung Odin/MTP module"/>
+                            <Button x:Name="BtnSideUnisoc" Content="SPD" FontSize="7" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="unisoc" ToolTip="Unisoc — Spreadtrum BROM/PAC module"/>
+                            <Button x:Name="BtnSideHuawei" Content="HW" FontSize="7.5" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="huawei" ToolTip="Huawei — HiSilicon Kirin module"/>
+
+                            <!-- Group: Tools -->
+                            <TextBlock Text="TOOLS" Style="{StaticResource SidebarGroupHeader}"/>
+                            <Button x:Name="BtnSidePartition" Content="💾" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="partition" ToolTip="Partition — GPT partition manager"/>
+                            <Button x:Name="BtnSideBackup" Content="🗄️" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="backup" ToolTip="Backup — NVRAM and firmware backup vault"/>
+                            <Button x:Name="BtnSideDiag" Content="📊" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="diag" ToolTip="Diag — Qualcomm diagnostic tools"/>
+                            <Button x:Name="BtnSideDump" Content="📥" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="dump" ToolTip="Dump — eMMC/UFS sector dump"/>
+
+                            <!-- Group: AI -->
+                            <TextBlock Text="AI" Style="{StaticResource SidebarGroupHeader}"/>
+                            <Button x:Name="BtnSideAiAnalyse" Content="🤖" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="ai" ToolTip="AI Analyse — AI diagnosis and repair workflow"/>
+                            <Button x:Name="BtnSideTempRoot" Content="🔥" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="temproot" ToolTip="Temp Root — ADB-only temporary root"/>
+
+                            <!-- Group: System -->
+                            <TextBlock Text="SYSTEM" Style="{StaticResource SidebarGroupHeader}"/>
+                            <Button Content="⚙️" ToolTip="Settings — tool and driver settings" Style="{StaticResource SidebarBtn}" Click="OnUatSettingsClicked"/>
+                            <Button Content="🔗" ToolTip="Share — share or export logs" Style="{StaticResource SidebarBtn}" Click="OnUatShareClicked"/>
+                            <Button Content="👥" ToolTip="Accounts — user account and credits" Style="{StaticResource SidebarBtn}" Click="OnUatAccountsClicked"/>
+                            <Button Content="🔌" ToolTip="USB Driver — USB driver and filter wizard" Style="{StaticResource SidebarBtn}" Click="OnUatUsbWizardClicked"/>
+                            <Button Content="💻" ToolTip="Terminal — serial AT command terminal" Style="{StaticResource SidebarBtn}" Click="OnUatTerminalClicked"/>
+                            <Button Content="🦊" ToolTip="TestPoints — hardware pinout and EDL testpoint database" Style="{StaticResource SidebarBtn}" Click="OnUatTestPointsClicked"/>
+                            <Button Content="⚡" ToolTip="FRP Wizard — universal 1-click FRP and cloud lock wizard" Foreground="#F59E0B" Style="{StaticResource SidebarBtn}" Click="OnOpenFrpWizardClicked"/>
+                            <Button Content="📶" ToolTip="Network — Qualcomm QCN and MTK NVRAM baseband suite" Foreground="#00E5FF" Style="{StaticResource SidebarBtn}" Click="OnOpenNetworkSuiteClicked"/>
+                            <Button Content="☁️" ToolTip="Cloud Loader — cloud loader and testpoint downloader" Foreground="#38BDF8" Style="{StaticResource SidebarBtn}" Click="OnOpenCloudLoaderClicked"/>
+                            <Button Content="📡" ToolTip="Sniffer — real-time USB hex packet sniffer" Foreground="#00F0FF" Style="{StaticResource SidebarBtn}" Click="OnOpenLiveUsbSnifferClicked"/>
+                            <Button Content="🔒" ToolTip="Knox Guard — Samsung Knox Guard and MDM suite" Foreground="#38BDF8" Style="{StaticResource SidebarBtn}" Click="OnOpenKnoxGuardSuiteClicked"/>
+                            <Button Content="🧾" ToolTip="Workshop POS — job ticket and invoice generator" Foreground="#00FFA3" Style="{StaticResource SidebarBtn}" Click="OnOpenWorkshopPosClicked"/>
+                            <Button Content="🛡️" ToolTip="Shield — anti-brick protection guard" Style="{StaticResource SidebarBtn}" Click="OnUatShieldClicked"/>
                         </StackPanel>
                     </ScrollViewer>
                 </DockPanel>
@@ -655,9 +824,12 @@
                                 <TextBlock Text="🔥 BRAND ECOSYSTEM MATRIX" FontSize="9" FontWeight="Bold" Foreground="#4DD0E1"/>
                                 <TextBlock Text=" — Click any brand to auto-latch SoC engine &amp; filter models" FontSize="8" Foreground="#78909C" Margin="6,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <Border Background="#10171D" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="3" Padding="6,1" HorizontalAlignment="Right">
-                                <TextBlock x:Name="TxtActiveBrandBadge" Text="ACTIVE: UNIVERSAL AUTOPILOT" FontSize="7.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                            </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="BtnBrandMatrixToggle" Content="Show all brands ▾" Height="20" Padding="7,0" Background="#1E293B" Foreground="#38BDF8" BorderBrush="#334155" BorderThickness="1" FontSize="8" FontWeight="Bold" Click="OnBrandMatrixToggleClicked" ToolTip="Show all brands: expand or collapse extra brand cards" Margin="0,0,6,0"/>
+                                <Border Background="#10171D" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="3" Padding="6,1">
+                                    <TextBlock x:Name="TxtActiveBrandBadge" Text="ACTIVE: UNIVERSAL AUTOPILOT" FontSize="7.5" FontWeight="Bold" Foreground="#38BDF8"/>
+                                </Border>
+                            </StackPanel>
                         </DockPanel>
 
                         <!-- 4x2 Brand Cards Grid -->
@@ -747,7 +919,7 @@
                             </Border>
 
                             <!-- CARD 5: HUAWEI / HONOR -->
-                            <Border x:Name="CardBrandHuawei" Grid.Row="2" Grid.Column="0" Tag="huawei" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#DC2626" MouseDown="OnBrandCardMouseDown">
+                            <Border x:Name="CardBrandHuawei" Grid.Row="2" Grid.Column="0" Tag="huawei" Visibility="Collapsed" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#DC2626" MouseDown="OnBrandCardMouseDown">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,3">
                                         <TextBlock Text="🔴 HUAWEI / HONOR" FontSize="8.5" FontWeight="ExtraBold" Foreground="#F87171"/>
@@ -764,7 +936,7 @@
                             </Border>
 
                             <!-- CARD 6: INFINIX / TECNO -->
-                            <Border x:Name="CardBrandTranssion" Grid.Row="2" Grid.Column="2" Tag="transsion" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#16A34A" MouseDown="OnBrandCardMouseDown">
+                            <Border x:Name="CardBrandTranssion" Grid.Row="2" Grid.Column="2" Tag="transsion" Visibility="Collapsed" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#16A34A" MouseDown="OnBrandCardMouseDown">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,3">
                                         <TextBlock Text="🚀 TECNO / INFINIX" FontSize="8.5" FontWeight="ExtraBold" Foreground="#4ADE80"/>
@@ -781,7 +953,7 @@
                             </Border>
 
                             <!-- CARD 7: GOOGLE PIXEL -->
-                            <Border x:Name="CardBrandPixel" Grid.Row="2" Grid.Column="4" Tag="pixel" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#2563EB" MouseDown="OnBrandCardMouseDown">
+                            <Border x:Name="CardBrandPixel" Grid.Row="2" Grid.Column="4" Tag="pixel" Visibility="Collapsed" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#2563EB" MouseDown="OnBrandCardMouseDown">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,3">
                                         <TextBlock Text="🔵 GOOGLE PIXEL" FontSize="8.5" FontWeight="ExtraBold" Foreground="#93C5FD"/>
@@ -798,7 +970,7 @@
                             </Border>
 
                             <!-- CARD 8: MOTOROLA -->
-                            <Border x:Name="CardBrandMotorola" Grid.Row="2" Grid.Column="6" Tag="motorola" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#4F46E5" MouseDown="OnBrandCardMouseDown">
+                            <Border x:Name="CardBrandMotorola" Grid.Row="2" Grid.Column="6" Tag="motorola" Visibility="Collapsed" Style="{StaticResource ModernBrandCardBorder}" BorderBrush="#4F46E5" MouseDown="OnBrandCardMouseDown">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,3">
                                         <TextBlock Text="🟣 MOTOROLA" FontSize="8.5" FontWeight="ExtraBold" Foreground="#A5B4FC"/>
@@ -916,7 +1088,7 @@
                         </DockPanel>
 
                         <!-- Terminal Text Output -->
-                        <TextBox x:Name="TxtAutoHubConsole" Grid.Row="1" Background="#141D24" Foreground="#4DD0E1" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="8" TextWrapping="Wrap"/>
+                        <RichTextBox x:Name="TxtAutoHubConsole" Grid.Row="1" Background="#141D24" Foreground="#4DD0E1" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="8" IsDocumentEnabled="False"/>
                     </Grid>
                 </Border>
 
@@ -1676,7 +1848,7 @@
 
                             <!-- View 2: Execution Logs Terminal Console -->
                             <Border x:Name="PanelAiTerminalView" Grid.Row="1" Background="#070709" CornerRadius="4" Padding="6" Visibility="Collapsed">
-                                <TextBox x:Name="TxtAiAnalyseConsole" Style="{StaticResource DarkCyberConsoleTextBox}" Background="#070709" Foreground="#C7D2FE" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" TextWrapping="Wrap"/>
+                                <RichTextBox x:Name="TxtAiAnalyseConsole" Background="#070709" Foreground="#C7D2FE" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="4" IsDocumentEnabled="False"/>
                             </Border>
 
                             <!-- View 3: Raw Telemetry Getprop Viewer -->
@@ -2704,10 +2876,10 @@
                                     </StackPanel>
                                 </DockPanel>
 
-                                <TextBox x:Name="TxtLogConsole" Grid.Row="1" Background="#0A0A0E" Foreground="#CBD5E1" 
+                                <RichTextBox x:Name="TxtLogConsole" Grid.Row="1" Background="#0A0A0E" Foreground="#CBD5E1" 
                                          BorderBrush="#1E1E28" BorderThickness="1" FontFamily="Consolas, Courier New" 
-                                         FontSize="10" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" 
-                                         IsReadOnly="True" Margin="0,4,0,0"/>
+                                         FontSize="10" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" 
+                                         IsReadOnly="True" Padding="4" IsDocumentEnabled="False" Margin="0,4,0,0"/>
                             </Grid>
                         </Border>
                     </Grid>
@@ -2972,7 +3144,7 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                 <TextBlock Text="FASTBOOT &amp; ADB TERMINAL OUTPUT" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBox x:Name="TxtAdbConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                            <RichTextBox x:Name="TxtAdbConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -3328,7 +3500,7 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                 <TextBlock Text="SAMSUNG SERVICE &amp; ODIN PROTOCOL LOG" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBox x:Name="TxtSamsungConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                            <RichTextBox x:Name="TxtSamsungConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -3755,7 +3927,7 @@
                             </DockPanel>
 
                             <!-- VIEW 1: UNISOC PROTOCOL LOG CONSOLE -->
-                            <TextBox x:Name="TxtUnisocConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap" Visibility="Visible"/>
+                            <RichTextBox x:Name="TxtUnisocConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False" Visibility="Visible"/>
 
                             <!-- VIEW 2: INTERACTIVE LIVE GPT PARTITION TABLE DATAGRID -->
                             <Grid x:Name="PanelUnisocGptView" Grid.Row="1" Visibility="Collapsed">
@@ -4176,7 +4348,7 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                 <TextBlock Text="HUAWEI &amp; HONOR HISILICON (KIRIN) PROTOCOL LOG" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBox x:Name="TxtHuaweiConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                            <RichTextBox x:Name="TxtHuaweiConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -4335,7 +4507,7 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                 <TextBlock Text="XIAOMI / REDMI / POCO FASTBOOT &amp; RECOVERY PROTOCOL LOG" FontSize="10" FontWeight="Bold" Foreground="#FF6700" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBox x:Name="TxtXiaomiConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                            <RichTextBox x:Name="TxtXiaomiConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -4496,7 +4668,7 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                 <TextBlock Text="OPPO / REALME / ONEPLUS HIGH-SPEED BROM &amp; OFP PROTOCOL LOG" FontSize="10" FontWeight="Bold" Foreground="#008450" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBox x:Name="TxtOppoConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                            <RichTextBox x:Name="TxtOppoConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -4655,7 +4827,7 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                 <TextBlock Text="VIVO / iQOO HIGH-SPEED BROM &amp; FASTBOOT PROTOCOL LOG" FontSize="10" FontWeight="Bold" Foreground="#0084FF" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBox x:Name="TxtVivoConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                            <RichTextBox x:Name="TxtVivoConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -4802,7 +4974,7 @@
                             <DockPanel Grid.Row="0" Margin="0,0,0,4">
                                 <TextBlock Text="IT ADMIN / PAYJOY / KNOX GUARD / FINTECH SECURITY LOG" FontSize="10" FontWeight="Bold" Foreground="#00B4D8" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBox x:Name="TxtItAdminConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                            <RichTextBox x:Name="TxtItAdminConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -5011,7 +5183,7 @@
                         </Grid>
 
                         <!-- Log Console -->
-                        <TextBox x:Name="TxtBackupConsole" Grid.Row="2" Background="#070709" Foreground="#34D399" FontFamily="Consolas" FontSize="10" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="6" TextWrapping="Wrap"/>
+                        <RichTextBox x:Name="TxtBackupConsole" Grid.Row="2" Background="#070709" Foreground="#34D399" FontFamily="Consolas" FontSize="10" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                     </Grid>
                 </Border>
             </Grid>
@@ -5313,7 +5485,7 @@
                             <Border Background="#161A26" CornerRadius="5" Padding="7,5" BorderBrush="#253248" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Text="SETTINGS &amp; SYSTEM AUDIT LOG" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
-                                    <TextBox x:Name="TxtSettingsConsole" Height="82" Background="#070709" Foreground="#34D399" FontFamily="Consolas" FontSize="9.5" IsReadOnly="True" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="5" TextWrapping="Wrap"/>
+                                    <RichTextBox x:Name="TxtSettingsConsole" Height="82" Background="#070709" Foreground="#34D399" FontFamily="Consolas" FontSize="9.5" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="5" IsDocumentEnabled="False"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>

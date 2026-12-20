@@ -23,7 +23,7 @@ namespace BSLabTool.UI
                 if (TxtXiaomiConsole != null)
                 {
                     string time = DateTime.Now.ToString("HH:mm:ss");
-                    TxtXiaomiConsole.AppendText($"[{time}] {text}\n");
+                    AppendLogLine(TxtXiaomiConsole, time, text);
                     TxtXiaomiConsole.ScrollToEnd();
                 }
                 AppendLog(text);
@@ -766,7 +766,7 @@ namespace BSLabTool.UI
         }
 
         private void OnScanXiaomiPortsClicked(object sender, RoutedEventArgs e) => OnScanPortsClicked(sender, e);
-        private void OnClearXiaomiLogClicked(object sender, RoutedEventArgs e) => TxtXiaomiConsole?.Clear();
+        private void OnClearXiaomiLogClicked(object sender, RoutedEventArgs e) => ClearRichLog(TxtXiaomiConsole);
 
         #endregion
 
@@ -779,7 +779,7 @@ namespace BSLabTool.UI
                 if (TxtOppoConsole != null)
                 {
                     string time = DateTime.Now.ToString("HH:mm:ss");
-                    TxtOppoConsole.AppendText($"[{time}] {text}\n");
+                    AppendLogLine(TxtOppoConsole, time, text);
                     TxtOppoConsole.ScrollToEnd();
                 }
                 AppendLog(text);
@@ -907,7 +907,7 @@ namespace BSLabTool.UI
         }
 
         private void OnScanOppoPortsClicked(object sender, RoutedEventArgs e) => OnScanPortsClicked(sender, e);
-        private void OnClearOppoLogClicked(object sender, RoutedEventArgs e) => TxtOppoConsole?.Clear();
+        private void OnClearOppoLogClicked(object sender, RoutedEventArgs e) => ClearRichLog(TxtOppoConsole);
 
         #endregion
 
@@ -920,7 +920,7 @@ namespace BSLabTool.UI
                 if (TxtVivoConsole != null)
                 {
                     string time = DateTime.Now.ToString("HH:mm:ss");
-                    TxtVivoConsole.AppendText($"[{time}] {text}\n");
+                    AppendLogLine(TxtVivoConsole, time, text);
                     TxtVivoConsole.ScrollToEnd();
                 }
                 AppendLog(text);
@@ -1043,7 +1043,7 @@ namespace BSLabTool.UI
         }
 
         private void OnScanVivoPortsClicked(object sender, RoutedEventArgs e) => OnScanPortsClicked(sender, e);
-        private void OnClearVivoLogClicked(object sender, RoutedEventArgs e) => TxtVivoConsole?.Clear();
+        private void OnClearVivoLogClicked(object sender, RoutedEventArgs e) => ClearRichLog(TxtVivoConsole);
 
         #endregion
 
@@ -1056,7 +1056,7 @@ namespace BSLabTool.UI
                 if (TxtItAdminConsole != null)
                 {
                     string time = DateTime.Now.ToString("HH:mm:ss");
-                    TxtItAdminConsole.AppendText($"[{time}] {text}\n");
+                    AppendLogLine(TxtItAdminConsole, time, text);
                     TxtItAdminConsole.ScrollToEnd();
                 }
                 AppendLog(text);
@@ -1249,7 +1249,7 @@ namespace BSLabTool.UI
         }
 
         private void OnScanItAdminPortsClicked(object sender, RoutedEventArgs e) => OnScanPortsClicked(sender, e);
-        private void OnClearItAdminLogClicked(object sender, RoutedEventArgs e) => TxtItAdminConsole?.Clear();
+        private void OnClearItAdminLogClicked(object sender, RoutedEventArgs e) => ClearRichLog(TxtItAdminConsole);
 
         #endregion
 

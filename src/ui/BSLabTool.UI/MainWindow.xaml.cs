@@ -104,6 +104,7 @@ namespace BSLabTool.UI
             InitializeComponent();
             if (ViewMtk != null) ViewMtk.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             if (ViewTempRoot != null) ViewTempRoot.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
+            InitializeUiPolish();
             Title = $"BS Lab Tool v{_displayVersion} PRO Enterprise — Professional GSM Service Platform";
             if (TxtTitleBarVersion != null) TxtTitleBarVersion.Text = $"BS LAB TOOL™ v{_displayVersion}";
             if (TxtBottomVersion != null) TxtBottomVersion.Text = $"Updated : 13-Dec-2026 (v{_displayVersion})";
@@ -204,7 +205,8 @@ namespace BSLabTool.UI
             _ = Task.Run(async () =>
             {
                 await Task.Delay(3000);
-                await CheckForOtaUpdatesAsync(silent: true);
+                bool otaUpdated = await CheckForOtaUpdatesAsync(silent: true);
+                Dispatcher.Invoke(() => SetTopOtaStatus(otaUpdated));
             });
 
             Loaded += (s, e) =>
@@ -1818,7 +1820,7 @@ namespace BSLabTool.UI
                 return;
             }
             string time = DateTime.Now.ToString("HH:mm:ss");
-            SafeAppendWithCap(TxtLogConsole, $"[{time}] {message}\n");
+            AppendLogLine(TxtLogConsole, time, message);
         }
 
         private void AppendAdbLog(string message)
@@ -1830,7 +1832,7 @@ namespace BSLabTool.UI
                 return;
             }
             string time = DateTime.Now.ToString("HH:mm:ss");
-            SafeAppendWithCap(TxtAdbConsole, $"[{time}] {message}\n");
+            AppendLogLine(TxtAdbConsole, time, message);
         }
 
         private void AppendSamsungLog(string message)
@@ -1842,7 +1844,7 @@ namespace BSLabTool.UI
                 return;
             }
             string time = DateTime.Now.ToString("HH:mm:ss");
-            SafeAppendWithCap(TxtSamsungConsole, $"[{time}] {message}\n");
+            AppendLogLine(TxtSamsungConsole, time, message);
         }
 
         private void AppendHuaweiLog(string message)
@@ -1854,7 +1856,7 @@ namespace BSLabTool.UI
                 return;
             }
             string time = DateTime.Now.ToString("HH:mm:ss");
-            SafeAppendWithCap(TxtHuaweiConsole, $"[{time}] {message}\n");
+            AppendLogLine(TxtHuaweiConsole, time, message);
         }
 
 
@@ -1866,7 +1868,7 @@ namespace BSLabTool.UI
             string time = DateTime.Now.ToString("HH:mm:ss");
             Dispatcher.Invoke(() =>
             {
-                SafeAppendWithCap(TxtAiAnalyseConsole, $"[{time}] {message}\n");
+                AppendLogLine(TxtAiAnalyseConsole, time, message);
             });
         }
 
@@ -3260,7 +3262,7 @@ namespace BSLabTool.UI
 
             Dispatcher.Invoke(() =>
             {
-                SafeAppendWithCap(TxtAutoHubConsole, entry);
+                AppendLogLine(TxtAutoHubConsole, time, message);
 
                 if (FindName("TxtExecutionOverlayLog") is TextBox txtOverlay)
                 {
@@ -3284,7 +3286,7 @@ namespace BSLabTool.UI
 
             {
 
-                TxtSettingsConsole.AppendText($"[{time}] {message}\n");
+                AppendLogLine(TxtSettingsConsole, time, message);
 
                 TxtSettingsConsole.ScrollToEnd();
 
@@ -3376,6 +3378,9 @@ namespace BSLabTool.UI
 
             }
 
+            UpdateTopGroupForTab(activeBtn);
+            UpdateSidebarHighlight(activeBtn);
+            RefreshTopAiStatus();
         }
 
 
@@ -5313,9 +5318,9 @@ namespace BSLabTool.UI
 
         private void OnCopyMtkLogClicked(object sender, RoutedEventArgs e)
         {
-            if (TxtLogConsole != null && !string.IsNullOrEmpty(TxtLogConsole.Text))
+            if (!string.IsNullOrEmpty(GetRichLogText(TxtLogConsole)))
             {
-                Clipboard.SetText(TxtLogConsole.Text);
+                Clipboard.SetText(GetRichLogText(TxtLogConsole));
                 AppendLog("[+] Log copied to clipboard.");
             }
         }
@@ -9824,11 +9829,11 @@ namespace BSLabTool.UI
 
         {
 
-            if (TxtLogConsole != null) TxtLogConsole.Clear();
+            if (TxtLogConsole != null) ClearRichLog(TxtLogConsole);
 
-            if (TxtAdbConsole != null) TxtAdbConsole.Clear();
+            if (TxtAdbConsole != null) ClearRichLog(TxtAdbConsole);
 
-            if (TxtSamsungConsole != null) TxtSamsungConsole.Clear();
+            if (TxtSamsungConsole != null) ClearRichLog(TxtSamsungConsole);
 
         }
 
@@ -13792,7 +13797,7 @@ namespace BSLabTool.UI
 
         {
 
-            TxtSamsungConsole.Clear();
+            ClearRichLog(TxtSamsungConsole);
 
         }
 
@@ -14582,7 +14587,7 @@ namespace BSLabTool.UI
 
             {
 
-                TxtUnisocConsole.AppendText($"[{time}] {text}\n");
+                AppendLogLine(TxtUnisocConsole, time, text);
 
                 TxtUnisocConsole.ScrollToEnd();
 
@@ -14598,7 +14603,7 @@ namespace BSLabTool.UI
 
         {
 
-            TxtUnisocConsole?.Clear();
+            ClearRichLog(TxtUnisocConsole);
 
         }
 
@@ -17981,7 +17986,7 @@ namespace BSLabTool.UI
 
         {
 
-            TxtHuaweiConsole?.Clear();
+            ClearRichLog(TxtHuaweiConsole);
 
         }
 
@@ -18640,11 +18645,11 @@ namespace BSLabTool.UI
 
         {
 
-            if (TxtAutoHubConsole != null && !string.IsNullOrEmpty(TxtAutoHubConsole.Text))
+            if (!string.IsNullOrEmpty(GetRichLogText(TxtAutoHubConsole)))
 
             {
 
-                Clipboard.SetText(TxtAutoHubConsole.Text);
+                Clipboard.SetText(GetRichLogText(TxtAutoHubConsole));
 
                 AppendAutoHubLog("[+] Telemetry log copied to clipboard.");
 
@@ -18660,7 +18665,7 @@ namespace BSLabTool.UI
 
         {
 
-            TxtAutoHubConsole?.Clear();
+            ClearRichLog(TxtAutoHubConsole);
 
         }
 
@@ -18679,7 +18684,7 @@ namespace BSLabTool.UI
 
                 {
 
-                    Clipboard.SetText(TxtAiAnalyseConsole.Text);
+                    Clipboard.SetText(GetRichLogText(TxtAiAnalyseConsole));
 
                     AppendAiAnalyseLog("[+] AI Console log copied to clipboard.");
 
@@ -18711,7 +18716,7 @@ namespace BSLabTool.UI
 
             {
 
-                TxtAiAnalyseConsole.Clear();
+                ClearRichLog(TxtAiAnalyseConsole);
 
                 AppendAiAnalyseLog("[*] AI Console buffer cleared.");
 
@@ -20082,7 +20087,7 @@ namespace BSLabTool.UI
                     string logDir = Path.Combine(AppPaths.BaseDirectory, @"logs");
                     Directory.CreateDirectory(logDir);
                     string logFile = Path.Combine(logDir, $"COM_Session_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.log");
-                    string sessionLog = TxtAutoHubConsole?.Text ?? "";
+                    string sessionLog = GetRichLogText(TxtAutoHubConsole);
                     if (!string.IsNullOrWhiteSpace(sessionLog))
                     {
                         File.WriteAllText(logFile, sessionLog);
@@ -24017,7 +24022,7 @@ namespace BSLabTool.UI
 
                 else if (PanelAiTerminalView != null && PanelAiTerminalView.Visibility == Visibility.Visible)
                 {
-                    Clipboard.SetText(TxtAiAnalyseConsole?.Text ?? "");
+                    Clipboard.SetText(GetRichLogText(TxtAiAnalyseConsole));
                     AppendAiAnalyseLog("[+] Terminal execution log copied to clipboard.");
                 }
 
@@ -24046,7 +24051,7 @@ namespace BSLabTool.UI
 
             else if (PanelAiTerminalView != null && PanelAiTerminalView.Visibility == Visibility.Visible)
             {
-                if (TxtAiAnalyseConsole != null) TxtAiAnalyseConsole.Clear();
+                if (TxtAiAnalyseConsole != null) ClearRichLog(TxtAiAnalyseConsole);
             }
 
         }
@@ -27473,7 +27478,7 @@ namespace BSLabTool.UI
 
             {
 
-                TxtBackupConsole.AppendText($"[{time}] {message}\n");
+                AppendLogLine(TxtBackupConsole, time, message);
 
                 TxtBackupConsole.ScrollToEnd();
 
@@ -28299,11 +28304,11 @@ namespace BSLabTool.UI
 
         {
 
-            if (TxtBackupConsole != null && !string.IsNullOrEmpty(TxtBackupConsole.Text))
+            if (!string.IsNullOrEmpty(GetRichLogText(TxtBackupConsole)))
 
             {
 
-                Clipboard.SetText(TxtBackupConsole.Text);
+                Clipboard.SetText(GetRichLogText(TxtBackupConsole));
 
                 AppendBackupLog("[+] Protocol log copied to clipboard.");
 
@@ -28323,7 +28328,7 @@ namespace BSLabTool.UI
 
             {
 
-                TxtBackupConsole.Clear();
+                ClearRichLog(TxtBackupConsole);
 
             }
 

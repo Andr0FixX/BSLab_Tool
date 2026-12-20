@@ -828,9 +828,9 @@ namespace BSLabTool.UI
 
                 private void OnUatViewFullScreenLogClicked(object sender, RoutedEventArgs e)
         {
-            if (FindName("TxtExecutionOverlayLog") is TextBox txtExecLog && FindName("TxtAutoHubConsole") is TextBox txtHubConsole)
+            if (FindName("TxtExecutionOverlayLog") is TextBox txtExecLog && FindName("TxtAutoHubConsole") is RichTextBox rtbHubConsole)
             {
-                txtExecLog.Text = txtHubConsole.Text;
+                txtExecLog.Text = GetRichLogText(rtbHubConsole);
             }
             if (FindName("UatExecutionOverlay") is FrameworkElement overlay)
             {
@@ -1801,9 +1801,9 @@ namespace BSLabTool.UI
             }
 
             // Keep technician on main cockpit to view cards & console; Full Execution Screen can be opened on demand
-            if (FindName("TxtExecutionOverlayLog") is TextBox txtExecLog && FindName("TxtAutoHubConsole") is TextBox txtHubConsole)
+            if (FindName("TxtExecutionOverlayLog") is TextBox txtExecLog && FindName("TxtAutoHubConsole") is RichTextBox rtbHubConsole)
             {
-                txtExecLog.Text = txtHubConsole.Text;
+                txtExecLog.Text = GetRichLogText(rtbHubConsole);
             }
 
             _uatExecutionTimer?.Stop();
@@ -1935,6 +1935,7 @@ namespace BSLabTool.UI
 
             targetView.Visibility = Visibility.Visible;
             UpdateMainSelectionVisibility();
+            SyncActiveTabForView(targetView);
         }
 
         #region Win32 WorkArea Display Fit & Maximize Hook
