@@ -1160,8 +1160,8 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBox x:Name="TxtAutoHubPartSearch" Width="110" Height="24" Background="#141D24" Foreground="#CBD5E1" BorderBrush="#37474F" Padding="4,2" FontSize="9" VerticalContentAlignment="Center" Margin="0,0,4,0" TextChanged="OnAutoHubPartitionSearchTextChanged" ToolTip="Type to search/filter partitions"/>
-                            <Button Content="All" Width="36" Height="24" Background="#1F2B35" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,3,0" Click="OnAutoHubSelectAllPartitionsClicked"/>
-                            <Button Content="None" Width="40" Height="24" Background="#1F2B35" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,6,0" Click="OnAutoHubDeselectAllPartitionsClicked"/>
+                            <Button x:Name="BtnPartSelectAll" Content="All" Width="36" Height="24" Background="#1F2B35" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,3,0" Click="OnAutoHubSelectAllPartitionsClicked" IsEnabled="False" ToolTip="Disabled: read GPT first"/>
+                            <Button x:Name="BtnPartSelectNone" Content="None" Width="40" Height="24" Background="#1F2B35" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,6,0" Click="OnAutoHubDeselectAllPartitionsClicked" IsEnabled="False" ToolTip="Disabled: read GPT first"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -1190,18 +1190,18 @@
                         <Border Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,6">
                             <StackPanel>
                                 <TextBlock Text="QUICK ACTIONS" FontSize="9" FontWeight="Bold" Foreground="#4DD0E1" Margin="0,0,0,6"/>
-                                <Button Content="📖 Read GPT" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,4" Click="OnAutoHubReadGptClicked" ToolTip="Read GPT from device"/>
-                                <Button Content="💾 Dump Selected" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,4" Click="OnAutoHubDumpSelectedClicked" ToolTip="Dump selected partitions"/>
-                                <Button Content="⚡ Flash Selected" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Click="OnAutoHubWriteSelectedClicked" ToolTip="Flash selected partitions"/>
+                                <Button x:Name="BtnPartReadGpt" Content="📖 Read GPT" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,4" Click="OnAutoHubReadGptClicked" ToolTip="Read GPT: Read partition table from device"/>
+                                <Button x:Name="BtnPartDumpSelected" Content="💾 Dump Selected" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,4" Click="OnAutoHubDumpSelectedClicked" IsEnabled="False" ToolTip="Disabled: read GPT first"/>
+                                <Button x:Name="BtnPartFlashSelected" Content="⚡ Flash Selected" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Click="OnAutoHubWriteSelectedClicked" IsEnabled="False" ToolTip="Disabled: read GPT first"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Card 4: Advanced Mode (Collapsed) -->
                         <Expander Header="Advanced Mode" IsExpanded="False" Background="#24333E" BorderBrush="#324452" BorderThickness="1" Padding="8" Margin="0,0,0,6">
                             <StackPanel Margin="0,6,0,0">
-                                <Button Content="Inspect Hex" Height="26" Background="#1F2B35" Foreground="#ECEFF1" FontSize="9" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,0,4" Click="OnInspectHexSectorClicked" ToolTip="Read 1 sector"/>
-                                <Button Content="Erase Selected" Height="26" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="9" FontWeight="Bold" BorderBrush="#991B1B" Margin="0,0,0,4" Click="OnAutoHubEraseSelectedClicked" ToolTip="Erase selected partitions"/>
-                                <Button Content="Backup Security" Height="26" Background="#1F2B35" Foreground="#ECEFF1" FontSize="9" FontWeight="Bold" BorderBrush="#37474F" Click="OnAutoHubBackupSecurityClicked" ToolTip="Backup security/NV"/>
+                                <Button x:Name="BtnPartInspectHex" Content="Inspect Hex" Height="26" Background="#1F2B35" Foreground="#ECEFF1" FontSize="9" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,0,4" Click="OnInspectHexSectorClicked" IsEnabled="False" ToolTip="Disabled: read GPT first"/>
+                                <Button x:Name="BtnPartEraseSelected" Content="Erase Selected" Height="26" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="9" FontWeight="Bold" BorderBrush="#991B1B" Margin="0,0,0,4" Click="OnAutoHubEraseSelectedClicked" IsEnabled="False" ToolTip="Disabled: read GPT first"/>
+                                <Button x:Name="BtnPartBackupSecurity" Content="Backup Security" Height="26" Background="#1F2B35" Foreground="#ECEFF1" FontSize="9" FontWeight="Bold" BorderBrush="#37474F" Click="OnAutoHubBackupSecurityClicked" IsEnabled="False" ToolTip="Disabled: read GPT first"/>
                             </StackPanel>
                         </Expander>
                     </StackPanel>

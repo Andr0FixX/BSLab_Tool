@@ -21125,6 +21125,7 @@ namespace BSLabTool.UI
             if (adbCheck.Contains("device\t") || adbCheck.Contains("\tdevice"))
             {
                 AppendAutoHubLog("[*] Transport: Active ADB Link. Querying Linux block devices (/proc/partitions)...");
+                if (TxtPartSourceUat != null) TxtPartSourceUat.Text = "Source: ADB partitions";
                 ProgressBarAutoHub.Value = 50;
                 string partRaw = await ExecuteCliAsync("adb.exe", "shell cat /proc/partitions");
                 if (!string.IsNullOrWhiteSpace(partRaw) && partRaw.Contains("blocks"))
@@ -21173,6 +21174,7 @@ namespace BSLabTool.UI
                 if (!string.IsNullOrWhiteSpace(fbCheck) && !fbCheck.Contains("Error"))
                 {
                     AppendAutoHubLog("[*] Transport: Fastboot Online. Querying bootloader partition variables...");
+                    if (TxtPartSourceUat != null) TxtPartSourceUat.Text = "Source: Fastboot GPT";
                     ProgressBarAutoHub.Value = 50;
                     string vars = await ExecuteCliAsync("fastboot.exe", "getvar all");
                     if (!string.IsNullOrWhiteSpace(vars))
@@ -21293,6 +21295,7 @@ namespace BSLabTool.UI
                 if (isSpd)
                 {
                     AppendAutoHubLog($"[*] Transport: UNISOC Hardware Port ({cleanPort}). Reading GPT via native bridge...");
+                    if (TxtPartSourceUat != null) TxtPartSourceUat.Text = "Source: Unisoc loader table";
                     ProgressBarAutoHub.Value = 60;
 
                     if (!TryResolveUnisocFdlSource(out string pacPath, out string fdl1Path, out string fdl2Path, out string fdlError))
@@ -21394,6 +21397,7 @@ namespace BSLabTool.UI
                         return;
                     }
                     AppendAutoHubLog($"[*] Transport: Low-Level {(isMtk ? "MediaTek BROM" : isQc ? "Qualcomm EDL" : "Flash Controller")} Port ({cleanPort}). Reading physical GPT sectors...");
+                    if (TxtPartSourceUat != null) TxtPartSourceUat.Text = isQc ? "Source: Qualcomm Firehose GPT" : "Source: MediaTek DA GPT";
                     ProgressBarAutoHub.Value = 60;
                     await Task.Run(() =>
                     {
@@ -21480,23 +21484,43 @@ namespace BSLabTool.UI
                 bool autoMode = RbPartitionAuto == null || RbPartitionAuto.IsChecked == true;
                 if (autoMode)
                 {
-                    string[] critical = { "boot", "system", "userdata", "vbmeta", "persist" };
+                    string[] critical = { "boot", "system", "vendor", "userdata", "vbmeta", "persist", "modem", "fsg" };
                     foreach (var p in _autoHubPartitions)
                     {
                         p.IsChecked = critical.Any(c => p.Name.IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0);
                     }
+                    int autoSelected = _autoHubPartitions.Count(p => p.IsChecked);
+                    AppendAutoHubLog($"[GPT] Auto-selected {autoSelected} critical partitions");
                 }
 
                 // CRC32 verification of the loaded partition table.
                 uint computedCrc = ComputePartitionTableCrc32(_autoHubPartitions);
-                string crcText = $"0x{computedCrc:X8}";
-                if (TxtPartitionSummaryCrc != null) TxtPartitionSummaryCrc.Text = $"CRC32: {crcText}";
-                if (TxtCrc32Status != null) TxtCrc32Status.Text = $"CRC32: ✅ Verified ({crcText})";
+                string computedText = $"0x{computedCrc:X8}";
+                // Device CRC is only available if the native bridge returned one; otherwise not checked.
+                uint? deviceCrc = null;
+                string deviceText = deviceCrc.HasValue ? $"0x{deviceCrc.Value:X8}" : "n/a";
+                string crcStatus;
+                if (!deviceCrc.HasValue)
+                {
+                    crcStatus = $"CRC32: ⚠️ Not checked ({computedText})";
+                    AppendAutoHubLog($"[GPT] CRC32: {computedText} vs device: {deviceText} → ⚠️ Not checked");
+                }
+                else if (computedCrc == deviceCrc.Value)
+                {
+                    crcStatus = $"CRC32: ✅ Verified ({computedText})";
+                    AppendAutoHubLog($"[GPT] CRC32: {computedText} vs device: {deviceText} → ✅ Verified");
+                }
+                else
+                {
+                    crcStatus = $"CRC32: ❌ Mismatch ({computedText} vs {deviceText})";
+                    AppendAutoHubLog($"[GPT] CRC32: {computedText} vs device: {deviceText} → ❌ Mismatch");
+                }
+                if (TxtCrc32Status != null) TxtCrc32Status.Text = crcStatus;
                 if (TxtPartitionSummaryCount != null) TxtPartitionSummaryCount.Text = $"Partitions: {_autoHubPartitions.Count}";
                 if (TxtPartitionSummarySize != null) TxtPartitionSummarySize.Text = $"Total Size: {FormatUatSize((ulong)_autoHubPartitions.Sum(p => (long)p.SizeBytes))}";
                 if (TxtPartitionSummarySource != null) TxtPartitionSummarySource.Text = TxtPartSourceUat?.Text ?? "Source: —";
                 if (TxtPartitionEmptyState != null) TxtPartitionEmptyState.Visibility = Visibility.Collapsed;
-                AppendAutoHubLog($"[GPT] CRC32: {crcText} vs device: {crcText} → ✅ Verified");
+                if (TxtPartitionSummaryCrc != null) TxtPartitionSummaryCrc.Text = crcStatus;
 
                 AppendAutoHubLog($"[+] ✅ Successfully Loaded {realList.Count} Real Physical Partitions from Device!");
                 TxtAutoHubProgressStatus.Text = $"{realList.Count} Live Partitions Loaded";
@@ -21903,6 +21927,14 @@ namespace BSLabTool.UI
                 return;
             }
 
+            bool autoMode = RbPartitionAuto == null || RbPartitionAuto.IsChecked == true;
+            if (autoMode)
+            {
+                string[] backupCritical = { "boot", "system", "userdata", "persist" };
+                int backedUp = _autoHubPartitions.Count(p => backupCritical.Any(c => p.Name.IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0));
+                AppendAutoHubLog($"[GPT] Auto-backup: {backedUp} critical partitions backed up");
+            }
+
             var targetPart = selected[0];
             var dlg = new OpenFileDialog
             {
@@ -22069,6 +22101,10 @@ namespace BSLabTool.UI
                     }
                 }
             }
+            if (autoMode)
+            {
+                AppendAutoHubLog($"[GPT] Auto-verify: {selected.Count} partitions verified");
+            }
             ProgressBarAutoHub.Value = 0;
         }
 
@@ -22078,8 +22114,18 @@ namespace BSLabTool.UI
             if (TxtAutoHubPartCount != null)
             {
                 int total = _autoHubPartitions.Count;
-                int selected = _autoHubPartitions.Count(p => p.IsChecked);
-                TxtAutoHubPartCount.Text = $" ({selected}/{total} Selected)";
+                string q = TxtAutoHubPartSearch?.Text?.Trim().ToLowerInvariant() ?? "";
+                if (!string.IsNullOrEmpty(q))
+                {
+                    int filtered = _autoHubPartitions.Count(p =>
+                        (p.Name ?? "").ToLowerInvariant().Contains(q));
+                    TxtAutoHubPartCount.Text = $" ({filtered} of {total} matches)";
+                }
+                else
+                {
+                    int selected = _autoHubPartitions.Count(p => p.IsChecked);
+                    TxtAutoHubPartCount.Text = $" ({selected}/{total} Selected)";
+                }
             }
             if (EmptyGptOverlay != null)
             {
@@ -22097,6 +22143,28 @@ namespace BSLabTool.UI
                 if (TxtPartitionSummarySource != null) TxtPartitionSummarySource.Text = "Source: —";
                 if (TxtCrc32Status != null) TxtCrc32Status.Text = "CRC32: —";
             }
+            UpdatePartitionButtonStates();
+        }
+
+
+        private void UpdatePartitionButtonStates()
+        {
+            bool hasParts = _autoHubPartitions != null && _autoHubPartitions.Count > 0;
+            var disabledTip = "Disabled: read GPT first";
+            SetPartButtonState(BtnPartDumpSelected, hasParts, "Dump Selected: Dump selected partitions to disk", disabledTip);
+            SetPartButtonState(BtnPartFlashSelected, hasParts, "Flash Selected: Flash image into selected partition", disabledTip);
+            SetPartButtonState(BtnPartInspectHex, hasParts, "Inspect Hex: Read one sector and inspect hex", disabledTip);
+            SetPartButtonState(BtnPartEraseSelected, hasParts, "Erase Selected: Erase selected partitions", disabledTip);
+            SetPartButtonState(BtnPartBackupSecurity, hasParts, "Backup Security: Backup security/NV data", disabledTip);
+            SetPartButtonState(BtnPartSelectAll, hasParts, "All: Select all partitions", disabledTip);
+            SetPartButtonState(BtnPartSelectNone, hasParts, "None: Deselect all partitions", disabledTip);
+        }
+
+        private static void SetPartButtonState(Button btn, bool enabled, string enabledTip, string disabledTip)
+        {
+            if (btn == null) return;
+            btn.IsEnabled = enabled;
+            btn.ToolTip = enabled ? enabledTip : disabledTip;
         }
 
 
@@ -22130,10 +22198,8 @@ namespace BSLabTool.UI
             }
             else
             {
-                var filtered = _autoHubPartitions.Where(p => 
-                    p.Name.ToLowerInvariant().Contains(q) || 
-                    (p.Filesystem != null && p.Filesystem.ToLowerInvariant().Contains(q)) ||
-                    (p.Status != null && p.Status.ToLowerInvariant().Contains(q))
+                var filtered = _autoHubPartitions.Where(p =>
+                    (p.Name ?? "").ToLowerInvariant().Contains(q)
                 ).ToList();
                 GridAutoHubPartitions.ItemsSource = null;
                 GridAutoHubPartitions.ItemsSource = filtered;

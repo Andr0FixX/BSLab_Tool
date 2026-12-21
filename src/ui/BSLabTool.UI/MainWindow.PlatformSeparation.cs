@@ -386,7 +386,7 @@ namespace BSLabTool.UI
             }
             if (TxtPartSource != null)
             {
-                TxtPartSource.Text = IsQualcommMode ? "Source: Qualcomm Firehose GPT" : "Source: MediaTek DA GPT";
+                TxtPartSource.Text = IsUnisocMode ? "Source: Unisoc loader table" : (IsQualcommMode ? "Source: Qualcomm Firehose GPT" : "Source: MediaTek DA GPT");
             }
             SetMtkGptReady(list.Count > 0);
             UpdateMtkPartitionActionState();
@@ -404,7 +404,7 @@ namespace BSLabTool.UI
             }
             if (TxtPartSourceUat != null)
             {
-                TxtPartSourceUat.Text = IsQualcommMode ? "Source: Qualcomm Firehose GPT" : "Source: MediaTek DA GPT";
+                TxtPartSourceUat.Text = IsUnisocMode ? "Source: Unisoc loader table" : (IsQualcommMode ? "Source: Qualcomm Firehose GPT" : "Source: MediaTek DA GPT");
             }
             UpdateAutoHubPartCount();
         }
