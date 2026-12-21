@@ -2616,42 +2616,30 @@
                                 <!-- 2. ENGINE B: DEDICATED 1-CLICK SERVICING (SERVICE TAB)   -->
                                 <!-- ======================================================== -->
                                 <StackPanel x:Name="PanelServiceEngine" Visibility="Collapsed">
-                                    <!-- Section 1: Hardware Protocol & Handshake -->
-                                    <Border Background="#161A26" CornerRadius="5" Padding="6,5" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
+                                    <!-- Section 1: Repair -->
+                                    <Border Background="#161A26" CornerRadius="5" Padding="4,3" Margin="0,0,0,4" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtActionsHeader" Text="HARDWARE PROTOCOL &amp; DA ACTIONS:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="2,0,0,3"/>
-                                            <UniformGrid Columns="2">
-                                                <Button x:Name="BtnHandshake" Content="1: Sync Handshake" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="1: Sync Handshake" Click="OnHandshakeClicked"/>
-                                                <Button x:Name="BtnLoadDa" Content="2: Load DA / Firehose" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="2: Load DA / Firehose" Click="OnLoadDaClicked"/>
-                                                <Button x:Name="BtnReadGpt" Content="Read Live GPT" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Read Live GPT" Click="OnReadGptClicked"/>
+                                            <TextBlock x:Name="TxtOneClickHeader" Text="REPAIR:" FontSize="8.5" FontWeight="Bold" Foreground="#F59E0B" Margin="2,0,0,2"/>
+                                            <UniformGrid Columns="3">
+                                                <Button x:Name="BtnResetFrp" Content="FRP Reset" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Reset FRP Lock: wipe FRP on the connected device" Click="OnResetFrpClicked"/>
+                                                <Button x:Name="BtnMiAccount" Content="Bypass Mi Account" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Bypass Mi Account: bypass Mi account on the connected device" Click="OnResetMiAccountClicked"/>
+                                                <Button x:Name="BtnFactoryReset" Content="Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Factory Reset: wipe userdata on the connected device" Click="OnFactoryResetClicked"/>
+                                                <Button x:Name="BtnUnlockBl" Content="Unlock BL" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Unlock Bootloader: unlock the connected device" Click="OnUnlockBootloaderClicked"/>
+                                                <Button x:Name="BtnRelockBl" Content="Relock BL" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Relock Bootloader: relock the connected device" Click="OnRelockBlClicked"/>
+                                                <Button x:Name="BtnDemoMode" Content="Remove Demo" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Remove Demo: remove retail demo mode on the connected device" Click="OnDemoModeClicked"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- Section 2: Recommended 1-Click Operations -->
-                                    <Border Background="#161A26" CornerRadius="5" Padding="6,5" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
+                                    <!-- Section 2: NV Backup -->
+                                    <Border Background="#161A26" CornerRadius="5" Padding="4,3" Margin="0" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock x:Name="TxtOneClickHeader" Text="RECOMMENDED 1-CLICK SERVICING (MTK):" FontSize="8.5" FontWeight="Bold" Foreground="#F59E0B" Margin="2,0,0,3"/>
-                                            <UniformGrid Columns="2">
-                                                <Button x:Name="BtnResetFrp" Content="Reset FRP Lock" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Reset FRP Lock" Click="OnResetFrpClicked"/>
-                                                <Button x:Name="BtnMiAccount" Content="Bypass Mi Account" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Bypass Mi Account" Click="OnResetMiAccountClicked"/>
-                                                <Button x:Name="BtnFactoryReset" Content="Factory Reset" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Factory Reset" Click="OnFactoryResetClicked"/>
-                                                <Button x:Name="BtnUnlockBl" Content="Unlock Bootloader" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Unlock Bootloader" Click="OnUnlockBootloaderClicked"/>
-                                                <Button x:Name="BtnRelockBl" Content="Relock Bootloader" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Relock Bootloader" Click="OnRelockBlClicked"/>
-                                                <Button x:Name="BtnDemoMode" Content="Remove Demo Mode" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Remove Demo Mode" Click="OnDemoModeClicked"/>
-                                            </UniformGrid>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- Section 3: NVRAM & Baseband / IMEI Calibration -->
-                                    <Border Background="#161A26" CornerRadius="5" Padding="6,5" Margin="0,0,0,5" BorderBrush="#1E293B" BorderThickness="1">
-                                        <StackPanel>
-                                            <TextBlock x:Name="TxtSecurityHeader" Text="NVRAM, BASEBAND &amp; IMEI PROTECTION:" FontSize="8.5" FontWeight="Bold" Foreground="#34D399" Margin="2,0,0,3"/>
-                                            <UniformGrid Columns="2">
-                                                <Button x:Name="BtnBackupNvram" Content="Backup Security/NV" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Backup Security/NV" Click="OnBackupNvramClicked"/>
-                                                <Button x:Name="BtnRestoreNvram" Content="Restore Security/NV" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Restore Security/NV" Click="OnRestoreNvramClicked"/>
-                                                <Button x:Name="BtnRepairBaseband" Content="Repair Baseband" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Repair Baseband" Click="OnRepairBasebandClicked"/>
-                                                <Button x:Name="BtnReboot" Content="Watchdog Reboot" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Watchdog Reboot" Click="OnRebootClicked"/>
+                                            <TextBlock x:Name="TxtSecurityHeader" Text="NV BACKUP:" FontSize="8.5" FontWeight="Bold" Foreground="#34D399" Margin="2,0,0,2"/>
+                                            <UniformGrid Columns="4">
+                                                <Button x:Name="BtnBackupNvram" Content="Backup NV" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Backup Security: save the security/NVRAM partitions" Click="OnBackupNvramClicked"/>
+                                                <Button x:Name="BtnRestoreNvram" Content="Restore NV" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Restore Security: write the security/NVRAM partitions" Click="OnRestoreNvramClicked"/>
+                                                <Button x:Name="BtnRepairBaseband" Content="Repair BB" Style="{StaticResource CyberBulletButton}" Margin="0,1,2,1" ToolTip="Repair Baseband: repair the modem/baseband data" Click="OnRepairBasebandClicked"/>
+                                                <Button x:Name="BtnReboot" Content="Reboot" Style="{StaticResource CyberBulletButton}" Margin="2,1,0,1" ToolTip="Watchdog Reboot: restart the connected device" Click="OnRebootClicked"/>
                                             </UniformGrid>
                                         </StackPanel>
                                     </Border>
@@ -2671,9 +2659,9 @@
                                     </Border>
 
                                     <!-- META Connection & Port -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="6,6" Margin="0,0,0,6">
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4,3" Margin="0,0,0,4">
                                         <StackPanel>
-                                            <TextBlock Text="TARGET META HARDWARE PORT:" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="4,0,0,3"/>
+                                            <TextBlock Text="CONNECTION (META):" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="4,0,0,2"/>
                                             <DockPanel Margin="0,0,0,4">
                                                 <TextBox x:Name="TxtMetaPort" Text="" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" Height="24" FontSize="11" Padding="5,2" Width="170" DockPanel.Dock="Left"/>
                                                 <Button Content="Auto Detect" Background="#0284C7" Foreground="#FFFFFF" BorderThickness="0" Height="24" Margin="6,0,0,0" ToolTip="Auto Detect" Click="OnAutoDetectClicked"/>
@@ -2685,7 +2673,7 @@
                                     </Border>
 
                                     <!-- ⚡ PRELOADER TO META MODE ADB ENABLER -->
-                                    <Border Background="#161A26" CornerRadius="5" Padding="7" Margin="0,0,0,6" BorderBrush="#00FFA3" BorderThickness="1">
+                                    <Border Background="#161A26" CornerRadius="5" Padding="4,3" Margin="0,0,0,4" BorderBrush="#00FFA3" BorderThickness="1">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,4">
                                                 <TextBlock Text="⚡ 1-CLICK ADB ENABLE (META MODE)" FontSize="9.5" FontWeight="Bold" Foreground="#00FFA3" VerticalAlignment="Center"/>
@@ -2699,7 +2687,7 @@
                                     </Border>
 
                                     <!-- 🗑️ META DIRECT PARTITION FORMAT / WIPE (ANDROID 6 - 15 COMPLIANT) -->
-                                    <Border Background="#161A26" CornerRadius="5" Padding="7" Margin="0,0,0,6" BorderBrush="#EF4444" BorderThickness="1">
+                                    <Border Background="#161A26" CornerRadius="5" Padding="4,3" Margin="0,0,0,4" BorderBrush="#EF4444" BorderThickness="1">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,4">
                                                 <TextBlock Text="🗑️ META DIRECT PARTITION FORMAT" FontSize="9.5" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
@@ -2724,10 +2712,11 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- META Dual IMEI Calibration -->
-                                    <Border Background="#161A26" CornerRadius="5" Padding="6,6" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
+                                                                        <!-- META Dual IMEI Calibration -->
+                                    <Border Background="#161A26" CornerRadius="5" Padding="4,3" Margin="0,0,0,4" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock Text="📶 META DUAL IMEI REPAIR (NVRAM / NVDATA):" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="4,0,0,4"/>
+
+                                            <TextBlock Text="NV (IMEI):" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="4,0,0,2"/>
                                             <TextBlock Text="IMEI 1 (Primary SIM) — read from device:" FontSize="8.5" Foreground="#CBD5E1" Margin="4,0,0,1"/>
                                             <TextBox x:Name="TxtMetaImei1" Text="" ToolTip="Read from the connected phone — no IMEI is pre-filled" Height="24" Background="#0F0F14" Foreground="#34D399" BorderBrush="#2E2E40" FontSize="10.5" FontWeight="Bold" Padding="5,2" Margin="0,0,0,4"/>
                                             <TextBlock Text="IMEI 2 (Secondary SIM) — read from device:" FontSize="8.5" Foreground="#CBD5E1" Margin="4,0,0,1"/>
@@ -2739,9 +2728,9 @@
                                     </Border>
 
                                     <!-- META Factory Operations & NVRAM DB -->
-                                    <Border Background="#161A26" CornerRadius="5" Padding="6,6" Margin="0,0,0,6" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#161A26" CornerRadius="5" Padding="4,3" Margin="0,0,0,4" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock Text="🛠️ META FACTORY OPERATIONS:" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="4,0,0,4"/>
+                                            <TextBlock Text="REPAIR (FACTORY):" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="4,0,0,2"/>
                                             <Button Content="META Safe Factory Reset (Anti-Relock)" Style="{StaticResource CyberBulletButton}" ToolTip="META Safe Factory Reset (Anti-Relock)" Click="OnMetaFactoryResetClicked"/>
                                             <Button Content="Backup NVRAM Database (MD1_DB / AP_DB)" Style="{StaticResource CyberBulletButton}" ToolTip="Backup NVRAM Database (MD1_DB / AP_DB)" Click="OnMetaBackupNvramClicked"/>
                                             <Button Content="Restore NVRAM Database to Phone" Style="{StaticResource CyberBulletButton}" ToolTip="Restore NVRAM Database to Phone" Click="OnMetaRestoreNvramClicked"/>

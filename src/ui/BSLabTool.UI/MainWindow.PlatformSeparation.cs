@@ -49,6 +49,15 @@ namespace BSLabTool.UI
 
         private void RefreshStatusCard()
         {
+            if (!_moduleConnected)
+            {
+                if (TxtStatusPort != null) TxtStatusPort.Text = "Port: —";
+                if (TxtStatusDevice != null) TxtStatusDevice.Text = "Device: —";
+                if (TxtStatusLoader != null) TxtStatusLoader.Text = IsQualcommMode ? "Loader: —" : "DA: —";
+                if (TxtStatusState != null) TxtStatusState.Text = "Status: 🔴";
+                if (TxtStatusMessage != null) { TxtStatusMessage.Text = string.Empty; TxtStatusMessage.ToolTip = null; }
+                return;
+            }
             if (TxtStatusPort != null)
             {
                 string port = GetActivePortText();

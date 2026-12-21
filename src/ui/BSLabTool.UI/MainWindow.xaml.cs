@@ -3825,10 +3825,6 @@ namespace BSLabTool.UI
                 if (TxtScatterPath != null) TxtScatterPath.Text = "Select rawprogram0.xml & patch0.xml (or leave blank for live GPT)";
                 if (BtnBrowseScatter != null) BtnBrowseScatter.Content = "XML";
 
-                if (TxtActionsHeader != null) TxtActionsHeader.Text = "SAHARA & FIREHOSE PROTOCOL (EDL 9008):";
-                if (BtnHandshake != null) BtnHandshake.Content = "Phase 1: Sahara Handshake (EDL 9008)";
-                if (BtnLoadDa != null) BtnLoadDa.Content = "Phase 2: Send Firehose Programmer (.elf/.mbn)";
-                if (BtnReadGpt != null) BtnReadGpt.Content = "Read Partition Table (Firehose GPT)";
                 if (BtnFlashHandshake != null) BtnFlashHandshake.Content = "Phase 1: Sahara Handshake (EDL 9008)";
                 if (BtnFlashLoadDa != null) BtnFlashLoadDa.Content = "Phase 2: Send Firehose Programmer (.elf/.mbn)";
                 if (BtnFlashReadGpt != null) BtnFlashReadGpt.Content = "Read Partition Table (Firehose GPT)";
@@ -3871,10 +3867,6 @@ namespace BSLabTool.UI
                 if (TxtScatterPath != null) TxtScatterPath.Text = "Select Android_scatter.txt (or leave blank for live GPT)";
                 if (BtnBrowseScatter != null) BtnBrowseScatter.Content = "Scatter";
 
-                if (TxtActionsHeader != null) TxtActionsHeader.Text = "HARDWARE PROTOCOL & DA ACTIONS:";
-                if (BtnHandshake != null) BtnHandshake.Content = "Phase 1: Sync Handshake (BROM / Preloader)";
-                if (BtnLoadDa != null) BtnLoadDa.Content = "Phase 2: Load Download Agent (DA)";
-                if (BtnReadGpt != null) BtnReadGpt.Content = "Read Partition Table (Live GPT Sectors)";
                 if (BtnFlashHandshake != null) BtnFlashHandshake.Content = "Phase 1: Sync Handshake (BROM / Preloader)";
                 if (BtnFlashLoadDa != null) BtnFlashLoadDa.Content = "Phase 2: Load Download Agent (DA)";
                 if (BtnFlashReadGpt != null) BtnFlashReadGpt.Content = "Read Partition Table (Live GPT Sectors)";
@@ -3939,13 +3931,13 @@ namespace BSLabTool.UI
                         TxtOneClickHeader.Foreground = new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81));
                     }
 
-                    if (BtnResetFrp != null) { BtnResetFrp.Content = "● Reset FRP Lock (Universal Google Wipe)"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnResetFrp.IsEnabled = true; }
-                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "● Factory Reset (Safe Userdata Format)"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnFactoryReset.IsEnabled = true; }
-                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "● Unlock Bootloader (Instant BROM)"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnUnlockBl.IsEnabled = true; }
-                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "● Backup Security / NVRAM / NVDATA"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnBackupNvram.IsEnabled = true; }
-                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "● Restore Security / NVRAM"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnRestoreNvram.IsEnabled = true; }
-                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Requires META Mode Link)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
-                    if (BtnReboot != null) { BtnReboot.Content = "● Hardware Watchdog Reboot to Normal OS"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)); BtnReboot.IsEnabled = true; }
+                    if (BtnResetFrp != null) { BtnResetFrp.Content = "● FRP Reset"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnResetFrp.IsEnabled = true; }
+                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "● Factory Reset"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnFactoryReset.IsEnabled = true; }
+                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "● Unlock BL"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnUnlockBl.IsEnabled = true; }
+                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "● Backup NV"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnBackupNvram.IsEnabled = true; }
+                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "● Restore NV"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnRestoreNvram.IsEnabled = true; }
+                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair BB"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
+                    if (BtnReboot != null) { BtnReboot.Content = "● Reboot"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)); BtnReboot.IsEnabled = true; }
                 }
                 else if (isConnected && mode == "META")
                 {
@@ -3955,11 +3947,11 @@ namespace BSLabTool.UI
                         TxtOneClickHeader.Foreground = new SolidColorBrush(Color.FromRgb(0x00, 0xD2, 0xFF));
                     }
 
-                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "● Write / Repair Dual IMEI & Baseband"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnRepairBaseband.IsEnabled = true; }
-                    if (BtnResetFrp != null) { BtnResetFrp.Content = "● META Direct FRP Partition Wipe"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnResetFrp.IsEnabled = true; }
-                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "● META Safe Factory Reset"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnFactoryReset.IsEnabled = true; }
-                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup Security (Requires BROM Mode Link)"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
-                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock Bootloader (Requires BROM Mode Link)"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
+                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "● Repair BB"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnRepairBaseband.IsEnabled = true; }
+                    if (BtnResetFrp != null) { BtnResetFrp.Content = "● FRP Reset"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnResetFrp.IsEnabled = true; }
+                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "● Factory Reset"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)); BtnFactoryReset.IsEnabled = true; }
+                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup NV"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
+                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock BL"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
                 }
                 else if (isConnected && mode == "EDL")
                 {
@@ -3969,11 +3961,11 @@ namespace BSLabTool.UI
                         TxtOneClickHeader.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
                     }
 
-                    if (BtnResetFrp != null) { BtnResetFrp.Content = "● Reset FRP Lock (EDL 9008 Wipe)"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnResetFrp.IsEnabled = true; }
-                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "● Safe Format (Userdata Wipe)"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnFactoryReset.IsEnabled = true; }
-                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "● Backup QCN & EFS Partitions"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnBackupNvram.IsEnabled = true; }
-                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "● EDL Bootloader Unlock / Patch"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnUnlockBl.IsEnabled = true; }
-                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Requires Diagnostic Port Link)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
+                    if (BtnResetFrp != null) { BtnResetFrp.Content = "● FRP Reset"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnResetFrp.IsEnabled = true; }
+                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "● Factory Reset"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnFactoryReset.IsEnabled = true; }
+                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "● Backup NV"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnBackupNvram.IsEnabled = true; }
+                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "● Unlock BL"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)); BtnUnlockBl.IsEnabled = true; }
+                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair BB"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); }
                 }
                 else if (isConnected)
                 {
@@ -4004,13 +3996,13 @@ namespace BSLabTool.UI
                         TxtOneClickHeader.Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
                     }
 
-                    if (BtnResetFrp != null) { BtnResetFrp.Content = "○ Reset FRP Lock (Needs MTK BROM / QC EDL)"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnResetFrp.IsEnabled = false; }
-                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "○ Factory Reset (Needs MTK BROM / QC EDL)"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnFactoryReset.IsEnabled = false; }
-                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock Bootloader (Needs MTK BROM / QC EDL)"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnUnlockBl.IsEnabled = false; }
-                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup Security (Needs MTK BROM / QC EDL)"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnBackupNvram.IsEnabled = false; }
-                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "○ Restore Security (Needs MTK BROM / QC EDL)"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRestoreNvram.IsEnabled = false; }
-                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Needs META / Diag Link)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRepairBaseband.IsEnabled = false; }
-                    if (BtnReboot != null) { BtnReboot.Content = "○ Watchdog Reboot (Needs MTK BROM / QC EDL)"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnReboot.IsEnabled = false; }
+                    if (BtnResetFrp != null) { BtnResetFrp.Content = "○ FRP Reset"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnResetFrp.IsEnabled = false; }
+                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "○ Factory Reset"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnFactoryReset.IsEnabled = false; }
+                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock BL"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnUnlockBl.IsEnabled = false; }
+                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup NV"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnBackupNvram.IsEnabled = false; }
+                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "○ Restore NV"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRestoreNvram.IsEnabled = false; }
+                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair BB"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRepairBaseband.IsEnabled = false; }
+                    if (BtnReboot != null) { BtnReboot.Content = "○ Reboot"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnReboot.IsEnabled = false; }
                 }
                 else
                 {
@@ -4021,13 +4013,13 @@ namespace BSLabTool.UI
                         TxtOneClickHeader.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
                     }
 
-                    if (BtnResetFrp != null) { BtnResetFrp.Content = "○ Reset FRP Lock (Hardware Link Required)"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnResetFrp.IsEnabled = false; }
-                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "○ Factory Reset (Hardware Link Required)"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnFactoryReset.IsEnabled = false; }
-                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock Bootloader (Hardware Link Required)"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnUnlockBl.IsEnabled = false; }
-                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup Security (Hardware Link Required)"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnBackupNvram.IsEnabled = false; }
-                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "○ Restore Security (Hardware Link Required)"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRestoreNvram.IsEnabled = false; }
-                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Hardware Link Required)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRepairBaseband.IsEnabled = false; }
-                    if (BtnReboot != null) { BtnReboot.Content = "○ Watchdog Reboot (Hardware Link Required)"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnReboot.IsEnabled = false; }
+                    if (BtnResetFrp != null) { BtnResetFrp.Content = "○ FRP Reset"; BtnResetFrp.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnResetFrp.IsEnabled = false; }
+                    if (BtnFactoryReset != null) { BtnFactoryReset.Content = "○ Factory Reset"; BtnFactoryReset.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnFactoryReset.IsEnabled = false; }
+                    if (BtnUnlockBl != null) { BtnUnlockBl.Content = "○ Unlock BL"; BtnUnlockBl.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnUnlockBl.IsEnabled = false; }
+                    if (BtnBackupNvram != null) { BtnBackupNvram.Content = "○ Backup NV"; BtnBackupNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnBackupNvram.IsEnabled = false; }
+                    if (BtnRestoreNvram != null) { BtnRestoreNvram.Content = "○ Restore NV"; BtnRestoreNvram.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRestoreNvram.IsEnabled = false; }
+                    if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair BB"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRepairBaseband.IsEnabled = false; }
+                    if (BtnReboot != null) { BtnReboot.Content = "○ Reboot"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnReboot.IsEnabled = false; }
                 }
 
                 // Keep tooltips accurate: every disabled service button explains why it is disabled.
