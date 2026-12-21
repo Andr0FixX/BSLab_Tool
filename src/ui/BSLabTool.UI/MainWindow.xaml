@@ -1147,53 +1147,92 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
+                <!-- Header Bar -->
                 <Border Grid.Row="0" Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,6">
                     <DockPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="💽 LIVE STORAGE GPT PARTITION DOCTOR" FontSize="10" FontWeight="Bold" Foreground="#4DD0E1"/>
-                            <Border Background="#1A232A" CornerRadius="3" Padding="5,1" Margin="6,0,0,0">
-                                <TextBlock Text="eMMC / UFS SECTORS" FontSize="8" FontWeight="Bold" Foreground="#90A4AE"/>
-                            </Border>
+                            <TextBlock Text="GPT PARTITIONS DOCTOR" FontSize="10" FontWeight="Bold" Foreground="#4DD0E1" Margin="0,0,10,0"/>
+                            <RadioButton x:Name="RbPartitionAuto" Content="● Auto" IsChecked="True" GroupName="PartitionMode" Foreground="#38BDF8" FontWeight="Bold" FontSize="9" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <RadioButton x:Name="RbPartitionManual" Content="○ Manual" GroupName="PartitionMode" Foreground="#94A3B8" FontWeight="Bold" FontSize="9" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtPartSourceUat" Text="Source: —" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock x:Name="TxtCrc32Status" Text="CRC32: —" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtAutoHubPartCount" Text=" (0 Loaded)" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" Margin="6,0,0,0"/>
-                            <TextBlock x:Name="TxtPartSourceUat" Text="Source: —" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center" Margin="6,0,0,0"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBox x:Name="TxtAutoHubPartSearch" Width="110" Height="24" Background="#141D24" Foreground="#CBD5E1" BorderBrush="#37474F" Padding="4,2" FontSize="9" VerticalContentAlignment="Center" Margin="0,0,4,0" TextChanged="OnAutoHubPartitionSearchTextChanged" ToolTip="Type to search/filter partitions"/>
-                            <Button Content="☑️ All" Width="36" Height="24" Background="#1F2B35" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,3,0" Click="OnAutoHubSelectAllPartitionsClicked"/>
-                            <Button Content="◻️ None" Width="40" Height="24" Background="#1F2B35" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,6,0" Click="OnAutoHubDeselectAllPartitionsClicked"/>
-                            <Button Content="🔄 Reload GPT" Width="85" Height="24" Background="#1F2B35" Foreground="#4DD0E1" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,6,0" Click="OnAutoHubReadGptClicked"/>
-                            <Button x:Name="BtnAutoHubDumpSelected" Content="💾 Dump Selected" Width="98" Height="24" Background="#0284C7" Foreground="#FFFFFF" FontSize="8.5" FontWeight="Bold" BorderThickness="0" Margin="0,0,6,0" Click="OnAutoHubDumpSelectedClicked"/>
-                            <Button Content="🗑️ Erase Selected" Width="95" Height="24" Background="#1F2B35" Foreground="#FF5252" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,6,0" Click="OnAutoHubEraseSelectedClicked"/>
-                            <Button Content="📁 Write Selected" Width="95" Height="24" Background="#1F2B35" Foreground="#FFA726" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Click="OnAutoHubWriteSelectedClicked"/>
+                            <Button Content="All" Width="36" Height="24" Background="#1F2B35" Foreground="#38BDF8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,3,0" Click="OnAutoHubSelectAllPartitionsClicked"/>
+                            <Button Content="None" Width="40" Height="24" Background="#1F2B35" Foreground="#94A3B8" FontSize="8.5" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,6,0" Click="OnAutoHubDeselectAllPartitionsClicked"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
 
-                <Border Grid.Row="1" Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="4">
-                    <Grid>
-                        <DataGrid x:Name="GridAutoHubPartitions" Background="#141D24" RowBackground="#1A232A" AlternatingRowBackground="#1F2B35" BorderThickness="0" AutoGenerateColumns="False" CanUserAddRows="False" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2A3945" RowHeight="26" FontSize="10" Foreground="#ECEFF1" ColumnHeaderStyle="{StaticResource CyberColumnHeader}" CellStyle="{StaticResource CyberCell}" SelectionMode="Extended" SelectionUnit="FullRow">
-                            <DataGrid.Columns>
-                                <DataGridCheckBoxColumn Header="✓" Binding="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" Width="35"/>
-                                <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40"/>
-                                <DataGridTextColumn Header="PARTITION NAME" Binding="{Binding Name}" Width="160" FontWeight="Bold"/>
-                                <DataGridTextColumn Header="START LBA" Binding="{Binding StartLba, StringFormat=0x{0:X8}}" Width="120"/>
-                                <DataGridTextColumn Header="SECTORS" Binding="{Binding SectorCount}" Width="100"/>
-                                <DataGridTextColumn Header="SIZE" Binding="{Binding SizeStr}" Width="90"/>
-                                <DataGridTextColumn Header="FILESYSTEM" Binding="{Binding Filesystem}" Width="120"/>
-                                <DataGridTextColumn Header="FLAGS / STATUS" Binding="{Binding Status}" Width="*"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="280"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                        <!-- Empty State Watermark -->
-                        <Border x:Name="EmptyGptOverlay" Background="#00000000" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6">
-                                <TextBlock Text="💽" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <TextBlock Text="No Partition Table Loaded" FontSize="12" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Connect device (BROM / EDL / Fastboot / ADB) and click [🔄 Reload GPT], or load firmware in Flasher." FontSize="10" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                    <!-- Left Column: Cards -->
+                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                        <!-- Card 1: GPT Summary -->
+                        <Border Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="GPT SUMMARY" FontSize="9" FontWeight="Bold" Foreground="#4DD0E1" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="TxtPartitionSummaryCount" Text="Partitions: 0" FontSize="9" Foreground="#ECEFF1" Margin="0,0,0,2"/>
+                                <TextBlock x:Name="TxtPartitionSummarySize" Text="Total Size: —" FontSize="9" Foreground="#ECEFF1" Margin="0,0,0,2"/>
+                                <TextBlock x:Name="TxtPartitionSummaryCrc" Text="CRC32: —" FontSize="9" Foreground="#ECEFF1" Margin="0,0,0,2"/>
+                                <TextBlock x:Name="TxtPartitionSummarySource" Text="Source: —" FontSize="9" Foreground="#ECEFF1" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="TxtPartitionEmptyState" Text="No Partition Table Loaded" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
-                    </Grid>
-                </Border>
+
+                        <!-- Card 3: Quick Actions -->
+                        <Border Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="QUICK ACTIONS" FontSize="9" FontWeight="Bold" Foreground="#4DD0E1" Margin="0,0,0,6"/>
+                                <Button Content="📖 Read GPT" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,4" Click="OnAutoHubReadGptClicked" ToolTip="Read GPT from device"/>
+                                <Button Content="💾 Dump Selected" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,4" Click="OnAutoHubDumpSelectedClicked" ToolTip="Dump selected partitions"/>
+                                <Button Content="⚡ Flash Selected" Height="28" Background="#0284C7" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" BorderThickness="0" Click="OnAutoHubWriteSelectedClicked" ToolTip="Flash selected partitions"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Card 4: Advanced Mode (Collapsed) -->
+                        <Expander Header="Advanced Mode" IsExpanded="False" Background="#24333E" BorderBrush="#324452" BorderThickness="1" Padding="8" Margin="0,0,0,6">
+                            <StackPanel Margin="0,6,0,0">
+                                <Button Content="Inspect Hex" Height="26" Background="#1F2B35" Foreground="#ECEFF1" FontSize="9" FontWeight="Bold" BorderBrush="#37474F" Margin="0,0,0,4" Click="OnInspectHexSectorClicked" ToolTip="Read 1 sector"/>
+                                <Button Content="Erase Selected" Height="26" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="9" FontWeight="Bold" BorderBrush="#991B1B" Margin="0,0,0,4" Click="OnAutoHubEraseSelectedClicked" ToolTip="Erase selected partitions"/>
+                                <Button Content="Backup Security" Height="26" Background="#1F2B35" Foreground="#ECEFF1" FontSize="9" FontWeight="Bold" BorderBrush="#37474F" Click="OnAutoHubBackupSecurityClicked" ToolTip="Backup security/NV"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <!-- Right Column: GPT Table -->
+                    <Border Grid.Column="1" Background="#24333E" BorderBrush="#324452" BorderThickness="1" CornerRadius="4" Padding="4">
+                        <Grid>
+                            <DataGrid x:Name="GridAutoHubPartitions" Background="#141D24" RowBackground="#1A232A" AlternatingRowBackground="#1F2B35" BorderThickness="0" AutoGenerateColumns="False" CanUserAddRows="False" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2A3945" RowHeight="26" FontSize="10" Foreground="#ECEFF1" ColumnHeaderStyle="{StaticResource CyberColumnHeader}" CellStyle="{StaticResource CyberCell}" SelectionMode="Extended" SelectionUnit="FullRow">
+                                <DataGrid.Columns>
+                                    <DataGridCheckBoxColumn Header="✓" Binding="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" Width="35"/>
+                                    <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40"/>
+                                    <DataGridTextColumn Header="PARTITION" Binding="{Binding Name}" Width="150" FontWeight="Bold"/>
+                                    <DataGridTextColumn Header="START LBA" Binding="{Binding StartLba, StringFormat=0x{0:X8}}" Width="110"/>
+                                    <DataGridTextColumn Header="END LBA" Binding="{Binding EndLba, StringFormat=0x{0:X8}}" Width="110"/>
+                                    <DataGridTextColumn Header="SIZE" Binding="{Binding SizeStr}" Width="80"/>
+                                    <DataGridTextColumn Header="FS" Binding="{Binding Filesystem}" Width="100"/>
+                                    <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="*"/>
+                                    <DataGridTextColumn Header="SECTORS" Binding="{Binding SectorCount}" Width="90"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Empty State Watermark -->
+                            <Border x:Name="EmptyGptOverlay" Background="#00000000" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6">
+                                    <TextBlock Text="💽" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                    <TextBlock Text="No Partition Table Loaded. Connect device in BROM/EDL and click Reload GPT." FontSize="11" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="320"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
             </Grid>
 
                         <!-- ================================================================ -->

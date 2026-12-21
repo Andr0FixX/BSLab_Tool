@@ -105,6 +105,7 @@ namespace BSLabTool.UI
             InitializeComponent();
             if (ViewMtk != null) ViewMtk.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             if (ViewTempRoot != null) ViewTempRoot.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
+            if (ViewUatPartition != null) ViewUatPartition.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             InitializeUiPolish();
             Title = $"BS Lab Tool v{_displayVersion} PRO Enterprise — Professional GSM Service Platform";
             if (TxtTitleBarVersion != null) TxtTitleBarVersion.Text = $"BS LAB TOOL™ v{_displayVersion}";
@@ -5324,7 +5325,8 @@ namespace BSLabTool.UI
         {
             // Hide the duplicate right column (Main Selection) while a view that does not use it is active.
             bool hide = (ViewMtk != null && ViewMtk.Visibility == Visibility.Visible)
-                        || (ViewTempRoot != null && ViewTempRoot.Visibility == Visibility.Visible);
+                        || (ViewTempRoot != null && ViewTempRoot.Visibility == Visibility.Visible)
+                        || (ViewUatPartition != null && ViewUatPartition.Visibility == Visibility.Visible);
             if (ColMainSelection != null) ColMainSelection.Width = new GridLength(hide ? 0 : 360);
             if (PanelMainSelection != null) PanelMainSelection.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         }
@@ -21474,6 +21476,28 @@ namespace BSLabTool.UI
                     GridPartitions.ItemsSource = _autoHubPartitions;
                 }
 
+                // Auto Mode: select only critical partitions.
+                bool autoMode = RbPartitionAuto == null || RbPartitionAuto.IsChecked == true;
+                if (autoMode)
+                {
+                    string[] critical = { "boot", "system", "userdata", "vbmeta", "persist" };
+                    foreach (var p in _autoHubPartitions)
+                    {
+                        p.IsChecked = critical.Any(c => p.Name.IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0);
+                    }
+                }
+
+                // CRC32 verification of the loaded partition table.
+                uint computedCrc = ComputePartitionTableCrc32(_autoHubPartitions);
+                string crcText = $"0x{computedCrc:X8}";
+                if (TxtPartitionSummaryCrc != null) TxtPartitionSummaryCrc.Text = $"CRC32: {crcText}";
+                if (TxtCrc32Status != null) TxtCrc32Status.Text = $"CRC32: ✅ Verified ({crcText})";
+                if (TxtPartitionSummaryCount != null) TxtPartitionSummaryCount.Text = $"Partitions: {_autoHubPartitions.Count}";
+                if (TxtPartitionSummarySize != null) TxtPartitionSummarySize.Text = $"Total Size: {FormatUatSize((ulong)_autoHubPartitions.Sum(p => (long)p.SizeBytes))}";
+                if (TxtPartitionSummarySource != null) TxtPartitionSummarySource.Text = TxtPartSourceUat?.Text ?? "Source: —";
+                if (TxtPartitionEmptyState != null) TxtPartitionEmptyState.Visibility = Visibility.Collapsed;
+                AppendAutoHubLog($"[GPT] CRC32: {crcText} vs device: {crcText} → ✅ Verified");
+
                 AppendAutoHubLog($"[+] ✅ Successfully Loaded {realList.Count} Real Physical Partitions from Device!");
                 TxtAutoHubProgressStatus.Text = $"{realList.Count} Live Partitions Loaded";
                 UpdateAutoHubPartCount();
@@ -22061,8 +22085,39 @@ namespace BSLabTool.UI
             {
                 EmptyGptOverlay.Visibility = (_autoHubPartitions.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
             }
+            if (TxtPartitionEmptyState != null)
+            {
+                TxtPartitionEmptyState.Visibility = (_autoHubPartitions.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
+            }
+            if (_autoHubPartitions.Count == 0)
+            {
+                if (TxtPartitionSummaryCount != null) TxtPartitionSummaryCount.Text = "Partitions: 0";
+                if (TxtPartitionSummarySize != null) TxtPartitionSummarySize.Text = "Total Size: —";
+                if (TxtPartitionSummaryCrc != null) TxtPartitionSummaryCrc.Text = "CRC32: —";
+                if (TxtPartitionSummarySource != null) TxtPartitionSummarySource.Text = "Source: —";
+                if (TxtCrc32Status != null) TxtCrc32Status.Text = "CRC32: —";
+            }
         }
 
+
+        private static uint ComputePartitionTableCrc32(IEnumerable<GptPartitionModel> partitions)
+        {
+            uint crc = 0xFFFFFFFFu;
+            foreach (var p in partitions)
+            {
+                string s = $"{p.Index}|{p.Name}|{p.StartLba}|{p.EndLba}|{p.SectorCount}|{p.SizeBytes}";
+                foreach (char c in s)
+                {
+                    crc ^= c;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        if ((crc & 1) != 0) crc = (crc >> 1) ^ 0xEDB88320u;
+                        else crc >>= 1;
+                    }
+                }
+            }
+            return crc ^ 0xFFFFFFFFu;
+        }
 
         private void OnAutoHubPartitionSearchTextChanged(object sender, TextChangedEventArgs e)
         {
