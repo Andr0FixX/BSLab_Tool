@@ -1155,6 +1155,7 @@
                                 <TextBlock Text="eMMC / UFS SECTORS" FontSize="8" FontWeight="Bold" Foreground="#90A4AE"/>
                             </Border>
                             <TextBlock x:Name="TxtAutoHubPartCount" Text=" (0 Loaded)" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            <TextBlock x:Name="TxtPartSourceUat" Text="Source: —" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center" Margin="6,0,0,0"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <TextBox x:Name="TxtAutoHubPartSearch" Width="110" Height="24" Background="#141D24" Foreground="#CBD5E1" BorderBrush="#37474F" Padding="4,2" FontSize="9" VerticalContentAlignment="Center" Margin="0,0,4,0" TextChanged="OnAutoHubPartitionSearchTextChanged" ToolTip="Type to search/filter partitions"/>
@@ -2388,9 +2389,9 @@
                                     <StackPanel>
                                         <TextBlock Text="🚀 QUICK ACTIONS" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
                                         <UniformGrid Columns="3">
-                                            <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="24" Margin="0,0,3,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Auto-Detect" Click="OnMtkAutoDetectClicked"/>
-                                            <Button x:Name="BtnMtkReadInfo" Style="{StaticResource ModuleActionButton}" Content="📖 Read Info" Height="24" Margin="0,0,3,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Read Info" Click="OnMtkReadInfoClicked"/>
-                                            <Button x:Name="BtnMtkFlash" Style="{StaticResource ModuleActionButton}" Content="⚡ Flash" Height="26" Background="#7C3AED" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Flash" Click="OnMtkFlashClicked"/>
+                                            <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="24" Margin="0,0,3,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Auto-Detect: find the device for the active engine" Click="OnMtkAutoDetectClicked"/>
+                                            <Button x:Name="BtnMtkReadInfo" Style="{StaticResource ModuleActionButton}" Content="📖 Read Info" Height="24" Margin="0,0,3,0" Background="#334155" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Read Info: read hardware info for the active engine" Click="OnMtkReadInfoClicked"/>
+                                            <Button x:Name="BtnMtkFlash" Style="{StaticResource ModuleActionButton}" Content="⚡ Flash" Height="26" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Flash: flash firmware for the active engine" Click="OnMtkFlashClicked"/>
                                         </UniformGrid>
                                     </StackPanel>
                                 </Border>
@@ -2402,7 +2403,71 @@
                                 <Expander Header="⚙️ Advanced Mode" IsExpanded="False" Foreground="#38BDF8" Background="#0F172A" Margin="0" Padding="0">
                                     <StackPanel>
                                 <!-- COMMON MTK & QUALCOMM HEADER (PORT, LOADER & BYPASS)     -->
-                                <StackPanel x:Name="PanelCommonMtkHeader" Visibility="Visible">
+                                <!-- ======================================================== -->
+                                <!-- QUALCOMM ADVANCED MODE (3 DEDICATED SECTIONS)           -->
+                                <!-- ======================================================== -->
+                                <StackPanel x:Name="PanelQcAdvanced" Visibility="Collapsed">
+                                    <!-- SECTION 1: CONNECTION (QUALCOMM EDL 9008) -->
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,2">
+                                                <TextBlock x:Name="TxtQcConnStatus" DockPanel.Dock="Right" Text="🔴 Disconnected" FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
+                                                <TextBlock Text="🔌 CONNECTION (EDL 9008)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                            <DockPanel Margin="0,0,0,2">
+                                                <TextBlock Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <Button x:Name="BtnQcRefreshPorts" Content="🔄 Refresh" DockPanel.Dock="Right" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="21" Padding="6,0" Margin="5,0,0,0" FontSize="8" ToolTip="Refresh: list COM ports for Qualcomm EDL 9008" Click="OnMtkRefreshPortsClicked"/>
+                                                <ComboBox x:Name="TxtQcConnPort" IsEditable="True" IsTextSearchEnabled="True" Height="21" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9.5" ToolTip="Port: COM port of the Qualcomm EDL 9008 device"/>
+                                            </DockPanel>
+                                            <DockPanel Margin="0,0,0,2">
+                                                <TextBlock Text="SAHARA:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <ComboBox x:Name="CmbQcSaharaVersion" Height="21" SelectedIndex="0" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9" ToolTip="Sahara Version: protocol version used for the EDL handshake">
+                                                    <ComboBoxItem Content="Sahara V3"/>
+                                                    <ComboBoxItem Content="Sahara V2 (legacy)"/>
+                                                </ComboBox>
+                                            </DockPanel>
+                                            <TextBlock x:Name="TxtQcPlatformInfo" Text="Platform: Qualcomm Snapdragon (EDL 9008)" FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- SECTION 2: LOADER (FIREHOSE PROGRAMMER) -->
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="📦 LOADER (FIREHOSE PROGRAMMER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
+                                            <DockPanel Margin="0,0,0,2">
+                                                <ComboBox x:Name="CmbQcLoaderMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnQcLoaderModeChanged" ToolTip="Loader Mode: auto-resolve or manually browse a Qualcomm Firehose programmer">
+                                                    <ComboBoxItem Content="Auto"/>
+                                                    <ComboBoxItem Content="Manual"/>
+                                                </ComboBox>
+                                                <Button x:Name="BtnQcBrowseLoader" Content="Browse" Width="50" Height="22" Margin="4,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" Visibility="Collapsed" ToolTip="Browse Loader: select a Qualcomm Firehose .elf/.mbn from resources/loaders/qualcomm" Click="OnQcBrowseLoaderClicked"/>
+                                                <TextBox x:Name="TxtQcLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Firehose Programmer: resolved Qualcomm loader (.elf/.mbn)"/>
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- SECTION 3: FLASH (XML / RAWPROGRAM) -->
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0" BorderBrush="#1E293B" BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="⚡ FLASH (XML / RAWPROGRAM)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
+                                            <DockPanel Margin="0,0,0,2">
+                                                <TextBlock Text="RAWPROGRAM:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <Button x:Name="BtnQcBrowseRawprogram" Content="XML" Width="46" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="22" Margin="4,0,0,0" FontSize="8" ToolTip="Browse Rawprogram: select rawprogram0.xml" Click="OnQcBrowseRawprogramClicked"/>
+                                                <TextBox x:Name="TxtQcRawprogramPath" Height="22" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Rawprogram XML: rawprogram0.xml for the Qualcomm firmware"/>
+                                            </DockPanel>
+                                            <DockPanel Margin="0,0,0,3">
+                                                <TextBlock Text="PATCH XML:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <Button x:Name="BtnQcBrowsePatch" Content="XML" Width="46" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="22" Margin="4,0,0,0" FontSize="8" ToolTip="Browse Patch: select patch0.xml (optional)" Click="OnQcBrowsePatchClicked"/>
+                                                <TextBox x:Name="TxtQcPatchPath" Height="22" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Patch XML: optional patch XML for the Qualcomm firmware"/>
+                                            </DockPanel>
+                                            <Button x:Name="BtnQcFlashFirmware" Content="⚡ FLASH QUALCOMM FIRMWARE (XML)" Height="24" Background="#2563EB" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9" BorderThickness="0" ToolTip="Flash Qualcomm Firmware: write partitions from rawprogram XML in EDL 9008 mode" Click="OnQcFlashFirmwareClicked" Cursor="Hand"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- ======================================================== -->
+                                <!-- MEDIATEK ADVANCED MODE (3 DEDICATED SECTIONS)           -->
+                                <!-- ======================================================== -->
+                                <StackPanel x:Name="PanelMtkAdvanced" Visibility="Visible">
                                     <!-- Platform header hidden in MTK view: controls stay in the tree for platform-switching code. -->
                                     <StackPanel Visibility="Collapsed" Height="0">
                                         <Border x:Name="BorderPlatformStatus" Background="#064E3B" CornerRadius="3" Padding="5,1">
@@ -2420,7 +2485,7 @@
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,2">
                                                 <TextBlock x:Name="TxtMtkConnStatus" DockPanel.Dock="Right" Text="🔴 Disconnected" FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
-                                                <TextBlock Text="🔌 CONNECTION" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                                <TextBlock Text="🔌 CONNECTION (BROM / PRELOADER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
                                             <DockPanel Margin="0,0,0,2">
                                                 <TextBlock x:Name="TxtPortLabel" Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
@@ -2433,7 +2498,7 @@
                                                 <TextBlock Text="Mode:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                 <RadioButton x:Name="RbMtkBrom" Content="BROM" IsChecked="True" Checked="OnMtkModeChanged" Margin="0,0,8,0" FontSize="8.5"/>
                                                 <RadioButton x:Name="RbMtkPreloader" Content="Preloader" Checked="OnMtkModeChanged" Margin="0,0,8,0" FontSize="8.5"/>
-                                                <RadioButton x:Name="RbMtkMeta" Content="Meta" Checked="OnMtkModeChanged" FontSize="8.5"/>
+                                                <RadioButton x:Name="RbMtkMeta" Content="Meta" Checked="OnMtkModeChanged" FontSize="8.5" Visibility="Collapsed"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -2443,21 +2508,8 @@
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,2">
                                                 <Button x:Name="BtnMtkAutoSelectAll" Style="{StaticResource ModuleActionButton}" DockPanel.Dock="Right" Content="⚡ Auto-Select All" Height="18" Padding="6,0" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" ToolTip="Auto-Select All" Click="OnMtkAutoSelectAllClicked"/>
-                                                <TextBlock Text="📦 LOADER" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                                <TextBlock Text="📦 LOADER (DA / PRELOADER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
-
-                                            <!-- Qualcomm loader controls: hidden in the MediaTek view. -->
-                                            <StackPanel x:Name="PanelQcLoaderMode" Visibility="Collapsed" Margin="0,0,0,0">
-                                                <TextBlock Text="QUALCOMM LOADER MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
-                                                <DockPanel Margin="0,0,0,4">
-                                                    <ComboBox x:Name="CmbQcLoaderMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnQcLoaderModeChanged">
-                                                        <ComboBoxItem Content="Auto"/>
-                                                        <ComboBoxItem Content="Manual"/>
-                                                    </ComboBox>
-                                                    <TextBox x:Name="TxtQcLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
-                                                    <Button x:Name="BtnQcBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" ToolTip="Qc Browse Loader" Click="OnQcBrowseLoaderClicked"/>
-                                                </DockPanel>
-                                            </StackPanel>
 
                                             <!-- Hidden compatibility fields: full DA path is used by protocol code. -->
                                             <ComboBox x:Name="CmbMtkDaMode" Visibility="Collapsed" SelectedIndex="0" SelectionChanged="OnMtkDaModeChanged">
@@ -2506,7 +2558,7 @@
                                                     <RadioButton x:Name="RbMtkFlashFull" Content="Full" Checked="OnMtkFlashModeRadioChanged" Margin="0,0,6,0" FontSize="8"/>
                                                     <RadioButton x:Name="RbMtkFlashFormat" Content="Format+Flash" Checked="OnMtkFlashModeRadioChanged" FontSize="8"/>
                                                 </StackPanel>
-                                                <TextBlock Text="⚡ FLASH MODE" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                                <TextBlock Text="⚡ FLASH (SCATTER / DA)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
                                             <ComboBox x:Name="CmbMtkFlashMode" Visibility="Collapsed" SelectedIndex="1">
                                                 <ComboBoxItem Content="Full Flash (all partitions)"/>
@@ -2822,6 +2874,7 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="📑 PARTITION MANAGER" FontSize="9.5" FontWeight="Bold" Foreground="#2DD4BF" VerticalAlignment="Center"/>
                                             <TextBlock x:Name="TxtPartCount" Text=" (0 Loaded)" FontSize="8.5" Foreground="#94A3B8" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                            <TextBlock x:Name="TxtPartSource" Text="Source: —" FontSize="7.5" Foreground="#94A3B8" VerticalAlignment="Center" Margin="4,0,0,0"/>
                                         </StackPanel>
                                     </DockPanel>
 

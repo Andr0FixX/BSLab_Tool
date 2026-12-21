@@ -59,6 +59,30 @@ namespace BSLabTool.UI.Views
             UpdateStats();
         }
 
+        private void OnPlatformSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded) return;
+            _allPartitions.Clear();
+            _filteredPartitions.Clear();
+            UpdateStats();
+            if (_loaderPath != null)
+            {
+                string ext = Path.GetExtension(_loaderPath).ToLowerInvariant();
+                bool valid = IsUnisoc
+                    ? ext == ".pac"
+                    : IsQualcomm
+                        ? (ext == ".elf" || ext == ".mbn")
+                        : (ext == ".da" || ext == ".bin");
+                if (!valid)
+                {
+                    _loaderPath = null;
+                    TxtLoaderName.Text = "no loader";
+                    AppendLog("[*] Loader cleared: it does not belong to the selected platform.");
+                }
+            }
+            AppendLog($"[*] Platform switched: {PlatformName}. Partition list cleared.");
+        }
+
         private bool IsQualcomm => CmbPlatform.SelectedIndex == 1;
 
         private bool IsUnisoc => CmbPlatform.SelectedIndex == 2;
@@ -105,11 +129,20 @@ namespace BSLabTool.UI.Views
                         : "Select MediaTek Download Agent (.bin / .da)",
                 Filter = IsUnisoc
                     ? "PAC firmware (*.pac)|*.pac|All Files (*.*)|*.*"
-                    : "Loader (*.bin;*.da;*.mbn;*.elf)|*.bin;*.da;*.mbn;*.elf|All Files (*.*)|*.*"
+                    : IsQualcomm
+                        ? "Qualcomm Firehose (*.mbn;*.elf)|*.mbn;*.elf"
+                        : "MediaTek DA (*.da;*.bin)|*.da;*.bin"
             };
 
             if (dlg.ShowDialog() == true)
             {
+                string ext = Path.GetExtension(dlg.FileName).ToLowerInvariant();
+                bool valid = IsUnisoc ? ext == ".pac" : IsQualcomm ? (ext == ".mbn" || ext == ".elf") : (ext == ".da" || ext == ".bin");
+                if (!valid)
+                {
+                    AppendLog("[-] Rejected loader: wrong engine file type for " + PlatformName + ".");
+                    return;
+                }
                 _loaderPath = dlg.FileName;
                 TxtLoaderName.Text = Path.GetFileName(dlg.FileName);
                 AppendLog($"[*] Loader selected: {dlg.FileName}");

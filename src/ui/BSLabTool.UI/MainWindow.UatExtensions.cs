@@ -278,7 +278,10 @@ namespace BSLabTool.UI
         {
             try
             {
-                string loader = ResolveDaPath(TxtDaPath?.Text);
+                string activeLoader = ActiveLoaderPath;
+                string loader = string.IsNullOrWhiteSpace(activeLoader) ? string.Empty : FullPathOf(activeLoader);
+                if (IsQualcommMode && !IsQualcommLoaderFile(loader)) loader = string.Empty;
+                if (!IsQualcommMode && !IsMtkLoaderFile(loader)) loader = string.Empty;
                 var partWin = new BSLabTool.UI.Views.PartitionManagerSuiteWindow(
                     TxtPort?.Text?.Trim() ?? string.Empty,
                     IsQualcommMode,
@@ -998,6 +1001,7 @@ namespace BSLabTool.UI
 
         private void OnUatBrandSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (IsModuleEngineTabActive) return;
             if (CmbUatBrand == null || CmbUatBrand.SelectedItem == null) return;
             string brand = (CmbUatBrand.SelectedItem as ComboBoxItem)?.Content?.ToString()
                            ?? CmbUatBrand.SelectedItem.ToString() ?? "";
@@ -1224,6 +1228,7 @@ namespace BSLabTool.UI
 
         private void OnUatModelSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (IsModuleEngineTabActive) return;
             if (CmbUatModel == null || CmbUatModel.SelectedItem == null) return;
             string model = (CmbUatModel.SelectedItem as ComboBoxItem)?.Content?.ToString()
                            ?? CmbUatModel.SelectedItem.ToString() ?? "";
@@ -1548,13 +1553,11 @@ namespace BSLabTool.UI
 
             if (!string.IsNullOrEmpty(userPath))
             {
-                // Ensure MTK DA containers are never accidentally returned as Qualcomm Firehose
-                if (!userPath.EndsWith(".da", StringComparison.OrdinalIgnoreCase) &&
-                    !userPath.Contains("MTK_DA", StringComparison.OrdinalIgnoreCase))
+                // Only a real Qualcomm Firehose programmer from resources/loaders/qualcomm is allowed.
+                if (IsQualcommLoaderFile(userPath))
                 {
-                    if (File.Exists(userPath)) return userPath;
-                    string relPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, userPath);
-                    if (File.Exists(relPath)) return relPath;
+                    string full = FullPathOf(userPath);
+                    if (File.Exists(full)) return full;
                 }
             }
 

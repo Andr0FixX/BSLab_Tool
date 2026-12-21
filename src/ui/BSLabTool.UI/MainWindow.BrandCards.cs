@@ -1429,6 +1429,7 @@ namespace BSLabTool.UI
         private void AutoLatchSocForBrand(string brandTag)
         {
             if (CmbPlatform == null) return;
+            if (IsModuleEngineTabActive) return;
 
             switch (brandTag)
             {

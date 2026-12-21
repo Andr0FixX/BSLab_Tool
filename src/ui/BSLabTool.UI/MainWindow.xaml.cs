@@ -49,7 +49,8 @@ namespace BSLabTool.UI
         private readonly BSLabProgressCallback _progressCallback;
         private bool _nativeReadUnverified;
 
-        private readonly List<GptPartitionModel> _partitions = new();
+        // Active platform partition view: Qualcomm and MediaTek keep separate stores.
+        private List<GptPartitionModel> _partitions => IsQualcommMode ? _qcPartitions : _mtkPartitions;
         private readonly List<GptPartitionModel> _autoHubPartitions = new();
         private readonly List<GptPartitionModel> _unisocPartitions = new();
         private readonly List<BackupVaultEntry> _backupVaultEntries = new();
@@ -169,6 +170,7 @@ namespace BSLabTool.UI
             InitUnisocPacStudio();
             InitSamsungPitDatabase();
             InitThemeEngine();
+            ApplyPlatformSeparationState();
             SetActiveNavTab(TabBtnAutoHub);
 
 
@@ -812,9 +814,9 @@ namespace BSLabTool.UI
 
 
 
-                if (TxtPort != null && (string.IsNullOrEmpty(TxtPort.Text) || !TxtPort.IsFocused))
+                if (string.IsNullOrEmpty(GetActivePortText()))
                 {
-                    TxtPort.Text = res.ComPort;
+                    SetActivePortText(res.ComPort);
                 }
 
                 // Header "Auto" port picker: show the detected port in the top bar.
@@ -3523,16 +3525,7 @@ namespace BSLabTool.UI
             else if (btn == TabUatPartition || btn == TabBtnPartDoctor)
             {
                 if (FindName("ViewUatPartition") is FrameworkElement pt) pt.Visibility = Visibility.Visible;
-                if (_autoHubPartitions == null || _autoHubPartitions.Count == 0)
-                {
-                    LoadAutoHubSamplePartitions();
-                }
-                if (GridAutoHubPartitions != null)
-                {
-                    GridAutoHubPartitions.ItemsSource = null;
-                    GridAutoHubPartitions.ItemsSource = _autoHubPartitions;
-                }
-                UpdateAutoHubPartCount();
+                SyncPartitionDoctorToPlatform();
                 AppendAutoHubLog("[*] Switched Active Workspace: ⋮ PARTITION MANAGER (GPT Partition Doctor)");
             }
 
@@ -3614,10 +3607,7 @@ namespace BSLabTool.UI
                     OnPlatformSelectionChanged(CmbPlatform!, null);
                 }
 
-                if (_partitions.Count == 0)
-                {
-                    LoadDefaultGptPartitions();
-                }
+                ApplyPlatformSeparationState();
 
                 UpdateMainSelectionVisibility();
                 AppendLog($"[*] Switched Active Workspace: {btn.Content}");
@@ -3775,11 +3765,6 @@ namespace BSLabTool.UI
         {
             if (TxtPlatformHeader == null || TxtDaPath == null || TxtLogConsole == null) return;
 
-            // Qualcomm loader controls stay hidden in the MediaTek view and appear only in Qualcomm mode.
-            if (PanelQcLoaderMode != null)
-            {
-                PanelQcLoaderMode.Visibility = IsQualcommMode ? Visibility.Visible : Visibility.Collapsed;
-            }
 
             if (TxtPlatformStatusBadge != null)
             {
@@ -3835,7 +3820,7 @@ namespace BSLabTool.UI
                 TxtPlatformHeader.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xF5, 0x9E, 0x0B));
 
                 if (TxtDaLabel != null) TxtDaLabel.Text = "QUALCOMM FIREHOSE PROGRAMMER (.MBN / .ELF):";
-                TxtDaPath.Text = "resources/loaders/qc/prog_firehose_ddr.elf";
+
                 if (TxtScatterLabel != null) TxtScatterLabel.Text = "RAWPROGRAM & PATCH XML (OPTIONAL):";
                 if (TxtScatterPath != null) TxtScatterPath.Text = "Select rawprogram0.xml & patch0.xml (or leave blank for live GPT)";
                 if (BtnBrowseScatter != null) BtnBrowseScatter.Content = "XML";
@@ -3881,7 +3866,7 @@ namespace BSLabTool.UI
                 TxtPlatformHeader.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x00, 0xD2, 0xFF));
 
                 if (TxtDaLabel != null) TxtDaLabel.Text = "DA:";
-                SetMtkDaDisplay("resources/loaders/mtk/Redmi_14c.13.13c.15c_android15.da");
+
                 if (TxtScatterLabel != null) TxtScatterLabel.Text = "SCATTER FIRMWARE FILE (OPTIONAL):";
                 if (TxtScatterPath != null) TxtScatterPath.Text = "Select Android_scatter.txt (or leave blank for live GPT)";
                 if (BtnBrowseScatter != null) BtnBrowseScatter.Content = "Scatter";
@@ -3921,6 +3906,7 @@ namespace BSLabTool.UI
                 AppendLog("[*] Switched Platform: MediaTek (MTK) High-Speed BROM/Preloader Active.");
             }
 
+            ApplyPlatformSeparationState();
         }
 
 
@@ -3929,25 +3915,9 @@ namespace BSLabTool.UI
         
         private void LoadDefaultGptPartitions()
         {
-            _partitions.Clear();
-            // 100% Zero-Mock Guarantee: Do not inject fake/simulated partition lists into the UI.
-            // Partitions will only be populated when read from the physical device via BROM, EDL, or Fastboot.
-            if (GridPartitions != null)
-            {
-                GridPartitions.ItemsSource = null;
-            }
-
-            if (GridAutoHubPartitions != null && _autoHubPartitions.Count > 0)
-            {
-                GridAutoHubPartitions.ItemsSource = null;
-                GridAutoHubPartitions.ItemsSource = _autoHubPartitions;
-            }
-
-            if (TxtPartCount != null)
-            {
-                TxtPartCount.Text = $" ({_autoHubPartitions.Count} Partitions Active)";
-            }
-
+            // 100% Zero-Mock Guarantee: never inject fake/simulated partition lists into the UI.
+            // Each engine only shows its own live GPT read result.
+            RefreshPlatformPartitions();
         }
 
 
@@ -4081,7 +4051,7 @@ namespace BSLabTool.UI
                     Dispatcher.Invoke(() =>
                     {
                         if (isMetaMode && TxtMetaPort != null) TxtMetaPort.Text = p;
-                        else if (!isMetaMode && TxtPort != null) TxtPort.Text = p;
+                        else if (!isMetaMode) SetActivePortText(p);
                     });
                     return (true, p);
                 }
@@ -4142,7 +4112,7 @@ namespace BSLabTool.UI
                             Dispatcher.Invoke(() =>
                             {
                                 if (isMetaMode && TxtMetaPort != null) TxtMetaPort.Text = p;
-                                else if (!isMetaMode && TxtPort != null) TxtPort.Text = p;
+                                else if (!isMetaMode) SetActivePortText(p);
                             }
 );
                             AppendLog("[+] ════════════ LIVE HARDWARE CONNECTED ════════════");
@@ -4164,7 +4134,7 @@ namespace BSLabTool.UI
                         Dispatcher.Invoke(() =>
                         {
                             if (isMetaMode && TxtMetaPort != null) TxtMetaPort.Text = target;
-                            else if (!isMetaMode && TxtPort != null) TxtPort.Text = target;
+                            else if (!isMetaMode) SetActivePortText(target);
                         }
 );
                         AppendLog($"[+] Live Hardware Port Connected : {target}");
@@ -4180,7 +4150,7 @@ namespace BSLabTool.UI
                         Dispatcher.Invoke(() =>
                         {
                             if (isMetaMode && TxtMetaPort != null) TxtMetaPort.Text = p;
-                            else if (!isMetaMode && TxtPort != null) TxtPort.Text = p;
+                            else if (!isMetaMode) SetActivePortText(p);
                         }
 );
                         AppendLog($"[+] Live Hardware Port Detected : {p}");
@@ -4199,7 +4169,7 @@ namespace BSLabTool.UI
                     Dispatcher.Invoke(() =>
                     {
                         if (isMetaMode && TxtMetaPort != null) TxtMetaPort.Text = p;
-                        else if (!isMetaMode && TxtPort != null) TxtPort.Text = p;
+                        else if (!isMetaMode) SetActivePortText(p);
                     }
 );
                     AppendLog("[+] ════════════ LIVE HARDWARE CONNECTED ════════════");
@@ -4488,11 +4458,11 @@ namespace BSLabTool.UI
             _isManualSnifferActive = true;
             try
             {
-                var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+                var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
                 if (!portOk) return;
 
                 bool isQc = IsQualcommMode;
-                string prog = TxtDaPath?.Text.Trim() ?? "";
+                if (!EnsureActiveLoaderForEngine(out string prog, "Read Info")) return;
                 bool bromAuth = _isBromAuthBypassActive;
                 bool preloaderExp = _isPreloaderExploitActive;
                 string brand = CmbBrandSelector?.Text ?? "MediaTek Target";
@@ -4637,6 +4607,11 @@ namespace BSLabTool.UI
 
         private async void OnFlashFirmwareClicked(object sender, RoutedEventArgs e)
         {
+            if (IsQualcommMode)
+            {
+                OnQcFlashFirmwareClicked(sender, e);
+                return;
+            }
             string scatterFile = TxtScatterPath?.Text.Trim() ?? "";
             if (string.IsNullOrEmpty(scatterFile) || !File.Exists(scatterFile))
             {
@@ -4651,10 +4626,10 @@ namespace BSLabTool.UI
             _isManualSnifferActive = true;
             try
             {
-                var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+                var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
                 if (!portOk) return;
 
-                string daPath = ResolveDaPath(TxtDaPath?.Text);
+                if (!EnsureActiveLoaderForEngine(out string daPath, "Flash")) return;
                 if (string.IsNullOrWhiteSpace(daPath) || !File.Exists(daPath))
                 {
                     AppendLog($"[-] Download Agent (DA) file not found: {daPath}");
@@ -4750,11 +4725,11 @@ namespace BSLabTool.UI
             _isManualSnifferActive = true;
             try
             {
-                var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+                var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
                 if (!portOk) return;
 
                 bool isQc = IsQualcommMode;
-                string prog = TxtDaPath?.Text.Trim() ?? "";
+                if (!EnsureActiveLoaderForEngine(out string prog, "Handshake")) return;
                 bool bromAuth = _isBromAuthBypassActive;
                 bool preloaderExp = _isPreloaderExploitActive;
                 string modelDesc = CmbModelSelector?.Text ?? "Target Device";
@@ -4841,42 +4816,37 @@ namespace BSLabTool.UI
 
         private async void OnLoadDaClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
-            string daPath = TxtDaPath?.Text.Trim() ?? "";
-            string loaderType = IsQualcommMode ? "Qualcomm Firehose Programmer (.elf/.mbn)" : "MediaTek Download Agent (DA)";
+            bool isQc = IsQualcommMode;
+            if (!EnsureActiveLoaderForEngine(out string daPath, "Load Loader")) return;
+            string loaderType = isQc ? "Qualcomm Firehose Programmer (.elf/.mbn)" : "MediaTek Download Agent (DA)";
             AppendLog($"[*] Streaming {loaderType}: '{System.IO.Path.GetFileName(daPath)}' to {port}...");
             SetMtkProgress(25, "Transmitting Loader Header & Signatures...");
 
             bool ok = false;
             string err = "";
-
-            bool isQc = IsQualcommMode;
             try
             {
                 await Task.Run(() =>
                 {
                     try
                     {
-                        if (!isQc)
+                        if (isQc)
+                        {
+                            ok = BSLabBridge.BSLab_QC_ConnectEDL(port, daPath, _progressCallback);
+                        }
+                        else
                         {
                             ok = BSLabBridge.BSLab_MTK_LoadDA(port, daPath, _progressCallback);
                         }
-
-                        else
-                        {
-                            ok = true;
-                        }
-
                     }
-
                     catch (Exception ex)
                     {
                         err = ex.Message;
                         ok = false;
                     }
-
                 }
 );
 
@@ -4924,15 +4894,39 @@ namespace BSLabTool.UI
 
         private void OnQcBrowseLoaderClicked(object sender, System.Windows.RoutedEventArgs e)
         {
-            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Loader Files|*.elf;*.mbn;*.bin" };
-            if (dlg.ShowDialog() == true && TxtQcLoaderPath != null) TxtQcLoaderPath.Text = dlg.FileName;
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Select Qualcomm Firehose Programmer (.elf / .mbn)",
+                Filter = "Qualcomm Firehose (*.elf;*.mbn)|*.elf;*.mbn|All Files (*.*)|*.*",
+                InitialDirectory = LoaderResolver.ChipsetRoot("qualcomm")
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                if (!IsQualcommLoaderFile(dlg.FileName))
+                {
+                    AppendLog("[-] Rejected loader: select a Qualcomm Firehose programmer (.elf/.mbn) from resources/loaders/qualcomm.");
+                    return;
+                }
+                SetQcLoaderDisplay(dlg.FileName);
+                AppendLog($"[QC] Firehose programmer selected: {System.IO.Path.GetFileName(dlg.FileName)}");
+            }
         }
 
         private void OnMtkBrowseDaClicked(object sender, System.Windows.RoutedEventArgs e)
         {
-            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "DA Files|*.da;*.bin;*.crp" };
-            if (dlg.ShowDialog() == true && TxtMtkDaPath != null)
+            var dlg = new Microsoft.Win32.OpenFileDialog
             {
+                Title = "Select MediaTek Download Agent (.da)",
+                Filter = "MediaTek DA (*.da;*.bin)|*.da;*.bin|All Files (*.*)|*.*",
+                InitialDirectory = System.IO.Path.Combine(LoaderResolver.ChipsetRoot("mtk"), "brand_da")
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                if (!IsMtkLoaderFile(dlg.FileName))
+                {
+                    AppendLog("[-] Rejected loader: select a MediaTek DA (.da) from resources/loaders/mtk.");
+                    return;
+                }
                 SetMtkDaDisplay(dlg.FileName);
                 PreviewMtkDa(dlg.FileName);
             }
@@ -5090,6 +5084,11 @@ namespace BSLabTool.UI
         }
 
         private async void OnMtkAutoDetectClicked(object sender, RoutedEventArgs e)
+        {
+            await RunPlatformAutoDetectAsync();
+        }
+
+        private async void OnMtkAutoDetectLegacyUnused(object sender, RoutedEventArgs e)
         {
             AppendLog("[MTK] Auto-detecting MediaTek device...");
             ushort hwCode = 0;
@@ -5347,15 +5346,26 @@ namespace BSLabTool.UI
 
         private void SetMtkConnStatus(bool connected)
         {
-            if (TxtMtkConnStatus == null) return;
-            TxtMtkConnStatus.Text = connected ? "🟢 Connected" : "🔴 Disconnected";
-            TxtMtkConnStatus.Foreground = new SolidColorBrush(connected
-                ? Color.FromRgb(0x34, 0xD3, 0x99)
-                : Color.FromRgb(0xF8, 0x71, 0x71));
+            var brush = new SolidColorBrush(connected ? Color.FromRgb(0x34, 0xD3, 0x99) : Color.FromRgb(0xF8, 0x71, 0x71));
+            if (TxtMtkConnStatus != null)
+            {
+                TxtMtkConnStatus.Text = connected ? "🟢 Connected" : "🔴 Disconnected";
+                TxtMtkConnStatus.Foreground = brush;
+            }
+            if (TxtQcConnStatus != null)
+            {
+                TxtQcConnStatus.Text = connected ? "🟢 Connected" : "🔴 Disconnected";
+                TxtQcConnStatus.Foreground = brush;
+            }
         }
 
         private void SetMtkDaDisplay(string fullPath)
         {
+            if (!string.IsNullOrWhiteSpace(fullPath) && !IsMtkLoaderFile(fullPath))
+            {
+                AppendLog("[MTK] Rejected non-MediaTek loader. Select a MediaTek DA (.da) from resources/loaders/mtk.");
+                return;
+            }
             if (string.IsNullOrWhiteSpace(fullPath))
             {
                 if (TxtDaPath != null) TxtDaPath.Text = "";
@@ -5428,13 +5438,14 @@ namespace BSLabTool.UI
                         if (!string.IsNullOrWhiteSpace(portName) && !ports.Contains(portName)) ports.Add(portName);
                     }
                 }
-                if (TxtPort != null)
+                var portBox = IsQualcommMode ? TxtQcConnPort : TxtPort;
+                if (portBox != null)
                 {
-                    string current = TxtPort.Text;
-                    TxtPort.Items.Clear();
-                    foreach (var p in ports) TxtPort.Items.Add(p);
-                    if (!string.IsNullOrWhiteSpace(current)) TxtPort.Text = current;
-                    else if (ports.Count > 0) TxtPort.SelectedIndex = 0;
+                    string current = portBox.Text;
+                    portBox.Items.Clear();
+                    foreach (var p in ports) portBox.Items.Add(p);
+                    if (!string.IsNullOrWhiteSpace(current)) portBox.Text = current;
+                    else if (ports.Count > 0) portBox.SelectedIndex = 0;
                 }
                 AppendLog($"[MTK] Port refresh: {ports.Count} COM port(s) found.");
             }
@@ -5539,6 +5550,11 @@ namespace BSLabTool.UI
 
         private async void OnMtkFlashClicked(object sender, RoutedEventArgs e)
         {
+            if (IsQualcommMode)
+            {
+                OnQcFlashFirmwareClicked(sender, e);
+                return;
+            }
             if (_partitions.Count == 0)
             {
                 AppendLog("[MTK] Read GPT first before flashing.");
@@ -5552,14 +5568,14 @@ namespace BSLabTool.UI
 
         private async void OnReadGptClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             AppendLog($"[*] Reading Live GPT Partition Table from eMMC/UFS on {port} (Platform: {(IsQualcommMode ? "Qualcomm Firehose" : "MediaTek DA")})...");
             SetMtkProgress(25, "Reading Primary GPT Header (LBA 1)...");
 
             bool isQc = IsQualcommMode;
-            string daPath = ResolveDaPath(TxtDaPath?.Text);
+            if (!EnsureActiveLoaderForEngine(out string daPath, "Read GPT")) return;
 
             if (!isQc && ChkMtkSlaBypass != null && ChkMtkSlaBypass.IsChecked == true)
             {
@@ -5631,6 +5647,8 @@ namespace BSLabTool.UI
                                 GridPartitions.ItemsSource = null;
                                 GridPartitions.ItemsSource = _partitions;
                                 TxtPartCount.Text = $" ({_partitions.Count} Partitions Loaded)";
+                                if (TxtPartSource != null) TxtPartSource.Text = isQc ? "Source: Qualcomm Firehose GPT" : "Source: MediaTek DA GPT";
+                                if (ViewUatPartition != null && ViewUatPartition.Visibility == Visibility.Visible) SyncPartitionDoctorToPlatform();
                             }
 );
                             loadedOk = true;
@@ -5684,7 +5702,7 @@ namespace BSLabTool.UI
 
         private async void OnResetFrpClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             string daPath = TxtDaPath?.Text.Trim() ?? "";
@@ -5753,7 +5771,7 @@ namespace BSLabTool.UI
 
         private async void OnFactoryResetClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             string daPath = TxtDaPath?.Text.Trim() ?? "";
@@ -5822,7 +5840,7 @@ namespace BSLabTool.UI
 
         private async void OnResetMiAccountClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             AppendLog($"[*] Initiating Xiaomi Cloud / Mi Account Bypass on {port} (Mode: {(IsQualcommMode ? "Qualcomm EDL" : "MediaTek BROM")})...");
@@ -5867,7 +5885,7 @@ namespace BSLabTool.UI
 
         private async void OnBackupNvramClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             string modeName = IsQualcommMode ? "Qualcomm QCN & EFS (Modemst1/2)" : "MediaTek NVRAM/NVDATA";
@@ -5937,7 +5955,7 @@ namespace BSLabTool.UI
 
         private async void OnRestoreNvramClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             string modeName = IsQualcommMode ? "Qualcomm QCN & EFS" : "MediaTek NVRAM/NVDATA";
@@ -6005,7 +6023,7 @@ namespace BSLabTool.UI
 
         private async void OnUnlockBootloaderClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             AppendLog($"[*] Initiating Instant Bootloader Unlock on {port} (Mode: {(IsQualcommMode ? "Qualcomm EDL" : "MediaTek BROM")})...");
@@ -6058,7 +6076,7 @@ namespace BSLabTool.UI
 
         private async void OnRebootClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             bool isQc = IsQualcommMode;
@@ -6125,7 +6143,8 @@ namespace BSLabTool.UI
         private void OnSubTabFlashClicked(object sender, RoutedEventArgs e)
         {
             if (PanelFlashEngine == null || PanelMetaEngine == null || PanelDiagEngine == null) return;
-            if (PanelCommonMtkHeader != null) PanelCommonMtkHeader.Visibility = Visibility.Visible;
+            if (PanelMtkAdvanced != null) PanelMtkAdvanced.Visibility = IsQualcommMode ? Visibility.Collapsed : Visibility.Visible;
+            if (PanelQcAdvanced != null) PanelQcAdvanced.Visibility = IsQualcommMode ? Visibility.Visible : Visibility.Collapsed;
             PanelFlashEngine.Visibility = Visibility.Visible;
             if (PanelServiceEngine != null) PanelServiceEngine.Visibility = Visibility.Collapsed;
             PanelMetaEngine.Visibility = Visibility.Collapsed;
@@ -6144,7 +6163,8 @@ namespace BSLabTool.UI
         private void OnSubTabServiceClicked(object sender, RoutedEventArgs e)
         {
             if (PanelFlashEngine == null || PanelMetaEngine == null || PanelDiagEngine == null) return;
-            if (PanelCommonMtkHeader != null) PanelCommonMtkHeader.Visibility = Visibility.Visible;
+            if (PanelMtkAdvanced != null) PanelMtkAdvanced.Visibility = IsQualcommMode ? Visibility.Collapsed : Visibility.Visible;
+            if (PanelQcAdvanced != null) PanelQcAdvanced.Visibility = IsQualcommMode ? Visibility.Visible : Visibility.Collapsed;
             PanelFlashEngine.Visibility = Visibility.Collapsed;
             if (PanelServiceEngine != null) PanelServiceEngine.Visibility = Visibility.Visible;
             PanelMetaEngine.Visibility = Visibility.Collapsed;
@@ -6163,7 +6183,8 @@ namespace BSLabTool.UI
         private void OnSubTabPartitionsClicked(object sender, RoutedEventArgs e)
         {
             if (PanelFlashEngine == null || PanelMetaEngine == null || PanelDiagEngine == null) return;
-            if (PanelCommonMtkHeader != null) PanelCommonMtkHeader.Visibility = Visibility.Visible;
+            if (PanelMtkAdvanced != null) PanelMtkAdvanced.Visibility = IsQualcommMode ? Visibility.Collapsed : Visibility.Visible;
+            if (PanelQcAdvanced != null) PanelQcAdvanced.Visibility = IsQualcommMode ? Visibility.Visible : Visibility.Collapsed;
             PanelFlashEngine.Visibility = Visibility.Visible;
             if (PanelServiceEngine != null) PanelServiceEngine.Visibility = Visibility.Collapsed;
             PanelMetaEngine.Visibility = Visibility.Collapsed;
@@ -6182,7 +6203,8 @@ namespace BSLabTool.UI
         private void OnSubTabMetaDiagClicked(object sender, RoutedEventArgs e)
         {
             if (PanelFlashEngine == null || PanelMetaEngine == null || PanelDiagEngine == null) return;
-            if (PanelCommonMtkHeader != null) PanelCommonMtkHeader.Visibility = Visibility.Collapsed;
+            if (PanelMtkAdvanced != null) PanelMtkAdvanced.Visibility = Visibility.Collapsed;
+            if (PanelQcAdvanced != null) PanelQcAdvanced.Visibility = Visibility.Collapsed;
             PanelFlashEngine.Visibility = Visibility.Collapsed;
             if (PanelServiceEngine != null) PanelServiceEngine.Visibility = Visibility.Collapsed;
 
@@ -6300,7 +6322,7 @@ namespace BSLabTool.UI
                 return;
             }
 
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             AppendLog("══════════════════════════════════════════════════════════════");
@@ -8600,6 +8622,11 @@ namespace BSLabTool.UI
 
         private void OnBrowseScatterClicked(object sender, RoutedEventArgs e)
         {
+            if (IsQualcommMode)
+            {
+                AppendLog("[-] Scatter is MediaTek only. Qualcomm uses rawprogram XML in Advanced Mode > Flash.");
+                return;
+            }
             var dlg = new OpenFileDialog
             {
                 Filter = "Firmware & Scatter (*scatter*.txt;*.txt;*.ofp;*.ozip;*.bin)|*scatter*.txt;*.txt;*.ofp;*.ozip;*.bin|All Files (*.*)|*.*",
@@ -8655,11 +8682,12 @@ namespace BSLabTool.UI
                     list = GenerateMtkGptPartitionTable(_currentSelectedBrand, _currentSelectedModel);
                 }
 
-                _partitions.Clear();
-                _partitions.AddRange(list);
-                GridPartitions.ItemsSource = null;
-                GridPartitions.ItemsSource = _partitions;
-                TxtPartCount.Text = $" ({_partitions.Count} Partitions Loaded)";
+                if (IsQualcommMode)
+                {
+                    AppendLog("[-] Scatter files are MediaTek only. Nothing was loaded into the Qualcomm tab.");
+                    return;
+                }
+                StorePartitionsForEngine(false, list);
                 AppendLog(fromTemplate
                     ? $"[!] No scatter/GPT table was read - showing a {_partitions.Count}-row TEMPLATE grid. These values are NOT from the device."
                     : $"[+] Populated {_partitions.Count} partitions read from the scatter/GPT table.");
@@ -8738,7 +8766,7 @@ namespace BSLabTool.UI
 
         private async void OnReloadGptClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
             OnReadGptClicked(sender, e);
         }
@@ -8754,7 +8782,7 @@ namespace BSLabTool.UI
 
         private async void OnEraseSelectedClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             var selected = GetSelectedPartitionsFromGrid(GridPartitions);
@@ -8858,7 +8886,7 @@ namespace BSLabTool.UI
 
         private async void OnRepairBasebandClicked(object sender, RoutedEventArgs e)
         {
-            var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
             if (!portOk) return;
 
             AppendLog($"[*] Initiating Baseband & RF Calibration Repair on {port} (Platform: {(IsQualcommMode ? "Qualcomm QCN/EFS" : "MediaTek NVRAM/NVDATA")})...");
@@ -9359,6 +9387,7 @@ namespace BSLabTool.UI
 
         {
 
+            if (IsModuleEngineTabActive) return;
             if (CmbBrandSelector == null || CmbModelSelector == null) return;
 
             // Toggle placeholder visibility.
@@ -9485,8 +9514,10 @@ namespace BSLabTool.UI
 
 
                 // Auto-switch platform mode to match hardware architecture
+                // (never flip the active module tab to the other engine)
+                bool moduleTabVisible = ViewMtk != null && ViewMtk.Visibility == Visibility.Visible;
 
-                if (isMtk && CmbPlatform != null && CmbPlatform.SelectedIndex != 0)
+                if (isMtk && CmbPlatform != null && CmbPlatform.SelectedIndex != 0 && !(moduleTabVisible && IsQualcommMode))
                 {
                     CmbPlatform.SelectedIndex = 0;
                 }
@@ -9498,7 +9529,7 @@ namespace BSLabTool.UI
                     AppendLog($"[+] Auto-Set Flags: MediaTek SLA/DAA & Preloader exploit flags SET for {brand} -> {modelName} (UI preference only — no native bypass is applied).");
                 }
 
-                else if (isQc && CmbPlatform != null && CmbPlatform.SelectedIndex != 1)
+                else if (isQc && CmbPlatform != null && CmbPlatform.SelectedIndex != 1 && !(moduleTabVisible && !IsQualcommMode))
                 {
                     CmbPlatform.SelectedIndex = 1;
                     SetBypassToggles(false, false);
@@ -9698,7 +9729,18 @@ namespace BSLabTool.UI
 
                                   (isPixel ? "Google Tensor / Android" : info.Platform))));
 
-                TxtSelectedModelInfo.Text = $"SOC: {info.Chipset} | Platform: {platTitle} ({info.CpuFamily})";
+                if (IsQualcommMode == isQc)
+                {
+                    if (IsQualcommMode)
+                    {
+                        if (TxtQcPlatformInfo != null)
+                            TxtQcPlatformInfo.Text = $"SOC: {info.Chipset} | Platform: Qualcomm Snapdragon ({info.CpuFamily})";
+                    }
+                    else
+                    {
+                        TxtSelectedModelInfo.Text = $"SOC: {info.Chipset} | Platform: {platTitle} ({info.CpuFamily})";
+                    }
+                }
 
                 TxtSelectedTestpoint.Text = $"Testpoint: {info.Testpoint} ({info.EdlVoltage})";
 
@@ -9732,16 +9774,22 @@ namespace BSLabTool.UI
 
             if (probe.HasCom)
             {
-                TxtPort.Text = probe.ComPort;
+                SetActivePortText(probe.ComPort);
                 if (TxtDiagPort != null) TxtDiagPort.Text = probe.ComPort;
                 if (TxtMetaPort != null) TxtMetaPort.Text = probe.ComPort;
 
                 string descUpper = probe.ComDesc.ToUpperInvariant();
                 if (descUpper.Contains("MEDIATEK") || descUpper.Contains("MTK") || descUpper.Contains("PRELOADER") || descUpper.Contains("DA USB"))
                 {
-                    AppendLog($"[+] Live Hardware Verified: MediaTek Preloader/BROM Port ({probe.ComPort})");
-                    AppendLog($"[+] Platform Device: {probe.ComDesc}");
-                    if (IsQualcommMode && CmbPlatform != null) CmbPlatform.SelectedIndex = 0;
+                    if (IsQualcommMode)
+                    {
+                        AppendLog("No Qualcomm device detected. Connect in EDL 9008 mode.");
+                    }
+                    else
+                    {
+                        AppendLog($"[+] Live Hardware Verified: MediaTek Preloader/BROM Port ({probe.ComPort})");
+                        AppendLog($"[+] Platform Device: {probe.ComDesc}");
+                    }
                 }
 
                 else if (descUpper.Contains("META") || descUpper.Contains("CDC") || descUpper.Contains("VCOM") || descUpper.Contains("SERIAL DEVICE"))
@@ -9752,9 +9800,15 @@ namespace BSLabTool.UI
 
                 else if (descUpper.Contains("9008") || descUpper.Contains("QDLOADER") || descUpper.Contains("QUALCOMM"))
                 {
-                    AppendLog($"[+] Live Hardware Verified: Qualcomm HS-USB QDLoader 9008 ({probe.ComPort})");
-                    AppendLog($"[+] Platform Device: {probe.ComDesc}");
-                    if (!IsQualcommMode && CmbPlatform != null) CmbPlatform.SelectedIndex = 1;
+                    if (!IsQualcommMode)
+                    {
+                        AppendLog("No MediaTek device detected. Connect in BROM/Preloader mode.");
+                    }
+                    else
+                    {
+                        AppendLog($"[+] Live Hardware Verified: Qualcomm HS-USB QDLoader 9008 ({probe.ComPort})");
+                        AppendLog($"[+] Platform Device: {probe.ComDesc}");
+                    }
                 }
 
                 else if (descUpper.Contains("SPRD") || descUpper.Contains("UNISOC") || descUpper.Contains("U2S") || descUpper.Contains("DIAG"))
@@ -9815,7 +9869,7 @@ namespace BSLabTool.UI
 
             else
             {
-                TxtPort.Text = "NO DEVICE";
+                SetActivePortText("NO DEVICE");
                 AppendLog("[-] Hardware Sniffer: No active device detected on USB/COM bus.");
                 AppendLog("[!] Tip: Connect device with USB cable (Hold Vol- for BROM/Diag, or power off for MTK/EDL).");
             }
@@ -20138,11 +20192,6 @@ namespace BSLabTool.UI
             GridAutoHubPartitions.ItemsSource = null;
             GridAutoHubPartitions.ItemsSource = _autoHubPartitions;
 
-            if (GridPartitions != null)
-            {
-                GridPartitions.ItemsSource = null;
-                GridPartitions.ItemsSource = _autoHubPartitions;
-            }
 
             if (TxtPartCount != null)
             {
@@ -22633,7 +22682,7 @@ namespace BSLabTool.UI
                 if (ProgressBarUatFlasher != null) ProgressBarUatFlasher.Value = 10;
                 if (TxtUatFlasherProgressPercent != null) TxtUatFlasherProgressPercent.Text = "10%";
 
-                var (portOk, port) = await EnsureValidHardwarePortAsync(TxtPort?.Text);
+                var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
                 if (!portOk)
                 {
                     AppendAutoHubLog("[-] Hardware Port offline. Please connect device in BROM or EDL mode.");

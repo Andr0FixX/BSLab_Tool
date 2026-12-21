@@ -125,7 +125,7 @@
                     <!-- Live Device Connection Controls -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock Text="Platform" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <ComboBox x:Name="CmbPlatform" Width="132" Height="26" Background="#111B30" Foreground="#F8FAFC" BorderBrush="#334155" FontSize="10" VerticalContentAlignment="Center">
+                        <ComboBox x:Name="CmbPlatform" Width="132" Height="26" Background="#111B30" Foreground="#F8FAFC" BorderBrush="#334155" FontSize="10" VerticalContentAlignment="Center" SelectionChanged="OnPlatformSelectionChanged">
                             <ComboBoxItem IsSelected="True">MediaTek BROM</ComboBoxItem>
                             <ComboBoxItem>Qualcomm EDL</ComboBoxItem>
                             <ComboBoxItem>Unisoc BROM (SPD)</ComboBoxItem>
