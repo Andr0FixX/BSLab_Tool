@@ -20,7 +20,57 @@ namespace BSLabTool.UI
         private readonly List<GptPartitionModel> _mtkPartitions = new();
         private readonly List<GptPartitionModel> _qcPartitions = new();
 
+        // Compact status card state for the active engine.
+        private bool _moduleConnected;
+        private string _moduleDeviceLabel = "—";
+        private bool? _lastStatusMode;
+
+        private const string DisabledEdlTooltip = "Disabled: connect device in EDL 9008 mode first";
+        private const string DisabledHandshakeTooltip = "Disabled: handshake required first";
+        private const string DisabledGptTooltip = "Disabled: GPT must be read first";
+        private const string DisabledPartitionTooltip = "Disabled: select a partition first";
+
         private List<GptPartitionModel> ActivePartitions => IsQualcommMode ? _qcPartitions : _mtkPartitions;
+
+        private static void SetButtonState(Button? button, bool enabled, string enabledTooltip, string disabledTooltip)
+        {
+            if (button == null) return;
+            button.IsEnabled = enabled;
+            button.ToolTip = enabled ? enabledTooltip : disabledTooltip;
+        }
+
+        private string ReadInfoEnabledTooltip => IsQualcommMode
+            ? "Read Info: read Qualcomm EDL hardware info through Sahara/Firehose"
+            : "Read Info: read MediaTek BROM hardware info";
+
+        private string FlashEnabledTooltip => IsQualcommMode
+            ? "Flash: flash Qualcomm firmware from rawprogram XML"
+            : "Flash: flash MediaTek firmware from scatter file";
+
+        private void RefreshStatusCard()
+        {
+            if (TxtStatusPort != null)
+            {
+                string port = GetActivePortText();
+                TxtStatusPort.Text = $"Port: {(string.IsNullOrWhiteSpace(port) ? "—" : port)}";
+            }
+            if (TxtStatusDevice != null)
+            {
+                string dev = string.IsNullOrWhiteSpace(_moduleDeviceLabel) ? "—" : _moduleDeviceLabel;
+                TxtStatusDevice.Text = $"Device: {dev}";
+            }
+            if (TxtStatusLoader != null)
+            {
+                string active = ActiveLoaderPath;
+                string name = string.IsNullOrWhiteSpace(active) ? "—" : Path.GetFileName(FullPathOf(active));
+                if (string.IsNullOrWhiteSpace(name)) name = "—";
+                TxtStatusLoader.Text = IsQualcommMode ? $"Loader: {name}" : $"DA: {name}";
+            }
+            if (TxtStatusState != null)
+            {
+                TxtStatusState.Text = $"Status: {(_moduleConnected ? "🟢" : "🔴")}";
+            }
+        }
 
         /// <summary>True while the Qualcomm/MediaTek module view is open. Background device detection must not switch the engine then.</summary>
         private bool IsModuleEngineTabActive => ViewMtk != null && ViewMtk.Visibility == Visibility.Visible;
@@ -244,21 +294,30 @@ namespace BSLabTool.UI
                 AppendLog("[-] Rejected non-Qualcomm loader. Select a Firehose programmer (.elf/.mbn) from resources/loaders/qualcomm.");
                 return;
             }
-            if (TxtQcLoaderPath != null)
-            {
-                TxtQcLoaderPath.Text = string.IsNullOrWhiteSpace(path) ? string.Empty : FullPathOf(path);
-                TxtQcLoaderPath.ToolTip = string.IsNullOrWhiteSpace(path) ? null : FullPathOf(path);
+                            if (TxtQcLoaderPath != null)
+                {
+                    TxtQcLoaderPath.Text = string.IsNullOrWhiteSpace(path) ? string.Empty : FullPathOf(path);
+                    TxtQcLoaderPath.ToolTip = string.IsNullOrWhiteSpace(path) ? null : FullPathOf(path);
+                }
+                if (TxtDaPath != null && IsQualcommMode)
+                {
+                    TxtDaPath.Text = string.IsNullOrWhiteSpace(path) ? string.Empty : FullPathOf(path);
+                }
+                RefreshStatusCard();
             }
-            if (TxtDaPath != null && IsQualcommMode)
-            {
-                TxtDaPath.Text = string.IsNullOrWhiteSpace(path) ? string.Empty : FullPathOf(path);
-            }
-        }
 
         /// <summary>Applies the active engine UI: dedicated Advanced panels, dedicated loader and dedicated partition data.</summary>
         private void ApplyPlatformSeparationState()
         {
             bool qc = IsQualcommMode;
+
+            if (_lastStatusMode != qc)
+            {
+                _lastStatusMode = qc;
+                _moduleConnected = false;
+                _moduleDeviceLabel = "—";
+                if (TxtStatusMessage != null) { TxtStatusMessage.Text = string.Empty; TxtStatusMessage.ToolTip = null; }
+            }
 
             if (PanelQcAdvanced != null) PanelQcAdvanced.Visibility = qc ? Visibility.Visible : Visibility.Collapsed;
             if (PanelMtkAdvanced != null) PanelMtkAdvanced.Visibility = qc ? Visibility.Collapsed : Visibility.Visible;
@@ -272,8 +331,6 @@ namespace BSLabTool.UI
                 if (TxtMtkStatusPreloader != null) TxtMtkStatusPreloader.Text = "Mode: EDL 9008";
                 if (TxtMtkStatusDa != null) TxtMtkStatusDa.Text = $"Loader: {(string.IsNullOrWhiteSpace(loader) ? "—" : Path.GetFileName(loader))}";
                 if (BtnMtkAutoDetect != null) BtnMtkAutoDetect.ToolTip = "Auto-Detect: find a Qualcomm EDL 9008 device (VID_05C6 PID_9008)";
-                if (BtnMtkReadInfo != null) BtnMtkReadInfo.ToolTip = "Read Info: read Qualcomm EDL hardware info through Sahara/Firehose";
-                if (BtnMtkFlash != null) BtnMtkFlash.ToolTip = "Flash: flash Qualcomm firmware from rawprogram XML";
             }
             else
             {
@@ -281,7 +338,6 @@ namespace BSLabTool.UI
                 if (TxtQcLoaderPath != null) { TxtQcLoaderPath.Text = string.Empty; TxtQcLoaderPath.ToolTip = null; }
                 if (TxtDaPath != null) TxtDaPath.Text = da;
                 if (TxtQcRawprogramPath != null) TxtQcRawprogramPath.Text = string.Empty;
-                if (TxtQcPatchPath != null) TxtQcPatchPath.Text = string.Empty;
                 if (TxtMtkStatusPreloader != null)
                 {
                     string pre = TxtMtkPreloaderPath?.Text?.Trim() ?? string.Empty;
@@ -293,10 +349,13 @@ namespace BSLabTool.UI
                     TxtSelectedModelInfo.Text = "Platform: MediaTek (MTK)";
                 }
                 if (BtnMtkAutoDetect != null) BtnMtkAutoDetect.ToolTip = "Auto-Detect: find a MediaTek BROM device (VID_0E8D)";
-                if (BtnMtkReadInfo != null) BtnMtkReadInfo.ToolTip = "Read Info: read MediaTek BROM hardware info";
-                if (BtnMtkFlash != null) BtnMtkFlash.ToolTip = "Flash: flash MediaTek firmware from scatter file";
             }
 
+            // Disabled buttons always explain why they are disabled.
+            SetButtonState(BtnMtkReadInfo, BtnMtkReadInfo?.IsEnabled == true, ReadInfoEnabledTooltip, DisabledHandshakeTooltip);
+            SetButtonState(BtnMtkFlash, BtnMtkFlash?.IsEnabled == true, FlashEnabledTooltip, DisabledGptTooltip);
+
+            RefreshStatusCard();
             RefreshPlatformPartitions();
             if (ViewUatPartition != null && ViewUatPartition.Visibility == Visibility.Visible)
             {
@@ -413,6 +472,7 @@ namespace BSLabTool.UI
                 }
 
                 SetActivePortText(port);
+                _moduleDeviceLabel = "Qualcomm EDL 9008";
                 string loader = EnsureQualcommLoaderSelected();
                 SetMtkConnStatus(true);
                 if (TxtMtkDeviceInfo != null) TxtMtkDeviceInfo.Text = $"Device: Qualcomm EDL 9008 | Port: {port} | Mode: EDL 9008";
@@ -449,6 +509,7 @@ namespace BSLabTool.UI
                 0x6877 => "MT6877", 0x6771 => "MT6771", 0x6785 => "MT6785", 0x6779 => "MT6779",
                 0x6739 => "MT6739", 0 => "MediaTek BROM", _ => $"MT{hwCode:X4}"
             };
+            _moduleDeviceLabel = chipset;
             SetMtkChipsetInfo(chipset);
             SetMtkConnStatus(true);
 
@@ -491,20 +552,15 @@ namespace BSLabTool.UI
             {
                 TxtQcRawprogramPath.Text = dlg.FileName;
                 AppendLog($"[QC] Rawprogram XML selected: {Path.GetFileName(dlg.FileName)}");
-            }
-        }
-
-        private void OnQcBrowsePatchClicked(object sender, RoutedEventArgs e)
-        {
-            var dlg = new Microsoft.Win32.OpenFileDialog
-            {
-                Title = "Select Qualcomm patch XML",
-                Filter = "XML files (*.xml)|*.xml|All Files (*.*)|*.*"
-            };
-            if (dlg.ShowDialog() == true && TxtQcPatchPath != null)
-            {
-                TxtQcPatchPath.Text = dlg.FileName;
-                AppendLog($"[QC] Patch XML selected: {Path.GetFileName(dlg.FileName)}");
+                string? dir = Path.GetDirectoryName(dlg.FileName);
+                if (!string.IsNullOrWhiteSpace(dir))
+                {
+                    string patch = Path.Combine(dir, "patch0.xml");
+                    if (File.Exists(patch))
+                    {
+                        AppendLog($"[QC] Patch XML found in same folder: {Path.GetFileName(patch)}");
+                    }
+                }
             }
         }
 

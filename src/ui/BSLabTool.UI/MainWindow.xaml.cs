@@ -4029,6 +4029,24 @@ namespace BSLabTool.UI
                     if (BtnRepairBaseband != null) { BtnRepairBaseband.Content = "○ Repair Baseband (Hardware Link Required)"; BtnRepairBaseband.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnRepairBaseband.IsEnabled = false; }
                     if (BtnReboot != null) { BtnReboot.Content = "○ Watchdog Reboot (Hardware Link Required)"; BtnReboot.Foreground = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B)); BtnReboot.IsEnabled = false; }
                 }
+
+                // Keep tooltips accurate: every disabled service button explains why it is disabled.
+                string disabledTip = IsQualcommMode ? DisabledEdlTooltip : "Disabled: connect device in BROM mode first";
+                var actionButtons = new (Button? Button, string EnabledTip)[]
+                {
+                    (BtnResetFrp, "Reset FRP Lock: wipe FRP on the connected device"),
+                    (BtnFactoryReset, "Factory Reset: wipe userdata on the connected device"),
+                    (BtnUnlockBl, "Unlock Bootloader: unlock the connected device"),
+                    (BtnBackupNvram, "Backup Security: save the security/NVRAM partitions"),
+                    (BtnRestoreNvram, "Restore Security: write the security/NVRAM partitions"),
+                    (BtnRepairBaseband, "Repair Baseband: repair the modem/baseband data"),
+                    (BtnReboot, "Watchdog Reboot: restart the connected device")
+                };
+                foreach (var (btn, enabledTip) in actionButtons)
+                {
+                    if (btn == null) continue;
+                    btn.ToolTip = btn.IsEnabled ? enabledTip : disabledTip;
+                }
             });
         }
 
@@ -4791,7 +4809,9 @@ namespace BSLabTool.UI
                                     : RbMtkMeta?.IsChecked == true ? "Meta"
                                     : "BROM";
                         string device = CmbModelSelector?.SelectedItem?.ToString() ?? CmbBrandSelector?.SelectedItem?.ToString() ?? "MediaTek";
+                        _moduleDeviceLabel = IsQualcommMode ? "Qualcomm EDL 9008" : device;
                         if (TxtMtkDeviceInfo != null) TxtMtkDeviceInfo.Text = $"Device: {device} | Port: {port} | Mode: {mode}";
+                        RefreshStatusCard();
                     }
                     else
                     {
@@ -5226,10 +5246,12 @@ namespace BSLabTool.UI
                         : RbMtkMeta?.IsChecked == true ? "Meta"
                         : "BROM";
             string deviceLabel = !string.IsNullOrEmpty(matchedModel) ? matchedModel : chipset;
+            _moduleDeviceLabel = deviceLabel;
             if (TxtMtkDeviceInfo != null)
             {
                 TxtMtkDeviceInfo.Text = $"Device: {deviceLabel} | Port: {foundPort} | Mode: {mode}";
             }
+            RefreshStatusCard();
             UpdateMtkStatus($"Status: [READY] | Device: {chipset} | DA: {(string.IsNullOrEmpty(daFile) ? "—" : daFile)}");
             SetMtkHandshakeReady();
             AppendLog($"[MTK] Auto-Detected: {chipset}, {brand}, DA: {(string.IsNullOrEmpty(daFile) ? "—" : daFile)}.");
@@ -5327,12 +5349,23 @@ namespace BSLabTool.UI
         private void UpdateMtkStatus(string text)
         {
             if (TxtMtkStatus != null) TxtMtkStatus.Text = text;
+            bool error = text.IndexOf("[ERROR]", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (TxtStatusMessage != null)
+            {
+                // The compact card already shows Port/Device/Loader/Status. Keep this line for errors only.
+                TxtStatusMessage.Text = error ? text : string.Empty;
+                TxtStatusMessage.ToolTip = error ? text : null;
+            }
+            if (TxtStatusState != null)
+            {
+                TxtStatusState.Text = $"Status: {(_moduleConnected && !error ? "🟢" : "🔴")}";
+            }
         }
 
         private void SetMtkHandshakeReady()
         {
-            if (BtnMtkReadInfo != null) BtnMtkReadInfo.IsEnabled = true;
-            if (BtnMtkApplyBypass != null) BtnMtkApplyBypass.IsEnabled = true;
+            SetButtonState(BtnMtkReadInfo, true, ReadInfoEnabledTooltip, DisabledHandshakeTooltip);
+            SetButtonState(BtnMtkApplyBypass, true, "Apply Bypass: apply the selected SLA/DAA or preloader bypass", DisabledHandshakeTooltip);
         }
 
         private void SetMtkChipsetInfo(string chipset)
@@ -5341,11 +5374,23 @@ namespace BSLabTool.UI
             if (TxtMtkChipsetInfo != null)
                 TxtMtkChipsetInfo.Text = $"Chipset: {(string.IsNullOrWhiteSpace(_mtkDetectedChipset) ? "—" : _mtkDetectedChipset)}";
             if (BtnMtkAutoDetectModel != null)
-                BtnMtkAutoDetectModel.IsEnabled = !string.IsNullOrWhiteSpace(_mtkDetectedChipset);
+            {
+                bool enabled = !string.IsNullOrWhiteSpace(_mtkDetectedChipset);
+                BtnMtkAutoDetectModel.IsEnabled = enabled;
+                BtnMtkAutoDetectModel.ToolTip = enabled
+                    ? "Auto-Detect Model: match the chipset to a known model"
+                    : "Disabled: read the chipset first";
+            }
+            if (!IsQualcommMode && !string.IsNullOrWhiteSpace(_mtkDetectedChipset))
+            {
+                _moduleDeviceLabel = _mtkDetectedChipset;
+            }
+            RefreshStatusCard();
         }
 
         private void SetMtkConnStatus(bool connected)
         {
+            _moduleConnected = connected;
             var brush = new SolidColorBrush(connected ? Color.FromRgb(0x34, 0xD3, 0x99) : Color.FromRgb(0xF8, 0x71, 0x71));
             if (TxtMtkConnStatus != null)
             {
@@ -5357,6 +5402,7 @@ namespace BSLabTool.UI
                 TxtQcConnStatus.Text = connected ? "🟢 Connected" : "🔴 Disconnected";
                 TxtQcConnStatus.Foreground = brush;
             }
+            RefreshStatusCard();
         }
 
         private void SetMtkDaDisplay(string fullPath)
@@ -5373,6 +5419,7 @@ namespace BSLabTool.UI
                 if (TxtMtkDaAutoBadge != null) TxtMtkDaAutoBadge.Visibility = Visibility.Collapsed;
                 if (TxtMtkStatusDa != null) TxtMtkStatusDa.Text = "DA: —";
                 UpdateMtkAutoSelectAllState();
+                RefreshStatusCard();
                 return;
             }
             if (TxtDaPath != null) TxtDaPath.Text = fullPath;
@@ -5384,6 +5431,7 @@ namespace BSLabTool.UI
             if (TxtMtkStatusDa != null) TxtMtkStatusDa.Text = $"DA: {System.IO.Path.GetFileName(fullPath)}";
             if (TxtMtkDaAutoBadge != null) TxtMtkDaAutoBadge.Visibility = Visibility.Visible;
             UpdateMtkAutoSelectAllState();
+            RefreshStatusCard();
         }
 
         private void SetMtkPreloaderDisplay(string fullPath)
@@ -5394,6 +5442,7 @@ namespace BSLabTool.UI
                 if (TxtMtkPreloaderBadge != null) TxtMtkPreloaderBadge.Visibility = Visibility.Collapsed;
                 if (TxtMtkStatusPreloader != null) TxtMtkStatusPreloader.Text = "Preloader: —";
                 UpdateMtkAutoSelectAllState();
+                RefreshStatusCard();
                 return;
             }
             if (TxtMtkPreloaderPath != null)
@@ -5404,13 +5453,16 @@ namespace BSLabTool.UI
             if (TxtMtkStatusPreloader != null) TxtMtkStatusPreloader.Text = $"Preloader: {System.IO.Path.GetFileName(fullPath)}";
             if (TxtMtkPreloaderBadge != null) TxtMtkPreloaderBadge.Visibility = Visibility.Visible;
             UpdateMtkAutoSelectAllState();
+            RefreshStatusCard();
         }
 
         private void UpdateMtkAutoSelectAllState()
         {
             bool daEmpty = string.IsNullOrWhiteSpace(TxtDaPath?.Text);
             bool preEmpty = string.IsNullOrWhiteSpace(TxtMtkPreloaderPath?.Text);
-            if (BtnMtkAutoSelectAll != null) BtnMtkAutoSelectAll.IsEnabled = daEmpty && preEmpty;
+            SetButtonState(BtnMtkAutoSelectAll, daEmpty && preEmpty,
+                "Auto-Select All: pick the DA and preloader for the connected chipset",
+                "Disabled: DA and preloader already selected");
         }
 
         private void OnMtkDaAutoToggleChanged(object sender, RoutedEventArgs e)
@@ -5448,6 +5500,7 @@ namespace BSLabTool.UI
                     else if (ports.Count > 0) portBox.SelectedIndex = 0;
                 }
                 AppendLog($"[MTK] Port refresh: {ports.Count} COM port(s) found.");
+                RefreshStatusCard();
             }
             catch (Exception ex)
             {
@@ -5533,14 +5586,16 @@ namespace BSLabTool.UI
 
         private void SetMtkGptReady(bool ready)
         {
-            if (BtnMtkFlash != null) BtnMtkFlash.IsEnabled = ready;
+            SetButtonState(BtnMtkFlash, ready, FlashEnabledTooltip, DisabledGptTooltip);
         }
 
         private void UpdateMtkPartitionActionState()
         {
             bool hasSelection = GridPartitions != null && GridPartitions.SelectedItem != null;
-            if (BtnMtkDumpPartition != null) BtnMtkDumpPartition.IsEnabled = hasSelection;
-            if (BtnMtkErase != null) BtnMtkErase.IsEnabled = hasSelection;
+            SetButtonState(BtnMtkDumpPartition, hasSelection,
+                "Dump: save the selected partition", DisabledPartitionTooltip);
+            SetButtonState(BtnMtkErase, hasSelection,
+                "Erase: wipe the selected partition", DisabledPartitionTooltip);
         }
 
         private void OnMtkPartitionSelectionChanged(object sender, SelectionChangedEventArgs e)

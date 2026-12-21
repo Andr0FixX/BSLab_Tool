@@ -2312,71 +2312,71 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <!-- CARD 2: STICKY STATUS BAR (ALWAYS VISIBLE) -->
-                        <Border Grid.Row="0" Background="#1E293B" CornerRadius="8" BorderBrush="#334155" BorderThickness="1" Padding="6" Margin="3">
+                        <!-- CARD 2: COMPACT STICKY STATUS BAR (ALWAYS VISIBLE, NO SCROLLBAR) -->
+                        <Border Grid.Row="0" Background="#1E293B" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="4,3" Margin="2">
                             <StackPanel>
-                                <TextBlock Text="📡 STATUS" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
-                                <TextBlock x:Name="TxtMtkStatus" Text="Status: [IDLE] | Device: — | DA: —" FontSize="8.5" Foreground="#CBD5E1" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="TxtMtkDeviceInfo" Text="Device: — | Port: — | Mode: —" FontSize="8" Foreground="#94A3B8" Margin="0,1,0,0" TextWrapping="Wrap"/>
-                                <DockPanel Margin="0,1,0,0">
-                                    <TextBlock x:Name="TxtMtkStatusPreloader" DockPanel.Dock="Right" Text="Preloader: —" FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="TxtMtkStatusDa" Text="DA: —" FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                <DockPanel LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnModuleRefreshPorts" Content="🔄" Width="22" Height="18" Padding="0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Margin="0,0,2,0" FontSize="8" ToolTip="Refresh: list COM ports for the active engine" Click="OnMtkRefreshPortsClicked"/>
+                                        <Button Content="🔍 Scan" Height="18" Padding="4,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" Margin="0,0,2,0" ToolTip="Scan: detect the device for the active engine" Click="OnAutoDetectClicked"/>
+                                        <Button Content="⛔ Abort" Height="18" Padding="4,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="7.5" BorderThickness="0" Margin="0,0,2,0" ToolTip="Abort: stop the current operation" Click="OnEmergencyAbortClicked"/>
+                                        <Button Content="Clear" Height="18" Padding="4,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="7.5" BorderThickness="0" ToolTip="Clear: clear the live log" Click="OnClearLogClicked"/>
+                                    </StackPanel>
+                                    <TextBlock Text="📡 STATUS" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                 </DockPanel>
-                                <!-- DUAL LIVE HARDWARE NOTIFICATION RADAR DOCK (COM PORT & USB DEVICE) -->
-                                <Border Background="#0C101C" CornerRadius="6" BorderBrush="#1E293B" BorderThickness="1" Padding="4" Margin="0,3,0,0">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="1*"/>
-                                            <ColumnDefinition Width="5"/>
-                                            <ColumnDefinition Width="1.2*"/>
-                                            <ColumnDefinition Width="5"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <!-- BOX 1: CONNECTED COM PORT WITH LIVE LED LIGHT -->
-                                        <Border Grid.Column="0" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="5,3">
-                                            <DockPanel>
-                                                <Ellipse x:Name="LedMtkCom" Width="9" Height="9" Fill="#EF4444" Margin="0,0,5,0" VerticalAlignment="Center">
-                                                    <Ellipse.Effect>
-                                                        <DropShadowEffect x:Name="GlowMtkCom" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
-                                                    </Ellipse.Effect>
-                                                </Ellipse>
-                                                <Border x:Name="BadgeMtkCom" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
-                                                    <TextBlock x:Name="TxtMtkComState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
-                                                </Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="🔌 COM PORT" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8"/>
-                                                    <TextBlock x:Name="TxtMtkComBox" Text="NO COM PORT" FontSize="8.5" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas"/>
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Border>
-
-                                        <!-- BOX 2: CONNECTED USB INTERFACE WITH LIVE LED LIGHT -->
-                                        <Border Grid.Column="2" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="5,3">
-                                            <DockPanel>
-                                                <Ellipse x:Name="LedMtkUsb" Width="9" Height="9" Fill="#EF4444" Margin="0,0,5,0" VerticalAlignment="Center">
-                                                    <Ellipse.Effect>
-                                                        <DropShadowEffect x:Name="GlowMtkUsb" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
-                                                    </Ellipse.Effect>
-                                                </Ellipse>
-                                                <Border x:Name="BadgeMtkUsb" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
-                                                    <TextBlock x:Name="TxtMtkUsbState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
-                                                </Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="⚡ USB DEVICE" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8"/>
-                                                    <TextBlock x:Name="TxtMtkUsbBox" Text="WAITING FOR USB..." FontSize="8.5" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas"/>
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Border>
-
-                                        <!-- ACTION BUTTONS: SCAN, ABORT & CLEAR -->
-                                        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="🔍 Scan" Height="24" Padding="6,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Margin="0,0,3,0" ToolTip="Scan" Click="OnAutoDetectClicked"/>
-                                            <Button Content="⛔ ABORT" Height="24" Padding="6,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="8.5" BorderThickness="0" Margin="0,0,3,0" ToolTip="ABORT" Click="OnEmergencyAbortClicked"/>
-                                            <Button Content="Clear" Height="24" Padding="6,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="8.5" BorderThickness="0" ToolTip="Clear" Click="OnClearLogClicked"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
+                                <WrapPanel Margin="0,2,0,0">
+                                    <TextBlock x:Name="TxtStatusPort" Text="Port: —" FontSize="8" Foreground="#CBD5E1" Margin="0,0,2,0"/>
+                                    <TextBlock Text="|" FontSize="8" Foreground="#475569" Margin="0,0,2,0"/>
+                                    <TextBlock x:Name="TxtStatusDevice" Text="Device: —" FontSize="8" Foreground="#CBD5E1" Margin="0,0,2,0"/>
+                                    <TextBlock Text="|" FontSize="8" Foreground="#475569" Margin="0,0,2,0"/>
+                                    <TextBlock x:Name="TxtStatusLoader" Text="Loader: —" FontSize="8" Foreground="#CBD5E1" Margin="0,0,2,0"/>
+                                    <TextBlock Text="|" FontSize="8" Foreground="#475569" Margin="0,0,2,0"/>
+                                    <TextBlock x:Name="TxtStatusState" Text="Status: 🔴" FontSize="8" FontWeight="Bold" Foreground="#CBD5E1"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="TxtStatusMessage" Text="" FontSize="7.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                                <!-- Legacy status/radar fields kept hidden for code compatibility. -->
+                                <StackPanel Visibility="Collapsed" Height="0">
+                                    <TextBlock x:Name="TxtMtkStatus" Text="Status: [IDLE] | Device: — | DA: —"/>
+                                    <TextBlock x:Name="TxtMtkDeviceInfo" Text="Device: — | Port: — | Mode: —"/>
+                                    <TextBlock x:Name="TxtMtkStatusPreloader" Text="Preloader: —"/>
+                                    <TextBlock x:Name="TxtMtkStatusDa" Text="DA: —"/>
+                                    <Border Background="#0C101C" CornerRadius="6" BorderBrush="#1E293B" BorderThickness="1" Padding="4" Margin="0,3,0,0">
+                                        <Grid>
+                                            <Border Grid.Column="0" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="5,3">
+                                                <DockPanel>
+                                                    <Ellipse x:Name="LedMtkCom" Width="9" Height="9" Fill="#EF4444" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Ellipse.Effect>
+                                                            <DropShadowEffect x:Name="GlowMtkCom" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
+                                                        </Ellipse.Effect>
+                                                    </Ellipse>
+                                                    <Border x:Name="BadgeMtkCom" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                        <TextBlock x:Name="TxtMtkComState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="🔌 COM PORT" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8"/>
+                                                        <TextBlock x:Name="TxtMtkComBox" Text="NO COM PORT" FontSize="8.5" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                            <Border Grid.Column="2" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="5,3">
+                                                <DockPanel>
+                                                    <Ellipse x:Name="LedMtkUsb" Width="9" Height="9" Fill="#EF4444" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Ellipse.Effect>
+                                                            <DropShadowEffect x:Name="GlowMtkUsb" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
+                                                        </Ellipse.Effect>
+                                                    </Ellipse>
+                                                    <Border x:Name="BadgeMtkUsb" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                        <TextBlock x:Name="TxtMtkUsbState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="⚡ USB DEVICE" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8"/>
+                                                        <TextBlock x:Name="TxtMtkUsbBox" Text="WAITING FOR USB..." FontSize="8.5" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 
@@ -2385,13 +2385,13 @@
                                 <!-- ======================================================== -->
                                 <!-- CARD 1: QUICK ACTIONS                                    -->
                                 <!-- ======================================================== -->
-                                <Border Background="#1E293B" CornerRadius="8" BorderBrush="#0284C7" BorderThickness="1" Padding="6" Margin="3">
+                                <Border Background="#1E293B" CornerRadius="6" BorderBrush="#0284C7" BorderThickness="1" Padding="4,3" Margin="2">
                                     <StackPanel>
-                                        <TextBlock Text="🚀 QUICK ACTIONS" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
+                                        <TextBlock Text="🚀 QUICK ACTIONS" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
                                         <UniformGrid Columns="3">
-                                            <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="24" Margin="0,0,3,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Auto-Detect: find the device for the active engine" Click="OnMtkAutoDetectClicked"/>
-                                            <Button x:Name="BtnMtkReadInfo" Style="{StaticResource ModuleActionButton}" Content="📖 Read Info" Height="24" Margin="0,0,3,0" Background="#334155" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Read Info: read hardware info for the active engine" Click="OnMtkReadInfoClicked"/>
-                                            <Button x:Name="BtnMtkFlash" Style="{StaticResource ModuleActionButton}" Content="⚡ Flash" Height="26" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Flash: flash firmware for the active engine" Click="OnMtkFlashClicked"/>
+                                            <Button x:Name="BtnMtkAutoDetect" Content="🔍 Auto-Detect" Height="22" Margin="0,0,2,0" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Auto-Detect: find the device for the active engine" Click="OnMtkAutoDetectClicked"/>
+                                            <Button x:Name="BtnMtkReadInfo" Style="{StaticResource ModuleActionButton}" Content="📖 Read Info" Height="22" Margin="0,0,2,0" Background="#334155" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Disabled: handshake required first" Click="OnMtkReadInfoClicked"/>
+                                            <Button x:Name="BtnMtkFlash" Style="{StaticResource ModuleActionButton}" Content="⚡ Flash" Height="22" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" IsEnabled="False" ToolTip="Disabled: GPT must be read first" Click="OnMtkFlashClicked"/>
                                         </UniformGrid>
                                     </StackPanel>
                                 </Border>
@@ -2399,7 +2399,7 @@
                                 <!-- ======================================================== -->
                                 <!-- CARD 3: ADVANCED MODE (3 COMPACT SCROLL-FREE SECTIONS)   -->
                                 <!-- ======================================================== -->
-                                <Border Background="#1E293B" CornerRadius="8" BorderBrush="#334155" BorderThickness="1" Padding="5" Margin="3">
+                                <Border Background="#1E293B" CornerRadius="6" BorderBrush="#334155" BorderThickness="1" Padding="3" Margin="2">
                                 <Expander Header="⚙️ Advanced Mode" IsExpanded="False" Foreground="#38BDF8" Background="#0F172A" Margin="0" Padding="0">
                                     <StackPanel>
                                 <!-- COMMON MTK & QUALCOMM HEADER (PORT, LOADER & BYPASS)     -->
@@ -2408,20 +2408,19 @@
                                 <!-- ======================================================== -->
                                 <StackPanel x:Name="PanelQcAdvanced" Visibility="Collapsed">
                                     <!-- SECTION 1: CONNECTION (QUALCOMM EDL 9008) -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="4" Padding="3" Margin="0,0,0,2" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <DockPanel Margin="0,0,0,2">
+                                            <DockPanel Margin="0,0,0,1">
                                                 <TextBlock x:Name="TxtQcConnStatus" DockPanel.Dock="Right" Text="🔴 Disconnected" FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
                                                 <TextBlock Text="🔌 CONNECTION (EDL 9008)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
-                                            <DockPanel Margin="0,0,0,2">
+                                            <DockPanel Margin="0,0,0,1">
                                                 <TextBlock Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnQcRefreshPorts" Content="🔄 Refresh" DockPanel.Dock="Right" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="21" Padding="6,0" Margin="5,0,0,0" FontSize="8" ToolTip="Refresh: list COM ports for Qualcomm EDL 9008" Click="OnMtkRefreshPortsClicked"/>
-                                                <ComboBox x:Name="TxtQcConnPort" IsEditable="True" IsTextSearchEnabled="True" Height="21" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9.5" ToolTip="Port: COM port of the Qualcomm EDL 9008 device"/>
+                                                <ComboBox x:Name="TxtQcConnPort" IsEditable="True" IsTextSearchEnabled="True" Height="20" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9.5" ToolTip="Port: COM port of the Qualcomm EDL 9008 device"/>
                                             </DockPanel>
-                                            <DockPanel Margin="0,0,0,2">
+                                            <DockPanel Margin="0,0,0,1">
                                                 <TextBlock Text="SAHARA:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <ComboBox x:Name="CmbQcSaharaVersion" Height="21" SelectedIndex="0" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9" ToolTip="Sahara Version: protocol version used for the EDL handshake">
+                                                <ComboBox x:Name="CmbQcSaharaVersion" Height="20" SelectedIndex="0" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9" ToolTip="Sahara Version: protocol version used for the EDL handshake">
                                                     <ComboBoxItem Content="Sahara V3"/>
                                                     <ComboBoxItem Content="Sahara V2 (legacy)"/>
                                                 </ComboBox>
@@ -2431,35 +2430,30 @@
                                     </Border>
 
                                     <!-- SECTION 2: LOADER (FIREHOSE PROGRAMMER) -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="4" Padding="3" Margin="0,0,0,2" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock Text="📦 LOADER (FIREHOSE PROGRAMMER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
-                                            <DockPanel Margin="0,0,0,2">
-                                                <ComboBox x:Name="CmbQcLoaderMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnQcLoaderModeChanged" ToolTip="Loader Mode: auto-resolve or manually browse a Qualcomm Firehose programmer">
+                                            <TextBlock Text="📦 LOADER (FIREHOSE PROGRAMMER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,1"/>
+                                            <DockPanel Margin="0,0,0,0">
+                                                <ComboBox x:Name="CmbQcLoaderMode" Width="80" Height="20" SelectedIndex="0" SelectionChanged="OnQcLoaderModeChanged" ToolTip="Loader Mode: auto-resolve or manually browse a Qualcomm Firehose programmer">
                                                     <ComboBoxItem Content="Auto"/>
                                                     <ComboBoxItem Content="Manual"/>
                                                 </ComboBox>
-                                                <Button x:Name="BtnQcBrowseLoader" Content="Browse" Width="50" Height="22" Margin="4,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" Visibility="Collapsed" ToolTip="Browse Loader: select a Qualcomm Firehose .elf/.mbn from resources/loaders/qualcomm" Click="OnQcBrowseLoaderClicked"/>
-                                                <TextBox x:Name="TxtQcLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Firehose Programmer: resolved Qualcomm loader (.elf/.mbn)"/>
+                                                <Button x:Name="BtnQcBrowseLoader" Content="Browse" Width="50" Height="20" Margin="4,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" Visibility="Collapsed" ToolTip="Browse Loader: select a Qualcomm Firehose .elf/.mbn from resources/loaders/qualcomm" Click="OnQcBrowseLoaderClicked"/>
+                                                <TextBox x:Name="TxtQcLoaderPath" Height="20" Margin="4,0,0,0" IsReadOnly="True" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Firehose Programmer: resolved Qualcomm loader (.elf/.mbn)"/>
                                             </DockPanel>
                                         </StackPanel>
                                     </Border>
 
                                     <!-- SECTION 3: FLASH (XML / RAWPROGRAM) -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="4" Padding="3" Margin="0" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <TextBlock Text="⚡ FLASH (XML / RAWPROGRAM)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
+                                            <TextBlock Text="⚡ FLASH (XML / RAWPROGRAM)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,1"/>
                                             <DockPanel Margin="0,0,0,2">
-                                                <TextBlock Text="RAWPROGRAM:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnQcBrowseRawprogram" Content="XML" Width="46" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="22" Margin="4,0,0,0" FontSize="8" ToolTip="Browse Rawprogram: select rawprogram0.xml" Click="OnQcBrowseRawprogramClicked"/>
-                                                <TextBox x:Name="TxtQcRawprogramPath" Height="22" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Rawprogram XML: rawprogram0.xml for the Qualcomm firmware"/>
+                                                <TextBlock Text="XML:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <Button x:Name="BtnQcBrowseRawprogram" Content="📂 Select" Width="62" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="20" Margin="4,0,0,0" FontSize="8" ToolTip="Select rawprogram XML (patch0.xml is picked up from the same folder)" Click="OnQcBrowseRawprogramClicked"/>
+                                                <TextBox x:Name="TxtQcRawprogramPath" Height="20" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Rawprogram XML: rawprogram0.xml for the Qualcomm firmware"/>
                                             </DockPanel>
-                                            <DockPanel Margin="0,0,0,3">
-                                                <TextBlock Text="PATCH XML:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnQcBrowsePatch" Content="XML" Width="46" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="22" Margin="4,0,0,0" FontSize="8" ToolTip="Browse Patch: select patch0.xml (optional)" Click="OnQcBrowsePatchClicked"/>
-                                                <TextBox x:Name="TxtQcPatchPath" Height="22" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center" ToolTip="Patch XML: optional patch XML for the Qualcomm firmware"/>
-                                            </DockPanel>
-                                            <Button x:Name="BtnQcFlashFirmware" Content="⚡ FLASH QUALCOMM FIRMWARE (XML)" Height="24" Background="#2563EB" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9" BorderThickness="0" ToolTip="Flash Qualcomm Firmware: write partitions from rawprogram XML in EDL 9008 mode" Click="OnQcFlashFirmwareClicked" Cursor="Hand"/>
+                                            <Button x:Name="BtnQcFlashFirmware" Content="⚡ FLASH QUALCOMM FIRMWARE (XML)" Height="22" Background="#2563EB" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9" BorderThickness="0" ToolTip="Flash Qualcomm Firmware: write partitions from rawprogram XML in EDL 9008 mode" Click="OnQcFlashFirmwareClicked" Cursor="Hand"/>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
@@ -2481,16 +2475,15 @@
                                     </StackPanel>
 
                                     <!-- SECTION 1: CONNECTION -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="4" Padding="3" Margin="0,0,0,2" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <DockPanel Margin="0,0,0,2">
+                                            <DockPanel Margin="0,0,0,1">
                                                 <TextBlock x:Name="TxtMtkConnStatus" DockPanel.Dock="Right" Text="🔴 Disconnected" FontSize="8" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center"/>
                                                 <TextBlock Text="🔌 CONNECTION (BROM / PRELOADER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
                                             </DockPanel>
-                                            <DockPanel Margin="0,0,0,2">
+                                            <DockPanel Margin="0,0,0,1">
                                                 <TextBlock x:Name="TxtPortLabel" Text="PORT:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnMtkRefreshPorts" Content="🔄 Refresh" DockPanel.Dock="Right" Background="#2563EB" Foreground="#FFFFFF" BorderThickness="0" Height="21" Padding="6,0" Margin="5,0,0,0" FontSize="8" ToolTip="Refresh" Click="OnMtkRefreshPortsClicked"/>
-                                                <ComboBox x:Name="TxtPort" IsEditable="True" IsTextSearchEnabled="True" Height="21" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9.5"/>
+                                                <ComboBox x:Name="TxtPort" IsEditable="True" IsTextSearchEnabled="True" Height="20" Background="#0F0F14" Foreground="#FFFFFF" BorderBrush="#2E2E40" FontSize="9.5"/>
                                             </DockPanel>
                                             <TextBlock x:Name="TxtMtkChipsetInfo" Text="Chipset: —" FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap"/>
                                             <TextBlock x:Name="TxtSelectedModelInfo" Text="SOC: —" FontSize="8" Foreground="#94A3B8" TextWrapping="Wrap"/>
@@ -2504,12 +2497,9 @@
                                     </Border>
 
                                     <!-- SECTION 2: LOADER -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0,0,0,3" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="4" Padding="3" Margin="0,0,0,2" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
-                                            <DockPanel Margin="0,0,0,2">
-                                                <Button x:Name="BtnMtkAutoSelectAll" Style="{StaticResource ModuleActionButton}" DockPanel.Dock="Right" Content="⚡ Auto-Select All" Height="18" Padding="6,0" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" ToolTip="Auto-Select All" Click="OnMtkAutoSelectAllClicked"/>
-                                                <TextBlock Text="📦 LOADER (DA / PRELOADER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                            </DockPanel>
+                                            <TextBlock Text="📦 LOADER (DA / PRELOADER)" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,1"/>
 
                                             <!-- Hidden compatibility fields: full DA path is used by protocol code. -->
                                             <ComboBox x:Name="CmbMtkDaMode" Visibility="Collapsed" SelectedIndex="0" SelectionChanged="OnMtkDaModeChanged">
@@ -2518,7 +2508,7 @@
                                             </ComboBox>
                                             <TextBox x:Name="TxtDaPath" Visibility="Collapsed" Text=""/>
 
-                                            <Grid Margin="0,0,0,2">
+                                            <Grid Margin="0,0,0,1">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
@@ -2527,13 +2517,13 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0" x:Name="TxtDaLabel" Text="DA:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <TextBox Grid.Column="1" x:Name="TxtMtkDaPath" IsReadOnly="True" Height="22" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="4,1" VerticalContentAlignment="Center"/>
+                                                <TextBox Grid.Column="1" x:Name="TxtMtkDaPath" IsReadOnly="True" Height="20" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="4,1" VerticalContentAlignment="Center"/>
                                                 <TextBlock Grid.Column="2" x:Name="TxtMtkDaAutoBadge" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center" Margin="3,0,0,0" Visibility="Collapsed"/>
-                                                <Button Grid.Column="3" x:Name="BtnMtkBrowseDa" Content="Browse" Width="50" Height="22" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" ToolTip="Browse" Click="OnMtkBrowseDaClicked"/>
+                                                <Button Grid.Column="3" x:Name="BtnMtkBrowseDa" Content="Browse" Width="50" Height="20" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" ToolTip="Browse DA: select a MediaTek .da from resources/loaders/mtk" Click="OnMtkBrowseDaClicked"/>
                                                 <CheckBox Grid.Column="4" x:Name="ChkMtkDaAuto" Content="Auto-Select" IsChecked="True" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center" Margin="5,0,0,0" Checked="OnMtkDaAutoToggleChanged" Unchecked="OnMtkDaAutoToggleChanged"/>
                                             </Grid>
 
-                                            <Grid Margin="0,0,0,2">
+                                            <Grid Margin="0,0,0,1">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
@@ -2541,16 +2531,18 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0" Text="PRELOADER:" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <TextBox Grid.Column="1" x:Name="TxtMtkPreloaderPath" Height="22" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="4,1" VerticalContentAlignment="Center"/>
+                                                <TextBox Grid.Column="1" x:Name="TxtMtkPreloaderPath" Height="20" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" FontSize="9" Padding="4,1" VerticalContentAlignment="Center"/>
                                                 <TextBlock Grid.Column="2" x:Name="TxtMtkPreloaderBadge" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center" Margin="3,0,0,0" Visibility="Collapsed"/>
-                                                <Button Grid.Column="3" x:Name="BtnMtkBrowsePreloader" Content="Browse" Width="50" Height="22" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" ToolTip="Browse" Click="OnMtkBrowsePreloaderClicked"/>
+                                                <Button Grid.Column="3" x:Name="BtnMtkBrowsePreloader" Content="Browse" Width="50" Height="20" Margin="3,0,0,0" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" FontSize="8" ToolTip="Browse Preloader: select a MediaTek preloader .bin" Click="OnMtkBrowsePreloaderClicked"/>
                                             </Grid>
+
+                                            <Button x:Name="BtnMtkAutoSelectAll" Style="{StaticResource ModuleActionButton}" HorizontalAlignment="Right" Content="⚡ Auto-Select All" Height="18" Padding="6,0" IsEnabled="False" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="7.5" BorderThickness="0" ToolTip="Disabled: DA and preloader already selected" Click="OnMtkAutoSelectAllClicked"/>
 
                                         </StackPanel>
                                     </Border>
 
                                     <!-- SECTION 3: FLASH MODE -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="4" Margin="0" BorderBrush="#1E293B" BorderThickness="1">
+                                    <Border Background="#1A1A24" CornerRadius="4" Padding="3" Margin="0" BorderBrush="#1E293B" BorderThickness="1">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,2">
                                                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
@@ -2565,17 +2557,17 @@
                                                 <ComboBoxItem Content="Selective Flash (selected partitions)"/>
                                                 <ComboBoxItem Content="Format + Flash"/>
                                             </ComboBox>
-                                            <DockPanel Margin="0,0,0,2">
+                                            <DockPanel Margin="0,0,0,1">
                                                 <TextBlock x:Name="TxtScatterLabel" Text="SCATTER FILE (OPTIONAL):" FontSize="8" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <Button x:Name="BtnBrowseScatter" Content="Scatter" Width="52" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="22" Margin="4,0,0,0" FontSize="8" ToolTip="Scatter" Click="OnBrowseScatterClicked" Cursor="Hand"/>
-                                                <TextBox x:Name="TxtScatterPath" Text="Select Android_scatter.txt (or leave blank for live GPT)" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" Height="22" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center"/>
+                                                <Button x:Name="BtnBrowseScatter" Content="Scatter" Width="52" DockPanel.Dock="Right" Background="#334155" Foreground="#38BDF8" BorderThickness="0" Height="20" Margin="4,0,0,0" FontSize="8" ToolTip="Scatter: select Android_scatter.txt" Click="OnBrowseScatterClicked" Cursor="Hand"/>
+                                                <TextBox x:Name="TxtScatterPath" Text="Select Android_scatter.txt (or leave blank for live GPT)" Background="#0F0F14" Foreground="#94A3B8" BorderBrush="#2E2E40" Height="20" FontSize="8.5" Padding="4,1" VerticalContentAlignment="Center"/>
                                             </DockPanel>
-                                            <WrapPanel Margin="0,0,0,3">
+                                            <WrapPanel Margin="0,0,0,2">
                                                 <CheckBox Content="Auto Reboot" IsChecked="True" Foreground="#CBD5E1" FontSize="8" Margin="0,0,8,0"/>
                                                 <CheckBox Content="Verify Checksum" IsChecked="True" Foreground="#CBD5E1" FontSize="8" Margin="0,0,8,0"/>
                                                 <CheckBox Content="Backup Security" IsChecked="True" Foreground="#CBD5E1" FontSize="8"/>
                                             </WrapPanel>
-                                            <Button x:Name="BtnFlashFirmware" Content="⚡ FLASH FIRMWARE (WRITE PARTITIONS)" Height="24" Background="#0284C7" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9" BorderThickness="0" ToolTip="FLASH FIRMWARE (WRITE PARTITIONS)" Click="OnFlashFirmwareClicked" Cursor="Hand"/>
+                                            <Button x:Name="BtnFlashFirmware" Content="⚡ FLASH FIRMWARE (WRITE PARTITIONS)" Height="22" Background="#0284C7" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="9" BorderThickness="0" ToolTip="Flash Firmware: write partitions from the scatter file" Click="OnFlashFirmwareClicked" Cursor="Hand"/>
                                         </StackPanel>
                                     </Border>
 
@@ -2608,7 +2600,7 @@
                                                     <CheckBox x:Name="ChkMtkPreloaderExploit" Content="Preloader Exploit" Checked="OnMtkExploitFlagsChanged" Unchecked="OnMtkExploitFlagsChanged" FontSize="8.5"/>
                                                 </StackPanel>
                                                 <TextBlock x:Name="TxtMtkExploitStatus" Text="Device requires SLA/DAA bypass" FontSize="8" Foreground="#F59E0B" Margin="0,0,0,2" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnMtkApplyBypass" Style="{StaticResource ModuleActionButton}" Content="🛡️ Apply Bypass" Height="22" IsEnabled="False" Background="#064E3B" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Apply Bypass" Click="OnMtkApplyBypassClicked"/>
+                                                <Button x:Name="BtnMtkApplyBypass" Style="{StaticResource ModuleActionButton}" Content="🛡️ Apply Bypass" Height="20" IsEnabled="False" Background="#064E3B" Foreground="#FFFFFF" FontWeight="Bold" FontSize="8.5" BorderThickness="0" ToolTip="Disabled: handshake required first" Click="OnMtkApplyBypassClicked"/>
                                                 <!-- Legacy bypass controls kept hidden for code compatibility. -->
                                                 <StackPanel Visibility="Collapsed">
                                                     <Border x:Name="BadgeBypassStatus"><TextBlock x:Name="TxtBypassStatus" Text="● READY"/></Border>
@@ -2839,13 +2831,13 @@
                                 </Border>
 
                                 <!-- Universal Progress HUD (Shared Across All Sub-Engines) -->
-                                <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,2,0,0">
+                                <Border Background="#1A1A24" CornerRadius="4" Padding="4,3" Margin="0,1,0,0">
                                     <StackPanel>
-                                        <DockPanel Margin="0,0,0,4">
-                                            <TextBlock x:Name="TxtProgressStatus" Text="Ready for operation" FontSize="10" Foreground="#CBD5E1" DockPanel.Dock="Left"/>
-                                            <TextBlock x:Name="TxtProgressPct" Text="0%" FontSize="10" FontWeight="Bold" Foreground="#00D2FF" HorizontalAlignment="Right"/>
+                                        <DockPanel Margin="0,0,0,2">
+                                            <TextBlock x:Name="TxtProgressStatus" Text="Ready for operation" FontSize="9" Foreground="#CBD5E1" DockPanel.Dock="Left"/>
+                                            <TextBlock x:Name="TxtProgressPct" Text="0%" FontSize="9" FontWeight="Bold" Foreground="#00D2FF" HorizontalAlignment="Right"/>
                                         </DockPanel>
-                                        <ProgressBar x:Name="ProgressBar" Height="6" Background="#27272A" Foreground="#00D2FF" Value="0" Maximum="100"/>
+                                        <ProgressBar x:Name="ProgressBar" Height="5" Background="#27272A" Foreground="#00D2FF" Value="0" Maximum="100"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -2882,10 +2874,10 @@
                                         <Button Content="☑️ All" Height="20" Padding="6,0" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="All" Click="OnSelectAllPartitionsClicked"/>
                                         <Button Content="◻️ None" Height="20" Padding="6,0" Background="#1E293B" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" BorderThickness="0" Margin="0,0,3,0" ToolTip="None" Click="OnDeselectAllPartitionsClicked"/>
                                         <Button Content="🔄 Reload" Background="#1E293B" Foreground="#38BDF8" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="6,0" Margin="0,0,3,0" ToolTip="Reload" Click="OnReloadGptClicked"/>
-                                        <Button x:Name="BtnMtkDumpPartition" Style="{StaticResource ModuleActionButton}" Content="💾 Dump" Background="#0284C7" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" IsEnabled="False" ToolTip="Dump" Click="OnDumpSelectedClicked"/>
+                                        <Button x:Name="BtnMtkDumpPartition" Style="{StaticResource ModuleActionButton}" Content="💾 Dump" Background="#0284C7" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" IsEnabled="False" ToolTip="Disabled: select a partition first" Click="OnDumpSelectedClicked"/>
                                         <Button Content="✍️ Flash Single" Background="#7C3AED" Foreground="#FFFFFF" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" ToolTip="Flash Single" Click="OnFlashSinglePartitionClicked"/>
                                         <Button Content="🔍 Inspect Hex" Background="#0F766E" Foreground="#5EEAD4" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" Margin="0,0,3,0" ToolTip="Inspect Hex" Click="OnInspectHexSectorClicked"/>
-                                        <Button x:Name="BtnMtkErase" Style="{StaticResource ModuleActionButton}" Content="🗑️ Erase" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" IsEnabled="False" ToolTip="Erase" Click="OnEraseSelectedClicked"/>
+                                        <Button x:Name="BtnMtkErase" Style="{StaticResource ModuleActionButton}" Content="🗑️ Erase" Background="#7F1D1D" Foreground="#FCA5A5" FontSize="8" FontWeight="Bold" BorderThickness="0" Height="20" Padding="7,0" IsEnabled="False" ToolTip="Disabled: select a partition first" Click="OnEraseSelectedClicked"/>
                                     </WrapPanel>
                                 </StackPanel>
 
