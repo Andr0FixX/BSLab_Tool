@@ -18,6 +18,214 @@ namespace BSLabTool.UI
     /// </summary>
     public partial class MainWindow
     {
+        // ── Huawei tab status card state + button hierarchy ─────────────────────
+
+        private const string DisabledHuaweiConnectionTooltip = "Disabled: connect device in PCUI/Fastboot/DLOAD mode first";
+        private const string DisabledKirin659Tooltip = "Disabled: Kirin 659 not supported for Head Resend";
+
+        private bool _huaweiPcuiOnline;
+        private bool _huaweiFastbootOnline;
+        private bool _huaweiDloadOnline;
+        private bool _huaweiKirin659;
+        private string _huaweiDeviceName = string.Empty;
+        private string _huaweiChipset = "—";
+
+        private void InitHuaweiTabState()
+        {
+            ApplyKirin659State(false);
+            ApplyHuaweiConnectionState(false, false, false, "—", "—");
+        }
+
+        private void OnHuaweiRefreshStatusClicked(object sender, RoutedEventArgs e)
+        {
+            AppendHuaweiLog("[*] Refreshing Huawei device status...");
+            _ = RefreshHuaweiStatusAsync(true);
+        }
+
+        private void OnHuaweiCopyLogClicked(object sender, RoutedEventArgs e)
+        {
+            string text = GetRichLogText(TxtHuaweiConsole);
+            if (!string.IsNullOrEmpty(text))
+            {
+                Clipboard.SetText(text);
+                AppendHuaweiLog("[+] Huawei log copied to clipboard.");
+            }
+        }
+
+        private void ApplyKirin659State(bool is659)
+        {
+            _huaweiKirin659 = is659;
+            if (BannerHuaweiKirin659 != null)
+            {
+                BannerHuaweiKirin659.Visibility = is659 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            if (TxtHuaweiKirin659Warning != null)
+            {
+                TxtHuaweiKirin659Warning.Text = "Kirin 659 — use DLOAD or PotatoNV for bootloader unlock.";
+            }
+            if (TxtHuaweiStatusChipset != null)
+            {
+                TxtHuaweiStatusChipset.Text = is659 ? "Kirin 659" : _huaweiChipset;
+            }
+            ApplyHuaweiButtonStates();
+        }
+
+        private void ApplyHuaweiConnectionState(bool pcui, bool fastboot, bool dload, string port, string deviceName)
+        {
+            _huaweiPcuiOnline = pcui;
+            _huaweiFastbootOnline = fastboot;
+            _huaweiDloadOnline = dload;
+            bool any = pcui || fastboot || dload;
+
+            if (TxtHuaweiStatusPort != null)
+            {
+                TxtHuaweiStatusPort.Text = string.IsNullOrWhiteSpace(port) ? "—" : port;
+                TxtHuaweiStatusPort.ToolTip = pcui ? "Port: PCUI" : fastboot ? "Port: Fastboot" : dload ? "Port: DLOAD" : "Port: PCUI / Fastboot / DLOAD";
+            }
+            if (TxtHuaweiStatusDevice != null && !string.IsNullOrWhiteSpace(deviceName))
+            {
+                TxtHuaweiStatusDevice.Text = any ? deviceName : "—";
+            }
+            if (TxtHuaweiStatusChipset != null)
+            {
+                TxtHuaweiStatusChipset.Text = _huaweiKirin659 ? "Kirin 659" : _huaweiChipset;
+            }
+            if (TxtHuaweiStatusState != null)
+            {
+                TxtHuaweiStatusState.Text = any ? "🟢 Connected" : "🔴 Disconnected";
+                TxtHuaweiStatusState.Foreground = any
+                    ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x34, 0xD3, 0x99))
+                    : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xF8, 0x71, 0x71));
+            }
+            ApplyHuaweiButtonStates();
+        }
+
+        private void ApplyHuaweiButtonStates()
+        {
+            bool any = _huaweiPcuiOnline || _huaweiFastbootOnline || _huaweiDloadOnline;
+
+            SetButtonState(BtnHuaweiReadInfo, _huaweiPcuiOnline,
+                "Read Info: PCUI AT^ commands (Model, IMEI, Serial, Firmware)", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiFastbootFrp, _huaweiFastbootOnline,
+                "Fastboot FRP: Huawei-specific FRP reset over Fastboot", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiDloadUpgrade, _huaweiDloadOnline,
+                "DLOAD Upgrade: /dload/UPDATE.APP detection and section check", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnKirinExploit, any && !_huaweiKirin659,
+                "Run Kirin Exploit: Head Resend exploit (Kirin 710A only)",
+                _huaweiKirin659 ? DisabledKirin659Tooltip : DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiHandshake, any,
+                "COM 1.0 Handshake", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiBootFastboot, any,
+                "Boot Fastboot: boot Kirin loader to Fastboot", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiWriteOemInfo, any,
+                "Write OEMINFO", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiFactoryWipe, any,
+                "Low-Level Factory Wipe (Format Userdata)", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiDeadBootUnbrick, any,
+                "Dead Boot Unbrick (Kirin)", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiReadSecurity, any,
+                "Read Security Information & RF Calibration", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiBackupSecurity, any,
+                "Backup Security & Calibration (CERT / NV / OEM)", DisabledHuaweiConnectionTooltip);
+            SetButtonState(BtnHuaweiRestoreSecurity, any,
+                "Restore Security & Calibration (CERT / NV)", DisabledHuaweiConnectionTooltip);
+        }
+
+        private void UpdateHuaweiStatusFromRadar(HardwareRadarResult res)
+        {
+            if (ViewHuawei == null || TxtHuaweiStatusPort == null) return;
+            try
+            {
+                HuaweiPcuiPort? portInfo = HuaweiPcuiDetector.Detect();
+                IReadOnlyList<string> usb = HuaweiDloadEngine.DetectHuaweiUsbDevices();
+                bool pcui = portInfo != null;
+                bool dload = usb.Any(HuaweiDloadEngine.LooksLikeUpgradeMode);
+                bool fastboot = _huaweiFastbootOnline && (pcui || usb.Count > 0);
+
+                string port = pcui && portInfo != null ? portInfo.PortName : (usb.FirstOrDefault() ?? "—");
+                string device = _huaweiDeviceName;
+                if (string.IsNullOrWhiteSpace(device))
+                {
+                    if (pcui && portInfo != null && !string.IsNullOrWhiteSpace(portInfo.FriendlyName)) device = portInfo.FriendlyName;
+                    else if (usb.Count > 0) device = usb[0];
+                    else if (res != null && res.HasUsb && !string.IsNullOrWhiteSpace(res.UsbName) &&
+                             (string.Equals(res.UsbVendorId, "12D1", StringComparison.OrdinalIgnoreCase) ||
+                              string.Equals(res.HardwarePlatform, "Huawei", StringComparison.OrdinalIgnoreCase)))
+                        device = res.UsbName;
+                }
+
+                ApplyHuaweiConnectionState(pcui, fastboot, dload, port, device);
+            }
+            catch
+            {
+            }
+        }
+
+        private async Task RefreshHuaweiStatusAsync(bool log)
+        {
+            HuaweiPcuiPort? portInfo = HuaweiPcuiDetector.Detect();
+            IReadOnlyList<string> usb = await Task.Run(() => HuaweiDloadEngine.DetectHuaweiUsbDevices());
+
+            string fbOut = await ExecuteCliAsync("fastboot.exe", "devices");
+            string? fbLine = fbOut?.Split('\n')
+                .Select(l => l.Trim())
+                .FirstOrDefault(l => l.Contains("fastboot", StringComparison.OrdinalIgnoreCase));
+            bool fastboot = !string.IsNullOrWhiteSpace(fbLine);
+
+            bool pcui = portInfo != null;
+            bool dload = usb.Any(HuaweiDloadEngine.LooksLikeUpgradeMode);
+
+            string port = pcui && portInfo != null ? portInfo.PortName : (usb.FirstOrDefault() ?? "—");
+            if (fastboot && usb.Count == 0 && !string.IsNullOrWhiteSpace(fbLine))
+            {
+                port = fbLine.Split('\t', ' ')[0];
+            }
+
+            string device = _huaweiDeviceName;
+            if (string.IsNullOrWhiteSpace(device))
+            {
+                if (pcui && portInfo != null && !string.IsNullOrWhiteSpace(portInfo.FriendlyName)) device = portInfo.FriendlyName;
+                else if (usb.Count > 0) device = usb[0];
+            }
+
+            if (!pcui && !fastboot && !dload)
+            {
+                device = "—";
+                port = "—";
+            }
+
+            ApplyHuaweiConnectionState(pcui, fastboot, dload, port, device);
+
+            if (log)
+            {
+                if (pcui && portInfo != null) AppendHuaweiLog($"[+] PCUI port: {portInfo.PortName} ({portInfo.FriendlyName})");
+                foreach (string name in usb) AppendHuaweiLog($"[+] USB device (VID_12D1): {name}");
+                if (fastboot) AppendHuaweiLog($"[+] Fastboot device: {fbLine}");
+                if (!pcui && !fastboot && !dload) AppendHuaweiLog("[!] No active Huawei PCUI, Fastboot or DLOAD device detected.");
+            }
+        }
+
+        private async void OnScanHuaweiPortsClicked(object sender, RoutedEventArgs e)
+        {
+            LogHuaweiAudit();
+            AppendHuaweiLog("[*] Scanning for connected Huawei hardware interfaces...");
+
+            await RefreshHuaweiStatusAsync(true);
+
+            string adbOut = await ExecuteCliAsync("adb.exe", "devices");
+            if (!string.IsNullOrWhiteSpace(adbOut) && adbOut.Contains("device\n"))
+            {
+                AppendHuaweiLog("[+] Huawei ADB device online (phone on / HDB).");
+            }
+
+            if (!_huaweiPcuiOnline && !_huaweiFastbootOnline && !_huaweiDloadOnline)
+            {
+                AppendHuaweiLog("[*] Tip: For PCUI, enable Manufacture Mode (*#*#2846579#*#*).");
+                AppendHuaweiLog("[*] Tip: For Fastboot, hold Volume Down and connect USB.");
+                AppendHuaweiLog("[*] Tip: For DLOAD, power off, hold Volume Up + Volume Down, then connect USB.");
+            }
+        }
+
         // ── TASK 1: Huawei module audit ──────────────────────────────────────────
 
         private static readonly (string Feature, bool Wired, string Protocol)[] HuaweiAuditEntries =
@@ -124,6 +332,8 @@ namespace BSLabTool.UI
                     $"Model: {Show(model)} | IMEI: {Show(imei)} | Serial: {Show(serial)} | Firmware: {Show(firmware)}";
             }
 
+            if (!string.IsNullOrWhiteSpace(model)) _huaweiDeviceName = model;
+
             AppendHuaweiLog($"[HUAWEI] PCUI: Model={Show(model)}, IMEI={Show(imei)}, Serial={Show(serial)}, Firmware={Show(firmware)}");
             if (!string.IsNullOrWhiteSpace(manufacturer))
             {
@@ -131,7 +341,15 @@ namespace BSLabTool.UI
             }
 
             string hint = (model + " " + firmware).ToUpperInvariant();
-            if (hint.Contains("RNE-L21") || hint.Contains("RNE-L") || hint.Contains("659"))
+            bool isKirin659 = hint.Contains("RNE-L21") || hint.Contains("RNE-L") || hint.Contains("659");
+            _huaweiChipset = isKirin659 ? "Kirin 659" : (hint.Contains("KIRIN") ? "HiSilicon Kirin" : "—");
+
+            if (TxtHuaweiStatusPort != null) TxtHuaweiStatusPort.Text = string.IsNullOrWhiteSpace(port) ? (portInfo?.PortName ?? "PCUI") : port;
+            if (TxtHuaweiStatusDevice != null && !string.IsNullOrWhiteSpace(model)) TxtHuaweiStatusDevice.Text = model;
+            ApplyKirin659State(isKirin659);
+            ApplyHuaweiConnectionState(true, _huaweiFastbootOnline, _huaweiDloadOnline, port, string.IsNullOrWhiteSpace(model) ? _huaweiDeviceName : model);
+
+            if (isKirin659)
             {
                 AppendHuaweiLog("[HUAWEI] Kirin 659 detected. Use DLOAD or PotatoNV for bootloader unlock.");
             }

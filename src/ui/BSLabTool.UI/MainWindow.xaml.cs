@@ -106,7 +106,9 @@ namespace BSLabTool.UI
             if (ViewMtk != null) ViewMtk.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             if (ViewTempRoot != null) ViewTempRoot.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             if (ViewUatPartition != null) ViewUatPartition.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
+            if (ViewHuawei != null) ViewHuawei.IsVisibleChanged += (s, e) => UpdateMainSelectionVisibility();
             InitializeUiPolish();
+            InitHuaweiTabState();
             Title = $"BS Lab Tool v{_displayVersion} PRO Enterprise — Professional GSM Service Platform";
             if (TxtTitleBarVersion != null) TxtTitleBarVersion.Text = $"BS LAB TOOL™ v{_displayVersion}";
             if (TxtBottomVersion != null) TxtBottomVersion.Text = $"Updated : 13-Dec-2026 (v{_displayVersion})";
@@ -217,7 +219,6 @@ namespace BSLabTool.UI
                 HighlightSubTab(BtnSamsungSubTabMtp, BtnSamsungSubTabMtp, BtnSamsungSubTabOdin, BtnSamsungSubTabPit);
                 HighlightSubTab(BtnSubTabAdb, BtnSubTabAdb, BtnSubTabFastboot);
                 HighlightSubTab(BtnUnisocSubTabBrom, BtnUnisocSubTabBrom, BtnUnisocSubTabPac, BtnUnisocSubTabDiag, BtnUnisocSubTabFastboot);
-                HighlightSubTab(BtnHuaweiSubTabCom1, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
                 if (BtnXiaomiSubTabFastboot != null) HighlightSubTab(BtnXiaomiSubTabFastboot, BtnXiaomiSubTabFastboot, BtnXiaomiSubTabSideload, BtnXiaomiSubTabMiFlash);
                 if (BtnOppoSubTabService != null) HighlightSubTab(BtnOppoSubTabService, BtnOppoSubTabService, BtnOppoSubTabOfp, BtnOppoSubTabSecOps);
                 if (BtnVivoSubTabService != null) HighlightSubTab(BtnVivoSubTabService, BtnVivoSubTabService, BtnVivoSubTabFastboot, BtnVivoSubTabFlasher);
@@ -662,6 +663,7 @@ namespace BSLabTool.UI
 
             // COM Port Indicators
             LogAutoHubPlatformDetection(res);
+            UpdateHuaweiStatusFromRadar(res);
 
             if (res.HasCom)
 
@@ -722,13 +724,6 @@ namespace BSLabTool.UI
                 if (TxtSamsungComBox != null) { TxtSamsungComBox.Text = $"{res.ComPort} (Modem)"; TxtSamsungComBox.ToolTip = $"{res.ComPort} - {res.ComDesc}"; TxtSamsungComBox.Foreground = greenBrush; }
                 if (BadgeSamsungCom != null) BadgeSamsungCom.Background = greenBadgeBg;
                 if (TxtSamsungComState != null) { TxtSamsungComState.Text = "ONLINE"; TxtSamsungComState.Foreground = greenBadgeFg; }
-
-                // Huawei Dual Box COM
-                if (LedHuaweiCom != null) LedHuaweiCom.Fill = greenBrush;
-                if (GlowHuaweiCom != null) GlowHuaweiCom.Color = greenGlow;
-                if (TxtHuaweiComBox != null) { TxtHuaweiComBox.Text = $"{res.ComPort} ({res.ComDesc})"; TxtHuaweiComBox.Foreground = greenBrush; }
-                if (BadgeHuaweiCom != null) BadgeHuaweiCom.Background = greenBadgeBg;
-                if (TxtHuaweiComState != null) { TxtHuaweiComState.Text = "ONLINE"; TxtHuaweiComState.Foreground = greenBadgeFg; }
 
                 // Xiaomi Dual Box COM
                 if (LedXiaomiCom != null) LedXiaomiCom.Fill = greenBrush;
@@ -914,13 +909,6 @@ namespace BSLabTool.UI
                 if (BadgeSamsungCom != null) BadgeSamsungCom.Background = darkBadgeBg;
                 if (TxtSamsungComState != null) { TxtSamsungComState.Text = "OFFLINE"; TxtSamsungComState.Foreground = grayBadgeFg; }
 
-                // Huawei Dual Box COM Offline
-                if (LedHuaweiCom != null) LedHuaweiCom.Fill = redBrush;
-                if (GlowHuaweiCom != null) GlowHuaweiCom.Color = redGlow;
-                if (TxtHuaweiComBox != null) { TxtHuaweiComBox.Text = "NO COM PORT DETECTED"; TxtHuaweiComBox.Foreground = redText; }
-                if (BadgeHuaweiCom != null) BadgeHuaweiCom.Background = darkBadgeBg;
-                if (TxtHuaweiComState != null) { TxtHuaweiComState.Text = "OFFLINE"; TxtHuaweiComState.Foreground = grayBadgeFg; }
-
                 // Xiaomi Dual Box COM Offline
                 if (LedXiaomiCom != null) LedXiaomiCom.Fill = redBrush;
                 if (GlowXiaomiCom != null) GlowXiaomiCom.Color = redGlow;
@@ -1076,13 +1064,6 @@ namespace BSLabTool.UI
                 if (BadgeSamsungUsb != null) BadgeSamsungUsb.Background = cyanBadgeBg;
                 if (TxtSamsungUsbState != null) { TxtSamsungUsbState.Text = (res.UsbMode == "SAMSUNG USB") ? "ONLINE" : (res.UsbMode.Length > 8 ? res.UsbMode.Substring(0, 8) : res.UsbMode); TxtSamsungUsbState.Foreground = cyanBadgeFg; }
 
-                // Huawei Dual Box USB
-                if (LedHuaweiUsb != null) LedHuaweiUsb.Fill = cyanBrush;
-                if (GlowHuaweiUsb != null) GlowHuaweiUsb.Color = cyanGlow;
-                if (TxtHuaweiUsbBox != null) { TxtHuaweiUsbBox.Text = res.UsbName; TxtHuaweiUsbBox.Foreground = cyanBrush; }
-                if (BadgeHuaweiUsb != null) BadgeHuaweiUsb.Background = cyanBadgeBg;
-                if (TxtHuaweiUsbState != null) { TxtHuaweiUsbState.Text = res.UsbMode; TxtHuaweiUsbState.Foreground = cyanBadgeFg; }
-
                 // Xiaomi Dual Box USB
                 if (LedXiaomiUsb != null) LedXiaomiUsb.Fill = cyanBrush;
                 if (GlowXiaomiUsb != null) GlowXiaomiUsb.Color = cyanGlow;
@@ -1222,13 +1203,6 @@ namespace BSLabTool.UI
                 if (TxtSamsungUsbBox != null) { TxtSamsungUsbBox.Text = "DISCONNECTED"; TxtSamsungUsbBox.ToolTip = "Waiting for Samsung USB connection..."; TxtSamsungUsbBox.Foreground = grayBrush; }
                 if (BadgeSamsungUsb != null) BadgeSamsungUsb.Background = darkBadgeBg;
                 if (TxtSamsungUsbState != null) { TxtSamsungUsbState.Text = "OFFLINE"; TxtSamsungUsbState.Foreground = grayBadgeFg; }
-
-                // Huawei Dual Box USB Offline
-                if (LedHuaweiUsb != null) LedHuaweiUsb.Fill = redBrush;
-                if (GlowHuaweiUsb != null) GlowHuaweiUsb.Color = redGlow;
-                if (TxtHuaweiUsbBox != null) { TxtHuaweiUsbBox.Text = "WAITING FOR USB CONNECTION..."; TxtHuaweiUsbBox.Foreground = grayBrush; }
-                if (BadgeHuaweiUsb != null) BadgeHuaweiUsb.Background = darkBadgeBg;
-                if (TxtHuaweiUsbState != null) { TxtHuaweiUsbState.Text = "OFFLINE"; TxtHuaweiUsbState.Foreground = grayBadgeFg; }
 
                 // Xiaomi Dual Box USB Offline
                 if (LedXiaomiUsb != null) LedXiaomiUsb.Fill = redBrush;
@@ -1489,13 +1463,6 @@ namespace BSLabTool.UI
                 if (BadgeSamsungCom != null) BadgeSamsungCom.Background = amberBadgeBg;
                 if (TxtSamsungComState != null) { TxtSamsungComState.Text = "SNIFFING"; TxtSamsungComState.Foreground = amberBadgeFg; }
 
-                // Huawei Dual Box Sniffing
-                if (LedHuaweiCom != null) LedHuaweiCom.Fill = amberBrush;
-                if (GlowHuaweiCom != null) GlowHuaweiCom.Color = amberGlow;
-                if (TxtHuaweiComBox != null) { TxtHuaweiComBox.Text = "POLLING USB/COM BUS (35s TIMEOUT)..."; TxtHuaweiComBox.Foreground = amberBrush; }
-                if (BadgeHuaweiCom != null) BadgeHuaweiCom.Background = amberBadgeBg;
-                if (TxtHuaweiComState != null) { TxtHuaweiComState.Text = "SNIFFING"; TxtHuaweiComState.Foreground = amberBadgeFg; }
-
 
 
                 if (LedUnisocUsb != null) LedUnisocUsb.Fill = amberBrush;
@@ -1553,13 +1520,6 @@ namespace BSLabTool.UI
                 if (TxtSamsungUsbBox != null) { TxtSamsungUsbBox.Text = "WAITING: HOLD [VOL-] + INSERT USB CABLE"; TxtSamsungUsbBox.Foreground = amberBrush; }
                 if (BadgeSamsungUsb != null) BadgeSamsungUsb.Background = amberBadgeBg;
                 if (TxtSamsungUsbState != null) { TxtSamsungUsbState.Text = "HANDSHAKE"; TxtSamsungUsbState.Foreground = amberBadgeFg; }
-
-                // Huawei Dual Box USB Handshake
-                if (LedHuaweiUsb != null) LedHuaweiUsb.Fill = amberBrush;
-                if (GlowHuaweiUsb != null) GlowHuaweiUsb.Color = amberGlow;
-                if (TxtHuaweiUsbBox != null) { TxtHuaweiUsbBox.Text = "WAITING: HOLD [VOL-] + INSERT USB CABLE"; TxtHuaweiUsbBox.Foreground = amberBrush; }
-                if (BadgeHuaweiUsb != null) BadgeHuaweiUsb.Background = amberBadgeBg;
-                if (TxtHuaweiUsbState != null) { TxtHuaweiUsbState.Text = "HANDSHAKE"; TxtHuaweiUsbState.Foreground = amberBadgeFg; }
 
 
 
@@ -3654,17 +3614,9 @@ namespace BSLabTool.UI
             else if (btn == TabBtnHuawei)
             {
                 ViewHuawei.Visibility = Visibility.Visible;
-                if (PanelHuaweiFastboot?.Visibility == Visibility.Visible)
-                    HighlightSubTab(BtnHuaweiSubTabFastboot, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-                else if (PanelHuaweiManufacture?.Visibility == Visibility.Visible)
-                    HighlightSubTab(BtnHuaweiSubTabManufacture, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-                else if (PanelHuaweiDload?.Visibility == Visibility.Visible)
-                    HighlightSubTab(BtnHuaweiSubTabDload, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-                else
-                    HighlightSubTab(BtnHuaweiSubTabCom1, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-
                 AppendHuaweiLog("[*] Switched Active Workspace: HUAWEI & HONOR (HiSilicon Kirin Multi-Engine Suite)");
                 LogHuaweiAudit();
+                _ = RefreshHuaweiStatusAsync(false);
             }
 
 
@@ -4954,49 +4906,15 @@ namespace BSLabTool.UI
             BtnSamsungBrowsePit.Visibility = manual ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         }
 
-        private void OnHuaweiLoaderModeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-        {
-            if (TxtHuaweiLoaderPath == null || BtnHuaweiBrowseLoader == null) return;
-            bool manual = CmbHuaweiLoaderMode != null && CmbHuaweiLoaderMode.SelectedIndex == 1;
-            TxtHuaweiLoaderPath.IsReadOnly = !manual;
-            BtnHuaweiBrowseLoader.Visibility = manual ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
-        }
-
         private void OnSamsungBrowsePitClicked(object sender, System.Windows.RoutedEventArgs e)
         {
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "PIT Files|*.pit" };
             if (dlg.ShowDialog() == true && TxtSamsungPitPath != null) TxtSamsungPitPath.Text = dlg.FileName;
         }
 
-        private void OnHuaweiBrowseLoaderClicked(object sender, System.Windows.RoutedEventArgs e)
-        {
-            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Loader Files|*.bin;*.img" };
-            if (dlg.ShowDialog() == true && TxtHuaweiLoaderPath != null) TxtHuaweiLoaderPath.Text = dlg.FileName;
-        }
-
-
-        
-
-        private async void OnHuaweiFlashPartitionClicked(object sender, RoutedEventArgs e)
-        {
-            string loaderPath = TxtHuaweiLoaderPath?.Text ?? "";
-            if (!System.IO.File.Exists(loaderPath))
-            {
-                AppendHuaweiLog($"[HUAWEI] Loader file not found: {loaderPath}");
-                return;
-            }
-            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Image Files|*.img;*.bin|All Files|*.*" };
-            if (dlg.ShowDialog() != true) return;
-            string imagePath = dlg.FileName;
-            AppendHuaweiLog($"[HUAWEI] Image flash is not implemented in this build. No data was written. Loader: {loaderPath}, Image: {imagePath}");
-            AppendHuaweiLog("[HUAWEI] Use the Kirin rescue / fastboot flow instead.");
-            await Task.CompletedTask;
-        }
-
-
         private async void OnKirinExploitClicked(object sender, RoutedEventArgs e)
         {
-            string chipsetText = CmbKirinChipset?.SelectedItem?.ToString() ?? "Kirin 710A";
+            string chipsetText = CmbHuaweiChipset?.SelectedItem?.ToString() ?? "Kirin 710A";
             string chipset = chipsetText.ToLowerInvariant().Replace(" ", "");
             string xloaderPath = LoaderResolver.ResolveKirinXloader(chipset);
             if (string.IsNullOrWhiteSpace(xloaderPath))
@@ -5301,7 +5219,8 @@ namespace BSLabTool.UI
             // Hide the duplicate right column (Main Selection) while a view that does not use it is active.
             bool hide = (ViewMtk != null && ViewMtk.Visibility == Visibility.Visible)
                         || (ViewTempRoot != null && ViewTempRoot.Visibility == Visibility.Visible)
-                        || (ViewUatPartition != null && ViewUatPartition.Visibility == Visibility.Visible);
+                        || (ViewUatPartition != null && ViewUatPartition.Visibility == Visibility.Visible)
+                        || (ViewHuawei != null && ViewHuawei.Visibility == Visibility.Visible);
             if (ColMainSelection != null) ColMainSelection.Width = new GridLength(hide ? 0 : 360);
             if (PanelMainSelection != null) PanelMainSelection.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         }
@@ -18017,178 +17936,11 @@ namespace BSLabTool.UI
 
 
 
-        private void ResetHuaweiSubTabs()
-        {
-            if (PanelHuaweiCom1 != null) PanelHuaweiCom1.Visibility = Visibility.Collapsed;
-            if (PanelHuaweiFastboot != null) PanelHuaweiFastboot.Visibility = Visibility.Collapsed;
-            if (PanelHuaweiManufacture != null) PanelHuaweiManufacture.Visibility = Visibility.Collapsed;
-            if (PanelHuaweiDload != null) PanelHuaweiDload.Visibility = Visibility.Collapsed;
-        }
-
-        private void OnHuaweiSubTabCom1Clicked(object sender, RoutedEventArgs e)
-        {
-            ResetHuaweiSubTabs();
-            HighlightSubTab(BtnHuaweiSubTabCom1, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-            if (PanelHuaweiCom1 != null) PanelHuaweiCom1.Visibility = Visibility.Visible;
-            AppendHuaweiLog("[*] Mode Activated: HUAWEI USB COM 1.0 (Testpoint BootROM Engine)");
-        }
-
-        private void OnHuaweiSubTabFastbootClicked(object sender, RoutedEventArgs e)
-        {
-            ResetHuaweiSubTabs();
-            HighlightSubTab(BtnHuaweiSubTabFastboot, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-            if (PanelHuaweiFastboot != null) PanelHuaweiFastboot.Visibility = Visibility.Visible;
-            AppendHuaweiLog("[*] Mode Activated: FASTBOOT & RESCUE MODE (Deep Diagnostics & BL)");
-        }
-
-        private void OnHuaweiSubTabManufactureClicked(object sender, RoutedEventArgs e)
-        {
-            ResetHuaweiSubTabs();
-            HighlightSubTab(BtnHuaweiSubTabManufacture, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-            if (PanelHuaweiManufacture != null) PanelHuaweiManufacture.Visibility = Visibility.Visible;
-            AppendHuaweiLog("[*] Mode Activated: MANUFACTURE MODE (PCUI / DBAdapter Diag Suite)");
-        }
-
-        private void OnHuaweiSubTabDloadClicked(object sender, RoutedEventArgs e)
-        {
-            ResetHuaweiSubTabs();
-            HighlightSubTab(BtnHuaweiSubTabDload, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
-            if (PanelHuaweiDload != null) PanelHuaweiDload.Visibility = Visibility.Visible;
-            AppendHuaweiLog("[*] Mode Activated: UPGRADE / DLOAD FLASHER (Stock UPDATE.APP Engine)");
-        }
-
-
-
-
         private void OnClearHuaweiLogClicked(object sender, RoutedEventArgs e)
 
         {
 
             ClearRichLog(TxtHuaweiConsole);
-
-        }
-
-
-
-
-        private async void OnScanHuaweiPortsClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            LogHuaweiAudit();
-
-            AppendHuaweiLog("[*] Scanning for connected Huawei hardware interfaces...");
-
-            bool foundAny = false;
-
-
-
-            try
-
-            {
-
-                using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DEVICEMAP\SERIALCOMM");
-
-                if (key != null)
-
-                {
-
-                    var names = key.GetValueNames();
-
-                    foreach (var name in names)
-
-                    {
-
-                        var val = key.GetValue(name)?.ToString();
-
-                        if (val != null)
-
-                        {
-
-                            AppendHuaweiLog($"[+] Serial Port Detected: {val} ({name})");
-
-                            if (name.Contains("Huawei", StringComparison.OrdinalIgnoreCase) || 
-
-                                name.Contains("USB0", StringComparison.OrdinalIgnoreCase) ||
-
-                                name.Contains("VCP", StringComparison.OrdinalIgnoreCase))
-
-                            {
-
-                                TxtHuaweiPort.Text = $"{val} (Huawei Interface)";
-
-                                foundAny = true;
-
-                            }
-
-
-                        }
-
-
-                    }
-
-
-                }
-
-
-            }
-
-
-            catch (Exception ex)
-
-            {
-
-                AppendHuaweiLog($"[-] Registry serial scan notice: {ex.Message}");
-
-            }
-
-
-
-
-            string fbOut = await ExecuteCliAsync("fastboot.exe", "devices");
-
-            if (!string.IsNullOrWhiteSpace(fbOut) && fbOut.Contains("fastboot"))
-
-            {
-
-                string devId = fbOut.Split('\n')[0].Trim();
-
-                TxtHuaweiPort.Text = devId;
-
-                AppendHuaweiLog($"[+] Huawei Fastboot Hardware Online: {devId}");
-
-                foundAny = true;
-
-            }
-
-
-
-
-            string adbOut = await ExecuteCliAsync("adb.exe", "devices");
-
-            if (!string.IsNullOrWhiteSpace(adbOut) && adbOut.Contains("device\n"))
-
-            {
-
-                AppendHuaweiLog("[+] Huawei ADB Device Online (Phone On / HDB)");
-
-            }
-
-
-
-
-            if (!foundAny)
-
-            {
-
-                AppendHuaweiLog("[!] No active Huawei USB COM 1.0 or Fastboot device detected.");
-
-                AppendHuaweiLog("[*] Tip: For COM 1.0, short testpoint to GND before inserting USB cable.");
-
-                AppendHuaweiLog("[*] Tip: For Fastboot, hold Volume Down and connect USB cable.");
-
-            }
-
 
         }
 
@@ -18386,70 +18138,6 @@ namespace BSLabTool.UI
 
 
         }
-
-
-
-
-        private void OnBrowseHuaweiUpdateAppClicked(object sender, RoutedEventArgs e)
-
-        {
-
-            var dlg = new OpenFileDialog
-
-            {
-
-                Filter = "Huawei Firmware (UPDATE.APP)|UPDATE.APP;*.app|All Files (*.*)|*.*",
-
-                Title = "Select Huawei Stock UPDATE.APP Package"
-
-            }
-;
-
-            if (dlg.ShowDialog() == true)
-
-            {
-
-                TxtHuaweiUpdateAppPath.Text = dlg.FileName;
-
-                AppendHuaweiLog($"[+] Loaded UPDATE.APP: {dlg.FileName}");
-
-            }
-
-
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -18705,21 +18393,6 @@ namespace BSLabTool.UI
 
         // Removed: returned a hardcoded IMEI when the device could not be read (Phase 0.1 honesty rule).
 
-
-        private async void OnHuaweiFlashUpdateAppClicked(object sender, RoutedEventArgs e)
-        {
-            string appPath = (TxtHuaweiUpdateAppPath?.Text ?? string.Empty).Trim();
-            if (string.IsNullOrWhiteSpace(appPath) || !File.Exists(appPath))
-            {
-                AppendHuaweiLog("[-] Select a valid UPDATE.APP package first. Nothing was flashed.");
-                return;
-            }
-
-            await ReportUnsupportedAsync(
-                "Huawei.UpdateAppFlash",
-                "UPDATE.APP flashing needs the Kirin DLOAD engine, which is not wired (Phase 2). The package was not parsed and nothing was written.",
-                mode: "KIRIN_PCUI");
-        }
 
         private void OnAutoHubCopyLogClicked(object sender, RoutedEventArgs e)
 
@@ -28591,10 +28264,6 @@ namespace BSLabTool.UI
                 if (TxtOdinStatus != null) TxtOdinStatus.Text = "⛔ OPERATION ABORTED BY TECHNICIAN";
                 if (TxtOdinPct != null) TxtOdinPct.Text = "ABORTED";
                 if (ProgressBarOdin != null) ProgressBarOdin.Value = 0;
-
-                if (TxtHuaweiProgressStatus != null) TxtHuaweiProgressStatus.Text = "⛔ OPERATION ABORTED BY TECHNICIAN";
-                if (TxtHuaweiProgressPct != null) TxtHuaweiProgressPct.Text = "ABORTED";
-                if (ProgressBarHuawei != null) ProgressBarHuawei.Value = 0;
 
                 if (TxtBackupProgressPct != null) TxtBackupProgressPct.Text = "ABORTED";
                 if (BackupProgressBar != null) BackupProgressBar.Value = 0;

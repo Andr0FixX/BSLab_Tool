@@ -4043,403 +4043,138 @@
             </Grid>
 
             <!-- ================================================================ -->
-            <!-- VIEW 5: HUAWEI / HONOR (HISILICON KIRIN) SUITE                   -->
+            <!-- VIEW 5: HUAWEI / HONOR (HISILICON KIRIN) SUITE — CARD LAYOUT      -->
             <!-- ================================================================ -->
             <Grid x:Name="ViewHuawei" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="360"/>
+                    <ColumnDefinition Width="430"/>
                     <ColumnDefinition Width="8"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left Controls: 4 Sub-Tabs & Operation Panels -->
-                <Border Grid.Column="0" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="8">
+                <!-- LEFT: Card 1 Status, Card 2 Quick Actions, Card 3 Advanced Mode -->
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,4,0">
+
+                        <!-- CARD 1: HUAWEI STATUS -->
+                        <Border Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="📱 HUAWEI STATUS" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="70"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Port:" FontSize="10" Foreground="#94A3B8" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtHuaweiStatusPort" Grid.Row="0" Grid.Column="1" Text="—" FontSize="10" Foreground="#CBD5E1" FontFamily="Consolas" TextTrimming="CharacterEllipsis" Margin="0,2" ToolTip="Port: PCUI / Fastboot / DLOAD"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Device:" FontSize="10" Foreground="#94A3B8" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtHuaweiStatusDevice" Grid.Row="1" Grid.Column="1" Text="—" FontSize="10" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" Margin="0,2"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Chipset:" FontSize="10" Foreground="#94A3B8" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtHuaweiStatusChipset" Grid.Row="2" Grid.Column="1" Text="—" FontSize="10" Foreground="#CBD5E1" Margin="0,2"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Status:" FontSize="10" Foreground="#94A3B8" Margin="0,2"/>
+                                    <TextBlock x:Name="TxtHuaweiStatusState" Grid.Row="3" Grid.Column="1" Text="🔴 Disconnected" FontSize="10" FontWeight="Bold" Foreground="#F87171" Margin="0,2"/>
+                                </Grid>
+                                <TextBlock x:Name="TxtHuaweiDeviceInfo" Text="Model: — | IMEI: — | Serial: — | Firmware: —" FontSize="9" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <Border x:Name="BannerHuaweiKirin659" Visibility="Collapsed" Background="#3B1D0A" BorderBrush="#B45309" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,6,0,0">
+                                    <TextBlock x:Name="TxtHuaweiKirin659Warning" Text="Kirin 659 — use DLOAD or PotatoNV for bootloader unlock." FontSize="9.5" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap"/>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button x:Name="BtnHuaweiRefreshStatus" Content="🔄 Refresh" Height="28" MinWidth="100" Margin="0,0,6,0" Style="{StaticResource GsBtnSecondary}" ToolTip="Refresh: re-scan Huawei device status" Click="OnHuaweiRefreshStatusClicked"/>
+                                    <Button x:Name="BtnHuaweiScanPorts" Content="🔍 Scan" Height="28" MinWidth="100" Style="{StaticResource GsBtnSecondary}" ToolTip="Scan: find Huawei PCUI, Fastboot and DLOAD devices" Click="OnScanHuaweiPortsClicked"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- CARD 2: QUICK ACTIONS (3 buttons) -->
+                        <Border Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="⚡ QUICK ACTIONS" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                <Button x:Name="BtnHuaweiReadInfo" Content="📖 Read Info" Height="32" Margin="0,0,0,6" Style="{StaticResource GsBtnPrimary}" ToolTip="Read Info: PCUI AT^ commands (Model, IMEI, Serial, Firmware)" Click="OnHuaweiReadInfoClicked"/>
+                                <Button x:Name="BtnHuaweiFastbootFrp" Content="🔓 Fastboot FRP" Height="32" Margin="0,0,0,6" Style="{StaticResource GsBtnPrimary}" ToolTip="Fastboot FRP: Huawei-specific FRP reset over Fastboot" Click="OnHuaweiFastbootFrpResetClicked"/>
+                                <Button x:Name="BtnHuaweiDloadUpgrade" Content="📥 DLOAD Upgrade" Height="32" Style="{StaticResource GsBtnPrimary}" ToolTip="DLOAD Upgrade: /dload/UPDATE.APP detection and section check" Click="OnHuaweiDloadUpgradeClicked"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- CARD 3: ADVANCED MODE (COLLAPSED BY DEFAULT, 4 sections x 3 buttons) -->
+                        <Expander Header="🛠 Advanced Mode" IsExpanded="False" Background="#13131A" BorderBrush="#232332" BorderThickness="1" Foreground="#38BDF8" Padding="8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <!-- Connection -->
+                                <TextBlock Text="🔌 CONNECTION" FontSize="10" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
+                                <Button x:Name="BtnHuaweiInstallDriver" Content="Install Driver" Height="28" Margin="0,0,0,4" ToolTip="Install Huawei Driver: pnputil /add-driver huawei_usb_com.inf /install" Click="OnHuaweiInstallDriverClicked"/>
+                                <Button x:Name="BtnHuaweiHandshake" Content="COM 1.0 Handshake" Height="28" Margin="0,0,0,4" ToolTip="COM 1.0 Handshake" Click="OnHuaweiCom1HandshakeClicked"/>
+                                <Button x:Name="BtnHuaweiBootFastboot" Content="Boot Fastboot" Height="28" Margin="0,0,0,6" ToolTip="Boot Fastboot: boot Kirin loader to Fastboot" Click="OnHuaweiCom1BootFastbootClicked"/>
+
+                                <Border Height="1" Background="#232332" Margin="0,4,0,6"/>
+
+                                <!-- Loader -->
+                                <TextBlock Text="📦 LOADER" FontSize="10" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
+                                <ComboBox x:Name="CmbHuaweiChipset" Style="{StaticResource DarkCyberComboBox}" Height="26" Margin="0,0,0,4" SelectionChanged="OnHuaweiChipsetChanged">
+                                    <ComboBoxItem Content="Kirin 710 / 710A / 710F (xLoader + BL2 + Fastboot)" IsSelected="True"/>
+                                    <ComboBoxItem Content="Kirin 650 / 655 / 658 / 659 (xLoader + Fastboot)"/>
+                                    <ComboBoxItem Content="Kirin 810 (DaVinci NPU Architecture)"/>
+                                    <ComboBoxItem Content="Kirin 820 5G (xLoader + BL2 + Fastboot)"/>
+                                    <ComboBoxItem Content="Kirin 970 (xLoader + Fastboot - P20 / Mate 10)"/>
+                                    <ComboBoxItem Content="Kirin 980 (xLoader + Fastboot - P30 / Mate 20)"/>
+                                    <ComboBoxItem Content="Kirin 990 / 990 5G (xLoader + BL2 + Fastboot - P40 / Mate 30)"/>
+                                </ComboBox>
+                                <TextBlock x:Name="TxtHuaweiTpGuide" Text="Testpoint: short TP pad to GND (motherboard shield), then connect USB." FontSize="8.5" Foreground="#F59E0B" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtHuaweiXloaderPath" Text="resources/loaders/kirin/KIRIN_710A/xloader_1.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="24" FontSize="9.5" Padding="5,3" Margin="0,0,0,4" ToolTip="Kirin Stage 1 (xLoader / BL1)"/>
+                                <TextBox x:Name="TxtHuaweiFastbootBinPath" Text="resources/loaders/kirin/KIRIN_710A/fastboot.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="24" FontSize="9.5" Padding="5,3" Margin="0,0,0,4" ToolTip="Kirin Stage 2 (BL2 / Fastboot)"/>
+                                <Button x:Name="BtnKirinExploit" Content="Run Kirin Exploit" Height="28" Margin="0,0,0,4" ToolTip="Run Kirin Exploit: Head Resend exploit (Kirin 710A only)" Click="OnKirinExploitClicked"/>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="Browse xLoader" Height="26" ToolTip="Browse Kirin xLoader / BL1 file" Click="OnBrowseHuaweiXloaderClicked"/>
+                                    <Button Grid.Column="2" Content="Browse Fastboot" Height="26" ToolTip="Browse Kirin Fastboot / BL2 file" Click="OnBrowseHuaweiFastbootBinClicked"/>
+                                </Grid>
+
+                                <Border Height="1" Background="#232332" Margin="0,4,0,6"/>
+
+                                <!-- Repair -->
+                                <TextBlock Text="🛠 REPAIR" FontSize="10" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
+                                <TextBox x:Name="TxtHuaweiUnlockKey" Text="" Background="#0F0F14" Foreground="#34D399" FontFamily="Consolas" BorderBrush="#2E2E40" Height="24" FontSize="10" Padding="4,2" Margin="0,0,0,4" ToolTip="OEM bootloader unlock key (16 digits) for the brand-card Unlock BL button"/>
+                                <Button x:Name="BtnHuaweiWriteOemInfo" Content="📝 Write OEMINFO" Height="28" Margin="0,0,0,4" ToolTip="Write OEMINFO" Click="OnHuaweiCom1WriteOemInfoClicked"/>
+                                <Button x:Name="BtnHuaweiFactoryWipe" Content="🧹 Factory Wipe" Height="28" Margin="0,0,0,4" Style="{StaticResource GsBtnDestructive}" ToolTip="Low-Level Factory Wipe (Format Userdata)" Click="OnHuaweiCom1FactoryWipeClicked"/>
+                                <Button x:Name="BtnHuaweiDeadBootUnbrick" Content="🛠 Dead Boot Unbrick" Height="28" Margin="0,0,0,6" Style="{StaticResource GsBtnDestructive}" ToolTip="Dead Boot Unbrick (Kirin)" Click="OnHuaweiCom1DeadBootUnbrickClicked"/>
+
+                                <Border Height="1" Background="#232332" Margin="0,4,0,6"/>
+
+                                <!-- Security -->
+                                <TextBlock Text="🛡 SECURITY" FontSize="10" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
+                                <Button x:Name="BtnHuaweiReadSecurity" Content="Read Security Info" Height="28" Margin="0,0,0,4" ToolTip="Read Security Information &amp; RF Calibration" Click="OnHuaweiManufactureReadSecurityClicked"/>
+                                <Button x:Name="BtnHuaweiBackupSecurity" Content="Backup Security" Height="28" Margin="0,0,0,4" ToolTip="Backup Security &amp; Calibration (CERT / NV / OEM)" Click="OnHuaweiManufactureBackupSecurityClicked"/>
+                                <Button x:Name="BtnHuaweiRestoreSecurity" Content="Restore Security" Height="28" ToolTip="Restore Security &amp; Calibration (CERT / NV)" Click="OnHuaweiManufactureRestoreSecurityClicked"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- RIGHT: CARD 4 HUAWEI LOG -->
+                <Border Grid.Column="2" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="10">
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/> <!-- Sub-Tabs Strip -->
-                            <RowDefinition Height="8"/>
-                            <RowDefinition Height="*"/>    <!-- Scrollable Panel Content -->
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-
-                        <!-- Sub-Tabs Selector Strip -->
-                        <Grid Grid.Row="0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="4"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="4"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="4"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Button x:Name="BtnHuaweiSubTabCom1" Grid.Column="0" Content="USB COM 1.0" Style="{StaticResource SubTabButtonActive}" ToolTip="USB COM 1.0" Click="OnHuaweiSubTabCom1Clicked"/>
-                            <Button x:Name="BtnHuaweiSubTabFastboot" Grid.Column="2" Content="FASTBOOT" Style="{StaticResource SubTabButtonInactive}" ToolTip="FASTBOOT" Click="OnHuaweiSubTabFastbootClicked"/>
-                            <Button x:Name="BtnHuaweiSubTabManufacture" Grid.Column="4" Content="MANUFACTURE" Style="{StaticResource SubTabButtonInactive}" ToolTip="MANUFACTURE" Click="OnHuaweiSubTabManufactureClicked"/>
-                            <Button x:Name="BtnHuaweiSubTabDload" Grid.Column="6" Content="UPGRADE (DLOAD)" Style="{StaticResource SubTabButtonInactive}" ToolTip="UPGRADE (DLOAD)" Click="OnHuaweiSubTabDloadClicked"/>
-                        </Grid>
-
-                        <!-- Scrollable Sub-Tab Panels -->
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <Grid>
-                                <!-- ==================================================== -->
-                                <!-- PANEL 1: USB COM 1.0 (TESTPOINT BOOT ENGINE)        -->
-                                <!-- ==================================================== -->
-                                <StackPanel x:Name="PanelHuaweiCom1" Visibility="Visible">
-                                    <TextBlock Text="⚡ HUAWEI USB COM 1.0 (TESTPOINT BOOT ENGINE):" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,2,0,6"/>
-
-                                    <!-- Chipset Selector Card -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,0,0,8">
-                                        <StackPanel>
-                                            <DockPanel Margin="0,0,0,4">
-                                                <TextBlock Text="🎯 SELECT HISILICON KIRIN CHIPSET:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="TxtHuaweiLoaderBadge" Text="✓ Auto-Loader Configured" FontSize="9" FontWeight="Bold" Foreground="#34D399" HorizontalAlignment="Right"/>
-                                            </DockPanel>
-
-                                            <ComboBox x:Name="CmbHuaweiChipset" Style="{StaticResource DarkCyberComboBox}" Height="26" Margin="0,0,0,6" SelectionChanged="OnHuaweiChipsetChanged">
-                                                <ComboBoxItem Content="Kirin 710 / 710A / 710F (xLoader + BL2 + Fastboot)" IsSelected="True"/>
-                                                <ComboBoxItem Content="Kirin 650 / 655 / 658 / 659 (xLoader + Fastboot)"/>
-                                                <ComboBoxItem Content="Kirin 810 (DaVinci NPU Architecture)"/>
-                                                <ComboBoxItem Content="Kirin 820 5G (xLoader + BL2 + Fastboot)"/>
-                                                <ComboBoxItem Content="Kirin 970 (xLoader + Fastboot - P20 / Mate 10)"/>
-                                                <ComboBoxItem Content="Kirin 980 (xLoader + Fastboot - P30 / Mate 20)"/>
-                                                <ComboBoxItem Content="Kirin 990 / 990 5G (xLoader + BL2 + Fastboot - P40 / Mate 30)"/>
-                                            </ComboBox>
-
-                                            <!-- Testpoint Guidance Banner -->
-                                            <Border Background="#0B0F19" CornerRadius="3" Padding="6,4">
-                                                <StackPanel>
-                                                    <TextBlock x:Name="TxtHuaweiTpGuide" Text="Testpoint: Short TP testpoint pad to GND (Motherboard Shield) + Connect USB" FontSize="9" Foreground="#F59E0B" FontWeight="SemiBold"/>
-                                                    <TextBlock Text="Port: HUAWEI USB COM 1.0 (VID_12D1 &amp; PID_3609)" FontSize="8.5" Foreground="#64748B" Margin="0,1,0,0"/>
-                                                </StackPanel>
-                                            </Border>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <StackPanel Margin="0,0,0,8">
-                                        <TextBlock Text="HUAWEI LOADER MODE:" FontSize="8.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2"/>
-                                        <DockPanel>
-                                            <ComboBox x:Name="CmbHuaweiLoaderMode" Width="80" Height="22" SelectedIndex="0" SelectionChanged="OnHuaweiLoaderModeChanged">
-                                                <ComboBoxItem Content="Auto"/>
-                                                <ComboBoxItem Content="Manual"/>
-                                            </ComboBox>
-                                            <TextBox x:Name="TxtHuaweiLoaderPath" Height="22" Margin="4,0,0,0" IsReadOnly="True"/>
-                                            <Button x:Name="BtnHuaweiBrowseLoader" Content="..." Width="30" Margin="4,0,0,0" Visibility="Collapsed" ToolTip="Huawei Browse Loader" Click="OnHuaweiBrowseLoaderClicked"/>
-                                        </DockPanel>
-                                    </StackPanel>
-
-                                    <TextBlock Text="TESTPOINT HARDWARE OPERATIONS (COM 1.0):" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
-
-                                    <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                                        <Button x:Name="BtnHuaweiReadInfo" Content="Read Info" Width="120" Height="24" Margin="0,0,6,0" ToolTip="Read Info: read Model, IMEI, Serial and Firmware over PCUI AT^ commands" Click="OnHuaweiReadInfoClicked"/>
-                                        <Button x:Name="BtnHuaweiFlashPartition" Content="Flash Partition" Width="120" Height="24" ToolTip="Flash Partition" Click="OnHuaweiFlashPartitionClicked"/>
-                                    </StackPanel>
-
-                                    <!-- PCUI AT^ device info display + Huawei driver install -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,0,0,8">
-                                        <StackPanel>
-                                            <TextBlock Text="PCUI AT^ DEVICE INFO:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
-                                            <TextBlock x:Name="TxtHuaweiDeviceInfo" Text="Model: — | IMEI: — | Serial: — | Firmware: —" FontSize="9" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                            <Button x:Name="BtnHuaweiInstallDriver" Content="Install Huawei Driver" Height="26" Background="#1E293B" Foreground="#34D399" FontWeight="Bold" BorderThickness="0" ToolTip="Install Huawei Driver: pnputil /add-driver huawei_usb_com.inf /install" Click="OnHuaweiInstallDriverClicked"/>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- Kirin Loader Files (BL1 / xLoader & BL2 / Fastboot) -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,0,0,8">
-                                        <StackPanel>
-                                    <StackPanel Margin="0,0,0,8">
-                                        <TextBlock Text="Kirin Chipset:" FontSize="10" Margin="0,0,0,2"/>
-                                        <ComboBox x:Name="CmbKirinChipset" Height="22" Margin="0,0,0,4">
-                                            <ComboBoxItem Content="Kirin 65x"/>
-                                            <ComboBoxItem Content="Kirin 710A"/>
-                                            <ComboBoxItem Content="Kirin 810"/>
-                                            <ComboBoxItem Content="Kirin 820"/>
-                                            <ComboBoxItem Content="Kirin 970"/>
-                                            <ComboBoxItem Content="Kirin 980"/>
-                                            <ComboBoxItem Content="Kirin 990"/>
-                                        </ComboBox>
-                                        <TextBlock Text="HarmonyOS devices require 'Harmony TP Cable'. Standard USB cable will NOT show PCUI port." Foreground="Red" FontSize="9" Margin="0,0,0,4" TextWrapping="Wrap"/>
-                                        <Button x:Name="BtnKirinExploit" Content="Run Kirin Exploit" Height="24" ToolTip="Run Kirin Exploit" Click="OnKirinExploitClicked"/>
-                                    </StackPanel>
-
-                                            <TextBlock Text="KIRIN STAGE 1 (XLOADER / BL1):" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
-                                            <DockPanel Margin="0,0,0,6">
-                                                <TextBox x:Name="TxtHuaweiXloaderPath" Text="resources/loaders/kirin/KIRIN_710A/xloader_1.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="26" FontSize="10" Padding="5,3"/>
-                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseHuaweiXloaderClicked"/>
-                                            </DockPanel>
-
-                                            <TextBlock Text="KIRIN STAGE 2 (BL2 / FASTBOOT):" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
-                                            <DockPanel>
-                                                <TextBox x:Name="TxtHuaweiFastbootBinPath" Text="resources/loaders/kirin/KIRIN_710A/fastboot.bin" Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="26" FontSize="10" Padding="5,3"/>
-                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseHuaweiFastbootBinClicked"/>
-                                            </DockPanel>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- USB COM 1.0 Boot Protocol -->
-                                    <TextBlock Text="KIRIN BOOT PROTOCOL ACTIONS:" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                    <Grid Margin="0,0,0,6">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="⚡ Phase 1: COM 1.0 Handshake" Height="32" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Phase 1: COM 1.0 Handshake" Click="OnHuaweiCom1HandshakeClicked"/>
-                                        <Button Grid.Column="2" Content="📦 Phase 2: Boot Fastboot" Height="32" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Phase 2: Boot Fastboot" Click="OnHuaweiCom1BootFastbootClicked"/>
-                                    </Grid>
-
-                                    <!-- One-Click Testpoint Service Operations -->
-                                    <TextBlock Text="TESTPOINT HARDWARE OPERATIONS (COM 1.0):" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
-
-                                    <Button Content="🔓 1-Click Reset FRP &amp; Huawei ID (Testpoint)" Height="34" Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,5" ToolTip="1-Click Reset FRP &amp; Huawei ID (Testpoint)" Click="OnHuaweiCom1ResetFrpIdClicked"/>
-
-                                    <Grid Margin="0,0,0,5">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="📑 Read OEMINFO" Height="30" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" ToolTip="Read OEMINFO" Click="OnHuaweiCom1ReadOemInfoClicked"/>
-                                        <Button Grid.Column="2" Content="✍️ Write OEMINFO" Height="30" Background="#1E293B" Foreground="#FBBF24" FontWeight="Bold" BorderThickness="0" ToolTip="Write OEMINFO" Click="OnHuaweiCom1WriteOemInfoClicked"/>
-                                    </Grid>
-
-                                    <Grid Margin="0,0,0,5">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="🌍 Change Vendor / Country" Height="30" Background="#1E293B" Foreground="#A78BFA" FontWeight="Bold" BorderThickness="0" ToolTip="Change Vendor / Country" Click="OnHuaweiCom1ChangeVendorCountryClicked"/>
-                                        <Button Grid.Column="2" Content="🛠️ Dead Boot Unbrick (Kirin)" Height="30" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Dead Boot Unbrick (Kirin)" Click="OnHuaweiCom1DeadBootUnbrickClicked"/>
-                                    </Grid>
-
-                                    <Button Content="🧹 Low-Level Factory Wipe (Format Userdata)" Height="30" Background="#475569" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,6" ToolTip="Low-Level Factory Wipe (Format Userdata)" Click="OnHuaweiCom1FactoryWipeClicked"/>
-
-                                    <!-- Progress HUD -->
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,2,0,0">
-                                        <StackPanel>
-                                            <DockPanel Margin="0,0,0,4">
-                                                <TextBlock x:Name="TxtHuaweiProgressStatus" Text="Ready for Huawei Kirin operation" FontSize="10" Foreground="#CBD5E1" DockPanel.Dock="Left"/>
-                                                <TextBlock x:Name="TxtHuaweiProgressPct" Text="0%" FontSize="10" FontWeight="Bold" Foreground="#00D2FF" HorizontalAlignment="Right"/>
-                                            </DockPanel>
-                                            <ProgressBar x:Name="ProgressBarHuawei" Height="6" Background="#27272A" Foreground="#00D2FF" Value="0" Maximum="100"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-
-                                <!-- ==================================================== -->
-                                <!-- PANEL 2: FASTBOOT & RESCUE MODE SERVICES            -->
-                                <!-- ==================================================== -->
-                                <StackPanel x:Name="PanelHuaweiFastboot" Visibility="Collapsed">
-                                    <TextBlock Text="🚀 HUAWEI FASTBOOT &amp; RESCUE MODE SERVICES:" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,6"/>
-
-                                    <TextBlock Text="DIAGNOSTICS &amp; HARDWARE INFO:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="2,2,0,4"/>
-                                    <Button Content="Huawei Deep Read Info (OEM Hash / Country / Bootinfo)" Style="{StaticResource CyberBulletButton}" ToolTip="Huawei Deep Read Info (OEM Hash / Country / Bootinfo)" Click="OnHuaweiFastbootDeepInfoClicked"/>
-                                    <Button Content="Check Battery Voltage &amp; Hardware Health" Style="{StaticResource CyberBulletButton}" ToolTip="Check Battery Voltage &amp; Hardware Health" Click="OnHuaweiFastbootCheckBatteryClicked"/>
-                                    <Button Content="Check Bootloader &amp; FRP Lock Status" Style="{StaticResource CyberBulletButton}" ToolTip="Check Bootloader &amp; FRP Lock Status" Click="OnHuaweiFastbootCheckLockStatusClicked"/>
-
-                                    <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
-                                    <TextBlock Text="BOOTLOADER &amp; FRP REMOVAL:" FontSize="9" FontWeight="Bold" Foreground="#E2E8F0" Margin="2,0,0,4"/>
-
-                                    <!-- 16-Digit Bootloader Unlock Key Input -->
-                                    <Border Background="#1A1A24" CornerRadius="4" Padding="6" Margin="0,0,0,6">
-                                        <StackPanel>
-                                            <TextBlock Text="OEM BOOTLOADER UNLOCK KEY (16 DIGITS):" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,3"/>
-                                            <DockPanel>
-                                                <TextBox x:Name="TxtHuaweiUnlockKey" Text="" Background="#0F0F14" Foreground="#34D399" FontFamily="Consolas" FontWeight="Bold" BorderBrush="#2E2E40" Height="26" FontSize="11" Padding="5,3"/>
-                                                <Button Content="🔓 Unlock BL" Width="90" Background="#B45309" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Unlock BL" Click="OnHuaweiFastbootUnlockBlClicked"/>
-                                            </DockPanel>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <Button Content="🔒 Re-Lock Bootloader (fastboot oem relock)" Style="{StaticResource CyberBulletButton}" ToolTip="Re-Lock Bootloader (fastboot oem relock)" Click="OnHuaweiFastbootRelockBlClicked"/>
-                                    <Button Content="⚡ Fastboot Erase FRP (Unlocked / Temp Exploit)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot Erase FRP (Unlocked / Temp Exploit)" Click="OnHuaweiFastbootEraseFrpClicked"/>
-                                    <Button Content="🔓 Fastboot FRP Reset (Huawei)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot FRP Reset: check Fastboot, then run fastboot oem frp-erase or fastboot erase frp" Click="OnHuaweiFastbootFrpResetClicked"/>
-
-                                    <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
-                                    <TextBlock Text="REBOOTS &amp; RESCUE SWITCHING:" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="2,0,0,4"/>
-
-                                    <Button Content="🔄 Reboot to Normal System" Style="{StaticResource CyberBulletButton}" ToolTip="Reboot to Normal System" Click="OnHuaweiFastbootRebootNormalClicked"/>
-                                    <Button Content="🚑 Reboot to eRecovery Mode" Style="{StaticResource CyberBulletButton}" ToolTip="Reboot to eRecovery Mode" Click="OnHuaweiFastbootRebootErecoveryClicked"/>
-                                    <Button Content="💾 Reboot to Upgrade / DLOAD Mode (fastboot oem reboot-update)" Style="{StaticResource CyberBulletButton}" ToolTip="Reboot to Upgrade / DLOAD Mode (fastboot oem reboot-update)" Click="OnHuaweiFastbootRebootDloadClicked"/>
-                                    <Button Content="⚡ Soft Reset Fastboot" Style="{StaticResource CyberBulletButton}" ToolTip="Soft Reset Fastboot" Click="OnHuaweiFastbootRebootFastbootClicked"/>
-                                </StackPanel>
-
-                                <!-- ==================================================== -->
-                                <!-- PANEL 3: MANUFACTURE MODE (PCUI & DIAG REPAIR)      -->
-                                <!-- ==================================================== -->
-                                <StackPanel x:Name="PanelHuaweiManufacture" Visibility="Collapsed">
-                                    <TextBlock Text="🛠️ HUAWEI MANUFACTURE MODE (PCUI / DIAG SUITE):" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,6"/>
-
-                                    <!-- Secret Code Activation Helper Banner -->
-                                    <Border Background="#1E1A0F" BorderBrush="#854D0E" BorderThickness="1" CornerRadius="4" Padding="7" Margin="0,0,0,8">
-                                        <StackPanel>
-                                            <TextBlock Text="📱 HOW TO ACTIVATE MANUFACTURE MODE:" FontSize="9.5" FontWeight="Bold" Foreground="#FBBF24"/>
-                                            <TextBlock Text="1. Open Dialer and type: *#*#2846579#*#*" FontSize="8.5" Foreground="#E2E8F0" Margin="0,2,0,0"/>
-                                            <TextBlock Text="2. Select: ProjectMenu -&gt; Background Settings -&gt; USB Ports Settings" FontSize="8.5" Foreground="#E2E8F0"/>
-                                            <TextBlock Text="3. Select: 'Manufacture Mode' (Enables Huawei Mobile Connect - PCUI Port)" FontSize="8.5" Foreground="#34D399" FontWeight="SemiBold"/>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- Security & Diagnostics -->
-                                    <TextBlock Text="SECURITY READ &amp; BACKUP:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="2,0,0,4"/>
-                                    <Button Content="Read Security Information &amp; RF Calibration" Style="{StaticResource CyberBulletButton}" ToolTip="Read Security Information &amp; RF Calibration" Click="OnHuaweiManufactureReadSecurityClicked"/>
-                                    <Button Content="Backup Security &amp; Calibration (CERT / NV / OEM)" Style="{StaticResource CyberBulletButton}" ToolTip="Backup Security &amp; Calibration (CERT / NV / OEM)" Click="OnHuaweiManufactureBackupSecurityClicked"/>
-                                    <Button Content="Restore Security &amp; Calibration (CERT / NV)" Style="{StaticResource CyberBulletButton}" ToolTip="Restore Security &amp; Calibration (CERT / NV)" Click="OnHuaweiManufactureRestoreSecurityClicked"/>
-
-                                    <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
-                                    <TextBlock Text="DUAL IMEI REPAIR (15 DIGITS):" FontSize="9" FontWeight="Bold" Foreground="#E2E8F0" Margin="2,0,0,4"/>
-
-                                    <Border Background="#1A1A24" CornerRadius="4" Padding="6" Margin="0,0,0,6">
-                                        <StackPanel>
-                                            <DockPanel Margin="0,0,0,4">
-                                                <TextBlock Text="IMEI 1:" Width="50" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center"/>
-                                                <TextBox x:Name="TxtHuaweiImei1" Text="" ToolTip="Read from the connected phone — no IMEI is pre-filled" Background="#0F0F14" Foreground="#38BDF8" FontFamily="Consolas" BorderBrush="#2E2E40" Height="24" FontSize="11" Padding="4,2"/>
-                                            </DockPanel>
-                                            <DockPanel Margin="0,0,0,6">
-                                                <TextBlock Text="IMEI 2:" Width="50" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center"/>
-                                                <TextBox x:Name="TxtHuaweiImei2" Text="" ToolTip="Read from the connected phone — no IMEI is pre-filled" Background="#0F0F14" Foreground="#38BDF8" FontFamily="Consolas" BorderBrush="#2E2E40" Height="24" FontSize="11" Padding="4,2"/>
-                                            </DockPanel>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="6"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0" Content="📖 Read IMEI" Height="26" Background="#1E293B" Foreground="#38BDF8" FontWeight="Bold" BorderThickness="0" ToolTip="Read IMEI" Click="OnHuaweiManufactureReadImeiClicked"/>
-                                                <Button Grid.Column="2" Content="✍️ Write Dual IMEI" Height="26" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" ToolTip="Write Dual IMEI" Click="OnHuaweiManufactureWriteImeiClicked"/>
-                                            </Grid>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- Hardware Identifiers (MAC / SN / MEID) -->
-                                    <TextBlock Text="HARDWARE IDENTIFIERS (MAC / MEID / SN):" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="2,0,0,4"/>
-                                    <Button Content="Repair WiFi MAC Address &amp; Bluetooth UID" Style="{StaticResource CyberBulletButton}" ToolTip="Repair WiFi MAC Address &amp; Bluetooth UID" Click="OnHuaweiManufactureRepairMacClicked"/>
-                                    <Button Content="Repair MEID &amp; Electronic Serial Number (SN)" Style="{StaticResource CyberBulletButton}" ToolTip="Repair MEID &amp; Electronic Serial Number (SN)" Click="OnHuaweiManufactureRepairSnMeidClicked"/>
-                                </StackPanel>
-
-                                <!-- ==================================================== -->
-                                <!-- PANEL 4: UPGRADE / DLOAD FLASHER                    -->
-                                <!-- ==================================================== -->
-                                <StackPanel x:Name="PanelHuaweiDload" Visibility="Collapsed">
-                                    <TextBlock Text="💾 HUAWEI DLOAD &amp; SD-UPDATE FLASHER:" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,6"/>
-
-                                    <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,0,0,8">
-                                        <StackPanel>
-                                            <TextBlock Text="HUAWEI FIRMWARE (UPDATE.APP):" FontSize="9.5" FontWeight="ExtraBold" Foreground="#CBD5E1" Margin="0,0,0,3"/>
-                                            <DockPanel Margin="0,0,0,6">
-                                                <TextBox x:Name="TxtHuaweiUpdateAppPath" Text="Select stock UPDATE.APP (or cust/preload)..." Background="#0F0F14" Foreground="#CBD5E1" BorderBrush="#2E2E40" Height="26" FontSize="10" Padding="5,3"/>
-                                                <Button Content="Browse" Width="55" Background="#334155" Foreground="#FFFFFF" BorderThickness="0" Height="26" Margin="6,0,0,0" DockPanel.Dock="Right" ToolTip="Browse" Click="OnBrowseHuaweiUpdateAppClicked"/>
-                                            </DockPanel>
-
-                                            <!-- Flashing Options -->
-                                            <CheckBox x:Name="ChkHuaweiVerifyCrc" Content="Verify Firmware Checksum (CRC32/SHA256)" IsChecked="True" Foreground="#CBD5E1" FontWeight="SemiBold" FontSize="9.5" Margin="0,2,0,4"/>
-                                            <CheckBox x:Name="ChkHuaweiWipeData" Content="Wipe Data / Factory Reset After Flash" IsChecked="False" Foreground="#CBD5E1" FontWeight="SemiBold" FontSize="9.5" Margin="0,0,0,4"/>
-                                            <CheckBox x:Name="ChkHuaweiSkipCust" Content="Skip Cust / Region Verification (Cross-Flash)" IsChecked="False" Foreground="#CBD5E1" FontWeight="SemiBold" FontSize="9.5"/>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <!-- DLOAD 3-Slot Upgrade -->
-                                    <Button Content="💾 DLOAD Upgrade (BASE + CUST + PRELOAD)" Height="34" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11" BorderThickness="0" Margin="0,4,0,6" ToolTip="DLOAD Upgrade: detect Upgrade mode, read /dload/UPDATE.APP from USB/SD, check BASE + CUST + PRELOAD slots" Click="OnHuaweiDloadUpgradeClicked"/>
-
-                                    <!-- Flash Execution Button -->
-                                    <Button Content="⚡ 1-Click Flash UPDATE.APP" Height="36" Background="#EA580C" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="12" BorderThickness="0" Margin="0,4,0,8" ToolTip="1-Click Flash UPDATE.APP" Click="OnHuaweiFlashUpdateAppClicked"/>
-
-                                    <!-- DLOAD Mode Instructions Banner -->
-                                    <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="7">
-                                        <StackPanel>
-                                            <TextBlock Text="📖 DLOAD MODE COMBINATION:" FontSize="9.5" FontWeight="ExtraBold" Foreground="#38BDF8"/>
-                                            <TextBlock Text="1. Power off device completely." FontSize="9" FontWeight="SemiBold" Foreground="#CBD5E1" Margin="0,2,0,0"/>
-                                            <TextBlock Text="2. Hold Volume Up + Volume Down + Power button together." FontSize="9" FontWeight="SemiBold" Foreground="#CBD5E1"/>
-                                            <TextBlock Text="3. Phone enters 'Software Installing / EMUI Update' screen." FontSize="9" FontWeight="Bold" Foreground="#34D399"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-                        </ScrollViewer>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <Button x:Name="BtnHuaweiCopyLog" Content="Copy" Height="24" Padding="10,0" Margin="0,0,4,0" ToolTip="Copy: copy Huawei log to clipboard" Click="OnHuaweiCopyLogClicked"/>
+                                <Button x:Name="BtnHuaweiClearLog" Content="Clear" Height="24" Padding="10,0" ToolTip="Clear: clear Huawei log" Click="OnClearHuaweiLogClicked"/>
+                            </StackPanel>
+                            <TextBlock Text="📜 HUAWEI &amp; HONOR (KIRIN) LOG" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <RichTextBox x:Name="TxtHuaweiConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
                     </Grid>
                 </Border>
-
-                <!-- Right: Shared Huawei Port Status Bar & Cyan Terminal Console -->
-                <Grid Grid.Column="2">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="8"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Top Device Status & Command Toolbar: DUAL LIVE HARDWARE NOTIFICATION RADAR -->
-                    <Border Grid.Row="0" Background="#0C101C" CornerRadius="6" BorderBrush="#1E293B" BorderThickness="1" Padding="6">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>   <!-- Box 1: COM Port Box -->
-                                <ColumnDefinition Width="5"/>
-                                <ColumnDefinition Width="1.2*"/> <!-- Box 2: USB Interface Box -->
-                                <ColumnDefinition Width="5"/>
-                                <ColumnDefinition Width="Auto"/> <!-- Action Buttons -->
-                            </Grid.ColumnDefinitions>
-
-                            <!-- BOX 1: CONNECTED COM PORT WITH LIVE LED LIGHT -->
-                            <Border Grid.Column="0" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="6,4">
-                                <DockPanel>
-                                    <Ellipse x:Name="LedHuaweiCom" Width="10" Height="10" Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center">
-                                        <Ellipse.Effect>
-                                            <DropShadowEffect x:Name="GlowHuaweiCom" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
-                                        </Ellipse.Effect>
-                                    </Ellipse>
-                                    <Border x:Name="BadgeHuaweiCom" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
-                                        <TextBlock x:Name="TxtHuaweiComState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="🔌 HUAWEI COM" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock x:Name="TxtHuaweiComBox" Text="NO COM PORT" FontSize="9" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <!-- BOX 2: CONNECTED USB INTERFACE WITH LIVE LED LIGHT -->
-                            <Border Grid.Column="2" Background="#111827" BorderBrush="#253248" BorderThickness="1" CornerRadius="4" Padding="6,4">
-                                <DockPanel>
-                                    <Ellipse x:Name="LedHuaweiUsb" Width="10" Height="10" Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center">
-                                        <Ellipse.Effect>
-                                            <DropShadowEffect x:Name="GlowHuaweiUsb" BlurRadius="10" ShadowDepth="0" Color="#EF4444"/>
-                                        </Ellipse.Effect>
-                                    </Ellipse>
-                                    <Border x:Name="BadgeHuaweiUsb" DockPanel.Dock="Right" Background="#1F2937" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" Margin="4,0,0,0">
-                                        <TextBlock x:Name="TxtHuaweiUsbState" Text="OFFLINE" FontSize="7.5" FontWeight="ExtraBold" Foreground="#9CA3AF"/>
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="⚡ HUAWEI USB" FontSize="7.5" FontWeight="Bold" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock x:Name="TxtHuaweiUsbBox" Text="WAITING FOR DEVICE..." FontSize="9" FontWeight="ExtraBold" Foreground="#F87171" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <!-- ACTION BUTTONS: SCAN & ABORT & CLEAR -->
-                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtHuaweiPortStatus" Visibility="Collapsed"/>
-                                <TextBlock x:Name="TxtHuaweiPort" Visibility="Collapsed"/>
-
-                                <Button Content="🔍 Scan" Height="26" Padding="8,0" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="Scan" Click="OnScanHuaweiPortsClicked"/>
-                                <Button Content="⛔ ABORT" Height="26" Padding="8,0" Background="#991B1B" Foreground="#FECACA" FontWeight="Bold" FontSize="9" BorderThickness="0" Margin="0,0,4,0" ToolTip="ABORT" Click="OnEmergencyAbortClicked"/>
-                                <Button Content="Clear" Height="26" Padding="8,0" Background="#1E1E2A" Foreground="#94A3B8" FontSize="9" BorderThickness="0" ToolTip="Clear" Click="OnClearHuaweiLogClicked"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-
-                    <!-- Console for Huawei / Honor HiSilicon Kirin Protocol Log -->
-                    <Border Grid.Row="2" Background="#13131A" CornerRadius="6" BorderBrush="#232332" BorderThickness="1" Padding="10">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <DockPanel Grid.Row="0" Margin="0,0,0,4">
-                                <TextBlock Text="HUAWEI &amp; HONOR HISILICON (KIRIN) PROTOCOL LOG" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <RichTextBox x:Name="TxtHuaweiConsole" Grid.Row="1" Background="#070709" Foreground="#38BDF8" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Padding="6" IsDocumentEnabled="False"/>
-                        </Grid>
-                    </Border>
-                </Grid>
             </Grid>
 
             <!-- ================================================================ -->

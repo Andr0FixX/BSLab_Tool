@@ -620,6 +620,7 @@ namespace BSLabTool.UI
                     lower.Contains("erase") || lower.Contains("factory reset") || lower.Contains("factory format") ||
                     lower.Contains("format") || lower.Contains("wipe") || lower.Contains("unlock") ||
                     lower.Contains("abort") || lower.Contains("emergency") || lower.Contains("destroy") ||
+                    lower.Contains("unbrick") ||
                     lower.Contains("reset frp") || lower.Contains("frp reset") || lower.Contains(" frp erase");
 
                 bool primary =
@@ -642,6 +643,9 @@ namespace BSLabTool.UI
                     lower.Contains("view") || lower.Contains("open") || lower.Contains("search") ||
                     lower.Contains("cancel") || lower.Contains("exit") || lower.Contains("stop");
                 if (!destructive && !primary && secondary) chosenKey = "GsBtnSecondary";
+
+                // Huawei status Scan stays secondary (dark gray), as the hierarchy asks.
+                if (b.Name == "BtnHuaweiScanPorts") chosenKey = "GsBtnSecondary";
 
                 // Keep "Read Info" style primary, "Refresh" secondary etc.
                 if (TryFindResource(chosenKey) is not Style style) return;
