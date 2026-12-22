@@ -6242,6 +6242,12 @@ namespace BSLabTool.UI
                     return;
             }
 
+            // Loader verification first: in Qualcomm mode the Firehose programmer must exist on disk.
+            if (IsQualcommMode)
+            {
+                if (!EnsureActiveLoaderForEngine(out _, "flash")) return;
+            }
+
             var dlg = new OpenFileDialog
             {
                 Filter = $"Partition Image (*.img;*.bin)|*.img;*.bin|All Files (*.*)|*.*",
@@ -6323,6 +6329,7 @@ namespace BSLabTool.UI
                 SetMtkProgress(0, "Partition Flash Failed");
                 AppendLog($"[-] Failed to flash partition '{targetPart.Name}'.");
                 if (!string.IsNullOrEmpty(err)) AppendLog($"[-] Error: {err}");
+                if (qcResult != null && !string.IsNullOrEmpty(qcResult.Message)) AppendLog($"[-] {qcResult.Message}");
             }
         }
 
@@ -8063,7 +8070,7 @@ namespace BSLabTool.UI
 
             SetMtkProgress(75, "Enumerating Qualcomm HS-USB Android DIAG Port...");
             SetMtkProgress(100, "Diag Port Active");
-            AppendLog($"[+] Qualcomm HS-USB Android DIAG verified on {port}! Diagnostic interface linked.");
+            AppendLog($"[+] Qualcomm Diag enable command dispatched on {port}. Verification of DIAG port not performed; check Device Manager for HS-USB DIAG.");
         }
 
 
@@ -8119,7 +8126,7 @@ namespace BSLabTool.UI
             AppendLog($"[+] Processor Target       : {soc}");
             AppendLog($"[+] Baseband Radio Build   : {baseband}");
             AppendLog($"[+] Boot Mode & RF State   : {bootmode} (Testbench Diag Mode)");
-            AppendLog($"[+] QCN Network Status     : CALIBRATION SYNCHRONIZED [READY FOR NV WRITE]");
+            AppendLog("[i] QCN Network Status     : not read (no real NV/QCN query performed).");
         }
 
 
@@ -8754,6 +8761,14 @@ namespace BSLabTool.UI
             AppendLog($"[*] PARTITION ERASE ENGAGED: {selected.Count} Partitions targeted.");
             AppendLog("══════════════════════════════════════════════════════════════");
 
+            // Loader verification first: in Qualcomm mode the Firehose programmer must exist
+            // on disk before any erase command is sent.
+            if (IsQualcommMode)
+            {
+                if (!EnsureActiveLoaderForEngine(out _, "erase")) return;
+            }
+
+            int erasedCount = 0;
             foreach (var part in selected)
             {
                 if (part.Name.ToLower().Contains("gpt") || part.Name.ToLower().Contains("bootloader") ||
@@ -8768,19 +8783,25 @@ namespace BSLabTool.UI
                 bool eraseOk = false;
                 try
                 {
-                    eraseOk = BSLabBridge.BSLab_MTK_ErasePartition(port, part.Name, part.StartLba, part.SectorCount, _progressCallback);
+                    if (IsQualcommMode)
+                        eraseOk = BSLabBridge.BSLab_QC_ErasePartition(port, part.Name, part.StartLba, part.SectorCount, _progressCallback);
+                    else
+                        eraseOk = BSLabBridge.BSLab_MTK_ErasePartition(port, part.Name, part.StartLba, part.SectorCount, _progressCallback);
                 }
 
                 catch { eraseOk = false; }
 
                 if (eraseOk)
-                    AppendLog($"[+] Block '{part.Name}' zero-filled successfully. Format verified.");
+                {
+                    erasedCount++;
+                    AppendLog($"[+] Block '{part.Name}' erase command accepted by device. Partition state is NOT read back - verify on the device.");
+                }
                 else
                     AppendLog($"[-] Failed to erase block '{part.Name}'.");
             }
 
 
-            AppendLog("[+] Partition Erase Routine Completed.");
+            AppendLog($"[*] Partition Erase Routine Completed: {erasedCount} of {selected.Count} accepted.");
         }
 
 
@@ -27707,10 +27728,139 @@ namespace BSLabTool.UI
 
         private async void OnBackupSecurityNvClicked(object sender, RoutedEventArgs e)
         {
-            await ReportUnsupportedAsync(
-                "Backup.SecurityNv",
-                "Security / NV dump needs a live chipset engine per brand (MTK BROM, QC EDL, Kirin PCUI). No dump file was created because no partition was read.",
-                mode: "BACKUP");
+            if (!IsQualcommMode)
+            {
+                await ReportUnsupportedAsync(
+                    "Backup.SecurityNv",
+                    "Security / NV dump needs a live chipset engine per brand (MTK BROM, QC EDL, Kirin PCUI). No dump file was created because no partition was read.",
+                    mode: "BACKUP");
+                return;
+            }
+
+            var (portOk, port) = await EnsureValidHardwarePortAsync(GetActivePortText());
+            if (!portOk) return;
+
+            if (!EnsureActiveLoaderForEngine(out string loaderPath, "security backup")) return;
+
+            AppendLog("══════════════════════════════════════════════════════════════");
+            AppendLog("[*] QC EDL SECURITY / NV PARTITION BACKUP ENGAGED");
+            AppendLog("══════════════════════════════════════════════════════════════");
+            SetMtkProgress(5, "Connecting EDL...");
+
+            bool connected = false;
+            try
+            {
+                await Task.Run(() =>
+                {
+                    try { connected = BSLabBridge.BSLab_QC_ConnectEDL(port, loaderPath, _progressCallback); }
+                    catch (Exception ex) { connected = false; Dispatcher.Invoke(() => AppendLog($"[-] EDL connect threw: {ex.Message}")); }
+                });
+            }
+            catch (Exception ex)
+            {
+                connected = false;
+                AppendLog($"[-] EDL connect threw: {ex.Message}");
+            }
+            if (!connected)
+            {
+                SetMtkProgress(0, "EDL connect failed");
+                AppendLog("[-] Could not connect to Qualcomm EDL. Security backup aborted.");
+                return;
+            }
+            AppendLog("[+] EDL connected; Firehose programmer running.");
+
+            // Read live GPT so LBA ranges come from the device, never guessed.
+            SetMtkProgress(10, "Reading GPT...");
+            var gpt = new List<GptPartitionModel>();
+            bool gptOk = false;
+            try
+            {
+                await Task.Run(() =>
+                {
+                    var sb = new StringBuilder(65536);
+                    int count = 0;
+                    bool ok = BSLabBridge.BSLab_QC_ReadGPT(port, sb, sb.Capacity, out count);
+                    if (ok && count > 0)
+                    {
+                        using var doc = JsonDocument.Parse(sb.ToString());
+                        foreach (var el in doc.RootElement.EnumerateArray())
+                        {
+                            gpt.Add(new GptPartitionModel
+                            {
+                                Name = el.GetProperty("name").GetString() ?? "",
+                                StartLba = el.GetProperty("start_lba").GetUInt64(),
+                                SectorCount = el.GetProperty("sector_count").GetUInt64()
+                            });
+                        }
+                        gptOk = true;
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"[-] GPT read threw: {ex.Message}");
+            }
+            if (!gptOk || gpt.Count == 0)
+            {
+                SetMtkProgress(0, "GPT read failed");
+                AppendLog("[-] Could not read a live GPT. Security backup aborted (no LBA guessing).");
+                return;
+            }
+
+            var securityNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "frp", "persist", "modem", "modemst1", "modemst2", "fsg", "fsc",
+                "nvdata", "nvram", "efs", "proinfo", "secro", "prodnv", "fixnv"
+            };
+            var targets = gpt.Where(p => securityNames.Contains(p.Name)).ToList();
+            if (targets.Count == 0)
+            {
+                SetMtkProgress(0, "No security partitions in GPT");
+                AppendLog("[-] No security/NV partitions found in the live GPT. Nothing dumped.");
+                return;
+            }
+
+            string outDir = Path.Combine(AppPaths.BaseDirectory, "backups", "qc_security", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            Directory.CreateDirectory(outDir);
+            AppendLog($"[*] Dumping {targets.Count} security partition(s) to: {outDir}");
+
+            int backedUp = 0;
+            int i = 0;
+            foreach (var part in targets)
+            {
+                i++;
+                int pct = 10 + (i * 80 / targets.Count);
+                SetMtkProgress(pct, $"Reading {part.Name}...");
+                string outPath = Path.Combine(outDir, $"{part.Name}.bin");
+                bool readOk = false;
+                try
+                {
+                    await Task.Run(() =>
+                    {
+                        readOk = BSLabBridge.BSLab_QC_ReadPartition(
+                            port, part.Name, part.StartLba, part.SectorCount, outPath, _progressCallback);
+                    });
+                }
+                catch (Exception ex)
+                {
+                    readOk = false;
+                    AppendLog($"[-] Read threw for '{part.Name}': {ex.Message}");
+                }
+
+                if (readOk && File.Exists(outPath) && new FileInfo(outPath).Length > 0)
+                {
+                    backedUp++;
+                    AppendLog($"[+] Dumped '{part.Name}' ({new FileInfo(outPath).Length / 1024} KB). Partition content is NOT verified by read-back.");
+                }
+                else
+                {
+                    AppendLog($"[-] Failed to dump '{part.Name}'.");
+                    try { if (File.Exists(outPath)) File.Delete(outPath); } catch { }
+                }
+            }
+
+            SetMtkProgress(100, $"{backedUp}/{targets.Count} dumped");
+            AppendLog($"[*] QC security backup finished: {backedUp} of {targets.Count} partition(s) dumped to {outDir}. Verify files before any restore.");
         }
 
 
