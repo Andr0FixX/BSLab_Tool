@@ -349,6 +349,17 @@ bool QcFirehose::FlashPartition(
         return false;
     }
 
+    // Sparse detection: Android sparse images (0xED26FF3A) are flashed chunk-by-chunk.
+    if (totalBytes >= sizeof(uint32_t) &&
+        *reinterpret_cast<const uint32_t*>(pMappedData) == 0xED26FF3A) {
+        Log(BSLAB_LOG_INFO, "[*] Partition '" + partition_name + "' detected as Android Sparse Image (0xED26FF3A). Engaging Firehose sparse chunk streamer...");
+        bool sparseOk = FlashSparseImage(port, partition_name, start_sector, sector_count, pMappedData, totalBytes, progress_cb, physical_partition_lun);
+        UnmapViewOfFile(pMappedData);
+        CloseHandle(hMapping);
+        CloseHandle(hFile);
+        return sparseOk;
+    }
+
     // 2. Send Firehose <program> XML packet
     std::stringstream ss;
     ss << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
@@ -416,6 +427,254 @@ bool QcFirehose::FlashPartition(
     }
 
     Log(BSLAB_LOG_SUCCESS, "[+] [ACK] '" + partition_name + "' flash completed with a Firehose ACK. Partition content is NOT read back.");
+    return true;
+}
+
+// Android sparse image structures (same layout as MTK sparse streamer).
+#pragma pack(push, 1)
+struct QcAndroidSparseHeader {
+    uint32_t magic;
+    uint16_t major_version;
+    uint16_t minor_version;
+    uint16_t file_hdr_sz;
+    uint16_t chunk_hdr_sz;
+    uint32_t blk_sz;
+    uint32_t total_blks;
+    uint32_t total_chunks;
+    uint32_t image_checksum;
+};
+struct QcAndroidChunkHeader {
+    uint16_t chunk_type;
+    uint16_t reserved1;
+    uint32_t chunk_sz;
+    uint32_t total_sz;
+};
+#pragma pack(pop)
+
+bool QcFirehose::FlashSparseImage(
+    WinSerialPort& port,
+    const std::string& partition_name,
+    uint64_t start_sector,
+    uint64_t sector_count,
+    const uint8_t* pData,
+    uint64_t totalBytes,
+    BSLab_ProgressCallback progress_cb,
+    int physical_partition_lun
+) {
+    if (totalBytes < sizeof(QcAndroidSparseHeader)) return false;
+
+    const QcAndroidSparseHeader* sHdr = reinterpret_cast<const QcAndroidSparseHeader*>(pData);
+    if (sHdr->magic != 0xED26FF3A || sHdr->blk_sz == 0) return false;
+    if (sHdr->file_hdr_sz < sizeof(QcAndroidSparseHeader) ||
+        sHdr->chunk_hdr_sz < sizeof(QcAndroidChunkHeader) ||
+        static_cast<uint64_t>(sHdr->file_hdr_sz) > totalBytes) {
+        Log(BSLAB_LOG_ERROR, "[-] Invalid Android Sparse header sizes for '" + partition_name + "'.");
+        return false;
+    }
+
+    const uint64_t blk_sz = sHdr->blk_sz;
+    const uint64_t partitionBytes = sector_count * 512ULL;
+    if (static_cast<uint64_t>(sHdr->total_blks) * blk_sz > partitionBytes) {
+        Log(BSLAB_LOG_ERROR, "[-] Sparse image for '" + partition_name + "' expands beyond its GPT partition.");
+        return false;
+    }
+
+    QcClearAbort();
+    uint64_t cur_sector = start_sector;
+    const uint64_t totalBlocks = sHdr->total_blks;
+    uint64_t processedBlocks = 0;
+    const uint8_t* ptr = pData + sHdr->file_hdr_sz;
+    const uint8_t* endPtr = pData + totalBytes;
+
+    auto startTime = std::chrono::steady_clock::now();
+
+    for (uint32_t c = 0; c < sHdr->total_chunks; ++c) {
+        if (QcAbortRequested()) {
+            Log(BSLAB_LOG_WARN, "[!] Flash abort requested while streaming sparse partition '" + partition_name + "'.");
+            return false;
+        }
+
+        if (ptr > endPtr || static_cast<uint64_t>(endPtr - ptr) < sHdr->chunk_hdr_sz) {
+            Log(BSLAB_LOG_ERROR, "[-] Truncated sparse chunk header in '" + partition_name + "'.");
+            return false;
+        }
+
+        const QcAndroidChunkHeader* cHdr = reinterpret_cast<const QcAndroidChunkHeader*>(ptr);
+        const uint32_t chunk_blocks = cHdr->chunk_sz;
+        const uint64_t chunk_bytes = static_cast<uint64_t>(chunk_blocks) * blk_sz;
+
+        if (static_cast<uint64_t>(cHdr->total_sz) < sHdr->chunk_hdr_sz ||
+            static_cast<uint64_t>(cHdr->total_sz) > static_cast<uint64_t>(endPtr - ptr)) {
+            Log(BSLAB_LOG_ERROR, "[-] Corrupt sparse chunk bounds in '" + partition_name + "'.");
+            return false;
+        }
+
+        if (processedBlocks > totalBlocks || chunk_blocks > totalBlocks - processedBlocks) {
+            Log(BSLAB_LOG_ERROR, "[-] Sparse chunk block count exceeds the declared total in '" + partition_name + "'.");
+            return false;
+        }
+
+        if (cHdr->chunk_type == 0xCAC1) { // RAW
+            const uint8_t* rawData = ptr + sHdr->chunk_hdr_sz;
+            uint64_t rawDataLen = static_cast<uint64_t>(cHdr->total_sz) - sHdr->chunk_hdr_sz;
+            if (rawDataLen != chunk_bytes) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse RAW chunk payload does not match its declared block range in '" + partition_name + "'.");
+                return false;
+            }
+
+            uint64_t sectors = chunk_bytes / 512ULL;
+            if (sectors == 0) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse RAW chunk too small in '" + partition_name + "'.");
+                return false;
+            }
+
+            // Send Firehose <program> for this chunk.
+            std::stringstream ss;
+            ss << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+               << "<data>\n"
+               << "  <program SECTOR_SIZE_IN_BYTES=\"512\" num_partition_sectors=\"" << sectors
+               << "\" physical_partition_number=\"" << physical_partition_lun
+               << "\" start_sector=\"" << cur_sector
+               << "\" filename=\"" << partition_name << ".img\" />\n"
+               << "</data>\n";
+            std::string resp;
+            if (!SendXmlCommand(port, ss.str(), resp, 3000)) {
+                Log(BSLAB_LOG_ERROR, "[-] Firehose rejected program command for sparse chunk in '" + partition_name + "': " + resp);
+                return false;
+            }
+
+            const size_t chunkSize = 262144;
+            uint64_t sent = 0;
+            while (sent < rawDataLen) {
+                if (QcAbortRequested()) {
+                    Log(BSLAB_LOG_WARN, "[!] Flash abort requested while streaming sparse RAW chunk in '" + partition_name + "'.");
+                    return false;
+                }
+                size_t step = static_cast<size_t>(std::min<uint64_t>(chunkSize, rawDataLen - sent));
+                if (port.Write(rawData + sent, step) != step) {
+                    Log(BSLAB_LOG_ERROR, "[-] USB write failed during sparse RAW chunk in '" + partition_name + "'.");
+                    return false;
+                }
+                sent += step;
+            }
+
+            // Await Firehose ACK for this chunk.
+            std::string finalText;
+            FirehoseVerdict verdict = AwaitResponse(port, 5000, finalText);
+            if (verdict == FirehoseVerdict::Nak) {
+                Log(BSLAB_LOG_ERROR, "[-] Firehose rejected sparse RAW chunk in '" + partition_name + "': " + finalText);
+                return false;
+            }
+            if (verdict != FirehoseVerdict::Ack) {
+                Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose sent no ACK for sparse RAW chunk in '" + partition_name + "': " + finalText);
+                return false;
+            }
+
+            cur_sector += sectors;
+        } else if (cHdr->chunk_type == 0xCAC3) { // DONT_CARE
+            if (static_cast<uint64_t>(cHdr->total_sz) != sHdr->chunk_hdr_sz) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse DONT_CARE chunk must not contain payload bytes in '" + partition_name + "'.");
+                return false;
+            }
+            cur_sector += (chunk_bytes / 512ULL);
+        } else if (cHdr->chunk_type == 0xCAC2) { // FILL
+            if (static_cast<uint64_t>(cHdr->total_sz) != static_cast<uint64_t>(sHdr->chunk_hdr_sz) + 4) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse FILL chunk must contain exactly its 4-byte pattern in '" + partition_name + "'.");
+                return false;
+            }
+            if (chunk_bytes == 0) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse FILL chunk declares zero blocks in '" + partition_name + "'.");
+                return false;
+            }
+
+            const uint8_t* fillPtr = ptr + sHdr->chunk_hdr_sz;
+            uint32_t fillValue = static_cast<uint32_t>(fillPtr[0]) |
+                                 (static_cast<uint32_t>(fillPtr[1]) << 8) |
+                                 (static_cast<uint32_t>(fillPtr[2]) << 16) |
+                                 (static_cast<uint32_t>(fillPtr[3]) << 24);
+
+            uint64_t sectors = chunk_bytes / 512ULL;
+            std::stringstream ss;
+            ss << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+               << "<data>\n"
+               << "  <program SECTOR_SIZE_IN_BYTES=\"512\" num_partition_sectors=\"" << sectors
+               << "\" physical_partition_number=\"" << physical_partition_lun
+               << "\" start_sector=\"" << cur_sector
+               << "\" filename=\"" << partition_name << ".img\" />\n"
+               << "</data>\n";
+            std::string resp;
+            if (!SendXmlCommand(port, ss.str(), resp, 3000)) {
+                Log(BSLAB_LOG_ERROR, "[-] Firehose rejected program command for sparse FILL chunk in '" + partition_name + "': " + resp);
+                return false;
+            }
+
+            const size_t fillStepSize = 262144;
+            std::vector<uint8_t> fillBuffer(std::min<uint64_t>(chunk_bytes, fillStepSize));
+            for (size_t i = 0; i < fillBuffer.size(); ++i) {
+                fillBuffer[i] = static_cast<uint8_t>((fillValue >> ((i % 4) * 8)) & 0xFF);
+            }
+
+            uint64_t sent = 0;
+            while (sent < chunk_bytes) {
+                if (QcAbortRequested()) {
+                    Log(BSLAB_LOG_WARN, "[!] Flash abort requested while streaming sparse FILL chunk in '" + partition_name + "'.");
+                    return false;
+                }
+                size_t step = static_cast<size_t>(std::min<uint64_t>(fillBuffer.size(), chunk_bytes - sent));
+                if (port.Write(fillBuffer.data(), step) != step) {
+                    Log(BSLAB_LOG_ERROR, "[-] USB write failed during sparse FILL chunk in '" + partition_name + "'.");
+                    return false;
+                }
+                sent += step;
+            }
+
+            std::string finalText2;
+            FirehoseVerdict verdict2 = AwaitResponse(port, 5000, finalText2);
+            if (verdict2 == FirehoseVerdict::Nak) {
+                Log(BSLAB_LOG_ERROR, "[-] Firehose rejected sparse FILL chunk in '" + partition_name + "': " + finalText2);
+                return false;
+            }
+            if (verdict2 != FirehoseVerdict::Ack) {
+                Log(BSLAB_LOG_WARN, "[UNVERIFIED] Firehose sent no ACK for sparse FILL chunk in '" + partition_name + "': " + finalText2);
+                return false;
+            }
+
+            cur_sector += sectors;
+        } else if (cHdr->chunk_type == 0xCAC4) { // CRC32
+            if (chunk_blocks != 0 ||
+                static_cast<uint64_t>(cHdr->total_sz) != static_cast<uint64_t>(sHdr->chunk_hdr_sz) + 4) {
+                Log(BSLAB_LOG_ERROR, "[-] Malformed sparse CRC32 metadata chunk in '" + partition_name + "'.");
+                return false;
+            }
+            Log(BSLAB_LOG_WARN, "[!] Sparse CRC32 metadata chunk present in '" + partition_name + "'; checksum is not recomputed by this pipeline.");
+        } else {
+            std::ostringstream typeHex;
+            typeHex << "0x" << std::hex << std::uppercase << cHdr->chunk_type;
+            Log(BSLAB_LOG_ERROR, "[-] Unsupported sparse chunk type " + typeHex.str() + " in '" + partition_name + "'.");
+            return false;
+        }
+
+        processedBlocks += chunk_blocks;
+        ptr += cHdr->total_sz;
+
+        if (progress_cb) {
+            int filePct = totalBlocks > 0 ? static_cast<int>((processedBlocks * 100) / totalBlocks) : 0;
+            auto now = std::chrono::steady_clock::now();
+            double elapsed = std::chrono::duration<double>(now - startTime).count();
+            double speed = (elapsed > 0.05) ? (((processedBlocks * blk_sz) / (1024.0 * 1024.0)) / elapsed) : 0.0;
+            std::stringstream pss;
+            pss << "Writing " << partition_name << " (sparse, " << std::fixed << std::setprecision(1) << speed << " MB/s)";
+            progress_cb(filePct, filePct, partition_name.c_str(), pss.str().c_str());
+        }
+    }
+
+    if (processedBlocks != totalBlocks) {
+        Log(BSLAB_LOG_ERROR, "[-] Sparse image block count mismatch in '" + partition_name + "': " +
+                             std::to_string(processedBlocks) + " of " + std::to_string(totalBlocks) + ".");
+        return false;
+    }
+
+    Log(BSLAB_LOG_SUCCESS, "[+] [ACK] '" + partition_name + "' sparse flash completed with Firehose ACKs. Partition content is NOT read back.");
     return true;
 }
 

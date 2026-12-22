@@ -90,6 +90,18 @@ private:
 
     void Log(BSLab_LogLevel level, const std::string& msg);
     bool SendXmlCommand(WinSerialPort& port, const std::string& xml, std::string& out_resp, int timeout_ms = 4000);
+
+    // Flash an Android Sparse Image chunk-by-chunk over Firehose <program> commands.
+    bool FlashSparseImage(
+        WinSerialPort& port,
+        const std::string& partition_name,
+        uint64_t start_sector,
+        uint64_t sector_count,
+        const uint8_t* pData,
+        uint64_t totalBytes,
+        BSLab_ProgressCallback progress_cb,
+        int physical_partition_lun = 0
+    );
 };
 
 } // namespace BSLab
