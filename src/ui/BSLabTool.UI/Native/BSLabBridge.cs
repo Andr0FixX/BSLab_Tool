@@ -727,14 +727,9 @@ namespace BSLabTool.UI.Native
             BSLabProgressCallback progressCb
         );
 
-        // ⚠ RETIRED — DO NOT WIRE WITHOUT REVIEW
-        // Orphaned: no C# caller in this build.
-        // Not called by the UI. The Huawei path goes through the Fastboot CLI and the PCUI engine
-        // wrapper; this export is kept for ABI compatibility only.
-        // The native function is intentionally NOT deleted (ABI stability); it is simply unused.
+        // Wired: Huawei tab "Read Device Info" calls this export (PCUI AT^ telemetry).
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
-        [RetiredExport("BSLab_Huawei_PCUI_ReadInfo: no caller in this build; native export kept for ABI stability.")]
         public static extern bool BSLab_Huawei_PCUI_ReadInfo(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [Out] StringBuilder outJsonBuffer,

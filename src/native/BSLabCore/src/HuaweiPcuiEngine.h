@@ -9,6 +9,7 @@
 namespace BSLab {
 
 struct HuaweiDeviceInfo {
+    std::string manufacturer;
     std::string model;
     std::string imei;
     std::string build_version;

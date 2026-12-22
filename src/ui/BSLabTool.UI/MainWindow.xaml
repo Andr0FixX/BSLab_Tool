@@ -4127,10 +4127,21 @@
                                         </DockPanel>
                                     </StackPanel>
 
+                                    <TextBlock Text="TESTPOINT HARDWARE OPERATIONS (COM 1.0):" FontSize="9" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,4"/>
+
                                     <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                                        <Button x:Name="BtnHuaweiReadInfo" Content="Read Device Info" Width="120" Height="24" Margin="0,0,6,0" ToolTip="Read Device Info" Click="OnHuaweiReadInfoClicked"/>
+                                        <Button x:Name="BtnHuaweiReadInfo" Content="Read Info" Width="120" Height="24" Margin="0,0,6,0" ToolTip="Read Info: read Model, IMEI, Serial and Firmware over PCUI AT^ commands" Click="OnHuaweiReadInfoClicked"/>
                                         <Button x:Name="BtnHuaweiFlashPartition" Content="Flash Partition" Width="120" Height="24" ToolTip="Flash Partition" Click="OnHuaweiFlashPartitionClicked"/>
                                     </StackPanel>
+
+                                    <!-- PCUI AT^ device info display + Huawei driver install -->
+                                    <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,0,0,8">
+                                        <StackPanel>
+                                            <TextBlock Text="PCUI AT^ DEVICE INFO:" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
+                                            <TextBlock x:Name="TxtHuaweiDeviceInfo" Text="Model: — | IMEI: — | Serial: — | Firmware: —" FontSize="9" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                            <Button x:Name="BtnHuaweiInstallDriver" Content="Install Huawei Driver" Height="26" Background="#1E293B" Foreground="#34D399" FontWeight="Bold" BorderThickness="0" ToolTip="Install Huawei Driver: pnputil /add-driver huawei_usb_com.inf /install" Click="OnHuaweiInstallDriverClicked"/>
+                                        </StackPanel>
+                                    </Border>
 
                                     <!-- Kirin Loader Files (BL1 / xLoader & BL2 / Fastboot) -->
                                     <Border Background="#1A1A24" CornerRadius="5" Padding="8" Margin="0,0,0,8">
@@ -4242,6 +4253,7 @@
 
                                     <Button Content="🔒 Re-Lock Bootloader (fastboot oem relock)" Style="{StaticResource CyberBulletButton}" ToolTip="Re-Lock Bootloader (fastboot oem relock)" Click="OnHuaweiFastbootRelockBlClicked"/>
                                     <Button Content="⚡ Fastboot Erase FRP (Unlocked / Temp Exploit)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot Erase FRP (Unlocked / Temp Exploit)" Click="OnHuaweiFastbootEraseFrpClicked"/>
+                                    <Button Content="🔓 Fastboot FRP Reset (Huawei)" Style="{StaticResource CyberBulletButton}" ToolTip="Fastboot FRP Reset: check Fastboot, then run fastboot oem frp-erase or fastboot erase frp" Click="OnHuaweiFastbootFrpResetClicked"/>
 
                                     <Border Height="1" Background="#232332" Margin="4,8,4,8"/>
                                     <TextBlock Text="REBOOTS &amp; RESCUE SWITCHING:" FontSize="9" FontWeight="Bold" Foreground="#34D399" Margin="2,0,0,4"/>
@@ -4325,6 +4337,9 @@
                                             <CheckBox x:Name="ChkHuaweiSkipCust" Content="Skip Cust / Region Verification (Cross-Flash)" IsChecked="False" Foreground="#CBD5E1" FontWeight="SemiBold" FontSize="9.5"/>
                                         </StackPanel>
                                     </Border>
+
+                                    <!-- DLOAD 3-Slot Upgrade -->
+                                    <Button Content="💾 DLOAD Upgrade (BASE + CUST + PRELOAD)" Height="34" Background="#0284C7" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11" BorderThickness="0" Margin="0,4,0,6" ToolTip="DLOAD Upgrade: detect Upgrade mode, read /dload/UPDATE.APP from USB/SD, check BASE + CUST + PRELOAD slots" Click="OnHuaweiDloadUpgradeClicked"/>
 
                                     <!-- Flash Execution Button -->
                                     <Button Content="⚡ 1-Click Flash UPDATE.APP" Height="36" Background="#EA580C" Foreground="#FFFFFF" FontWeight="ExtraBold" FontSize="12" BorderThickness="0" Margin="0,4,0,8" ToolTip="1-Click Flash UPDATE.APP" Click="OnHuaweiFlashUpdateAppClicked"/>

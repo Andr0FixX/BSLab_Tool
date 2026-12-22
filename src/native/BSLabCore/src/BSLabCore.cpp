@@ -1444,8 +1444,10 @@ BSLAB_API bool BSLab_Huawei_PCUI_ReadInfo(
 
     std::ostringstream ss;
     ss << "{"
+       << "\"manufacturer\":\"" << info.manufacturer << "\","
        << "\"model\":\"" << info.model << "\","
        << "\"imei\":\"" << info.imei << "\","
+       << "\"serial\":\"" << info.serial_number << "\","
        << "\"build\":\"" << info.build_version << "\","
        << "\"battery\":\"" << info.battery_level << "\","
        << "\"raw\":\"" << info.raw_responses << "\""
@@ -1550,6 +1552,16 @@ BSLAB_API bool BSLab_Huawei_RunKirinExploit(
 
     if (chipLower.find("990") != std::string::npos) {
         log(4, "[KIRIN] Kirin 990 xloader is encrypted. Head Resend alone cannot load plaintext xloader.");
+        return false;
+    }
+
+    // Kirin 659 (Kirin 65x family, e.g. Mate 10 Lite RNE-L21) is not supported by Head Resend.
+    // Head Resend only works on Kirin 710A.
+    if (chipLower.find("659") != std::string::npos || chipLower.find("65x") != std::string::npos ||
+        chipLower.find("650") != std::string::npos || chipLower.find("655") != std::string::npos ||
+        chipLower.find("658") != std::string::npos) {
+        log(3, "[HUAWEI] Kirin 659 detected. Use DLOAD or PotatoNV for bootloader unlock.");
+        log(3, "[KIRIN] Head Resend exploit supports Kirin 710A only. Nothing was sent to the device.");
         return false;
     }
 

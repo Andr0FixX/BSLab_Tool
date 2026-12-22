@@ -3664,6 +3664,7 @@ namespace BSLabTool.UI
                     HighlightSubTab(BtnHuaweiSubTabCom1, BtnHuaweiSubTabCom1, BtnHuaweiSubTabFastboot, BtnHuaweiSubTabManufacture, BtnHuaweiSubTabDload);
 
                 AppendHuaweiLog("[*] Switched Active Workspace: HUAWEI & HONOR (HiSilicon Kirin Multi-Engine Suite)");
+                LogHuaweiAudit();
             }
 
 
@@ -4974,33 +4975,7 @@ namespace BSLabTool.UI
         }
 
 
-        private async void OnHuaweiReadInfoClicked(object sender, RoutedEventArgs e)
-        {
-            AppendHuaweiLog("[*] Reading Huawei/Kirin device info via PCUI...");
-            string chipsetText = CmbHuaweiChipset?.SelectedItem?.ToString() ?? "";
-            string chipset = "kirin970";
-            var m = System.Text.RegularExpressions.Regex.Match(chipsetText, @"Kirin\s*(\d+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-            if (m.Success) chipset = "kirin" + m.Groups[1].Value;
-
-            // No native PCUI handshake is wired in this build (retired export); report honestly.
-            AppendHuaweiLog("[HUAWEI] PCUI handshake not available in this build. Device may need test point or exploit.");
-            AppendHuaweiLog($"[HUAWEI] Using chipset hint: {chipset}.");
-
-            if (CmbHuaweiLoaderMode == null || CmbHuaweiLoaderMode.SelectedIndex == 0)
-            {
-                string resolved = LoaderResolver.ResolveHuaweiLoader(chipset);
-                if (!string.IsNullOrWhiteSpace(resolved))
-                {
-                    TxtHuaweiLoaderPath.Text = resolved;
-                    AppendHuaweiLog($"[HUAWEI] Auto-selected loader: {System.IO.Path.GetFileName(resolved)}");
-                }
-                else
-                {
-                    AppendHuaweiLog($"[HUAWEI] No loader found for chipset={chipset}. Switch to Manual or add loader to database.");
-                }
-            }
-            await Task.CompletedTask;
-        }
+        
 
         private async void OnHuaweiFlashPartitionClicked(object sender, RoutedEventArgs e)
         {
@@ -18099,6 +18074,8 @@ namespace BSLabTool.UI
         private async void OnScanHuaweiPortsClicked(object sender, RoutedEventArgs e)
 
         {
+
+            LogHuaweiAudit();
 
             AppendHuaweiLog("[*] Scanning for connected Huawei hardware interfaces...");
 

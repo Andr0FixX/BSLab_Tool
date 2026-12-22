@@ -8,6 +8,53 @@
 
 namespace BSLab {
 
+namespace {
+// Pulls the payload line out of an AT response: skips the echoed command,
+// the final OK/ERROR line, and empty lines. A leading "+XXX:" prefix is removed.
+std::string ExtractAtValue(const std::string& resp) {
+    std::istringstream stream(resp);
+    std::string line;
+    while (std::getline(stream, line)) {
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) line.pop_back();
+        size_t first = line.find_first_not_of(" \t");
+        if (first == std::string::npos) continue;
+        line = line.substr(first);
+        if (line.empty()) continue;
+        if (line.rfind("AT", 0) == 0) continue;
+        if (line == "OK" || line == "ERROR") continue;
+        if (line.find("ERROR") != std::string::npos) continue;
+        if (!line.empty() && line[0] == '+') {
+            size_t colon = line.find(':');
+            if (colon != std::string::npos) {
+                line = line.substr(colon + 1);
+                size_t v = line.find_first_not_of(" \t");
+                line = (v == std::string::npos) ? "" : line.substr(v);
+            }
+        }
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        if (!line.empty()) return line;
+    }
+    return "";
+}
+
+std::string QueryAtValue(HuaweiPcuiEngine& engine, const std::string& port,
+                         const std::string& primary, const std::string& fallback,
+                         uint32_t timeout_ms) {
+    std::string resp = engine.SendAtCommand(port, primary, timeout_ms);
+    if (resp.find("OK") != std::string::npos) {
+        std::string value = ExtractAtValue(resp);
+        if (!value.empty()) return value;
+    }
+    if (!fallback.empty()) {
+        resp = engine.SendAtCommand(port, fallback, timeout_ms);
+        if (resp.find("OK") != std::string::npos) {
+            return ExtractAtValue(resp);
+        }
+    }
+    return "";
+}
+} // namespace
+
 HuaweiPcuiEngine::HuaweiPcuiEngine(LogCallback logger)
     : m_logger(std::move(logger)) {
 }
@@ -99,7 +146,6 @@ bool HuaweiPcuiEngine::ReadDeviceInfo(
         return false;
     }
 
-    Log(0, "[HUAWEI] Exploit not available. Handshake may fail.");
     Log(0, "[Huawei PCUI] Probing AT Command Interface on " + targetPort + "...");
 
     // 1. Handshake
@@ -112,52 +158,23 @@ bool HuaweiPcuiEngine::ReadDeviceInfo(
         Log(3, "[Huawei PCUI] Device did not acknowledge AT ping.");
     }
 
-    // 2. Query Model
-    std::string modelResp = SendAtCommand(targetPort, "AT+CGMM", 1500);
-    if (modelResp.find("OK") != std::string::npos) {
-        std::istringstream stream(modelResp);
-        std::string line;
-        while (std::getline(stream, line)) {
-            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
-            if (!line.empty() && line.find("AT") == std::string::npos && line.find("OK") == std::string::npos) {
-                out_info.model = line;
-                break;
-            }
-        }
+    // 2. Manufacturer / Model: AT+CGMI / AT+CGMM
+    out_info.manufacturer = QueryAtValue(*this, targetPort, "AT+CGMI", "", 1500);
+    out_info.model = QueryAtValue(*this, targetPort, "AT+CGMM", "", 1500);
+
+    // 3. Serial number: AT^SN, fall back to AT+CGSN when the modem does not answer AT^SN
+    out_info.serial_number = QueryAtValue(*this, targetPort, "AT^SN", "AT+CGSN", 1500);
+
+    // 4. IMEI: AT+IMEI, fall back to AT+CGSN
+    out_info.imei = QueryAtValue(*this, targetPort, "AT+IMEI", "", 1500);
+    if (out_info.imei.empty()) {
+        out_info.imei = QueryAtValue(*this, targetPort, "AT+CGSN", "", 1500);
     }
 
-    // 3. Query IMEI
-    std::string imeiResp = SendAtCommand(targetPort, "AT+CGSN", 1500);
-    if (imeiResp.find("OK") != std::string::npos) {
-        std::istringstream stream(imeiResp);
-        std::string line;
-        while (std::getline(stream, line)) {
-            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
-            if (!line.empty() && line.find("AT") == std::string::npos && line.find("OK") == std::string::npos) {
-                out_info.imei = line;
-                break;
-            }
-        }
-    }
+    // 5. Firmware version: AT+CGMR, fall back to AT^VERSION
+    out_info.build_version = QueryAtValue(*this, targetPort, "AT+CGMR", "AT^VERSION", 1500);
 
-    // 4. Query Version
-    std::string verResp = SendAtCommand(targetPort, "AT^VERSION", 1500);
-    if (verResp.find("OK") == std::string::npos) {
-        verResp = SendAtCommand(targetPort, "AT+CGMR", 1500);
-    }
-    if (verResp.find("OK") != std::string::npos) {
-        std::istringstream stream(verResp);
-        std::string line;
-        while (std::getline(stream, line)) {
-            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
-            if (!line.empty() && line.find("AT") == std::string::npos && line.find("OK") == std::string::npos) {
-                out_info.build_version = line;
-                break;
-            }
-        }
-    }
-
-    // 5. Query Battery Level
+    // 6. Battery level
     std::string batResp = SendAtCommand(targetPort, "AT+CBC", 1000);
     if (batResp.find("+CBC:") != std::string::npos) {
         size_t pos = batResp.find("+CBC:");
@@ -167,16 +184,29 @@ bool HuaweiPcuiEngine::ReadDeviceInfo(
         }
     }
 
-    if (out_info.model.empty() && out_info.imei.empty() && out_info.build_version.empty()) {
+    if (out_info.manufacturer.empty() && out_info.model.empty() && out_info.imei.empty() &&
+        out_info.serial_number.empty() && out_info.build_version.empty()) {
         Log(3, "[Huawei PCUI] No telemetry data returned from " + targetPort);
         return false;
     }
 
-    out_info.raw_responses = "MODEL: " + out_info.model + " | IMEI: " + out_info.imei +
-                            " | BUILD: " + out_info.build_version;
+    auto shown = [](const std::string& v) { return v.empty() ? std::string("(no response)") : v; };
 
+    out_info.raw_responses = "MANUFACTURER: " + out_info.manufacturer + " | MODEL: " + out_info.model +
+                            " | IMEI: " + out_info.imei + " | SERIAL: " + out_info.serial_number +
+                            " | FIRMWARE: " + out_info.build_version;
+
+    Log(2, "[HUAWEI] PCUI: Model=" + shown(out_info.model) + ", IMEI=" + shown(out_info.imei) +
+           ", Serial=" + shown(out_info.serial_number) + ", Firmware=" + shown(out_info.build_version) + ".");
     Log(2, "[+] Huawei telemetry parsed from AT responses: " + out_info.raw_responses);
-    Log(2, "[HUAWEI] PCUI handshake OK. Chipset: Kirin " + (out_info.build_version.empty() ? out_info.model : out_info.build_version) + ".");
+
+    // Kirin 659 (Mate 10 Lite / RNE-L21 and siblings) is not supported by the 710A Head Resend exploit.
+    std::string hint = out_info.model + " " + out_info.build_version;
+    std::transform(hint.begin(), hint.end(), hint.begin(), ::toupper);
+    if (hint.find("RNE-L21") != std::string::npos || hint.find("RNE-L") != std::string::npos ||
+        hint.find("659") != std::string::npos) {
+        Log(2, "[HUAWEI] Kirin 659 detected. Use DLOAD or PotatoNV for bootloader unlock.");
+    }
     return true;
 }
 
