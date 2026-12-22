@@ -8769,6 +8769,7 @@ namespace BSLabTool.UI
             }
 
             int erasedCount = 0;
+            int attemptedCount = 0;
             foreach (var part in selected)
             {
                 if (part.Name.ToLower().Contains("gpt") || part.Name.ToLower().Contains("bootloader") ||
@@ -8779,6 +8780,7 @@ namespace BSLabTool.UI
                 }
 
 
+                attemptedCount++;
                 AppendLog($"[*] Erasing storage block: '{part.Name}' (LBA: 0x{part.StartLba:X8}, Size: {part.SizeStr})...");
                 bool eraseOk = false;
                 try
@@ -8801,7 +8803,7 @@ namespace BSLabTool.UI
             }
 
 
-            AppendLog($"[*] Partition Erase Routine Completed: {erasedCount} of {selected.Count} accepted.");
+            AppendLog($"[*] Partition Erase Routine Completed: {erasedCount} of {attemptedCount} attempted accepted ({selected.Count - attemptedCount} protected skipped).");
         }
 
 
