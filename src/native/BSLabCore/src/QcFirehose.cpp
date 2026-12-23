@@ -464,7 +464,8 @@ bool QcFirehose::FlashSparseImage(
     if (totalBytes < sizeof(QcAndroidSparseHeader)) return false;
 
     const QcAndroidSparseHeader* sHdr = reinterpret_cast<const QcAndroidSparseHeader*>(pData);
-    if (sHdr->magic != 0xED26FF3A || sHdr->blk_sz == 0) return false;
+    // blk_sz must be non-zero and sector-aligned (512 bytes) for this Firehose pipeline.
+    if (sHdr->magic != 0xED26FF3A || sHdr->blk_sz == 0 || (sHdr->blk_sz % 512ULL) != 0) return false;
     if (sHdr->file_hdr_sz < sizeof(QcAndroidSparseHeader) ||
         sHdr->chunk_hdr_sz < sizeof(QcAndroidChunkHeader) ||
         static_cast<uint64_t>(sHdr->file_hdr_sz) > totalBytes) {
@@ -474,7 +475,8 @@ bool QcFirehose::FlashSparseImage(
 
     const uint64_t blk_sz = sHdr->blk_sz;
     const uint64_t partitionBytes = sector_count * 512ULL;
-    if (static_cast<uint64_t>(sHdr->total_blks) * blk_sz > partitionBytes) {
+    // Use division to avoid uint64 overflow on total_blks * blk_sz.
+    if (blk_sz == 0 || static_cast<uint64_t>(sHdr->total_blks) > (partitionBytes / blk_sz)) {
         Log(BSLAB_LOG_ERROR, "[-] Sparse image for '" + partition_name + "' expands beyond its GPT partition.");
         return false;
     }
@@ -501,6 +503,11 @@ bool QcFirehose::FlashSparseImage(
 
         const QcAndroidChunkHeader* cHdr = reinterpret_cast<const QcAndroidChunkHeader*>(ptr);
         const uint32_t chunk_blocks = cHdr->chunk_sz;
+        // Guard against uint64 overflow of chunk_blocks * blk_sz.
+        if (blk_sz != 0 && static_cast<uint64_t>(chunk_blocks) > (std::numeric_limits<uint64_t>::max() / blk_sz)) {
+            Log(BSLAB_LOG_ERROR, "[-] Sparse chunk block count overflows its byte size in '" + partition_name + "'.");
+            return false;
+        }
         const uint64_t chunk_bytes = static_cast<uint64_t>(chunk_blocks) * blk_sz;
 
         if (static_cast<uint64_t>(cHdr->total_sz) < sHdr->chunk_hdr_sz ||
@@ -594,6 +601,10 @@ bool QcFirehose::FlashSparseImage(
                                  (static_cast<uint32_t>(fillPtr[3]) << 24);
 
             uint64_t sectors = chunk_bytes / 512ULL;
+            if (sectors == 0) {
+                Log(BSLAB_LOG_ERROR, "[-] Sparse FILL chunk too small in '" + partition_name + "'.");
+                return false;
+            }
             std::stringstream ss;
             ss << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
                << "<data>\n"

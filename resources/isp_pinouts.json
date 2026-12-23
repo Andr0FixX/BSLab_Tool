@@ -1,0 +1,49 @@
+{
+  "pinouts": [
+    {
+      "device": "Samsung (generic eMMC)",
+      "cmd": "TP_CMD (near battery connector)",
+      "clk": "TP_CLK",
+      "dat0": "TP_DAT0",
+      "gnd": "GND pad / shield",
+      "vcc": "2.8V",
+      "vccq": "1.8V"
+    },
+    {
+      "device": "Xiaomi (generic eMMC)",
+      "cmd": "CMD test point",
+      "clk": "CLK test point",
+      "dat0": "DAT0 test point",
+      "gnd": "GND",
+      "vcc": "2.8V",
+      "vccq": "1.8V"
+    },
+    {
+      "device": "Huawei (generic eMMC)",
+      "cmd": "CMD pad",
+      "clk": "CLK pad",
+      "dat0": "DAT0 pad",
+      "gnd": "GND",
+      "vcc": "2.8V",
+      "vccq": "1.8V"
+    },
+    {
+      "device": "Oppo/Realme (generic eMMC)",
+      "cmd": "CMD test point",
+      "clk": "CLK test point",
+      "dat0": "DAT0 test point",
+      "gnd": "GND",
+      "vcc": "2.8V",
+      "vccq": "1.8V"
+    },
+    {
+      "device": "Generic 1-bit ISP",
+      "cmd": "CMD",
+      "clk": "CLK",
+      "dat0": "DAT0",
+      "gnd": "GND",
+      "vcc": "2.8V",
+      "vccq": "1.8V"
+    }
+  ]
+}

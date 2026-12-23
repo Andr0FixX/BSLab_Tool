@@ -773,6 +773,7 @@
                             <Button x:Name="BtnSideBackup" Content="🗄️" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="backup" ToolTip="Backup — NVRAM and firmware backup vault"/>
                             <Button x:Name="BtnSideDiag" Content="📊" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="diag" ToolTip="Diag — Qualcomm diagnostic tools"/>
                             <Button x:Name="BtnSideDump" Content="📥" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="dump" ToolTip="Dump — eMMC/UFS sector dump"/>
+                            <Button x:Name="BtnSideIsp" Content="🔌" Style="{StaticResource SidebarBtn}" Click="OnSidebarNavClicked" Tag="isp" ToolTip="Direct ISP / JTAG — eMMC/UFS direct access via Hydra/EasyJTAG/UFI"/>
 
                             <!-- Group: AI -->
                             <TextBlock Text="AI" Style="{StaticResource SidebarGroupHeader}"/>

@@ -288,5 +288,243 @@ namespace BSLabTool.Tests.Native
                 if (File.Exists(tempImage)) File.Delete(tempImage);
             }
         }
+
+        // -----------------------------------------------------------------
+        // Sparse header validation (QC Firehose)
+        // -----------------------------------------------------------------
+
+        private static void WriteSparseHeader(BinaryWriter bw,
+            uint magic = 0xED26FF3Au,
+            ushort major = 1,
+            ushort minor = 0,
+            ushort fileHdrSz = 28,
+            ushort chunkHdrSz = 12,
+            uint blkSz = 4096,
+            uint totalBlks = 4,
+            uint totalChunks = 1,
+            uint checksum = 0)
+        {
+            bw.Write(magic);
+            bw.Write(major);
+            bw.Write(minor);
+            bw.Write(fileHdrSz);
+            bw.Write(chunkHdrSz);
+            bw.Write(blkSz);
+            bw.Write(totalBlks);
+            bw.Write(totalChunks);
+            bw.Write(checksum);
+        }
+
+        private static void WriteChunkHeader(BinaryWriter bw, ushort type, uint chunkSz, uint totalSz)
+        {
+            bw.Write(type);
+            bw.Write((ushort)0);
+            bw.Write(chunkSz);
+            bw.Write(totalSz);
+        }
+
+        private static string CreateSparseImage(Action<BinaryWriter> write)
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"qc-sparse-{Guid.NewGuid():N}.img");
+            using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write))
+            using (var bw = new BinaryWriter(fs))
+            {
+                write(bw);
+            }
+            return path;
+        }
+
+        private static bool RunSparse(string path, ulong sectorCount = 4)
+        {
+            BSLabBridge.BSLab_QC_ConnectEDL("NON_EXISTENT_PORT_999", @"C:\does-not-exist-prog.mbn", null!);
+            return BSLabBridge.BSLab_QC_FlashPartition(
+                "NON_EXISTENT_PORT_999", "boot", 0, sectorCount, path, null!);
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_TooShort_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw => bw.Write(0xED26FF3Au)); // 4 bytes only
+            try
+            {
+                RunSparse(path).Should().BeFalse();
+            }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_ZeroBlkSize_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw => WriteSparseHeader(bw, blkSz: 0));
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_NonSectorAlignedBlkSize_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw => WriteSparseHeader(bw, blkSz: 1000));
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_BadFileHdrSize_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw => WriteSparseHeader(bw, fileHdrSz: 24));
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_BadChunkHdrSize_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw => WriteSparseHeader(bw, chunkHdrSz: 8));
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_FileHdrBeyondFile_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw => WriteSparseHeader(bw, fileHdrSz: 64)); // file is only 28 bytes
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_ExpandedBeyondPartition_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            // totalBlks=8 with 4096-byte blocks = 32768 bytes > 4 sectors (2048 bytes)
+            string path = CreateSparseImage(bw => WriteSparseHeader(bw, totalBlks: 8, totalChunks: 0));
+            try { RunSparse(path, 4).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_TruncatedChunkHeader_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw =>
+            {
+                WriteSparseHeader(bw, totalBlks: 4, totalChunks: 1);
+                // no chunk header written
+            });
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseChunk_RawPayloadMismatch_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw =>
+            {
+                WriteSparseHeader(bw, totalBlks: 1, totalChunks: 1);
+                // RAW chunk declares 1 block but total_sz only covers the chunk header
+                WriteChunkHeader(bw, 0xCAC1, 1, 12);
+            });
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseChunk_UnsupportedType_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw =>
+            {
+                WriteSparseHeader(bw, totalBlks: 1, totalChunks: 1);
+                WriteChunkHeader(bw, 0x1234, 1, 12 + 4096);
+            });
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseChunk_FillBadSize_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw =>
+            {
+                WriteSparseHeader(bw, totalBlks: 1, totalChunks: 1);
+                // FILL chunk with total_sz not equal to header + 4
+                WriteChunkHeader(bw, 0xCAC2, 1, 12);
+            });
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseChunk_DontCareWithPayload_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw =>
+            {
+                WriteSparseHeader(bw, totalBlks: 1, totalChunks: 1);
+                WriteChunkHeader(bw, 0xCAC3, 1, 12 + 4);
+            });
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseChunk_Crc32Malformed_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw =>
+            {
+                WriteSparseHeader(bw, totalBlks: 1, totalChunks: 1);
+                // CRC32 chunk with non-zero chunk_sz
+                WriteChunkHeader(bw, 0xCAC4, 1, 12 + 4);
+            });
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseChunk_BlockOverflow_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw =>
+            {
+                WriteSparseHeader(bw, totalBlks: 2, totalChunks: 1);
+                // chunk declares more blocks than total
+                WriteChunkHeader(bw, 0xCAC3, 5, 12);
+            });
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
+
+        [Fact]
+        public void BSLab_QC_FlashPartition_SparseHeader_ProcessedBlocksMismatch_ReturnsFalse()
+        {
+            Assert.True(IsDllAvailable, "BSLabCore.dll is required for this integration test.");
+
+            string path = CreateSparseImage(bw => WriteSparseHeader(bw, totalBlks: 4, totalChunks: 0));
+            try { RunSparse(path).Should().BeFalse(); }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
     }
 }

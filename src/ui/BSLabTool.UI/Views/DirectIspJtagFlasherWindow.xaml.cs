@@ -17,6 +17,8 @@ namespace BSLabTool.UI.Views
     /// </summary>
     public partial class DirectIspJtagFlasherWindow : Window
     {
+        private IspTransport? _transport;
+        private IspChipInfo? _chip;
         private static readonly bool DemoOnly = !FeatureGate.IsWriteAllowed(FeatureGate.DirectIspJtag);
 
         public DirectIspJtagFlasherWindow()
@@ -61,38 +63,114 @@ namespace BSLabTool.UI.Views
 
         private void OnConnectIspClicked(object sender, RoutedEventArgs e)
         {
-            ReportUnavailable(
-                "CONNECT & IDENTIFY",
-                "The ISP transport layer does not exist in this build, so no CMD0/CMD1 was sent and no " +
-                "CID or EXT_CSD register was read.");
+            _transport?.Dispose();
+            _transport = null;
+            _chip = null;
+
+            var adapter = BSLabTool.UI.Services.IspAdapterDetector.Detect();
+            Log(BSLabTool.UI.Services.IspAdapterDetector.Describe(adapter));
+            if (adapter == null)
+            {
+                Log("[ISP] No ISP adapter detected. Connect Hydra/EasyJTAG/UFI.");
+                ReportUnavailable("CONNECT & IDENTIFY", "No ISP adapter detected.");
+                return;
+            }
+
+            string port = string.IsNullOrWhiteSpace(adapter.ComPort) ? "COM1" : adapter.ComPort;
+            _transport = new BSLabTool.UI.Services.IspTransport(port);
+            if (!_transport.Open())
+            {
+                Log("[ISP] Failed to open adapter port: " + port);
+                ReportUnavailable("CONNECT & IDENTIFY", "Adapter port could not be opened.");
+                _transport.Dispose();
+                _transport = null;
+                return;
+            }
+
+            if (_transport.Identify(out var info) && info != null)
+            {
+                _chip = info;
+                Log("[ISP] Connected: CID=" + info.Cid + ", USER=" + (info.UserSizeBytes / (1024UL * 1024UL * 1024UL)) + "GB" +
+                    ", BOOT1=" + (info.Boot1SizeBytes / 1024) + "KB" + ", RPMB=" + (info.RpmbSizeBytes / 1024) + "KB.");
+                if (TxtChipModel != null) TxtChipModel.Text = "eMMC (identified)";
+                if (TxtCid != null) TxtCid.Text = "CID: " + info.Cid;
+            }
+            else
+            {
+                Log("[ISP] Identify failed: no valid response from adapter.");
+                ReportUnavailable("CONNECT & IDENTIFY", "Adapter did not respond to eMMC identify commands.");
+            }
         }
 
         private void OnReadDumpClicked(object sender, RoutedEventArgs e)
         {
-            ReportUnavailable(
-                "READ BOOT1/BOOT2 DUMP",
-                "There is no ISP read path, so no partition was dumped and no file was written.");
+            if (_transport == null || _chip == null)
+            {
+                ReportUnavailable("READ FULL DUMP", "No identified chip. Connect ISP first.");
+                return;
+            }
+            var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "Binary image (*.bin)|*.bin", FileName = "emmc_dump.bin" };
+            if (dlg.ShowDialog() != true) return;
+            try
+            {
+                uint sectors = (uint)((_chip.UserSizeBytes + 511) / 512);
+                var buf = new byte[(long)sectors * 512];
+                if (_transport.ReadSectors(0, sectors, buf))
+                {
+                    System.IO.File.WriteAllBytes(dlg.FileName, buf);
+                    Log("[ISP] Full dump written: " + dlg.FileName);
+                }
+                else
+                {
+                    Log("[ISP] Read failed: no valid response.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("[ISP] Read error: " + ex.Message);
+            }
         }
 
         private void OnWriteBootClicked(object sender, RoutedEventArgs e)
         {
-            ReportUnavailable(
-                "WRITE BOOTLOADER",
-                "There is no ISP write path, so no boot partition was modified and no CRC check was run.");
+            if (_transport == null || _chip == null)
+            {
+                ReportUnavailable("WRITE BOOTLOADER", "No identified chip. Connect ISP first.");
+                return;
+            }
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Binary image (*.bin)|*.bin" };
+            if (dlg.ShowDialog() != true) return;
+            try
+            {
+                var data = System.IO.File.ReadAllBytes(dlg.FileName);
+                uint sectors = (uint)(data.Length / 512);
+                if (_transport.WriteSectors(0, sectors, data))
+                    Log("[ISP] Write completed: " + dlg.FileName);
+                else
+                    Log("[ISP] Write failed: no valid response.");
+            }
+            catch (Exception ex)
+            {
+                Log("[ISP] Write error: " + ex.Message);
+            }
         }
 
         private void OnWipeRpmbClicked(object sender, RoutedEventArgs e)
         {
-            ReportUnavailable(
-                "RPMB WIPE",
-                "RPMB access needs authenticated ISP transport (and legal sign-off). Nothing was wiped.");
+            ReportUnavailable("RPMB WIPE", "RPMB access needs authenticated ISP transport. Nothing was wiped.");
         }
 
         private void OnFactoryResetIspClicked(object sender, RoutedEventArgs e)
         {
-            ReportUnavailable(
-                "CHIP-LEVEL FACTORY RESET",
-                "There is no ISP erase path, so no TRIM/ERASE was issued and no lock was removed.");
+            if (_transport == null || _chip == null)
+            {
+                ReportUnavailable("ISP FACTORY RESET", "No identified chip. Connect ISP first.");
+                return;
+            }
+            if (_transport.Erase(0, (ulong)((_chip.UserSizeBytes / 512) - 1)))
+                Log("[ISP] Erase completed.");
+            else
+                Log("[ISP] Erase failed: no valid response.");
         }
 
         private void ReportUnavailable(string operation, string detail)

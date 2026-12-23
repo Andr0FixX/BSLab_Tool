@@ -389,6 +389,11 @@ namespace BSLabTool.UI
         private void OnSidebarNavClicked(object sender, RoutedEventArgs e)
         {
             if (sender is not Button b) return;
+            if (string.Equals(b.Tag as string, "isp", StringComparison.OrdinalIgnoreCase))
+            {
+                OnOpenIspJtagSuiteClicked(sender, e);
+                return;
+            }
             Button? tab = (b.Tag as string ?? "").ToLowerInvariant() switch
             {
                 "autohub" => TabBtnAutoHub,
@@ -420,6 +425,7 @@ namespace BSLabTool.UI
             yield return BtnSideBackup;
             yield return BtnSideDiag;
             yield return BtnSideDump;
+            yield return BtnSideIsp;
             yield return BtnSideAiAnalyse;
             yield return BtnSideTempRoot;
         }
