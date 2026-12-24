@@ -15,8 +15,8 @@ namespace BSLabTool.UI.Services
     {
         internal sealed class Ops
         {
-            public required Func<string, (bool ok, uint hwId, uint oemId, string pkHash)> SaharaConnect { get; init; }
-            public required Func<string, string, string, string?, (bool ok, string path, string reason)> ResolveProgrammer { get; init; }
+            public required Func<string, (bool ok, uint hwId, uint oemId, uint modelId, string pkHash)> SaharaConnect { get; init; }
+            public required Func<string, string, string, string, string?, (bool ok, string path, string reason)> ResolveProgrammer { get; init; }
             public required Func<string, bool> BootFirehose { get; init; }
             public required Action CloseSession { get; init; }
             public required Func<string, string> FullPathOf { get; init; }
@@ -32,11 +32,11 @@ namespace BSLabTool.UI.Services
             Ops ops)
         {
             bool saharaOk;
-            uint hwId = 0, oemId = 0;
+            uint hwId = 0, oemId = 0, modelId = 0;
             string pkHash = string.Empty;
             try
             {
-                (saharaOk, hwId, oemId, pkHash) = ops.SaharaConnect(port);
+                (saharaOk, hwId, oemId, modelId, pkHash) = ops.SaharaConnect(port);
             }
             catch (Exception ex)
             {
@@ -50,9 +50,13 @@ namespace BSLabTool.UI.Services
                 return new QcEdlConnectResult(false, string.Empty);
             }
 
-            string hwHex = $"0x{hwId:X8}";
-            string oemHex = $"0x{oemId:X8}";
-            log($"[EDL] Sahara chip ID: HW_ID={hwHex} OEM_ID={oemHex} PK_HASH={(string.IsNullOrWhiteSpace(pkHash) ? "unknown" : pkHash)}");
+            string hw8 = $"{hwId:X8}";
+            string oem4 = $"{oemId & 0xFFFF:X4}";
+            string model4 = $"{modelId & 0xFFFF:X4}";
+            string hwHex = $"0x{hw8}{oem4}{model4}";
+            string oemHex = $"0x{oem4}";
+            string modelHex = $"0x{model4}";
+            log($"[EDL] Sahara chip ID: HW_ID={hwHex} (MSM_ID=0x{hw8} OEM_ID={oemHex} MODEL_ID={modelHex}) PK_HASH={(string.IsNullOrWhiteSpace(pkHash) ? "unknown" : pkHash)}");
 
             string progPath;
             if (allowManual && !string.IsNullOrWhiteSpace(manualProgrammer))
@@ -73,7 +77,7 @@ namespace BSLabTool.UI.Services
                 string reason;
                 try
                 {
-                    (matched, progPath, reason) = ops.ResolveProgrammer(hwHex, oemHex, pkHash, null);
+                    (matched, progPath, reason) = ops.ResolveProgrammer(hw8, oemHex, modelHex, pkHash, null);
                 }
                 catch (Exception ex)
                 {
@@ -85,7 +89,7 @@ namespace BSLabTool.UI.Services
                 if (!matched || string.IsNullOrWhiteSpace(progPath))
                 {
                     log(string.IsNullOrWhiteSpace(reason)
-                        ? $"[EDL] No programmer for HW_ID={hwHex} OEM_ID={oemHex}. Cannot proceed."
+                        ? $"[EDL] No programmer for HW_ID={hwHex}. Cannot proceed."
                         : reason);
                     log("[-] No matching Firehose programmer. Nothing was uploaded.");
                     CloseQuietly(ops, log);

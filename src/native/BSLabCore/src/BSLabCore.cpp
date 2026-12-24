@@ -649,11 +649,13 @@ BSLAB_API bool BSLab_QC_SaharaConnect(
     const char* port_name,
     uint32_t* out_hw_id,
     uint32_t* out_oem_id,
+    uint32_t* out_model_id,
     char* out_pk_hash,
     int pk_hash_len
 ) {
     if (out_hw_id) *out_hw_id = 0;
     if (out_oem_id) *out_oem_id = 0;
+    if (out_model_id) *out_model_id = 0;
     if (out_pk_hash && pk_hash_len > 0) out_pk_hash[0] = '\0';
     if (!port_name) return false;
 
@@ -667,6 +669,7 @@ BSLAB_API bool BSLab_QC_SaharaConnect(
     bool ok = g_qc_engine->SaharaConnect(port_name, msm_id, oem_id, model_id, pk_hash);
     if (out_hw_id) *out_hw_id = msm_id;
     if (out_oem_id) *out_oem_id = oem_id;
+    if (out_model_id) *out_model_id = model_id;
     if (out_pk_hash && pk_hash_len > 0) {
         strncpy(out_pk_hash, pk_hash.c_str(), static_cast<size_t>(pk_hash_len) - 1);
         out_pk_hash[pk_hash_len - 1] = '\0';

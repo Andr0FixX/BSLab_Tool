@@ -302,6 +302,7 @@ namespace BSLabTool.UI.Native
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             out uint outHwId,
             out uint outOemId,
+            out uint outModelId,
             [Out] StringBuilder outPkHash,
             int pkHashLen
         );

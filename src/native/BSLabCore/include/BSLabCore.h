@@ -252,7 +252,8 @@ BSLAB_API bool BSLab_QC_ConnectEDL(
 
 /**
  * Two-phase Qualcomm EDL connect, phase 1: open the port, run the Sahara handshake and
- * read the real HW_ID / OEM_ID / PK_HASH from the device. The port stays open in
+ * read the real MSM_ID / OEM_ID / MODEL_ID / PK_HASH from the device. The full
+ * 16-hex HW_ID is MSM_ID (8) + OEM_ID (4) + MODEL_ID (4). The port stays open in
  * image-transfer-pending mode so the caller can match a programmer to those IDs.
  * Returns false when the port cannot be opened or the Sahara handshake fails.
  */
@@ -260,6 +261,7 @@ BSLAB_API bool BSLab_QC_SaharaConnect(
     const char* port_name,
     uint32_t* out_hw_id,
     uint32_t* out_oem_id,
+    uint32_t* out_model_id,
     char* out_pk_hash,
     int pk_hash_len
 );

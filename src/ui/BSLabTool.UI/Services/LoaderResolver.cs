@@ -151,48 +151,50 @@ namespace BSLabTool.UI.Services
         }
 
         /// <summary>
-        /// Match a Qualcomm Firehose programmer to Sahara HW_ID / OEM_ID / PK_HASH and
-        /// optional storage type. Never falls back to a generic programmer for an
-        /// unknown SoC: that is a brick risk.
+        /// Match a Qualcomm Firehose programmer to the full 16-hex HW_ID
+        /// (MSM_ID + OEM_ID + MODEL_ID), PK_HASH and optional storage type. Never
+        /// falls back to a generic programmer for an unknown SoC: that is a brick risk.
         /// </summary>
         public static bool TryResolveQualcommProgrammer(
             string hwId,
             string oemId,
+            string modelId,
             string pkHash,
             string? storageType,
             out string path,
             out string reason)
         {
-            return TryResolveQualcommProgrammer(hwId, oemId, pkHash, storageType, out path, out reason, null);
+            return TryResolveQualcommProgrammer(hwId, oemId, modelId, pkHash, storageType, out path, out reason, null);
         }
 
         /// <summary>
         /// Same matcher with an optional loader root so tests can use a temporary manifest.
-        /// Match order: HW_ID + PK_HASH exact, then HW_ID, then PK_HASH. Zero placeholders
-        /// (00000000) never count as a match.
+        /// Match order: full 16-hex HW_ID + PK_HASH exact, then full HW_ID, then PK_HASH.
+        /// Zero placeholders (00000000) never count as a match, and a matching MSM_ID
+        /// alone is never enough when the OEM/model bits differ.
         /// </summary>
         internal static bool TryResolveQualcommProgrammer(
             string hwId,
             string oemId,
+            string modelId,
             string pkHash,
             string? storageType,
             out string path,
             out string reason,
             string? loadersRoot)
         {
-            string hwToken = NormalizeHexToken(hwId, padTo8: true);
-            string oemToken = NormalizeHexToken(oemId, padTo8: true);
+            string hwToken = BuildFullHwIdToken(hwId, oemId, modelId);
             string pkToken = NormalizeHexToken(pkHash, padTo8: false);
             string storage = (storageType ?? string.Empty).Trim().ToLowerInvariant();
             string root = string.IsNullOrWhiteSpace(loadersRoot) ? BaseLoadersRoot : loadersRoot!;
 
-            bool hwUsable = IsUsableToken(hwToken);
+            bool hwUsable = hwToken.Length == 16 && IsUsableToken(hwToken.Substring(0, 8));
             bool pkUsable = IsUsableToken(pkToken);
 
             if (!hwUsable && !pkUsable)
             {
                 path = string.Empty;
-                reason = $"[EDL] Sahara HW_ID=0x{hwToken} OEM_ID=0x{oemToken} PK_HASH is empty; no programmer matched. Cannot proceed.";
+                reason = $"[EDL] Sahara HW_ID=0x{hwToken} PK_HASH is empty; no programmer matched. Cannot proceed.";
                 return false;
             }
 
@@ -252,8 +254,28 @@ namespace BSLabTool.UI.Services
             }
 
             path = string.Empty;
-            reason = $"[EDL] No programmer for HW_ID=0x{hwToken} OEM_ID=0x{oemToken}. Cannot proceed.";
+            reason = $"[EDL] No programmer for HW_ID=0x{hwToken}. Cannot proceed.";
             return false;
+        }
+
+        /// <summary>
+        /// Build the full 16-hex HW_ID: MSM_ID (8 hex) + OEM_ID (4 hex) + MODEL_ID (4 hex).
+        /// A 16-hex hwId input is used directly.
+        /// </summary>
+        private static string BuildFullHwIdToken(string? hwId, string? oemId, string? modelId)
+        {
+            string rawHw = NormalizeHexToken(hwId, padTo8: false);
+            if (rawHw.Length >= 16) return rawHw.Substring(0, 16);
+            if (rawHw.Length == 0) return string.Empty;
+            string msm = rawHw.PadLeft(8, '0');
+            if (msm.Length > 8) msm = msm.Substring(msm.Length - 8);
+            string oem = NormalizeHexToken(oemId, padTo8: false);
+            if (oem.Length > 4) oem = oem.Substring(oem.Length - 4);
+            oem = oem.PadLeft(4, '0');
+            string model = NormalizeHexToken(modelId, padTo8: false);
+            if (model.Length > 4) model = model.Substring(model.Length - 4);
+            model = model.PadLeft(4, '0');
+            return msm + oem + model;
         }
 
         /// <summary>

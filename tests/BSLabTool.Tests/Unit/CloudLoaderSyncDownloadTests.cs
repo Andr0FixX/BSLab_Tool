@@ -143,7 +143,7 @@ namespace BSLabTool.Tests.Unit
             string hash = Convert.ToHexString(
                 System.Security.Cryptography.SHA256.HashData(payload));
             string manifest =
-                "{\"base\":\"https://example.com/resources/loaders\",\"loaders\":[{\"name\":\"new_fhprg.bin\",\"hwid\":\"001000E1\",\"pk_hash\":\"00000000\",\"chipset\":\"unknown\",\"sha256\":\"" + hash +
+                "{\"base\":\"https://example.com/resources/loaders\",\"loaders\":[{\"name\":\"new_fhprg.bin\",\"hwid\":\"001000E100000000\",\"pk_hash\":\"00000000\",\"chipset\":\"unknown\",\"sha256\":\"" + hash +
                 "\",\"size_bytes\":4,\"path\":\"qualcomm/brand/new_fhprg.bin\"}]}";
             var handler = new StubHandler((request, _) =>
                 request.RequestUri!.AbsoluteUri.EndsWith("loader_manifest.json", StringComparison.Ordinal)
@@ -163,7 +163,7 @@ namespace BSLabTool.Tests.Unit
             File.ReadAllText(savePath).Should().Be(manifest);
 
             bool resolvedOk = LoaderResolver.TryResolveQualcommProgrammer(
-                "001000E1", "00000000", string.Empty, null,
+                "001000E1", "00000000", "00000000", string.Empty, null,
                 out string resolved, out string reason, dir.Path);
             resolvedOk.Should().BeTrue(reason);
             resolved.Should().EndWith(System.IO.Path.Combine("qualcomm", "brand", "new_fhprg.bin"));

@@ -92,50 +92,94 @@ namespace BSLabTool.Tests.Unit
                 string manifest = """
                 {
                   "loaders": [
-                    { "hwid": "000460E1", "pk_hash": "143a8953", "storage": "emmc", "path": "qualcomm/emmc_hwid.bin" },
-                    { "hwid": "000460E1", "pk_hash": "20161721", "storage": "ufs",  "path": "qualcomm/ufs_pk.bin" },
-                    { "hwid": "00000000", "pk_hash": "00000000", "path": "qualcomm/generic_zero.bin" }
+                    { "hwid": "000460E100000000", "pk_hash": "143a8953", "storage": "emmc", "path": "qualcomm/emmc_hwid.bin" },
+                    { "hwid": "000460E100000000", "pk_hash": "20161721", "storage": "ufs",  "path": "qualcomm/ufs_pk.bin" },
+                    { "hwid": "0000000000000000", "pk_hash": "00000000", "path": "qualcomm/generic_zero.bin" }
                   ]
                 }
                 """;
                 File.WriteAllText(Path.Combine(tempRoot, "qualcomm", "loader_manifest.json"), manifest);
 
-                // Exact HW_ID + PK_HASH wins.
+                // Exact full HW_ID + PK_HASH wins.
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000460E1", "0x00000000", "20161721", "ufs",
+                    "0x000460E1", "0x00000000", "0x00000000", "20161721", "ufs",
                     out string exactPath, out string exactReason, tempRoot)
                     .Should().BeTrue();
                 exactPath.Should().EndWith(Path.Combine("qualcomm", "ufs_pk.bin"));
                 exactReason.Should().BeEmpty();
 
-                // HW_ID match when the PK_HASH differs.
+                // Full HW_ID match when the PK_HASH differs.
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000460E1", "0x00000000", "DEADBEEF", null,
+                    "0x000460E1", "0x00000000", "0x00000000", "DEADBEEF", null,
                     out string hwidPath, out _, tempRoot)
                     .Should().BeTrue();
                 hwidPath.Should().EndWith(Path.Combine("qualcomm", "emmc_hwid.bin"));
 
                 // PK_HASH match when HW_ID is unknown.
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000999E1", "0x00000000", "143a8953", null,
+                    "0x000999E1", "0x00000000", "0x00000000", "143a8953", null,
                     out string pkPath, out _, tempRoot)
                     .Should().BeTrue();
                 pkPath.Should().EndWith(Path.Combine("qualcomm", "emmc_hwid.bin"));
 
                 // No match: fail closed with the real IDs in the reason.
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000999E1", "0x00000000", "12345678", null,
+                    "0x000999E1", "0x00000000", "0x00000000", "12345678", null,
                     out string missPath, out string missReason, tempRoot)
                     .Should().BeFalse();
                 missPath.Should().BeEmpty();
-                missReason.Should().Contain("No programmer for HW_ID=0x000999E1");
+                missReason.Should().Contain("No programmer for HW_ID=0x000999E100000000");
 
                 // Zero placeholder tokens must never match the zero manifest entry.
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x00000000", "0x00000000", "00000000", null,
+                    "0x00000000", "0x00000000", "0x00000000", "00000000", null,
                     out string zeroPath, out _, tempRoot)
                     .Should().BeFalse();
                 zeroPath.Should().BeEmpty();
+            }
+            finally
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { }
+            }
+        }
+
+        [Fact]
+        public void Programmer_Matching_Requires_Full_HwId_Not_Just_Msm_Id()
+        {
+            string tempRoot = Path.Combine(Path.GetTempPath(), "bslab_qc_fullhw_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(tempRoot, "qualcomm"));
+                string manifest = """
+                {
+                  "loaders": [
+                    { "hwid": "001060E100190004", "pk_hash": "aaaaaaaaaaaaaaaa", "path": "qualcomm/sv55.bin" },
+                    { "hwid": "001060E100040000", "pk_hash": "bbbbbbbbbbbbbbbb", "path": "qualcomm/qm215.bin" }
+                  ]
+                }
+                """;
+                File.WriteAllText(Path.Combine(tempRoot, "qualcomm", "loader_manifest.json"), manifest);
+
+                // Same MSM_ID, different OEM/model: each full HW_ID gets its own loader.
+                LoaderResolver.TryResolveQualcommProgrammer(
+                    "0x001060E1", "0x0004", "0x0000", "DEADBEEF", null,
+                    out string qmPath, out _, tempRoot)
+                    .Should().BeTrue();
+                qmPath.Should().EndWith(Path.Combine("qualcomm", "qm215.bin"));
+
+                LoaderResolver.TryResolveQualcommProgrammer(
+                    "0x001060E1", "0x0019", "0x0004", "DEADBEEF", null,
+                    out string svPath, out _, tempRoot)
+                    .Should().BeTrue();
+                svPath.Should().EndWith(Path.Combine("qualcomm", "sv55.bin"));
+
+                // Another model on the same MSM_ID must not fall back to the first entry.
+                LoaderResolver.TryResolveQualcommProgrammer(
+                    "0x001060E1", "0x0099", "0x0001", "DEADBEEF", null,
+                    out string missPath, out string missReason, tempRoot)
+                    .Should().BeFalse();
+                missPath.Should().BeEmpty();
+                missReason.Should().Contain("No programmer for HW_ID=0x001060E100990001");
             }
             finally
             {
@@ -153,7 +197,7 @@ namespace BSLabTool.Tests.Unit
                 string manifest = """
                 {
                   "loaders": [
-                    { "hwid": "001060E1", "pk_hash": "168d0bad52b5d5cb", "pk_hash_sha384": "bdc93625f90990e2", "path": "qualcomm/qm215.bin" }
+                    { "hwid": "001060E100040000", "pk_hash": "168d0bad52b5d5cb", "pk_hash_sha384": "bdc93625f90990e2", "path": "qualcomm/qm215.bin" }
                   ]
                 }
                 """;
@@ -162,7 +206,7 @@ namespace BSLabTool.Tests.Unit
                 // Device reports a SHA384 PK_HASH whose prefix is in pk_hash_sha384 only.
                 string sha384Full = "bdc93625f90990e2" + new string('A', 80);
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000999E1", "0x00000000", sha384Full, null,
+                    "0x000999E1", "0x00000000", "0x00000000", sha384Full, null,
                     out string path, out string reason, tempRoot)
                     .Should().BeTrue();
                 path.Should().EndWith(Path.Combine("qualcomm", "qm215.bin"));
@@ -183,14 +227,14 @@ namespace BSLabTool.Tests.Unit
                 string manifest = """
                 {
                   "loaders": [
-                    { "hwid": "007BC0E1", "hwid_aliases": ["007B40E1"], "pk_hash": "cc3153a80293939b", "path": "qualcomm/opx.bin" }
+                    { "hwid": "007BC0E100000000", "hwid_aliases": ["007B40E100000000"], "pk_hash": "cc3153a80293939b", "path": "qualcomm/opx.bin" }
                   ]
                 }
                 """;
                 File.WriteAllText(Path.Combine(tempRoot, "qualcomm", "loader_manifest.json"), manifest);
 
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x007B40E1", "0x00000000", "DEADBEEF", null,
+                    "0x007B40E1", "0x00000000", "0x00000000", "DEADBEEF", null,
                     out string path, out string reason, tempRoot)
                     .Should().BeTrue();
                 path.Should().EndWith(Path.Combine("qualcomm", "opx.bin"));
@@ -217,12 +261,27 @@ namespace BSLabTool.Tests.Unit
                 pk.Should().NotBe("0000000000000000");
             }
 
+            foreach (var loader in loaders)
+            {
+                string hwid = loader.GetProperty("hwid").GetString() ?? string.Empty;
+                if (hwid == "UNKNOWN") continue;
+                hwid.Should().MatchRegex("^[0-9A-F]{16}$");
+                hwid.Substring(0, 8).Should().NotBe("00000000");
+                if (loader.TryGetProperty("hwid_aliases", out var aliases))
+                {
+                    foreach (var alias in aliases.EnumerateArray())
+                    {
+                        alias.GetString().Should().MatchRegex("^[0-9A-F]{16}$");
+                    }
+                }
+            }
+
             // Schok QM215 loader name has no IDs. PK_HASH comes from the exact file
             // content hash (temblast table), and HWID from the exact file SHA256 match
             // in hoplik/Firehose-Finder ForFound.xml / ForFilter.xml.
             bool schokOk = loaders.Any(l =>
                 (l.GetProperty("path").GetString() ?? string.Empty).EndsWith("schok/prog_emmc_firehose_QM215.mbn") &&
-                l.GetProperty("hwid").GetString() == "001060E1" &&
+                l.GetProperty("hwid").GetString() == "001060E100040000" &&
                 l.GetProperty("pk_hash").GetString() == "168d0bad52b5d5cb" &&
                 l.GetProperty("pk_hash_sha384").GetString() == "bdc93625f90990e2");
             schokOk.Should().BeTrue();
@@ -238,9 +297,9 @@ namespace BSLabTool.Tests.Unit
                 string manifest = """
                 {
                   "loaders": [
-                    { "hwid": "000460E1", "pk_hash": "143A8953", "path": "qualcomm/emmc_prefix.bin" },
-                    { "hwid": "000999E1", "pk_hash": "DEADBEEF", "path": "qualcomm/other.bin" },
-                    { "hwid": "000111E1", "pk_hash": "00000000", "path": "qualcomm/zero_placeholder.bin" }
+                    { "hwid": "000460E100000000", "pk_hash": "143A8953", "path": "qualcomm/emmc_prefix.bin" },
+                    { "hwid": "000999E100000000", "pk_hash": "DEADBEEF", "path": "qualcomm/other.bin" },
+                    { "hwid": "000111E100000000", "pk_hash": "00000000", "path": "qualcomm/zero_placeholder.bin" }
                   ]
                 }
                 """;
@@ -250,7 +309,7 @@ namespace BSLabTool.Tests.Unit
                 // HW_ID 0x000777E1 is not in the manifest, so only PK_HASH can match.
                 const string fullHash = "143a8953A1B2C3D4E5F60718293A4B5C6D7E8F90";
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000777E1", "0x00000000", fullHash, null,
+                    "0x000777E1", "0x00000000", "0x00000000", fullHash, null,
                     out string path, out string reason, tempRoot)
                     .Should().BeTrue();
                 path.Should().EndWith(Path.Combine("qualcomm", "emmc_prefix.bin"));
@@ -259,18 +318,18 @@ namespace BSLabTool.Tests.Unit
                 // A known HW_ID still matches by HW_ID even when the full hash prefix differs.
                 const string wrongHash = "FFFFFFFFA1B2C3D4E5F60718293A4B5C6D7E8F90";
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000460E1", "0x00000000", wrongHash, null,
+                    "0x000460E1", "0x00000000", "0x00000000", wrongHash, null,
                     out string hwidPath, out _, tempRoot)
                     .Should().BeTrue();
                 hwidPath.Should().EndWith(Path.Combine("qualcomm", "emmc_prefix.bin"));
 
                 // Unknown HW_ID with a wrong prefix must fail closed.
                 LoaderResolver.TryResolveQualcommProgrammer(
-                    "0x000888E1", "0x00000000", wrongHash, null,
+                    "0x000888E1", "0x00000000", "0x00000000", wrongHash, null,
                     out string missPath, out string missReason, tempRoot)
                     .Should().BeFalse();
                 missPath.Should().BeEmpty();
-                missReason.Should().Contain("No programmer for HW_ID=0x000888E1");
+                missReason.Should().Contain("No programmer for HW_ID=0x000888E100000000");
 
                 // A zero placeholder in the manifest never matches a real hash.
                 LoaderResolver.PkHashMatches("00000000", fullHash).Should().BeFalse();

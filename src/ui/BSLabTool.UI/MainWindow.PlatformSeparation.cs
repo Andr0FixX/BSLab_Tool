@@ -312,12 +312,12 @@ namespace BSLabTool.UI
                 SaharaConnect = p =>
                 {
                     var pk = new StringBuilder(128);
-                    bool ok = BSLabBridge.BSLab_QC_SaharaConnect(p, out uint hwId, out uint oemId, pk, pk.Capacity);
-                    return (ok, hwId, oemId, pk.ToString());
+                    bool ok = BSLabBridge.BSLab_QC_SaharaConnect(p, out uint hwId, out uint oemId, out uint modelId, pk, pk.Capacity);
+                    return (ok, hwId, oemId, modelId, pk.ToString());
                 },
-                ResolveProgrammer = (hwHex, oemHex, pkHash, storage) =>
+                ResolveProgrammer = (hwHex, oemHex, modelHex, pkHash, storage) =>
                 {
-                    bool ok = LoaderResolver.TryResolveQualcommProgrammer(hwHex, oemHex, pkHash, storage, out string path, out string reason);
+                    bool ok = LoaderResolver.TryResolveQualcommProgrammer(hwHex, oemHex, modelHex, pkHash, storage, out string path, out string reason);
                     return (ok, path, reason);
                 },
                 BootFirehose = path => BSLabBridge.BSLab_QC_BootFirehose(path, _progressCallback),

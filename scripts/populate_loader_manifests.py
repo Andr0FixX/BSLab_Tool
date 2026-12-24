@@ -34,6 +34,9 @@ qc_hex16_re = re.compile(r"^[0-9a-f]{16}$")
 def qc_usable(value):
     return bool(value) and qc_hex16_re.match(value) and any(c != "0" for c in value)
 
+def qc_usable_hwid(value):
+    return qc_usable(value) and any(c != "0" for c in value[:8])
+
 for p in sorted(qc_root.rglob("*")):
     if not p.is_file():
         continue
@@ -41,12 +44,12 @@ for p in sorted(qc_root.rglob("*")):
         continue
     name = p.name
     # File names look like <16-hex HWID>_<16-hex PK_HASH prefix>_*. The HWID field is
-    # MSM_ID (8 hex) + OEM/model bits. Only the first 8 hex is the MSM_ID that Sahara
-    # reports as HW_ID; the second field is the PK_HASH prefix (not the HWID tail).
+    # the full 16-hex HW_ID: MSM_ID (8) + OEM_ID (4) + MODEL_ID (4). The second field
+    # is the PK_HASH prefix (not the HWID tail).
     m = qc_enc_re.match(name)
     if m:
-        hwid = m.group(1)[:8].upper()
-        if not any(c != "0" for c in hwid):
+        hwid = m.group(1).upper()
+        if not qc_usable_hwid(hwid):
             hwid = "UNKNOWN"
         pk_hash = m.group(2).lower()
         if not any(c != "0" for c in pk_hash):
@@ -72,11 +75,11 @@ for p in sorted(qc_root.rglob("*")):
     hwid_aliases = []
     if prev:
         prev_hwid = (prev.get("hwid") or "").upper()
-        if re.match(r"^[0-9A-F]{8}$", prev_hwid) and any(c != "0" for c in prev_hwid):
+        if qc_usable_hwid(prev_hwid):
             hwid = prev_hwid
         aliases = prev.get("hwid_aliases") or []
         if isinstance(aliases, list):
-            hwid_aliases = sorted({a.upper() for a in aliases if isinstance(a, str) and re.match(r"^[0-9A-F]{8}$", a.upper()) and any(c != "0" for c in a.upper())})
+            hwid_aliases = sorted({a.upper() for a in aliases if isinstance(a, str) and qc_usable_hwid(a.upper()) and a.upper() != hwid})
         prev_pk = (prev.get("pk_hash") or "").lower()
         prev_pk384 = (prev.get("pk_hash_sha384") or "").lower()
         if qc_usable(prev_pk):

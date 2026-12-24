@@ -3,7 +3,7 @@
   "loaders": [
     {
       "name": "007b30e100000000_9ad772705cab4511_fhprg.bin",
-      "hwid": "007B30E1",
+      "hwid": "007B30E100000000",
       "pk_hash": "9ad772705cab4511",
       "pk_hash_sha384": "8ea87e1b64950d91",
       "msm_id": "unknown",
@@ -14,7 +14,7 @@
     },
     {
       "name": "0000000000290026_38c9de55ae9e87f4_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100290026",
       "pk_hash": "6068930caee2dc2c",
       "pk_hash_sha384": "38c9de55ae9e87f4",
       "msm_id": "unknown",
@@ -25,7 +25,7 @@
     },
     {
       "name": "000460e1143a8953_18000eb7c3a236d5_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E1143A8953",
       "pk_hash": "18000eb7c3a236d5",
       "pk_hash_sha384": "709739e438bfb084",
       "msm_id": "unknown",
@@ -36,7 +36,7 @@
     },
     {
       "name": "000460e120161721_802156631e5e856b_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E120161721",
       "pk_hash": "802156631e5e856b",
       "pk_hash_sha384": "c3229f209ae9a26e",
       "msm_id": "unknown",
@@ -47,7 +47,7 @@
     },
     {
       "name": "0004f0e100010001_ad38beb6615ba7fb_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100010001",
       "pk_hash": "ad38beb6615ba7fb",
       "pk_hash_sha384": "02d7dd1090c9d03c",
       "msm_id": "unknown",
@@ -58,7 +58,7 @@
     },
     {
       "name": "0004f0e1143a8937_18000eb7c3a236d5_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E1143A8937",
       "pk_hash": "18000eb7c3a236d5",
       "pk_hash_sha384": "709739e438bfb084",
       "msm_id": "unknown",
@@ -69,7 +69,7 @@
     },
     {
       "name": "0004f0e12016a239_ad38beb6615ba7fb_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E12016A239",
       "pk_hash": "ad38beb6615ba7fb",
       "pk_hash_sha384": "02d7dd1090c9d03c",
       "msm_id": "unknown",
@@ -80,7 +80,7 @@
     },
     {
       "name": "000560e100000000_49d087ca08c6e2ca_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "49d087ca08c6e2ca",
       "pk_hash_sha384": "1d43ddfdd4464368",
       "msm_id": "unknown",
@@ -91,7 +91,7 @@
     },
     {
       "name": "000560e100000000_4bc6a094d433f49f_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "4bc6a094d433f49f",
       "pk_hash_sha384": "cef81cbd8b1721b3",
       "msm_id": "unknown",
@@ -102,7 +102,7 @@
     },
     {
       "name": "000560e1143a8937_18000eb7c3a236d5_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E1143A8937",
       "pk_hash": "18000eb7c3a236d5",
       "pk_hash_sha384": "709739e438bfb084",
       "msm_id": "unknown",
@@ -113,7 +113,7 @@
     },
     {
       "name": "000560e12016a239_ad38beb6615ba7fb_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E12016A239",
       "pk_hash": "ad38beb6615ba7fb",
       "pk_hash_sha384": "02d7dd1090c9d03c",
       "msm_id": "unknown",
@@ -124,7 +124,7 @@
     },
     {
       "name": "0005f0e10029003d_7be49b72f9e43372_fhprg_peek_zenfone_ares.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E10029003D",
       "pk_hash": "7be49b72f9e43372",
       "pk_hash_sha384": "36c886068d9a6634",
       "msm_id": "unknown",
@@ -135,7 +135,7 @@
     },
     {
       "name": "0005f0e110438996_18000eb7c3a236d5_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E110438996",
       "pk_hash": "18000eb7c3a236d5",
       "pk_hash_sha384": "709739e438bfb084",
       "msm_id": "unknown",
@@ -146,7 +146,7 @@
     },
     {
       "name": "0006b0e100150062_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100150062",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -157,7 +157,7 @@
     },
     {
       "name": "000a50e100290025_7e5acfff90370967_fhprg_zs660kl.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100290025",
       "pk_hash": "872011aa9ac90b1a",
       "pk_hash_sha384": "7e5acfff90370967",
       "msm_id": "unknown",
@@ -168,7 +168,7 @@
     },
     {
       "name": "000a50e10029003c_ec70ff124179a138_fhprg_asus_zs630kl.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E10029003C",
       "pk_hash": "d19f9e8bfb61a12f",
       "pk_hash_sha384": "ec70ff124179a138",
       "msm_id": "unknown",
@@ -179,7 +179,7 @@
     },
     {
       "name": "000ba0e100000000_6d6287d60bc71172_fhprg_peek.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E100000000",
       "pk_hash": "6d6287d60bc71172",
       "pk_hash_sha384": "fac967f453bc14bc",
       "msm_id": "unknown",
@@ -190,7 +190,7 @@
     },
     {
       "name": "007050e100010001_0b010bcb83a7b520_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100010001",
       "pk_hash": "0b010bcb83a7b520",
       "pk_hash_sha384": "a023471773618674",
       "msm_id": "unknown",
@@ -201,7 +201,7 @@
     },
     {
       "name": "007050e10029001e_cc3153a80293939b_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E10029001E",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "unknown",
@@ -212,7 +212,7 @@
     },
     {
       "name": "007050e111112222_f069a87f6d4364ef_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E111112222",
       "pk_hash": "f069a87f6d4364ef",
       "pk_hash_sha384": "7c9292293fe5ab44",
       "msm_id": "unknown",
@@ -223,7 +223,7 @@
     },
     {
       "name": "008140e100010001_5f62a3f033bf4534_fhprg_peek.bin",
-      "hwid": "008140E1",
+      "hwid": "008140E100010001",
       "pk_hash": "5f62a3f033bf4534",
       "pk_hash_sha384": "8257fdbf3ac2dd7d",
       "msm_id": "unknown",
@@ -234,7 +234,7 @@
     },
     {
       "name": "008f10e100290008_cc3153a80293939b_fhprg.bin",
-      "hwid": "008F10E1",
+      "hwid": "008F10E100290008",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "unknown",
@@ -245,7 +245,7 @@
     },
     {
       "name": "0090b0e100010001_0fd67ad01b2edfa7_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100010001",
       "pk_hash": "0fd67ad01b2edfa7",
       "pk_hash_sha384": "4b4d93fbbb7af865",
       "msm_id": "unknown",
@@ -256,7 +256,7 @@
     },
     {
       "name": "0090b0e111112222_f069a87f6d4364ef_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E111112222",
       "pk_hash": "f069a87f6d4364ef",
       "pk_hash_sha384": "7c9292293fe5ab44",
       "msm_id": "unknown",
@@ -267,7 +267,7 @@
     },
     {
       "name": "0091b0e100010001_0fd67ad01b2edfa7_fhprg_peek.bin",
-      "hwid": "0091B0E1",
+      "hwid": "0091B0E100010001",
       "pk_hash": "0fd67ad01b2edfa7",
       "pk_hash_sha384": "4b4d93fbbb7af865",
       "msm_id": "unknown",
@@ -278,7 +278,7 @@
     },
     {
       "name": "0091b0e111112222_f069a87f6d4364ef_fhprg_peek.bin",
-      "hwid": "0091B0E1",
+      "hwid": "0091B0E111112222",
       "pk_hash": "f069a87f6d4364ef",
       "pk_hash_sha384": "7c9292293fe5ab44",
       "msm_id": "unknown",
@@ -289,7 +289,7 @@
     },
     {
       "name": "009470e110438996_18000eb7c3a236d5_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E110438996",
       "pk_hash": "18000eb7c3a236d5",
       "pk_hash_sha384": "709739e438bfb084",
       "msm_id": "unknown",
@@ -300,7 +300,7 @@
     },
     {
       "name": "009600e10029001b_cc3153a80293939b_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10029001B",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "unknown",
@@ -311,7 +311,7 @@
     },
     {
       "name": "3006000000010000_7cd366ef83a08283_fhprg.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "7cd366ef83a08283",
       "pk_hash_sha384": "2e0b97e2714ee068",
       "msm_id": "unknown",
@@ -322,7 +322,7 @@
     },
     {
       "name": "3006000000010000_cd47cd2fd76e812d_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "cd47cd2fd76e812d",
       "pk_hash_sha384": "7e40e83116bf0adb",
       "msm_id": "unknown",
@@ -333,7 +333,7 @@
     },
     {
       "name": "3006000000010000_e5e07a6beb0800fa_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "e5e07a6beb0800fa",
       "pk_hash_sha384": "cf9bc025662c4ef8",
       "msm_id": "unknown",
@@ -344,7 +344,7 @@
     },
     {
       "name": "6000000000010000_1e5d0b2a695a7275_fhprg.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "1e5d0b2a695a7275",
       "pk_hash_sha384": "2bf0e14d137fa360",
       "msm_id": "unknown",
@@ -355,7 +355,7 @@
     },
     {
       "name": "6004000000010000_c924a35f39ce1cdd_fhprg.bin",
-      "hwid": "60040000",
+      "hwid": "6004000000010000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -366,7 +366,7 @@
     },
     {
       "name": "009470e100000000_1e36d5637772a25e_fhprg.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "1e36d5637772a25e",
       "pk_hash_sha384": "40f72c11e41e12d2",
       "msm_id": "unknown",
@@ -377,7 +377,7 @@
     },
     {
       "name": "009720e100000000_93f5fd0e3a74b5b5_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100000000",
       "pk_hash": "93f5fd0e3a74b5b5",
       "pk_hash_sha384": "370509eca3c04142",
       "msm_id": "unknown",
@@ -388,7 +388,7 @@
     },
     {
       "name": "0090b0e119780000_8407f85b50a915de_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E119780000",
       "pk_hash": "8407f85b50a915de",
       "pk_hash_sha384": "8a898a4c1a96739f",
       "msm_id": "unknown",
@@ -399,7 +399,7 @@
     },
     {
       "name": "0008b0e100010000_acb465293769a1c7_fhprg.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100010000",
       "pk_hash": "acb465293769a1c7",
       "pk_hash_sha384": "a0aa258a027b2430",
       "msm_id": "unknown",
@@ -410,7 +410,7 @@
     },
     {
       "name": "0004f0e100000000_8008b2cd7b7e36f1_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "8008b2cd7b7e36f1",
       "pk_hash_sha384": "f80b5c1bc78a035f",
       "msm_id": "unknown",
@@ -421,7 +421,7 @@
     },
     {
       "name": "007050e100000000_4614048173062ae4_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "4614048173062ae4",
       "pk_hash_sha384": "bd9bf6fb56656d3e",
       "msm_id": "unknown",
@@ -432,7 +432,7 @@
     },
     {
       "name": "007050e100000000_4e3eefa63a67eb7a_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "4e3eefa63a67eb7a",
       "pk_hash_sha384": "545ed5e2175225a1",
       "msm_id": "unknown",
@@ -443,7 +443,7 @@
     },
     {
       "name": "007050e100000000_d36c6073c9c2cb1c_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "d36c6073c9c2cb1c",
       "pk_hash_sha384": "64a2698e3b7c5e2d",
       "msm_id": "unknown",
@@ -454,7 +454,7 @@
     },
     {
       "name": "0090b0e100000000_4b3fe2dc85eba518_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100000000",
       "pk_hash": "4b3fe2dc85eba518",
       "pk_hash_sha384": "b47c882aacaf97eb",
       "msm_id": "unknown",
@@ -465,7 +465,7 @@
     },
     {
       "name": "009400e100000000_b0d6c9fc8d2cf585_fhprg_peek.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100000000",
       "pk_hash": "b0d6c9fc8d2cf585",
       "pk_hash_sha384": "49e71bd4a2437e98",
       "msm_id": "unknown",
@@ -476,7 +476,7 @@
     },
     {
       "name": "009600e100000000_a0fc9aed8840640e_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "a0fc9aed8840640e",
       "pk_hash_sha384": "6c655f6adf288f8d",
       "msm_id": "unknown",
@@ -487,7 +487,7 @@
     },
     {
       "name": "000940e100900000_ac642ebfa99abb54_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100900000",
       "pk_hash": "ac642ebfa99abb54",
       "pk_hash_sha384": "5dfafa37a6896043",
       "msm_id": "unknown",
@@ -498,7 +498,7 @@
     },
     {
       "name": "000460e100000000_cab02552dc28f562_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "cab02552dc28f562",
       "pk_hash_sha384": "f031c06c496f33f1",
       "msm_id": "unknown",
@@ -509,7 +509,7 @@
     },
     {
       "name": "0004f0e100000000_cab02552dc28f562_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "cab02552dc28f562",
       "pk_hash_sha384": "f031c06c496f33f1",
       "msm_id": "unknown",
@@ -520,7 +520,7 @@
     },
     {
       "name": "0005f0e100000000_cab02552dc28f562_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E100000000",
       "pk_hash": "cab02552dc28f562",
       "pk_hash_sha384": "f031c06c496f33f1",
       "msm_id": "unknown",
@@ -531,7 +531,7 @@
     },
     {
       "name": "007b40e100000000_cab02552dc28f562_fhprg_peek.bin",
-      "hwid": "007B40E1",
+      "hwid": "007B40E100000000",
       "pk_hash": "cab02552dc28f562",
       "pk_hash_sha384": "f031c06c496f33f1",
       "msm_id": "unknown",
@@ -542,7 +542,7 @@
     },
     {
       "name": "009470e100000000_cab02552dc28f562_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "cab02552dc28f562",
       "pk_hash_sha384": "f031c06c496f33f1",
       "msm_id": "unknown",
@@ -553,7 +553,7 @@
     },
     {
       "name": "0004f0e100000000_1a4eb7a66e3be7f8_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "1a4eb7a66e3be7f8",
       "pk_hash_sha384": "0330887fc4244a02",
       "msm_id": "unknown",
@@ -564,7 +564,7 @@
     },
     {
       "name": "0004f0e100000000_1a6ba5b80b9e7811_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "1a6ba5b80b9e7811",
       "pk_hash_sha384": "cc354280d7dc856f",
       "msm_id": "unknown",
@@ -575,7 +575,7 @@
     },
     {
       "name": "000560e100000000_1a6ba5b80b9e7811_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "1a6ba5b80b9e7811",
       "pk_hash_sha384": "cc354280d7dc856f",
       "msm_id": "unknown",
@@ -586,7 +586,7 @@
     },
     {
       "name": "0006b0e100000000_1a6ba5b80b9e7811_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100000000",
       "pk_hash": "1a6ba5b80b9e7811",
       "pk_hash_sha384": "cc354280d7dc856f",
       "msm_id": "unknown",
@@ -597,7 +597,7 @@
     },
     {
       "name": "000860e100000000_1a4eb7a66e3be7f8_fhprg_peek.bin",
-      "hwid": "000860E1",
+      "hwid": "000860E100000000",
       "pk_hash": "1a4eb7a66e3be7f8",
       "pk_hash_sha384": "0330887fc4244a02",
       "msm_id": "unknown",
@@ -608,7 +608,7 @@
     },
     {
       "name": "000860e100000000_1a6ba5b80b9e7811_fhprg_peek.bin",
-      "hwid": "000860E1",
+      "hwid": "000860E100000000",
       "pk_hash": "1a6ba5b80b9e7811",
       "pk_hash_sha384": "cc354280d7dc856f",
       "msm_id": "unknown",
@@ -619,7 +619,7 @@
     },
     {
       "name": "009900e100000000_1a6ba5b80b9e7811_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000000",
       "pk_hash": "1a6ba5b80b9e7811",
       "pk_hash_sha384": "cc354280d7dc856f",
       "msm_id": "unknown",
@@ -630,7 +630,7 @@
     },
     {
       "name": "009510e100310000_098b12634b3b8b17_fhprg.bin",
-      "hwid": "009510E1",
+      "hwid": "009510E100310000",
       "pk_hash": "098b12634b3b8b17",
       "pk_hash_sha384": "e1f9ff8684de5cd7",
       "msm_id": "unknown",
@@ -641,7 +641,7 @@
     },
     {
       "name": "009600e100300200_738126cc40b1c42e_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100300200",
       "pk_hash": "738126cc40b1c42e",
       "pk_hash_sha384": "3ef6f13f739a1ed6",
       "msm_id": "unknown",
@@ -652,7 +652,7 @@
     },
     {
       "name": "000460e100000000_7c6dca9bf5674291_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "7c6dca9bf5674291",
       "pk_hash_sha384": "7f9ded62ce44dce0",
       "msm_id": "unknown",
@@ -663,7 +663,7 @@
     },
     {
       "name": "000460e100000000_8cb593f251fb2bdd_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "8cb593f251fb2bdd",
       "pk_hash_sha384": "06d6993964753cff",
       "msm_id": "unknown",
@@ -674,7 +674,7 @@
     },
     {
       "name": "0004f0e100000000_7c6dca9bf5674291_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "7c6dca9bf5674291",
       "pk_hash_sha384": "7f9ded62ce44dce0",
       "msm_id": "unknown",
@@ -685,7 +685,7 @@
     },
     {
       "name": "0004f0e100000000_ef11472d27ef4bc5_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "ef11472d27ef4bc5",
       "pk_hash_sha384": "1ed70cad0ba26a94",
       "msm_id": "unknown",
@@ -696,7 +696,7 @@
     },
     {
       "name": "000560e100000000_2eaa84eed250b21c_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "2eaa84eed250b21c",
       "pk_hash_sha384": "845b6b82adb17e50",
       "msm_id": "unknown",
@@ -707,7 +707,7 @@
     },
     {
       "name": "0009a0e100430000_7c6dca9bf5674291_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100430000",
       "pk_hash": "7c6dca9bf5674291",
       "pk_hash_sha384": "7f9ded62ce44dce0",
       "msm_id": "unknown",
@@ -718,7 +718,7 @@
     },
     {
       "name": "000bf0e100000000_c85542d6fa31e4bf_fhprg_peek.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100000000",
       "pk_hash": "c85542d6fa31e4bf",
       "pk_hash_sha384": "c29b467ea7c392df",
       "msm_id": "unknown",
@@ -729,7 +729,7 @@
     },
     {
       "name": "000bf0e100430000_7c6dca9bf5674291_fhprg_peek.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100430000",
       "pk_hash": "7c6dca9bf5674291",
       "pk_hash_sha384": "7f9ded62ce44dce0",
       "msm_id": "unknown",
@@ -740,7 +740,7 @@
     },
     {
       "name": "0016f0e100000000_d9357db88795b5a8_fhprg.bin",
-      "hwid": "0016F0E1",
+      "hwid": "0016F0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -751,7 +751,7 @@
     },
     {
       "name": "0016f0e100430000_4352b3bfeac440ca_fhprg.bin",
-      "hwid": "0016F0E1",
+      "hwid": "0016F0E100430000",
       "pk_hash": "d4c3c969c783d8c7",
       "pk_hash_sha384": "4352b3bfeac440ca",
       "msm_id": "unknown",
@@ -762,7 +762,7 @@
     },
     {
       "name": "009600e100000000_f91d1c235e02f59b_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "f91d1c235e02f59b",
       "pk_hash_sha384": "c1f0712e8850e21e",
       "msm_id": "unknown",
@@ -773,7 +773,7 @@
     },
     {
       "name": "000460e115900001_85c752ebecd1b0e6_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E115900001",
       "pk_hash": "85c752ebecd1b0e6",
       "pk_hash_sha384": "6686626abc4266cb",
       "msm_id": "unknown",
@@ -784,7 +784,7 @@
     },
     {
       "name": "0004f0e115200001_c385a51ceab568a1_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E115200001",
       "pk_hash": "c385a51ceab568a1",
       "pk_hash_sha384": "22041d59cbd35b97",
       "msm_id": "unknown",
@@ -795,7 +795,7 @@
     },
     {
       "name": "009900e100000001_7c24b3bec0b60439_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000001",
       "pk_hash": "7c24b3bec0b60439",
       "pk_hash_sha384": "271e8ce5316bba69",
       "msm_id": "unknown",
@@ -817,7 +817,7 @@
     },
     {
       "name": "000460e100150021_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100150021",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -828,7 +828,7 @@
     },
     {
       "name": "0004f0e100150041_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100150041",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -839,7 +839,7 @@
     },
     {
       "name": "0004f0e100150042_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100150042",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -850,7 +850,7 @@
     },
     {
       "name": "000510e100150063_0c4261f370982e1f_fhprg_peek_leo_l09s.bin",
-      "hwid": "000510E1",
+      "hwid": "000510E100150063",
       "pk_hash": "0c4261f370982e1f",
       "pk_hash_sha384": "58b56ec9e65d02a3",
       "msm_id": "unknown",
@@ -861,7 +861,7 @@
     },
     {
       "name": "000520e100150063_0c4261f370982e1f_fhprg_peek_huawei_watch2lite.bin",
-      "hwid": "000520E1",
+      "hwid": "000520E100150063",
       "pk_hash": "0c4261f370982e1f",
       "pk_hash_sha384": "58b56ec9e65d02a3",
       "msm_id": "unknown",
@@ -872,7 +872,7 @@
     },
     {
       "name": "000560e10015003a_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E10015003A",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -883,7 +883,7 @@
     },
     {
       "name": "0006b0e100000000_cf3c7ca0ebbed9ed_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100000000",
       "pk_hash": "cf3c7ca0ebbed9ed",
       "pk_hash_sha384": "2fe5f036056ac1a4",
       "msm_id": "unknown",
@@ -894,7 +894,7 @@
     },
     {
       "name": "0006b0e100150040_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100150040",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -905,7 +905,7 @@
     },
     {
       "name": "000940e100000100_e59c064e19c13b2c_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100000100",
       "pk_hash": "e59c064e19c13b2c",
       "pk_hash_sha384": "45bb778318a52c00",
       "msm_id": "unknown",
@@ -916,7 +916,7 @@
     },
     {
       "name": "0009a0e100150065_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100150065",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -927,7 +927,7 @@
     },
     {
       "name": "000ba0e100150067_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E100150067",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -938,7 +938,7 @@
     },
     {
       "name": "007530e100150001_fb840837a3672c50_fhprg.bin",
-      "hwid": "007530E1",
+      "hwid": "007530E100150001",
       "pk_hash": "fb840837a3672c50",
       "pk_hash_sha384": "3132af1a6b0bda60",
       "msm_id": "unknown",
@@ -949,7 +949,7 @@
     },
     {
       "name": "009400e100150020_6bc369511da9cadb_fhprg_angler6p_peek.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100150020",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -960,7 +960,7 @@
     },
     {
       "name": "009720e100150058_6bc369511da9cadb_fhprg_g9_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100150058",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "unknown",
@@ -971,7 +971,7 @@
     },
     {
       "name": "0005e0e100010000_d6ab87bc95c89389_fhprg.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E100010000",
       "pk_hash": "d6ab87bc95c89389",
       "pk_hash_sha384": "00572ca6a759f4b5",
       "msm_id": "unknown",
@@ -1224,7 +1224,7 @@
     },
     {
       "name": "0000000000000000_d9357db88795b5a8_fhprg.bin",
-      "hwid": "000CF0E1",
+      "hwid": "000CF0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -1312,9 +1312,9 @@
     },
     {
       "name": "0000000002e80000_3fa6dafcf252b033_fhprg.bin",
-      "hwid": "001A90E1",
+      "hwid": "001A90E102E80000",
       "hwid_aliases": [
-        "0022A0E1"
+        "0022A0E102E80000"
       ],
       "pk_hash": "3fa6dafcf252b033",
       "pk_hash_sha384": "c0122e0f6ceb5bad",
@@ -1337,7 +1337,7 @@
     },
     {
       "name": "0000000002e80000_974359c4290cac7f_fhprg.bin",
-      "hwid": "0010A0E1",
+      "hwid": "0010A0E102E80000",
       "pk_hash": "99cbafe8b2bba0da",
       "pk_hash_sha384": "974359c4290cac7f",
       "msm_id": "unknown",
@@ -1348,7 +1348,7 @@
     },
     {
       "name": "0000000002e80000_abbcc86fe393b13d_fhprg.bin",
-      "hwid": "0014D0E1",
+      "hwid": "0014D0E102E80000",
       "pk_hash": "5adc6039dcb297d4",
       "pk_hash_sha384": "abbcc86fe393b13d",
       "msm_id": "unknown",
@@ -1370,7 +1370,7 @@
     },
     {
       "name": "0000000002e80000_f68487e8e9537646_fhprg.bin",
-      "hwid": "000E60E1",
+      "hwid": "000E60E102E80000",
       "pk_hash": "0910896970477138",
       "pk_hash_sha384": "f68487e8e9537646",
       "msm_id": "unknown",
@@ -1381,7 +1381,7 @@
     },
     {
       "name": "000460e100000000_99c8c13e374c34d8_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "99c8c13e374c34d8",
       "pk_hash_sha384": "eb8403fbb31c24be",
       "msm_id": "unknown",
@@ -1392,7 +1392,7 @@
     },
     {
       "name": "000460e103680000_ba3906237561c8b3_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E103680000",
       "pk_hash": "ba3906237561c8b3",
       "pk_hash_sha384": "4f8f6dc5ea0018e2",
       "msm_id": "unknown",
@@ -1403,7 +1403,7 @@
     },
     {
       "name": "0004f0e100007a2a_99c8c13e374c34d8_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100007A2A",
       "pk_hash": "99c8c13e374c34d8",
       "pk_hash_sha384": "eb8403fbb31c24be",
       "msm_id": "unknown",
@@ -1414,7 +1414,7 @@
     },
     {
       "name": "0004f0e103680000_a3ae63a6013eaeb7_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E103680000",
       "pk_hash": "a3ae63a6013eaeb7",
       "pk_hash_sha384": "20260a7262e24bb0",
       "msm_id": "unknown",
@@ -1425,7 +1425,7 @@
     },
     {
       "name": "000560e103680000_acbcf5a73035aefb_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E103680000",
       "pk_hash": "acbcf5a73035aefb",
       "pk_hash_sha384": "f964eaa3c8593041",
       "msm_id": "unknown",
@@ -1436,7 +1436,7 @@
     },
     {
       "name": "0005e0e100010000_d1e8fa656b6a744e_fhprg.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E100010000",
       "pk_hash": "d1e8fa656b6a744e",
       "pk_hash_sha384": "5f704548a5871759",
       "msm_id": "unknown",
@@ -1447,7 +1447,7 @@
     },
     {
       "name": "0005e0e100010000_f8ab20526358c4fa_fhprg.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E100010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "unknown",
@@ -1458,7 +1458,7 @@
     },
     {
       "name": "0005e0e100010000_f8ab20526358c4fa_fhprg_peek.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E100010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "unknown",
@@ -1469,7 +1469,7 @@
     },
     {
       "name": "000660e160008000_b9eca30dfea46934_fhprg_peek.bin",
-      "hwid": "000660E1",
+      "hwid": "000660E160008000",
       "pk_hash": "b9eca30dfea46934",
       "pk_hash_sha384": "5dab38254b7c8709",
       "msm_id": "unknown",
@@ -1480,7 +1480,7 @@
     },
     {
       "name": "0006b0e103680000_77a0a50b6c8fabb4_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E103680000",
       "pk_hash": "77a0a50b6c8fabb4",
       "pk_hash_sha384": "a2113a344ae8735c",
       "msm_id": "unknown",
@@ -1491,7 +1491,7 @@
     },
     {
       "name": "000860e103680000_90889ad5bc9c66d3_fhprg_peek.bin",
-      "hwid": "000860E1",
+      "hwid": "000860E103680000",
       "pk_hash": "90889ad5bc9c66d3",
       "pk_hash_sha384": "2407a05a3688effb",
       "msm_id": "unknown",
@@ -1502,7 +1502,7 @@
     },
     {
       "name": "0008c0e100010000_172aff6024730ca1_fhprg.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "172aff6024730ca1",
       "pk_hash_sha384": "1b9f727dc7c31b0f",
       "msm_id": "unknown",
@@ -1513,7 +1513,7 @@
     },
     {
       "name": "0008c0e100010000_982b2ece2e68f82c_fhprg.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "982b2ece2e68f82c",
       "pk_hash_sha384": "952c44766b62eeba",
       "msm_id": "unknown",
@@ -1524,7 +1524,7 @@
     },
     {
       "name": "0008c0e100010000_982b2ece2e68f82c_fhprg_peek.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "982b2ece2e68f82c",
       "pk_hash_sha384": "952c44766b62eeba",
       "msm_id": "unknown",
@@ -1535,7 +1535,7 @@
     },
     {
       "name": "0008c0e100010000_a7b8b82545a98eca_fhprg_edlauth.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -1546,7 +1546,7 @@
     },
     {
       "name": "0008c0e100010000_f8ab20526358c4fa_fhprg.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "unknown",
@@ -1557,7 +1557,7 @@
     },
     {
       "name": "000910e100010000_13d7a19aeb74fb1c_fhprg.bin",
-      "hwid": "000910E1",
+      "hwid": "000910E100010000",
       "pk_hash": "13d7a19aeb74fb1c",
       "pk_hash_sha384": "cdca05c04d0855b8",
       "msm_id": "unknown",
@@ -1568,7 +1568,7 @@
     },
     {
       "name": "000930e100010000_13d7a19aeb74fb1c_fhprg.bin",
-      "hwid": "000930E1",
+      "hwid": "000930E100010000",
       "pk_hash": "13d7a19aeb74fb1c",
       "pk_hash_sha384": "cdca05c04d0855b8",
       "msm_id": "unknown",
@@ -1579,7 +1579,7 @@
     },
     {
       "name": "000950e102e80000_0910896970477138_fhprg.bin",
-      "hwid": "000950E1",
+      "hwid": "000950E102E80000",
       "pk_hash": "0910896970477138",
       "pk_hash_sha384": "f68487e8e9537646",
       "msm_id": "unknown",
@@ -1590,7 +1590,7 @@
     },
     {
       "name": "000950e102e80000_f68487e8e9537646_fhprg.bin",
-      "hwid": "000950E1",
+      "hwid": "000950E102E80000",
       "pk_hash": "0910896970477138",
       "pk_hash_sha384": "f68487e8e9537646",
       "msm_id": "unknown",
@@ -1601,7 +1601,7 @@
     },
     {
       "name": "0009a0e100000000_c07ff9fe7a808082_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100000000",
       "pk_hash": "c07ff9fe7a808082",
       "pk_hash_sha384": "f4772ac908b8c52a",
       "msm_id": "unknown",
@@ -1612,7 +1612,7 @@
     },
     {
       "name": "0009a0e100007705_adcb7c0b68663755_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100007705",
       "pk_hash": "adcb7c0b68663755",
       "pk_hash_sha384": "fd8fc0b78c19d031",
       "msm_id": "unknown",
@@ -1623,7 +1623,7 @@
     },
     {
       "name": "0009a0e100400000_655c40ed0db5e799_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100400000",
       "pk_hash": "655c40ed0db5e799",
       "pk_hash_sha384": "79e5e6cc9f6a0a2a",
       "msm_id": "unknown",
@@ -1634,7 +1634,7 @@
     },
     {
       "name": "0009a0e103680000_1133d8b74398644e_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E103680000",
       "pk_hash": "1133d8b74398644e",
       "pk_hash_sha384": "695f80f451ff0355",
       "msm_id": "unknown",
@@ -1645,7 +1645,7 @@
     },
     {
       "name": "000a50e100000000_f7251caba930a62b_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100000000",
       "pk_hash": "3f2ad259e0c6eac4",
       "pk_hash_sha384": "f7251caba930a62b",
       "msm_id": "unknown",
@@ -1656,7 +1656,7 @@
     },
     {
       "name": "000a50e100720000_1bebe3863a6781db_fhprg_edlauth.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -1667,7 +1667,7 @@
     },
     {
       "name": "000ba0e102e80000_4aac65a9be0cf870_fhprg.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E102E80000",
       "pk_hash": "4aac65a9be0cf870",
       "pk_hash_sha384": "9f1c43872c3a552e",
       "msm_id": "unknown",
@@ -1678,7 +1678,7 @@
     },
     {
       "name": "000ba0e102e80000_4aac65a9be0cf870_fhprg_peek.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E102E80000",
       "pk_hash": "4aac65a9be0cf870",
       "pk_hash_sha384": "9f1c43872c3a552e",
       "msm_id": "unknown",
@@ -1689,7 +1689,7 @@
     },
     {
       "name": "000bf0e100000000_1c1d2764050b110f_fhprg_peek.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100000000",
       "pk_hash": "1c1d2764050b110f",
       "pk_hash_sha384": "b6ff6d5c6cd6a4d6",
       "msm_id": "unknown",
@@ -1700,7 +1700,7 @@
     },
     {
       "name": "000c30e100000000_503b13f78c1e5374_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100000000",
       "pk_hash": "1be87f7c629abdc0",
       "pk_hash_sha384": "503b13f78c1e5374",
       "msm_id": "unknown",
@@ -1711,7 +1711,7 @@
     },
     {
       "name": "000c30e100400000_8eac5d78102fad7d_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100400000",
       "pk_hash": "a598474205c15e5e",
       "pk_hash_sha384": "8eac5d78102fad7d",
       "msm_id": "unknown",
@@ -1722,7 +1722,7 @@
     },
     {
       "name": "000c30e102e80000_140f82e9f7117235_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E102E80000",
       "pk_hash": "140f82e9f7117235",
       "pk_hash_sha384": "c494ed638cda0460",
       "msm_id": "unknown",
@@ -1733,7 +1733,7 @@
     },
     {
       "name": "000db0e100010000_13d7a19aeb74fb1c_fhprg.bin",
-      "hwid": "000DB0E1",
+      "hwid": "000DB0E100010000",
       "pk_hash": "13d7a19aeb74fb1c",
       "pk_hash_sha384": "cdca05c04d0855b8",
       "msm_id": "unknown",
@@ -1744,7 +1744,7 @@
     },
     {
       "name": "000e60e102e80000_0910896970477138_fhprg.bin",
-      "hwid": "000E60E1",
+      "hwid": "000E60E102E80000",
       "pk_hash": "0910896970477138",
       "pk_hash_sha384": "f68487e8e9537646",
       "msm_id": "unknown",
@@ -1755,7 +1755,7 @@
     },
     {
       "name": "0010a0e102e80000_974359c4290cac7f_fhprg.bin",
-      "hwid": "0010A0E1",
+      "hwid": "0010A0E102E80000",
       "pk_hash": "99cbafe8b2bba0da",
       "pk_hash_sha384": "974359c4290cac7f",
       "msm_id": "unknown",
@@ -1766,7 +1766,7 @@
     },
     {
       "name": "0010a0e102e80000_99cbafe8b2bba0da_fhprg.bin",
-      "hwid": "0010A0E1",
+      "hwid": "0010A0E102E80000",
       "pk_hash": "99cbafe8b2bba0da",
       "pk_hash_sha384": "974359c4290cac7f",
       "msm_id": "unknown",
@@ -1777,7 +1777,7 @@
     },
     {
       "name": "0011e0e102e80000_628be3f403d0c67a_fhprg.bin",
-      "hwid": "0011E0E1",
+      "hwid": "0011E0E102E80000",
       "pk_hash": "628be3f403d0c67a",
       "pk_hash_sha384": "223641bb5921654e",
       "msm_id": "unknown",
@@ -1788,7 +1788,7 @@
     },
     {
       "name": "001350e102e80000_61a5edda27fb2850_fhprg.bin",
-      "hwid": "001350E1",
+      "hwid": "001350E102E80000",
       "pk_hash": "61a5edda27fb2850",
       "pk_hash_sha384": "c73098f198db194e",
       "msm_id": "unknown",
@@ -1799,7 +1799,7 @@
     },
     {
       "name": "001360e102e80000_5adc6039dcb297d4_fhprg.bin",
-      "hwid": "001360E1",
+      "hwid": "001360E102E80000",
       "pk_hash": "5adc6039dcb297d4",
       "pk_hash_sha384": "abbcc86fe393b13d",
       "msm_id": "unknown",
@@ -1810,7 +1810,7 @@
     },
     {
       "name": "0013f0e102e80000_628be3f403d0c67a_fhprg.bin",
-      "hwid": "0013F0E1",
+      "hwid": "0013F0E102E80000",
       "pk_hash": "628be3f403d0c67a",
       "pk_hash_sha384": "223641bb5921654e",
       "msm_id": "unknown",
@@ -1821,7 +1821,7 @@
     },
     {
       "name": "0016f0e102e80000_a51a1c2e4a5ec0f8_fhprg.bin",
-      "hwid": "0016F0E1",
+      "hwid": "0016F0E102E80000",
       "pk_hash": "a51a1c2e4a5ec0f8",
       "pk_hash_sha384": "6e8d4870d9e89104",
       "msm_id": "unknown",
@@ -1832,7 +1832,7 @@
     },
     {
       "name": "001870e102e80000_467f3020c4cc788d_fhprg.bin",
-      "hwid": "001870E1",
+      "hwid": "001870E102E80000",
       "pk_hash": "1344b742b0644a2e",
       "pk_hash_sha384": "1e56a8e472f0762d",
       "msm_id": "unknown",
@@ -1843,7 +1843,7 @@
     },
     {
       "name": "001920e102e80000_ab8c46a42f23e5c0_fhprg.bin",
-      "hwid": "001920E1",
+      "hwid": "001920E102E80000",
       "pk_hash": "ab8c46a42f23e5c0",
       "pk_hash_sha384": "1680a5e7522c5ff6",
       "msm_id": "unknown",
@@ -1854,7 +1854,7 @@
     },
     {
       "name": "001b80e100000000_503b13f78c1e5374_fhprg.bin",
-      "hwid": "001B80E1",
+      "hwid": "001B80E100000000",
       "pk_hash": "1be87f7c629abdc0",
       "pk_hash_sha384": "503b13f78c1e5374",
       "msm_id": "unknown",
@@ -1865,7 +1865,7 @@
     },
     {
       "name": "001b80e102e80000_8b2d1c830d9d8576_fhprg_moto_g52.bin",
-      "hwid": "001B80E1",
+      "hwid": "001B80E102E80000",
       "pk_hash": "8b2d1c830d9d8576",
       "pk_hash_sha384": "00114c19317eab51",
       "msm_id": "unknown",
@@ -1876,7 +1876,7 @@
     },
     {
       "name": "007050e100000000_99c8c13e374c34d8_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "99c8c13e374c34d8",
       "pk_hash_sha384": "eb8403fbb31c24be",
       "msm_id": "unknown",
@@ -1887,7 +1887,7 @@
     },
     {
       "name": "007050e100170003_612517313979e703_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100170003",
       "pk_hash": "612517313979e703",
       "pk_hash_sha384": "9f515bcfe79ba883",
       "msm_id": "unknown",
@@ -1898,7 +1898,7 @@
     },
     {
       "name": "007050e100280000_59b38969c8b392f1_fhprg.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100280000",
       "pk_hash": "59b38969c8b392f1",
       "pk_hash_sha384": "998e22f4c888ef91",
       "msm_id": "unknown",
@@ -1909,7 +1909,7 @@
     },
     {
       "name": "007e10e103480000_39c4ee3eb5beeb87_fhprg.bin",
-      "hwid": "007E10E1",
+      "hwid": "007E10E103480000",
       "pk_hash": "39c4ee3eb5beeb87",
       "pk_hash_sha384": "ef386f9bceda73cc",
       "msm_id": "unknown",
@@ -1920,7 +1920,7 @@
     },
     {
       "name": "008000e100c80000_2de2b886d77f395c_fhprg.bin",
-      "hwid": "008000E1",
+      "hwid": "008000E100C80000",
       "pk_hash": "2de2b886d77f395c",
       "pk_hash_sha384": "fa7d6a941d8abcc2",
       "msm_id": "unknown",
@@ -1931,7 +1931,7 @@
     },
     {
       "name": "008010e100c80000_2de2b886d77f395c_fhprg.bin",
-      "hwid": "008010E1",
+      "hwid": "008010E100C80000",
       "pk_hash": "2de2b886d77f395c",
       "pk_hash_sha384": "fa7d6a941d8abcc2",
       "msm_id": "unknown",
@@ -1942,7 +1942,7 @@
     },
     {
       "name": "008050e100c80000_2de2b886d77f395c_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100C80000",
       "pk_hash": "2de2b886d77f395c",
       "pk_hash_sha384": "fa7d6a941d8abcc2",
       "msm_id": "unknown",
@@ -1953,7 +1953,7 @@
     },
     {
       "name": "009010e102280000_f541e6985d979cdd_fhprg.bin",
-      "hwid": "009010E1",
+      "hwid": "009010E102280000",
       "pk_hash": "f541e6985d979cdd",
       "pk_hash_sha384": "50891401989041a4",
       "msm_id": "unknown",
@@ -1964,7 +1964,7 @@
     },
     {
       "name": "0090b0e100000000_99c8c13e374c34d8_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100000000",
       "pk_hash": "99c8c13e374c34d8",
       "pk_hash_sha384": "eb8403fbb31c24be",
       "msm_id": "unknown",
@@ -1975,7 +1975,7 @@
     },
     {
       "name": "009470e100000000_cab02552dc28f562_fhprg_lenovo_zuk.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "cab02552dc28f562",
       "pk_hash_sha384": "f031c06c496f33f1",
       "msm_id": "unknown",
@@ -1986,7 +1986,7 @@
     },
     {
       "name": "009470e101680000_81266d711d66d9fb_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E101680000",
       "pk_hash": "81266d711d66d9fb",
       "pk_hash_sha384": "0ea41b2bee1e0ee8",
       "msm_id": "unknown",
@@ -1997,7 +1997,7 @@
     },
     {
       "name": "009600e100000000_56bcc7d452a30271_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "56bcc7d452a30271",
       "pk_hash_sha384": "66bff9617c876875",
       "msm_id": "unknown",
@@ -2008,7 +2008,7 @@
     },
     {
       "name": "009690e100000000_99c8c13e374c34d8_fhprg_peek.bin",
-      "hwid": "009690E1",
+      "hwid": "009690E100000000",
       "pk_hash": "99c8c13e374c34d8",
       "pk_hash_sha384": "eb8403fbb31c24be",
       "msm_id": "unknown",
@@ -2019,7 +2019,7 @@
     },
     {
       "name": "009720e103280000_31f5976a220193f2_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E103280000",
       "pk_hash": "31f5976a220193f2",
       "pk_hash_sha384": "78c0d78aec8bdfbe",
       "msm_id": "unknown",
@@ -2030,7 +2030,7 @@
     },
     {
       "name": "009900e100000000_99c8c13e374c34d8_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000000",
       "pk_hash": "99c8c13e374c34d8",
       "pk_hash_sha384": "eb8403fbb31c24be",
       "msm_id": "unknown",
@@ -2041,7 +2041,7 @@
     },
     {
       "name": "009900e100170004_6db709fa451d68ae_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100170004",
       "pk_hash": "6db709fa451d68ae",
       "pk_hash_sha384": "0d208cef59fb03ef",
       "msm_id": "unknown",
@@ -2052,7 +2052,7 @@
     },
     {
       "name": "3006000000010000_0374637d23c4e2ee_fhprg.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "0374637d23c4e2ee",
       "pk_hash_sha384": "cb88762be550d94e",
       "msm_id": "unknown",
@@ -2063,7 +2063,7 @@
     },
     {
       "name": "009470e100000000_b155b8bf19297f47_fhprg_LeEco_X722.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "b155b8bf19297f47",
       "pk_hash_sha384": "7ce558c246574b7a",
       "msm_id": "unknown",
@@ -2074,7 +2074,7 @@
     },
     {
       "name": "009470e100000000_ea490ebb7ab54005_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "ea490ebb7ab54005",
       "pk_hash_sha384": "c53063b14b79c56a",
       "msm_id": "unknown",
@@ -2085,7 +2085,7 @@
     },
     {
       "name": "0005f0e100310000_2cf7619a278d2607_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E100310000",
       "pk_hash": "2cf7619a278d2607",
       "pk_hash_sha384": "c2dfad463a49ab96",
       "msm_id": "unknown",
@@ -2096,7 +2096,7 @@
     },
     {
       "name": "0006b0e100310000_2cf7619a278d2607_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100310000",
       "pk_hash": "2cf7619a278d2607",
       "pk_hash_sha384": "c2dfad463a49ab96",
       "msm_id": "unknown",
@@ -2107,7 +2107,7 @@
     },
     {
       "name": "0008b0e100310000_1030cd12ce708f29_fhprg.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100310000",
       "pk_hash": "1030cd12ce708f29",
       "pk_hash_sha384": "e746e34f737403f4",
       "msm_id": "unknown",
@@ -2118,7 +2118,7 @@
     },
     {
       "name": "000940e100000000_90a61085ae2a9e8a_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100000000",
       "pk_hash": "90a61085ae2a9e8a",
       "pk_hash_sha384": "3c21e78ebfb65ee6",
       "msm_id": "unknown",
@@ -2129,7 +2129,7 @@
     },
     {
       "name": "000a50e100310000_e746e34f737403f4_fhprg_lg_g8x.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100310000",
       "pk_hash": "1030cd12ce708f29",
       "pk_hash_sha384": "e746e34f737403f4",
       "msm_id": "unknown",
@@ -2140,7 +2140,7 @@
     },
     {
       "name": "000c30e100310000_1030cd12ce708f29_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100310000",
       "pk_hash": "1030cd12ce708f29",
       "pk_hash_sha384": "e746e34f737403f4",
       "msm_id": "unknown",
@@ -2151,7 +2151,7 @@
     },
     {
       "name": "000c30e100310000_e746e34f737403f4_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100310000",
       "pk_hash": "1030cd12ce708f29",
       "pk_hash_sha384": "e746e34f737403f4",
       "msm_id": "unknown",
@@ -2162,7 +2162,7 @@
     },
     {
       "name": "0011e0e100310000_1030cd12ce708f29_fhprg.bin",
-      "hwid": "0011E0E1",
+      "hwid": "0011E0E100310000",
       "pk_hash": "1030cd12ce708f29",
       "pk_hash_sha384": "e746e34f737403f4",
       "msm_id": "unknown",
@@ -2173,7 +2173,7 @@
     },
     {
       "name": "008050e100000000_cc3153a80293939b_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100000000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "unknown",
@@ -2184,7 +2184,7 @@
     },
     {
       "name": "009010e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "009010E1",
+      "hwid": "009010E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "unknown",
@@ -2195,7 +2195,7 @@
     },
     {
       "name": "009400e100310000_b5baca995aec012d_fhprg.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100310000",
       "pk_hash": "b5baca995aec012d",
       "pk_hash_sha384": "6fc99567f9e2d9f8",
       "msm_id": "unknown",
@@ -2206,7 +2206,7 @@
     },
     {
       "name": "009470e100310000_2cf7619a278d2607_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100310000",
       "pk_hash": "2cf7619a278d2607",
       "pk_hash_sha384": "c2dfad463a49ab96",
       "msm_id": "unknown",
@@ -2217,7 +2217,7 @@
     },
     {
       "name": "009510e100310000_b46cf3608f035cd3_fhprg.bin",
-      "hwid": "009510E1",
+      "hwid": "009510E100310000",
       "pk_hash": "b46cf3608f035cd3",
       "pk_hash_sha384": "6f8059d02bd93376",
       "msm_id": "unknown",
@@ -2228,7 +2228,7 @@
     },
     {
       "name": "009690e100310000_b5baca995aec012d_fhprg_peek.bin",
-      "hwid": "009690E1",
+      "hwid": "009690E100310000",
       "pk_hash": "b5baca995aec012d",
       "pk_hash_sha384": "6fc99567f9e2d9f8",
       "msm_id": "unknown",
@@ -2239,7 +2239,7 @@
     },
     {
       "name": "3002000000010000_2cf7619a278d2607_fhprg_peek.bin",
-      "hwid": "30020000",
+      "hwid": "3002000000010000",
       "pk_hash": "2cf7619a278d2607",
       "pk_hash_sha384": "c2dfad463a49ab96",
       "msm_id": "unknown",
@@ -2250,7 +2250,7 @@
     },
     {
       "name": "6000000000010000_1030cd12ce708f29_fhprg.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "1030cd12ce708f29",
       "pk_hash_sha384": "e746e34f737403f4",
       "msm_id": "unknown",
@@ -2261,7 +2261,7 @@
     },
     {
       "name": "0003e0e100000000_349ca0bcffe2bcc5_fhprg_peek.bin",
-      "hwid": "0003E0E1",
+      "hwid": "0003E0E100000000",
       "pk_hash": "349ca0bcffe2bcc5",
       "pk_hash_sha384": "08c14d2f79e540ac",
       "msm_id": "unknown",
@@ -2272,7 +2272,7 @@
     },
     {
       "name": "000460e100000000_986c77a37680ea98_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "986c77a37680ea98",
       "pk_hash_sha384": "3fad7fbd3097c15d",
       "msm_id": "unknown",
@@ -2283,7 +2283,7 @@
     },
     {
       "name": "000460e100000000_ddb33f2a320b3536_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "ddb33f2a320b3536",
       "pk_hash_sha384": "34c8214b1944062b",
       "msm_id": "unknown",
@@ -2294,7 +2294,7 @@
     },
     {
       "name": "000550e100000000_ddb33f2a320b3536_fhprg_peek.bin",
-      "hwid": "000550E1",
+      "hwid": "000550E100000000",
       "pk_hash": "ddb33f2a320b3536",
       "pk_hash_sha384": "34c8214b1944062b",
       "msm_id": "unknown",
@@ -2305,7 +2305,7 @@
     },
     {
       "name": "000560e100000000_ddb33f2a320b3536_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "ddb33f2a320b3536",
       "pk_hash_sha384": "34c8214b1944062b",
       "msm_id": "unknown",
@@ -2316,7 +2316,7 @@
     },
     {
       "name": "000660e100000000_986c77a37680ea98_fhprg_peek.bin",
-      "hwid": "000660E1",
+      "hwid": "000660E100000000",
       "pk_hash": "986c77a37680ea98",
       "pk_hash_sha384": "3fad7fbd3097c15d",
       "msm_id": "unknown",
@@ -2327,7 +2327,7 @@
     },
     {
       "name": "000660e100000000_ddb33f2a320b3536_fhprg_peek.bin",
-      "hwid": "000660E1",
+      "hwid": "000660E100000000",
       "pk_hash": "ddb33f2a320b3536",
       "pk_hash_sha384": "34c8214b1944062b",
       "msm_id": "unknown",
@@ -2338,7 +2338,7 @@
     },
     {
       "name": "000be0e100000000_6c93b90a72c3db9e_fhprg_peek.bin",
-      "hwid": "000BE0E1",
+      "hwid": "000BE0E100000000",
       "pk_hash": "6c93b90a72c3db9e",
       "pk_hash_sha384": "4d10e887df69c5c2",
       "msm_id": "unknown",
@@ -2349,7 +2349,7 @@
     },
     {
       "name": "007050e100000000_3022817d373fd7f9_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "3022817d373fd7f9",
       "pk_hash_sha384": "2e6fea1e2f305d99",
       "msm_id": "unknown",
@@ -2360,7 +2360,7 @@
     },
     {
       "name": "000560e100460066_247c073c6f9e3f5a_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100460066",
       "pk_hash": "247c073c6f9e3f5a",
       "pk_hash_sha384": "d7910501ed5ea8b7",
       "msm_id": "unknown",
@@ -2371,7 +2371,7 @@
     },
     {
       "name": "0008b0e100010000_dd7c5f2e53176bee_fhprg.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100010000",
       "pk_hash": "dd7c5f2e53176bee",
       "pk_hash_sha384": "f53b5c21bea595b3",
       "msm_id": "unknown",
@@ -2382,7 +2382,7 @@
     },
     {
       "name": "000940e100000100_e59c064e19c13b2c_FHPRG.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100000100",
       "pk_hash": "e59c064e19c13b2c",
       "pk_hash_sha384": "45bb778318a52c00",
       "msm_id": "unknown",
@@ -2393,7 +2393,7 @@
     },
     {
       "name": "000940e101390000_911b8f01c36f8a87_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E101390000",
       "pk_hash": "911b8f01c36f8a87",
       "pk_hash_sha384": "1d8e7017691cef3f",
       "msm_id": "unknown",
@@ -2404,7 +2404,7 @@
     },
     {
       "name": "000940e101390001_911b8f01c36f8a87_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E101390001",
       "pk_hash": "911b8f01c36f8a87",
       "pk_hash_sha384": "1d8e7017691cef3f",
       "msm_id": "unknown",
@@ -2415,7 +2415,7 @@
     },
     {
       "name": "000940e101390002_911b8f01c36f8a87_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E101390002",
       "pk_hash": "911b8f01c36f8a87",
       "pk_hash_sha384": "1d8e7017691cef3f",
       "msm_id": "unknown",
@@ -2426,7 +2426,7 @@
     },
     {
       "name": "007050e100000000_394a2e47cf830150_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "394a2e47cf830150",
       "pk_hash_sha384": "e66f0380de8e6141",
       "msm_id": "unknown",
@@ -2437,7 +2437,7 @@
     },
     {
       "name": "009600e100000000_bb6e112bb580004a_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "bb6e112bb580004a",
       "pk_hash_sha384": "1c0eedfc31405967",
       "msm_id": "unknown",
@@ -2448,7 +2448,7 @@
     },
     {
       "name": "009600e100007705_adcb7c0b68663755_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100007705",
       "pk_hash": "adcb7c0b68663755",
       "pk_hash_sha384": "fd8fc0b78c19d031",
       "msm_id": "unknown",
@@ -2459,7 +2459,7 @@
     },
     {
       "name": "000940e100000000_1067e9ae286872c1_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100000000",
       "pk_hash": "1067e9ae286872c1",
       "pk_hash_sha384": "0a2bb226ff12749b",
       "msm_id": "unknown",
@@ -2470,7 +2470,7 @@
     },
     {
       "name": "0008c0e100010000_c0806e891f7d5537_fhprg.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "c0806e891f7d5537",
       "pk_hash_sha384": "6e9822382c8a92e2",
       "msm_id": "unknown",
@@ -2503,7 +2503,7 @@
     },
     {
       "name": "000460e101380000_40e4aeba3491dade_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E101380000",
       "pk_hash": "40e4aeba3491dade",
       "pk_hash_sha384": "438dd346c8582477",
       "msm_id": "unknown",
@@ -2514,7 +2514,7 @@
     },
     {
       "name": "000460e120161721_802156631e5e856b_fhprg.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E120161721",
       "pk_hash": "802156631e5e856b",
       "pk_hash_sha384": "c3229f209ae9a26e",
       "msm_id": "unknown",
@@ -2525,7 +2525,7 @@
     },
     {
       "name": "0008c0e100010000_fd27e15ff63fdd68_fhprg.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "fd27e15ff63fdd68",
       "pk_hash_sha384": "09d8b5f5510df0aa",
       "msm_id": "unknown",
@@ -2536,7 +2536,7 @@
     },
     {
       "name": "000ba0e100000000_c451a1168ef5c7c7_fhprg_peek.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E100000000",
       "pk_hash": "c451a1168ef5c7c7",
       "pk_hash_sha384": "274df2d2e571afa6",
       "msm_id": "unknown",
@@ -2547,7 +2547,7 @@
     },
     {
       "name": "000db0e100010000_cd55540dcb175cc8_fhprg.bin",
-      "hwid": "000DB0E1",
+      "hwid": "000DB0E100010000",
       "pk_hash": "cd55540dcb175cc8",
       "pk_hash_sha384": "d5fc2e873b598fe6",
       "msm_id": "unknown",
@@ -2558,7 +2558,7 @@
     },
     {
       "name": "3006000000010000_9e7f8ef2d5f16d8c_fhprg_e3_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "9e7f8ef2d5f16d8c",
       "pk_hash_sha384": "7ea0d81e15a49b66",
       "msm_id": "unknown",
@@ -2569,7 +2569,7 @@
     },
     {
       "name": "0006b0e12a96e460_4ae342885d44662f_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E12A96E460",
       "pk_hash": "4ae342885d44662f",
       "pk_hash_sha384": "51fce47191c909f2",
       "msm_id": "unknown",
@@ -2580,7 +2580,7 @@
     },
     {
       "name": "009600e100450000_fddd41b1ca4a7f9f_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100450000",
       "pk_hash": "56bdc3746226e080",
       "pk_hash_sha384": "83ec7ccc0f0dea2c",
       "msm_id": "unknown",
@@ -2591,7 +2591,7 @@
     },
     {
       "name": "0004f0e100007705_9091aa8251decb88_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100007705",
       "pk_hash": "9091aa8251decb88",
       "pk_hash_sha384": "7b441c4439d1f7f3",
       "msm_id": "unknown",
@@ -2602,7 +2602,7 @@
     },
     {
       "name": "prog_firehose_8916.elf",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "394a2e47cf830150",
       "pk_hash_sha384": "e66f0380de8e6141",
       "msm_id": "8916",
@@ -2613,7 +2613,7 @@
     },
     {
       "name": "0004f0e100000000_f5f4192a33b28309_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "f5f4192a33b28309",
       "pk_hash_sha384": "b1beec4009bd1a08",
       "msm_id": "unknown",
@@ -2624,7 +2624,7 @@
     },
     {
       "name": "000560e100000000_f5f4192a33b28309_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "f5f4192a33b28309",
       "pk_hash_sha384": "b1beec4009bd1a08",
       "msm_id": "unknown",
@@ -2635,7 +2635,7 @@
     },
     {
       "name": "000940e100420050_1357fdaeabb7becb_fhprg.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100420050",
       "pk_hash": "1357fdaeabb7becb",
       "pk_hash_sha384": "0fd7f574ef740ec7",
       "msm_id": "unknown",
@@ -2646,7 +2646,7 @@
     },
     {
       "name": "000940e100420050_77101cea7db89585_fhprg.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100420050",
       "pk_hash": "77101cea7db89585",
       "pk_hash_sha384": "d2ea673e4a91270c",
       "msm_id": "unknown",
@@ -2657,7 +2657,7 @@
     },
     {
       "name": "000940e100420050_7fcdbae6d1b9526f_fhprg.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100420050",
       "pk_hash": "7fcdbae6d1b9526f",
       "pk_hash_sha384": "1ae9199363a105a9",
       "msm_id": "unknown",
@@ -2668,7 +2668,7 @@
     },
     {
       "name": "000be0e100000000_311c8a50f07f9722_fhprg_peek.bin",
-      "hwid": "000BE0E1",
+      "hwid": "000BE0E100000000",
       "pk_hash": "311c8a50f07f9722",
       "pk_hash_sha384": "918424d272a3e54c",
       "msm_id": "unknown",
@@ -2679,7 +2679,7 @@
     },
     {
       "name": "000be0e100359571_06917d466c907e9f_fhprg_peek.bin",
-      "hwid": "000BE0E1",
+      "hwid": "000BE0E100359571",
       "pk_hash": "06917d466c907e9f",
       "pk_hash_sha384": "acec4bb72c22eb76",
       "msm_id": "unknown",
@@ -2690,7 +2690,7 @@
     },
     {
       "name": "000bf0e100359571_06917d466c907e9f_fhprg_peek.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100359571",
       "pk_hash": "06917d466c907e9f",
       "pk_hash_sha384": "acec4bb72c22eb76",
       "msm_id": "unknown",
@@ -2701,7 +2701,7 @@
     },
     {
       "name": "001060e100160000_bdd02c92b4edb4e4_fhprg.bin",
-      "hwid": "001060E1",
+      "hwid": "001060E100160000",
       "pk_hash": "bdd02c92b4edb4e4",
       "pk_hash_sha384": "5dbaf60daa29f539",
       "msm_id": "unknown",
@@ -2712,7 +2712,7 @@
     },
     {
       "name": "001060e100160000_d5f6c6ec4f4092dc_fhprg.bin",
-      "hwid": "001060E1",
+      "hwid": "001060E100160000",
       "pk_hash": "d5f6c6ec4f4092dc",
       "pk_hash_sha384": "83aa84883476a86a",
       "msm_id": "unknown",
@@ -2723,7 +2723,7 @@
     },
     {
       "name": "006b00e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "006B00E1",
+      "hwid": "006B00E100000000",
       "pk_hash": "d9370ef349090b2a",
       "pk_hash_sha384": "138a8dbf1bf16fa1",
       "msm_id": "unknown",
@@ -2734,7 +2734,7 @@
     },
     {
       "name": "006b40e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "006B40E1",
+      "hwid": "006B40E100000000",
       "pk_hash": "00e9427df118d9e2",
       "pk_hash_sha384": "b5afda625f5c93dc",
       "msm_id": "unknown",
@@ -2745,7 +2745,7 @@
     },
     {
       "name": "007220e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "007220E1",
+      "hwid": "007220E100000000",
       "pk_hash": "d3767535c2fbe04a",
       "pk_hash_sha384": "584b40ae9778a5a9",
       "msm_id": "unknown",
@@ -2756,7 +2756,7 @@
     },
     {
       "name": "007940e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "007940E1",
+      "hwid": "007940E100000000",
       "pk_hash": "cd84376222aaf204",
       "pk_hash_sha384": "f5b4d8ffd220ef4e",
       "msm_id": "unknown",
@@ -2767,7 +2767,7 @@
     },
     {
       "name": "007980e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "007980E1",
+      "hwid": "007980E100000000",
       "pk_hash": "87112b5f595d325f",
       "pk_hash_sha384": "88f8705f0a7395f4",
       "msm_id": "unknown",
@@ -2778,7 +2778,7 @@
     },
     {
       "name": "007b00e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "007B00E1",
+      "hwid": "007B00E100000000",
       "pk_hash": "3774964a7e6ac7ef",
       "pk_hash_sha384": "917ddb808c94ac0d",
       "msm_id": "unknown",
@@ -2789,7 +2789,7 @@
     },
     {
       "name": "007bc0e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "007BC0E1",
+      "hwid": "007BC0E100000000",
       "pk_hash": "2de5035445346f6f",
       "pk_hash_sha384": "b2baa0d80a082160",
       "msm_id": "unknown",
@@ -2800,7 +2800,7 @@
     },
     {
       "name": "007d00e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "007D00E1",
+      "hwid": "007D00E100000000",
       "pk_hash": "3676e9a0045a7ef8",
       "pk_hash_sha384": "3076391059105941",
       "msm_id": "unknown",
@@ -2811,7 +2811,7 @@
     },
     {
       "name": "007d10e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "007D10E1",
+      "hwid": "007D10E100000000",
       "pk_hash": "96704211798b2dba",
       "pk_hash_sha384": "aef3b133a68931b1",
       "msm_id": "unknown",
@@ -2822,7 +2822,7 @@
     },
     {
       "name": "008000e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "008000E1",
+      "hwid": "008000E100000000",
       "pk_hash": "24992314394c54b7",
       "pk_hash_sha384": "a0e707699087ae08",
       "msm_id": "unknown",
@@ -2833,7 +2833,7 @@
     },
     {
       "name": "008050e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100000000",
       "pk_hash": "b2f6becaaed87353",
       "pk_hash_sha384": "3de7d0c9510cb9ac",
       "msm_id": "unknown",
@@ -2844,7 +2844,7 @@
     },
     {
       "name": "008110e100000000_0eb76ac5db7868bb_fhprg_peek.bin",
-      "hwid": "008110E1",
+      "hwid": "008110E100000000",
       "pk_hash": "857b5151eb81eba9",
       "pk_hash_sha384": "eca0ecc649cb1a44",
       "msm_id": "unknown",
@@ -2855,7 +2855,7 @@
     },
     {
       "name": "008110e100000000_61f8c74015c31481_fhprg.bin",
-      "hwid": "008110E1",
+      "hwid": "008110E100000000",
       "pk_hash": "857b5151eb81eba9",
       "pk_hash_sha384": "eca0ecc649cb1a44",
       "msm_id": "unknown",
@@ -2866,7 +2866,7 @@
     },
     {
       "name": "008110e100000000_e60980193304349d_fhprg.bin",
-      "hwid": "008110E1",
+      "hwid": "008110E100000000",
       "pk_hash": "857b5151eb81eba9",
       "pk_hash_sha384": "eca0ecc649cb1a44",
       "msm_id": "unknown",
@@ -2877,7 +2877,7 @@
     },
     {
       "name": "008140e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "008140E1",
+      "hwid": "008140E100000000",
       "pk_hash": "6df7f89e7a01f5b5",
       "pk_hash_sha384": "860fc0987899edd9",
       "msm_id": "unknown",
@@ -2888,7 +2888,7 @@
     },
     {
       "name": "008920e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "008920E1",
+      "hwid": "008920E100000000",
       "pk_hash": "64356634fca08bc9",
       "pk_hash_sha384": "4cb3a62775e92d94",
       "msm_id": "unknown",
@@ -2899,7 +2899,7 @@
     },
     {
       "name": "008a20e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "008A20E1",
+      "hwid": "008A20E100000000",
       "pk_hash": "98becd6bd8ba16f2",
       "pk_hash_sha384": "423705eb2fcba8c3",
       "msm_id": "unknown",
@@ -2910,7 +2910,7 @@
     },
     {
       "name": "009150e100000000_8ecf3eaa03f772e2_fhprg.bin",
-      "hwid": "009150E1",
+      "hwid": "009150E100000000",
       "pk_hash": "8ecf3eaa03f772e2",
       "pk_hash_sha384": "a2783b110eed2046",
       "msm_id": "unknown",
@@ -2921,7 +2921,7 @@
     },
     {
       "name": "009400e100450000_c79d18e3664aa497_fhprg.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100450000",
       "pk_hash": "427d8fd5a7f22782",
       "pk_hash_sha384": "b3d405561e9601fc",
       "msm_id": "unknown",
@@ -2932,7 +2932,7 @@
     },
     {
       "name": "009600e100000000_8ecf3eaa03f772e2_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "8ecf3eaa03f772e2",
       "pk_hash_sha384": "a2783b110eed2046",
       "msm_id": "unknown",
@@ -2943,7 +2943,7 @@
     },
     {
       "name": "009600e100000000_f5f4192a33b28309_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "f5f4192a33b28309",
       "pk_hash_sha384": "b1beec4009bd1a08",
       "msm_id": "unknown",
@@ -2954,7 +2954,7 @@
     },
     {
       "name": "009600e100420029_608e3cb197d5d61c_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420029",
       "pk_hash": "608e3cb197d5d61c",
       "pk_hash_sha384": "55d0d33dcf523dc1",
       "msm_id": "unknown",
@@ -2965,7 +2965,7 @@
     },
     {
       "name": "009600e100420029_952bed90f6e9eac6_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420029",
       "pk_hash": "952bed90f6e9eac6",
       "pk_hash_sha384": "92880ca0329e5c18",
       "msm_id": "unknown",
@@ -2976,7 +2976,7 @@
     },
     {
       "name": "009690e100450000_c79d18e3664aa497_fhprg.bin",
-      "hwid": "009690E1",
+      "hwid": "009690E100450000",
       "pk_hash": "9cfa9adb101ce41e",
       "pk_hash_sha384": "f007e541704b4274",
       "msm_id": "unknown",
@@ -2987,7 +2987,7 @@
     },
     {
       "name": "009720e100010000_8ecf3eaa03f772e2_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100010000",
       "pk_hash": "8ecf3eaa03f772e2",
       "pk_hash_sha384": "a2783b110eed2046",
       "msm_id": "unknown",
@@ -2998,7 +2998,7 @@
     },
     {
       "name": "3002000000010000_7fe240ddea200f42_fhprg.bin",
-      "hwid": "30020000",
+      "hwid": "3002000000010000",
       "pk_hash": "7fe240ddea200f42",
       "pk_hash_sha384": "a7d6181e85cab7c6",
       "msm_id": "unknown",
@@ -3009,7 +3009,7 @@
     },
     {
       "name": "3006000000010000_7fe240ddea200f42_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "7fe240ddea200f42",
       "pk_hash_sha384": "a7d6181e85cab7c6",
       "msm_id": "unknown",
@@ -3020,7 +3020,7 @@
     },
     {
       "name": "3006000000010000_b14a27de186e77c9_fhprg.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "b14a27de186e77c9",
       "pk_hash_sha384": "3f8115382b2880d1",
       "msm_id": "unknown",
@@ -3031,7 +3031,7 @@
     },
     {
       "name": "308910e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "308910E1",
+      "hwid": "308910E100000000",
       "pk_hash": "106d7e7ddc685b6e",
       "pk_hash_sha384": "21c39acb58e5c07e",
       "msm_id": "unknown",
@@ -3042,7 +3042,7 @@
     },
     {
       "name": "308a20e100000000_0eb76ac5db7868bb_fhprg.bin",
-      "hwid": "308A20E1",
+      "hwid": "308A20E100000000",
       "pk_hash": "3676e9a0045a7ef8",
       "pk_hash_sha384": "3076391059105941",
       "msm_id": "unknown",
@@ -3053,7 +3053,7 @@
     },
     {
       "name": "6000000000010000_441e29fd115cd937_fhprg.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "441e29fd115cd937",
       "pk_hash_sha384": "899464057abd0daf",
       "msm_id": "unknown",
@@ -3064,7 +3064,7 @@
     },
     {
       "name": "000b80e100020000_467f3020c4cc788d_fhprg.bin",
-      "hwid": "000B80E1",
+      "hwid": "000B80E100020000",
       "pk_hash": "6a4ee8e1458f4818",
       "pk_hash_sha384": "ffc80d13dd8c1d64",
       "msm_id": "unknown",
@@ -3075,7 +3075,7 @@
     },
     {
       "name": "001920e101cf0000_fa2836525c2aad8a_fhprg.bin",
-      "hwid": "001920E1",
+      "hwid": "001920E101CF0000",
       "pk_hash": "e8b81ed9d90fce41",
       "pk_hash_sha384": "fa2836525c2aad8a",
       "msm_id": "unknown",
@@ -3108,7 +3108,7 @@
     },
     {
       "name": "0000000000515192_37cf317812121fed_fhprg_opn100.bin",
-      "hwid": "001360E1",
+      "hwid": "001360E100515192",
       "pk_hash": "3e18a198f64234a6",
       "pk_hash_sha384": "37cf317812121fed",
       "msm_id": "unknown",
@@ -3130,7 +3130,7 @@
     },
     {
       "name": "0005e0e12a7041db_de7a7d5af049e2a6_fhprg_peek_op5.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E12A7041DB",
       "pk_hash": "de7a7d5af049e2a6",
       "pk_hash_sha384": "f3270473110e9cef",
       "msm_id": "unknown",
@@ -3141,7 +3141,7 @@
     },
     {
       "name": "0005f0e12a703db9_c0c66e278fe81226_fhprg_peek_op3t.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E12A703DB9",
       "pk_hash": "c0c66e278fe81226",
       "pk_hash_sha384": "11a7560dcb71f723",
       "msm_id": "unknown",
@@ -3152,7 +3152,7 @@
     },
     {
       "name": "0008b0e10051459b_dd7c5f2e53176bee_fhprg_op6t.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E10051459B",
       "pk_hash": "dd7c5f2e53176bee",
       "pk_hash_sha384": "f53b5c21bea595b3",
       "msm_id": "unknown",
@@ -3163,7 +3163,7 @@
     },
     {
       "name": "000a50e100514985_2acf3a85fde334e2_fhprg_op7t.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100514985",
       "pk_hash": "8aabc66200b8a221",
       "pk_hash_sha384": "2acf3a85fde334e2",
       "msm_id": "unknown",
@@ -3174,7 +3174,7 @@
     },
     {
       "name": "000c30e100514d6d_7c15a98db4e70963_fhprg_op8_op8tmo_op8t_op8ttmo.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100514D6D",
       "pk_hash": "e6be7b4be4ffee9c",
       "pk_hash_sha384": "7c15a98db4e70963",
       "msm_id": "unknown",
@@ -3185,7 +3185,7 @@
     },
     {
       "name": "0011e0e100515141_e5d0b832cebbf1c6_fhprg_opnord.bin",
-      "hwid": "0011E0E1",
+      "hwid": "0011E0E100515141",
       "pk_hash": "fa8afa5e9fc8999e",
       "pk_hash_sha384": "e5d0b832cebbf1c6",
       "msm_id": "unknown",
@@ -3196,7 +3196,7 @@
     },
     {
       "name": "001350e100514d67_a26bc25799770106_fhprg_op9.bin",
-      "hwid": "001350E1",
+      "hwid": "001350E100514D67",
       "pk_hash": "9a0a3d89a19b46d3",
       "pk_hash_sha384": "a26bc25799770106",
       "msm_id": "unknown",
@@ -3207,7 +3207,7 @@
     },
     {
       "name": "0013f0e100515198_2354228eebcbc203_fhprg_op_n10.bin",
-      "hwid": "0013F0E1",
+      "hwid": "0013F0E100515198",
       "pk_hash": "24de7daf9ad9dc28",
       "pk_hash_sha384": "2354228eebcbc203",
       "msm_id": "unknown",
@@ -3218,7 +3218,7 @@
     },
     {
       "name": "009470e12a703db9_c0c66e278fe81226_fhprg_peek_op3.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E12A703DB9",
       "pk_hash": "c0c66e278fe81226",
       "pk_hash_sha384": "11a7560dcb71f723",
       "msm_id": "unknown",
@@ -3251,9 +3251,9 @@
     },
     {
       "name": "prog_emmc_firehose_8974_oneplusx_peek.mbn",
-      "hwid": "007BC0E1",
+      "hwid": "007BC0E100000000",
       "hwid_aliases": [
-        "007B40E1"
+        "007B40E100000000"
       ],
       "pk_hash": "UNKNOWN",
       "pk_hash_sha384": "UNKNOWN",
@@ -3265,7 +3265,7 @@
     },
     {
       "name": "000ba0e106360666_dba08d9ef72e9e6c_fhprg_peek.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E106360666",
       "pk_hash": "dba08d9ef72e9e6c",
       "pk_hash_sha384": "b634a5a54ffc3eb0",
       "msm_id": "unknown",
@@ -3287,7 +3287,7 @@
     },
     {
       "name": "0000000000510000_401e4aff39a09344_fhprg.bin",
-      "hwid": "001490E1",
+      "hwid": "001490E100510000",
       "pk_hash": "06595dda9af30fcb",
       "pk_hash_sha384": "401e4aff39a09344",
       "msm_id": "unknown",
@@ -3309,7 +3309,7 @@
     },
     {
       "name": "0000000000514d6d_7c15a98db4e70963_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100514D6D",
       "pk_hash": "e6be7b4be4ffee9c",
       "pk_hash_sha384": "7c15a98db4e70963",
       "msm_id": "unknown",
@@ -3320,7 +3320,7 @@
     },
     {
       "name": "000460e100000000_90864ecb91f86a1c_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "90864ecb91f86a1c",
       "pk_hash_sha384": "ca93d5300bc053d7",
       "msm_id": "unknown",
@@ -3331,7 +3331,7 @@
     },
     {
       "name": "000520e100510000_c8b4fe1cd7221f88_fhprg_peek.bin",
-      "hwid": "000520E1",
+      "hwid": "000520E100510000",
       "pk_hash": "c8b4fe1cd7221f88",
       "pk_hash_sha384": "d10454850ed001a5",
       "msm_id": "unknown",
@@ -3342,7 +3342,7 @@
     },
     {
       "name": "0006b0e100000000_77a22b92a1bcd0c4_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100000000",
       "pk_hash": "77a22b92a1bcd0c4",
       "pk_hash_sha384": "1bd1cb39d1710755",
       "msm_id": "unknown",
@@ -3353,7 +3353,7 @@
     },
     {
       "name": "0009a0e100000000_05f06ba44eeb2abd_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100000000",
       "pk_hash": "05f06ba44eeb2abd",
       "pk_hash_sha384": "11226518cc1bb92b",
       "msm_id": "unknown",
@@ -3364,7 +3364,7 @@
     },
     {
       "name": "0009a0e100000000_2440693284962ae0_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100000000",
       "pk_hash": "2440693284962ae0",
       "pk_hash_sha384": "a12c54d037dbc3da",
       "msm_id": "unknown",
@@ -3375,7 +3375,7 @@
     },
     {
       "name": "0090b0e100000000_21c7e25a60effa6e_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100000000",
       "pk_hash": "21c7e25a60effa6e",
       "pk_hash_sha384": "7877c22d3c540c84",
       "msm_id": "unknown",
@@ -3386,7 +3386,7 @@
     },
     {
       "name": "009900e100000000_3be970a8579cac80_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000000",
       "pk_hash": "3be970a8579cac80",
       "pk_hash_sha384": "254a13bafbab0c19",
       "msm_id": "unknown",
@@ -3397,7 +3397,7 @@
     },
     {
       "name": "3006000000010000_82446e2f29ccb297_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "82446e2f29ccb297",
       "pk_hash_sha384": "4eb63ccbe1a81763",
       "msm_id": "unknown",
@@ -3419,7 +3419,7 @@
     },
     {
       "name": "0005f0e10029003d_7be49b72f9e43372_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E10029003D",
       "pk_hash": "7be49b72f9e43372",
       "pk_hash_sha384": "36c886068d9a6634",
       "msm_id": "unknown",
@@ -3430,7 +3430,7 @@
     },
     {
       "name": "006b50e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "006B50E1",
+      "hwid": "006B50E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "unknown",
@@ -3441,7 +3441,7 @@
     },
     {
       "name": "007150e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "007150E1",
+      "hwid": "007150E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "unknown",
@@ -3452,7 +3452,7 @@
     },
     {
       "name": "000550e100000000_92242cf8f6fad111_fhprg_peek.bin",
-      "hwid": "000550E1",
+      "hwid": "000550E100000000",
       "pk_hash": "92242cf8f6fad111",
       "pk_hash_sha384": "7acddf42ad763654",
       "msm_id": "8017",
@@ -3463,7 +3463,7 @@
     },
     {
       "name": "007190e100040000_cc3153a80293939b_fhprg.bin",
-      "hwid": "007190E1",
+      "hwid": "007190E100040000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8064",
@@ -3474,7 +3474,7 @@
     },
     {
       "name": "007190e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "007190E1",
+      "hwid": "007190E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8064",
@@ -3485,7 +3485,7 @@
     },
     {
       "name": "0016F0E100000000_d9357db88795b5a8_fhprg.bin",
-      "hwid": "0016F0E1",
+      "hwid": "0016F0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -3507,7 +3507,7 @@
     },
     {
       "name": "000480e100000000_cc3153a80293939b_fhprg_9x07.mbn",
-      "hwid": "000480E1",
+      "hwid": "000480E100000000",
       "pk_hash": "06513b56f7f06be9",
       "pk_hash_sha384": "65046ac2d4168536",
       "msm_id": "9",
@@ -3518,7 +3518,7 @@
     },
     {
       "name": "009600e100000000_3767512bcb320b2b_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "3767512bcb320b2b",
       "pk_hash_sha384": "bf2eda330c7b6d25",
       "msm_id": "8909",
@@ -3529,7 +3529,7 @@
     },
     {
       "name": "009600e100000000_769e63e6ec3a73e8_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "769e63e6ec3a73e8",
       "pk_hash_sha384": "5472cb98ad49aa0b",
       "msm_id": "8909",
@@ -3540,7 +3540,7 @@
     },
     {
       "name": "009600e100000000_bb6e112bb580004a_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "bb6e112bb580004a",
       "pk_hash_sha384": "1c0eedfc31405967",
       "msm_id": "8909",
@@ -3551,7 +3551,7 @@
     },
     {
       "name": "009600e100000000_ee38280ad6d904d5_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "ee38280ad6d904d5",
       "pk_hash_sha384": "3f180ffef7979eab",
       "msm_id": "8909",
@@ -3562,7 +3562,7 @@
     },
     {
       "name": "009600e100000001_16c98e7bb2d747f9_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000001",
       "pk_hash": "16c98e7bb2d747f9",
       "pk_hash_sha384": "3f8a1dad7bc4f8e8",
       "msm_id": "8909",
@@ -3573,7 +3573,7 @@
     },
     {
       "name": "009600e100007705_adcb7c0b68663755_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100007705",
       "pk_hash": "adcb7c0b68663755",
       "pk_hash_sha384": "fd8fc0b78c19d031",
       "msm_id": "8909",
@@ -3584,7 +3584,7 @@
     },
     {
       "name": "009600e100300200_738126cc40b1c42e_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100300200",
       "pk_hash": "738126cc40b1c42e",
       "pk_hash_sha384": "3ef6f13f739a1ed6",
       "msm_id": "8909",
@@ -3595,7 +3595,7 @@
     },
     {
       "name": "009600e100420011_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420011",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "8909",
@@ -3606,7 +3606,7 @@
     },
     {
       "name": "008140e100000001_5b49d99a5282e984_fhprg_peek.bin",
-      "hwid": "008140E1",
+      "hwid": "008140E100000001",
       "pk_hash": "5b49d99a5282e984",
       "pk_hash_sha384": "e82ebdfa833ad4d3",
       "msm_id": "8912",
@@ -3617,7 +3617,7 @@
     },
     {
       "name": "007050e100000000_394a2e47cf830150_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "394a2e47cf830150",
       "pk_hash_sha384": "e66f0380de8e6141",
       "msm_id": "8916",
@@ -3628,7 +3628,7 @@
     },
     {
       "name": "007050e100000000_8ecf3eaa03f772e2_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "8ecf3eaa03f772e2",
       "pk_hash_sha384": "a2783b110eed2046",
       "msm_id": "8916",
@@ -3639,7 +3639,7 @@
     },
     {
       "name": "007050e100170003_612517313979e703_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100170003",
       "pk_hash": "612517313979e703",
       "pk_hash_sha384": "9f515bcfe79ba883",
       "msm_id": "8916",
@@ -3650,7 +3650,7 @@
     },
     {
       "name": "007050e100420001_ec287e5aa0bf4e3e_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100420001",
       "pk_hash": "ec287e5aa0bf4e3e",
       "pk_hash_sha384": "e7aaf23ed495d3fc",
       "msm_id": "8916",
@@ -3661,7 +3661,7 @@
     },
     {
       "name": "007050e100420011_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100420011",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "8916",
@@ -3672,7 +3672,7 @@
     },
     {
       "name": "007060e100000000_cc3153a802939b90_fhprg_peek.bin",
-      "hwid": "007060E1",
+      "hwid": "007060E100000000",
       "pk_hash": "cc3153a802939b90",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "8916",
@@ -3683,7 +3683,7 @@
     },
     {
       "name": "000560e100000000_49d087ca08c6e2ca_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "49d087ca08c6e2ca",
       "pk_hash_sha384": "1d43ddfdd4464368",
       "msm_id": "8917",
@@ -3694,7 +3694,7 @@
     },
     {
       "name": "000560e100000000_92242cf8f6fad111_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "92242cf8f6fad111",
       "pk_hash_sha384": "7acddf42ad763654",
       "msm_id": "8917",
@@ -3705,7 +3705,7 @@
     },
     {
       "name": "000560e100007705_adcb7c0b68663755_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100007705",
       "pk_hash": "adcb7c0b68663755",
       "pk_hash_sha384": "fd8fc0b78c19d031",
       "msm_id": "8917",
@@ -3716,7 +3716,7 @@
     },
     {
       "name": "000560e112340001_fbd4de360136046b_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E112340001",
       "pk_hash": "fbd4de360136046b",
       "pk_hash_sha384": "c8a1d3611dc17faf",
       "msm_id": "8917",
@@ -3727,7 +3727,7 @@
     },
     {
       "name": "008050e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8926",
@@ -3738,7 +3738,7 @@
     },
     {
       "name": "008050e1003102a2_cc3153a80293939b_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E1003102A2",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8926",
@@ -3749,7 +3749,7 @@
     },
     {
       "name": "0091b0e100000000_b4d82bcacd882b72_fhprg_peek.bin",
-      "hwid": "0091B0E1",
+      "hwid": "0091B0E100000000",
       "pk_hash": "b4d82bcacd882b72",
       "pk_hash_sha384": "2d2afcdcbf1d6ea0",
       "msm_id": "8929",
@@ -3760,7 +3760,7 @@
     },
     {
       "name": "007210e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "007210E1",
+      "hwid": "007210E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8930",
@@ -3771,7 +3771,7 @@
     },
     {
       "name": "0004f0e100000000_49d087ca08c6e2ca_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "49d087ca08c6e2ca",
       "pk_hash_sha384": "1d43ddfdd4464368",
       "msm_id": "8937",
@@ -3782,7 +3782,7 @@
     },
     {
       "name": "0004f0e100007705_adcb7c0b68663755_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100007705",
       "pk_hash": "adcb7c0b68663755",
       "pk_hash_sha384": "fd8fc0b78c19d031",
       "msm_id": "8937",
@@ -3793,7 +3793,7 @@
     },
     {
       "name": "0004f0e112340001_fbd4de360136046b_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E112340001",
       "pk_hash": "fbd4de360136046b",
       "pk_hash_sha384": "c8a1d3611dc17faf",
       "msm_id": "8937",
@@ -3804,7 +3804,7 @@
     },
     {
       "name": "0090b0e100000000_33a5b123f8ee0a74_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100000000",
       "pk_hash": "33a5b123f8ee0a74",
       "pk_hash_sha384": "224258d28eb11a58",
       "msm_id": "8939",
@@ -3815,7 +3815,7 @@
     },
     {
       "name": "0090b0e100420011_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100420011",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "8939",
@@ -3826,7 +3826,7 @@
     },
     {
       "name": "0006b0e100007705_adcb7c0b68663755_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100007705",
       "pk_hash": "adcb7c0b68663755",
       "pk_hash_sha384": "fd8fc0b78c19d031",
       "msm_id": "8940",
@@ -3837,7 +3837,7 @@
     },
     {
       "name": "0006b0e100150062_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100150062",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "8952",
@@ -3848,7 +3848,7 @@
     },
     {
       "name": "009720e100000000_4fa60329e92f41aa_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100000000",
       "pk_hash": "4fa60329e92f41aa",
       "pk_hash_sha384": "f08dc3259941d978",
       "msm_id": "8952",
@@ -3859,7 +3859,7 @@
     },
     {
       "name": "009720e100150058_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100150058",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "8952",
@@ -3870,7 +3870,7 @@
     },
     {
       "name": "000460e100000000_60be3e96593bd105_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "60be3e96593bd105",
       "pk_hash_sha384": "2afdfbe557c9c43b",
       "msm_id": "8953",
@@ -3881,7 +3881,7 @@
     },
     {
       "name": "000460e100000000_b77e94657e8ad917_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "b77e94657e8ad917",
       "pk_hash_sha384": "7fc4f83f288e3807",
       "msm_id": "8953",
@@ -3892,7 +3892,7 @@
     },
     {
       "name": "000460e100000000_cc3153a80293939b_fhprg_bqxpro_8953_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "90864ecb91f86a1c",
       "pk_hash_sha384": "ca93d5300bc053d7",
       "msm_id": "8953",
@@ -3903,7 +3903,7 @@
     },
     {
       "name": "000460e100007705_adcb7c0b68663755_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100007705",
       "pk_hash": "adcb7c0b68663755",
       "pk_hash_sha384": "fd8fc0b78c19d031",
       "msm_id": "8953",
@@ -3914,7 +3914,7 @@
     },
     {
       "name": "000460e100290021_cc3153a80293939b_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100290021",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8953",
@@ -3925,7 +3925,7 @@
     },
     {
       "name": "000660e100000000_60be3e96593bd105_fhprg_peek.bin",
-      "hwid": "000660E1",
+      "hwid": "000660E100000000",
       "pk_hash": "60be3e96593bd105",
       "pk_hash_sha384": "2afdfbe557c9c43b",
       "msm_id": "8953",
@@ -3936,7 +3936,7 @@
     },
     {
       "name": "007b00e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "007B00E1",
+      "hwid": "007B00E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8974",
@@ -3947,7 +3947,7 @@
     },
     {
       "name": "007b00e100311000_cc3153a80293939b_fhprg.bin",
-      "hwid": "007B00E1",
+      "hwid": "007B00E100311000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8974",
@@ -3958,7 +3958,7 @@
     },
     {
       "name": "007b40e100000000_cc3153a80293939b_fhprg_oneplusx_peek.bin",
-      "hwid": "007B40E1",
+      "hwid": "007B40E100000000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "8974",
@@ -3969,7 +3969,7 @@
     },
     {
       "name": "007b40e100000000_cc3153a8293939b9_fhprg_oneplusx_8974_peek.bin",
-      "hwid": "007B40E1",
+      "hwid": "007B40E100000000",
       "pk_hash": "cc3153a8293939b9",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "8974",
@@ -3980,7 +3980,7 @@
     },
     {
       "name": "007b40e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "007B40E1",
+      "hwid": "007B40E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8974",
@@ -3991,7 +3991,7 @@
     },
     {
       "name": "007b40e100310262_cc3153a80293939b_fhprg.bin",
-      "hwid": "007B40E1",
+      "hwid": "007B40E100310262",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8974",
@@ -4002,7 +4002,7 @@
     },
     {
       "name": "007bc0e100000000_cc3153a80293939b_fhprg_oneplusone_peek.bin",
-      "hwid": "007BC0E1",
+      "hwid": "007BC0E100000000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "8974",
@@ -4013,7 +4013,7 @@
     },
     {
       "name": "006b10e100310000_cc3153a80293939b_fhprg.bin",
-      "hwid": "006B10E1",
+      "hwid": "006B10E100310000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8974",
@@ -4024,7 +4024,7 @@
     },
     {
       "name": "009900e100000000_cc3153a80293939b_fhprg_bqx5_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "8976",
@@ -4035,7 +4035,7 @@
     },
     {
       "name": "009900e100000000_cc3153a8293939b9_fhprg_bqx5_8976_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "8976",
@@ -4046,7 +4046,7 @@
     },
     {
       "name": "009900e100000001_7c24b3bec0b60439_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000001",
       "pk_hash": "7c24b3bec0b60439",
       "pk_hash_sha384": "271e8ce5316bba69",
       "msm_id": "8976",
@@ -4057,7 +4057,7 @@
     },
     {
       "name": "009900e100001607_be25350d434fdf0a_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100001607",
       "pk_hash": "be25350d434fdf0a",
       "pk_hash_sha384": "f1f5e45cf65dfb0f",
       "msm_id": "8976",
@@ -4068,7 +4068,7 @@
     },
     {
       "name": "009400e100000000_dbbd98bdc71d24ce_fhprg_peek.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100000000",
       "pk_hash": "dbbd98bdc71d24ce",
       "pk_hash_sha384": "e353410f7c08ef91",
       "msm_id": "8994",
@@ -4079,7 +4079,7 @@
     },
     {
       "name": "009400e100150020_6bc369511da9cadb_fhprg_peek.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100150020",
       "pk_hash": "6bc369511da9cadb",
       "pk_hash_sha384": "cf4c483c77ace109",
       "msm_id": "8994",
@@ -4090,7 +4090,7 @@
     },
     {
       "name": "009470e100000021_c3251d67b89a7c3a_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000021",
       "pk_hash": "c3251d67b89a7c3a",
       "pk_hash_sha384": "fbf428fff26b1bb7",
       "msm_id": "8996",
@@ -4101,7 +4101,7 @@
     },
     {
       "name": "009470e12a703db9_c0c66e278fe81226_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E12A703DB9",
       "pk_hash": "c0c66e278fe81226",
       "pk_hash_sha384": "11a7560dcb71f723",
       "msm_id": "8996",
@@ -4112,7 +4112,7 @@
     },
     {
       "name": "0005f0e100000000_b155b8bf19297f47_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E100000000",
       "pk_hash": "b155b8bf19297f47",
       "pk_hash_sha384": "7ce558c246574b7a",
       "msm_id": "8996",
@@ -4123,7 +4123,7 @@
     },
     {
       "name": "0005f0e12a703db9_c0c66e278fe81226_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E12A703DB9",
       "pk_hash": "c0c66e278fe81226",
       "pk_hash_sha384": "11a7560dcb71f723",
       "msm_id": "8996",
@@ -4156,7 +4156,7 @@
     },
     {
       "name": "000b80e100000000_d40eee56f3194665_FHPRG.bin",
-      "hwid": "000B80E1",
+      "hwid": "000B80E100000000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "8180",
@@ -4178,7 +4178,7 @@
     },
     {
       "name": "000ac0e100000000_7be49b72f9e43372_fhprg_asus_peek.bin",
-      "hwid": "000AC0E1",
+      "hwid": "000AC0E100000000",
       "pk_hash": "cd47cd2fd76e812d",
       "pk_hash_sha384": "7e40e83116bf0adb",
       "msm_id": "630",
@@ -4189,7 +4189,7 @@
     },
     {
       "name": "000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin",
-      "hwid": "000CC0E1",
+      "hwid": "000CC0E100000000",
       "pk_hash": "cd47cd2fd76e812d",
       "pk_hash_sha384": "7e40e83116bf0adb",
       "msm_id": "636",
@@ -4200,7 +4200,7 @@
     },
     {
       "name": "3006000000010000_54736aebeaaf4167_fhprg.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "54736aebeaaf4167",
       "pk_hash_sha384": "bf4901efa1ef37bf",
       "msm_id": "660",
@@ -4211,7 +4211,7 @@
     },
     {
       "name": "3006000000010000_7e425bcb25364725_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "7e425bcb25364725",
       "pk_hash_sha384": "2b6e41e6c45a4383",
       "msm_id": "660",
@@ -4222,7 +4222,7 @@
     },
     {
       "name": "3006000000010000_b73514537ffc38a0_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "b73514537ffc38a0",
       "pk_hash_sha384": "21e62b61399d8639",
       "msm_id": "660",
@@ -4233,7 +4233,7 @@
     },
     {
       "name": "3006000000010000_f8ab20526358c4fa_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "660",
@@ -4244,7 +4244,7 @@
     },
     {
       "name": "0014d0e100000000_d40eee56f3194665_FHPRG.bin",
-      "hwid": "0014D0E1",
+      "hwid": "0014D0E100000000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "662",
@@ -4255,7 +4255,7 @@
     },
     {
       "name": "6004000000010000_f8ab20526358c4fa_fhprg.bin",
-      "hwid": "60040000",
+      "hwid": "6004000000010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "710",
@@ -4266,7 +4266,7 @@
     },
     {
       "name": "3002000000010000_e1ee7e62029e7837_fhprg_peek.bin",
-      "hwid": "30020000",
+      "hwid": "3002000000010000",
       "pk_hash": "e1ee7e62029e7837",
       "pk_hash_sha384": "01eea0165f222b3b",
       "msm_id": "835",
@@ -4277,7 +4277,7 @@
     },
     {
       "name": "3002000000010000_f8ab20526358c4fa_fhprg_peek.bin",
-      "hwid": "30020000",
+      "hwid": "3002000000010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "835",
@@ -4288,7 +4288,7 @@
     },
     {
       "name": "0008e0e100000000_afca69d4235117e5_fhprg.bin",
-      "hwid": "0008E0E1",
+      "hwid": "0008E0E100000000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "845",
@@ -4299,7 +4299,7 @@
     },
     {
       "name": "6000000000010000_06f1c3738c28eec0_fhprg.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "06f1c3738c28eec0",
       "pk_hash_sha384": "dc1f4817ed3f0c80",
       "msm_id": "845",
@@ -4310,7 +4310,7 @@
     },
     {
       "name": "6000000000010000_7e425bcb25364725_fhprg.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "7e425bcb25364725",
       "pk_hash_sha384": "2b6e41e6c45a4383",
       "msm_id": "845",
@@ -4321,7 +4321,7 @@
     },
     {
       "name": "6000000000010000_f8ab20526358c4fa_fhprg.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "845",
@@ -4332,7 +4332,7 @@
     },
     {
       "name": "000a50e10029003c_ec70ff124179a138_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E10029003C",
       "pk_hash": "d19f9e8bfb61a12f",
       "pk_hash_sha384": "ec70ff124179a138",
       "msm_id": "855",
@@ -4343,7 +4343,7 @@
     },
     {
       "name": "000CF0E100000000_d9357db88795b5a8_fhprg.bin",
-      "hwid": "000CF0E1",
+      "hwid": "000CF0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -4365,7 +4365,7 @@
     },
     {
       "name": "001A90E100000000_d9357db88795b5a8_fhprg.bin",
-      "hwid": "001A90E1",
+      "hwid": "001A90E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -4453,7 +4453,7 @@
     },
     {
       "name": "001070e100000000_d40eee56f3194665_prog_firehose_nand_mdm9x05.elf",
-      "hwid": "001070E1",
+      "hwid": "001070E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "9",
@@ -4464,7 +4464,7 @@
     },
     {
       "name": "000480e100000000_cc3153a80293939b_9x07.bin",
-      "hwid": "000480E1",
+      "hwid": "000480E100000000",
       "pk_hash": "06513b56f7f06be9",
       "pk_hash_sha384": "65046ac2d4168536",
       "msm_id": "9",
@@ -4475,7 +4475,7 @@
     },
     {
       "name": "000320e100000000_cc3153a80293939b_fhprg_nand_sim7080.elf",
-      "hwid": "000320E1",
+      "hwid": "000320E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "9",
@@ -4486,7 +4486,7 @@
     },
     {
       "name": "0007f0e100000000_cc3153a80293939b_fhprg_9x65_sdx20_quectel_em12_peek.bin",
-      "hwid": "0007F0E1",
+      "hwid": "0007F0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "9",
@@ -4706,7 +4706,7 @@
     },
     {
       "name": "0000000000000000_94cd092b77f5d7c9_fhprg_peek.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100000000",
       "pk_hash": "94cd092b77f5d7c9",
       "pk_hash_sha384": "b3f290d22b14ccea",
       "msm_id": "8909",
@@ -4783,7 +4783,7 @@
     },
     {
       "name": "009600e100000000_cc3153a80293939b_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "df989e3c2be41617",
       "pk_hash_sha384": "b683d7107442e169",
       "msm_id": "8909",
@@ -4805,7 +4805,7 @@
     },
     {
       "name": "0000000000000000_b01193679ab2eac7_fhprg_peek.bin",
-      "hwid": "000520E1",
+      "hwid": "000520E100000000",
       "pk_hash": "b01193679ab2eac7",
       "pk_hash_sha384": "e9a1ac6f4489e12b",
       "msm_id": "8909",
@@ -5102,7 +5102,7 @@
     },
     {
       "name": "009180e100290041_cc3153a80293939b_fhprg_peek.bin",
-      "hwid": "009180E1",
+      "hwid": "009180E100290041",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8928",
@@ -5432,7 +5432,7 @@
     },
     {
       "name": "0090b0e10029001f_cc3153a80293939b_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E10029001F",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "5bdd4eaff861687a",
       "msm_id": "8936",
@@ -5652,7 +5652,7 @@
     },
     {
       "name": "001860e100000000_d9357db88795b5a8_Qcm2290_ddr_fhprg.elf",
-      "hwid": "001860E1",
+      "hwid": "001860E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "2290",
@@ -5674,7 +5674,7 @@
     },
     {
       "name": "prog_emmc_firehose_QM215.mbn",
-      "hwid": "001060E1",
+      "hwid": "001060E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -5685,7 +5685,7 @@
     },
     {
       "name": "000a50e100000000_d40eee56f3194665_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100000000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "855",
@@ -5696,7 +5696,7 @@
     },
     {
       "name": "0007f0e100000000_d9357db88795b5a8_fhprg_sdx20_mdm9x65.bin",
-      "hwid": "0007F0E1",
+      "hwid": "0007F0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -5707,7 +5707,7 @@
     },
     {
       "name": "000970e100000000_3e84b8be95bb4d18_fhprg.bin",
-      "hwid": "000970E1",
+      "hwid": "000970E100000000",
       "pk_hash": "5af90c6401da4057",
       "pk_hash_sha384": "3e84b8be95bb4d18",
       "msm_id": "unknown",
@@ -5718,7 +5718,7 @@
     },
     {
       "name": "000970e100000000_959b8d0549ef41be_fhprg_sdx24m_peek.bin",
-      "hwid": "000970E1",
+      "hwid": "000970E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -5729,7 +5729,7 @@
     },
     {
       "name": "000cf0e100000000_d9357db88795b5a8_fhprg_quectel_em20_rg502.bin",
-      "hwid": "000CF0E1",
+      "hwid": "000CF0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -5740,7 +5740,7 @@
     },
     {
       "name": "prog_firehose_sdx55_fibucom.bin",
-      "hwid": "000CF0E1",
+      "hwid": "000CF0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -5762,7 +5762,7 @@
     },
     {
       "name": "prog_firehose_sdx55_quectel_em20_rg502.bin",
-      "hwid": "000970E1",
+      "hwid": "000970E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -5784,7 +5784,7 @@
     },
     {
       "name": "000520e100000000_cc3153a80293939b_fhprg_peek.bin",
-      "hwid": "000520E1",
+      "hwid": "000520E100000000",
       "pk_hash": "b01193679ab2eac7",
       "pk_hash_sha384": "e9a1ac6f4489e12b",
       "msm_id": "unknown",
@@ -5828,7 +5828,7 @@
     },
     {
       "name": "000480e100000000_cc3153a80293939b_enprg_peek.bin",
-      "hwid": "000480E1",
+      "hwid": "000480E100000000",
       "pk_hash": "fe29f86a48f1b667",
       "pk_hash_sha384": "94d5b20fcf176000",
       "msm_id": "9",
@@ -5894,7 +5894,7 @@
     },
     {
       "name": "000320e10000a069_cc3153a80293939b_enprg9x55p.bin",
-      "hwid": "000320E1",
+      "hwid": "000320E10000A069",
       "pk_hash": "1bbc281acc48a90e",
       "pk_hash_sha384": "4a90f6aa741377e7",
       "msm_id": "9",
@@ -5927,7 +5927,7 @@
     },
     {
       "name": "0007d0e100000000_36c886068d9a6634_enprg9x60p_tlt.bin",
-      "hwid": "0007D0E1",
+      "hwid": "0007D0E100000000",
       "pk_hash": "2b880dcbcb9a64da",
       "pk_hash_sha384": "1ab27fd40a9cdcac",
       "msm_id": "9",
@@ -5938,7 +5938,7 @@
     },
     {
       "name": "0007d0e100000000_cc3153a80293939b_enprg9x60p.bin",
-      "hwid": "0007D0E1",
+      "hwid": "0007D0E100000000",
       "pk_hash": "cc3153a80293939b",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "9",
@@ -5949,7 +5949,7 @@
     },
     {
       "name": "0007f0e100000000_959b8d0549ef41be__enprg9x65p_sdx20.bin",
-      "hwid": "0007F0E1",
+      "hwid": "0007F0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "9",
@@ -6037,7 +6037,7 @@
     },
     {
       "name": "000970e100000000_4a490d2fd467ae3f_fhprg_sdx24_poorwills_em120r.bin",
-      "hwid": "000970E1",
+      "hwid": "000970E100000000",
       "pk_hash": "26bda5cce0a4993f",
       "pk_hash_sha384": "4a490d2fd467ae3f",
       "msm_id": "unknown",
@@ -6048,7 +6048,7 @@
     },
     {
       "name": "000970e100000000_d9357db88795b5a8_fhprg_quectel_em20_rg502.bin",
-      "hwid": "000970E1",
+      "hwid": "000970E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -6059,7 +6059,7 @@
     },
     {
       "name": "000cf0e100000000_d9357db88795b5a8_fhprg_sdx55_prairie_rm510q_rg502.bin",
-      "hwid": "000CF0E1",
+      "hwid": "000CF0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -6070,7 +6070,7 @@
     },
     {
       "name": "001070e100000000_d40eee56f3194665_prog_firehose_nand_mdm9x05.elf",
-      "hwid": "001070E1",
+      "hwid": "001070E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -6081,7 +6081,7 @@
     },
     {
       "name": "001990e100040000_d9357db88795b5a8_fhprg_sdx62_lemur_rm520n_gl.bin",
-      "hwid": "001990E1",
+      "hwid": "001990E100040000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -6147,7 +6147,7 @@
     },
     {
       "name": "prog_firehose_nand_mdm9x05LA.elf",
-      "hwid": "000320E1",
+      "hwid": "000320E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -6158,7 +6158,7 @@
     },
     {
       "name": "prog_firehose_sdx24_poorwills_em120r.mbn",
-      "hwid": "000970E1",
+      "hwid": "000970E100000000",
       "pk_hash": "26bda5cce0a4993f",
       "pk_hash_sha384": "4a490d2fd467ae3f",
       "msm_id": "unknown",
@@ -6191,7 +6191,7 @@
     },
     {
       "name": "prog_firehose_sdx55_quectel.mbn",
-      "hwid": "000CF0E1",
+      "hwid": "000CF0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -6290,7 +6290,7 @@
     },
     {
       "name": "0000000000200000_320ecd66fba7f9b1_fhprg.bin",
-      "hwid": "001630E1",
+      "hwid": "001630E100200000",
       "pk_hash": "4d2e63c3096a8ed6",
       "pk_hash_sha384": "320ecd66fba7f9b1",
       "msm_id": "unknown",
@@ -6422,7 +6422,7 @@
     },
     {
       "name": "0000000000200000_adc06624e8eb216d_fhprg.bin",
-      "hwid": "001350E1",
+      "hwid": "001350E100200000",
       "pk_hash": "30039941900c8f6d",
       "pk_hash_sha384": "adc06624e8eb216d",
       "msm_id": "unknown",
@@ -6466,7 +6466,7 @@
     },
     {
       "name": "0000000000200000_c233729767656b6e_fhprg.bin",
-      "hwid": "001350E1",
+      "hwid": "001350E100200000",
       "pk_hash": "43b45a7a990266f0",
       "pk_hash_sha384": "c233729767656b6e",
       "msm_id": "unknown",
@@ -6510,7 +6510,7 @@
     },
     {
       "name": "000460e100200000_bd9277227da2ea0a_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100200000",
       "pk_hash": "d7d444c15e5b5b21",
       "pk_hash_sha384": "133eb988308705b3",
       "msm_id": "unknown",
@@ -6521,7 +6521,7 @@
     },
     {
       "name": "000560e100200000_9299a622487a9a04_fhprg.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100200000",
       "pk_hash": "573c020f2f63d759",
       "pk_hash_sha384": "ae71fb3ed84c9648",
       "msm_id": "unknown",
@@ -6532,7 +6532,7 @@
     },
     {
       "name": "000560e100200000_a5bc77181d20c21d_fhprg.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100200000",
       "pk_hash": "e4fc6c30fc10c3e8",
       "pk_hash_sha384": "975f3b2d4967dbe0",
       "msm_id": "unknown",
@@ -6543,7 +6543,7 @@
     },
     {
       "name": "0005e0e100010000_997d54715aadfd8d_fhprg_peek.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E100010000",
       "pk_hash": "997d54715aadfd8d",
       "pk_hash_sha384": "3472328fe8fe78ed",
       "msm_id": "unknown",
@@ -6554,7 +6554,7 @@
     },
     {
       "name": "0008b0e100010000_82ddd92611bdfac8_fhprg.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100010000",
       "pk_hash": "82ddd92611bdfac8",
       "pk_hash_sha384": "56514522595af758",
       "msm_id": "unknown",
@@ -6565,7 +6565,7 @@
     },
     {
       "name": "0008b0e100010000_a20f3e22ee2a58da_fhprg_peek.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100010000",
       "pk_hash": "a20f3e22ee2a58da",
       "pk_hash_sha384": "92571eab8dab55f6",
       "msm_id": "unknown",
@@ -6576,7 +6576,7 @@
     },
     {
       "name": "000950e100200000_27fe520d8259d21a_fhprg.bin",
-      "hwid": "000950E1",
+      "hwid": "000950E100200000",
       "pk_hash": "9e1595f2f7875dbe",
       "pk_hash_sha384": "27fe520d8259d21a",
       "msm_id": "unknown",
@@ -6587,7 +6587,7 @@
     },
     {
       "name": "0009a0e100200000_11ac510c97c59fad_fhprg.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100200000",
       "pk_hash": "11ac510c97c59fad",
       "pk_hash_sha384": "018e237c7654266d",
       "msm_id": "unknown",
@@ -6598,7 +6598,7 @@
     },
     {
       "name": "0009a0e100200000_2935a083abf25fdf_fhprg.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100200000",
       "pk_hash": "2935a083abf25fdf",
       "pk_hash_sha384": "6e0450df5b8ede41",
       "msm_id": "unknown",
@@ -6609,7 +6609,7 @@
     },
     {
       "name": "0009a0e100200000_2a9630bd810ba7b6_fhprg.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100200000",
       "pk_hash": "2a9630bd810ba7b6",
       "pk_hash_sha384": "57e236a513b9d391",
       "msm_id": "unknown",
@@ -6620,7 +6620,7 @@
     },
     {
       "name": "0009a0e100200000_6219ee1e89d69f88_fhprg.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100200000",
       "pk_hash": "6219ee1e89d69f88",
       "pk_hash_sha384": "5226507cb2eea9b8",
       "msm_id": "unknown",
@@ -6631,7 +6631,7 @@
     },
     {
       "name": "0009a0e100200000_c8c8dd565bf1d840_fhprg.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100200000",
       "pk_hash": "c8c8dd565bf1d840",
       "pk_hash_sha384": "2cb7048a7f4913b9",
       "msm_id": "unknown",
@@ -6642,7 +6642,7 @@
     },
     {
       "name": "0009a0e100200000_e7eb382117496ca8_fhprg.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100200000",
       "pk_hash": "e7eb382117496ca8",
       "pk_hash_sha384": "6330d8570e5b06e0",
       "msm_id": "unknown",
@@ -6653,7 +6653,7 @@
     },
     {
       "name": "000a50e100200000_0b5b6478293ddf9c_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100200000",
       "pk_hash": "6fb07f461164b0a1",
       "pk_hash_sha384": "0b5b6478293ddf9c",
       "msm_id": "unknown",
@@ -6664,7 +6664,7 @@
     },
     {
       "name": "000a50e100200000_3b0b67354f55dde5_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100200000",
       "pk_hash": "e76671d4a2a36023",
       "pk_hash_sha384": "3b0b67354f55dde5",
       "msm_id": "unknown",
@@ -6675,7 +6675,7 @@
     },
     {
       "name": "000a50e100200000_3b0b67354f55dde5_fhprg_2.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100200000",
       "pk_hash": "e76671d4a2a36023",
       "pk_hash_sha384": "3b0b67354f55dde5",
       "msm_id": "unknown",
@@ -6686,7 +6686,7 @@
     },
     {
       "name": "000a50e100200000_3fd28b75e2557c5d_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100200000",
       "pk_hash": "349b63b7c60bd5bd",
       "pk_hash_sha384": "3fd28b75e2557c5d",
       "msm_id": "unknown",
@@ -6697,7 +6697,7 @@
     },
     {
       "name": "000a50e100200000_45d5b07d5a34cd8c_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100200000",
       "pk_hash": "c9f993f00f228a7d",
       "pk_hash_sha384": "45d5b07d5a34cd8c",
       "msm_id": "unknown",
@@ -6708,7 +6708,7 @@
     },
     {
       "name": "000a50e100200000_45d5b07d5a34cd8c_fhprg_2.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100200000",
       "pk_hash": "c9f993f00f228a7d",
       "pk_hash_sha384": "45d5b07d5a34cd8c",
       "msm_id": "unknown",
@@ -6719,7 +6719,7 @@
     },
     {
       "name": "000a50e100200000_ab28f20cfb2bd9fe_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100200000",
       "pk_hash": "246f73659e6c8db4",
       "pk_hash_sha384": "ab28f20cfb2bd9fe",
       "msm_id": "unknown",
@@ -6730,7 +6730,7 @@
     },
     {
       "name": "000b70e100200000_620d3430ed21af31_fhprg.bin",
-      "hwid": "000B70E1",
+      "hwid": "000B70E100200000",
       "pk_hash": "620d3430ed21af31",
       "pk_hash_sha384": "644ce661670ee29d",
       "msm_id": "unknown",
@@ -6741,7 +6741,7 @@
     },
     {
       "name": "000b80e100200000_bd0eb2e36a4b2881_fhprg_sc8180xp.bin",
-      "hwid": "000B80E1",
+      "hwid": "000B80E100200000",
       "pk_hash": "486df0fe17e62f32",
       "pk_hash_sha384": "bd0eb2e36a4b2881",
       "msm_id": "unknown",
@@ -6752,7 +6752,7 @@
     },
     {
       "name": "000bf0e100200000_383799df0e8f55d7_fhprg.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100200000",
       "pk_hash": "383799df0e8f55d7",
       "pk_hash_sha384": "8d0e4b118c0aadb7",
       "msm_id": "unknown",
@@ -6763,7 +6763,7 @@
     },
     {
       "name": "000bf0e100200000_3cc959ac5b3364a4_fhprg.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100200000",
       "pk_hash": "3cc959ac5b3364a4",
       "pk_hash_sha384": "da42451001a1c6bf",
       "msm_id": "unknown",
@@ -6774,7 +6774,7 @@
     },
     {
       "name": "000bf0e100200000_fa605b326a48fcaa_fhprg.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100200000",
       "pk_hash": "fa605b326a48fcaa",
       "pk_hash_sha384": "4c3af73ae324f9ec",
       "msm_id": "unknown",
@@ -6785,7 +6785,7 @@
     },
     {
       "name": "000e60e100200000_94ec9a24b79bcc83_fhprg.bin",
-      "hwid": "000E60E1",
+      "hwid": "000E60E100200000",
       "pk_hash": "2e12553ba8915aae",
       "pk_hash_sha384": "94ec9a24b79bcc83",
       "msm_id": "unknown",
@@ -6796,7 +6796,7 @@
     },
     {
       "name": "001920E100200000_4A14C27B518909E1_fhprg.elf",
-      "hwid": "001920E1",
+      "hwid": "001920E100200000",
       "pk_hash": "2169476b5db4a43d",
       "pk_hash_sha384": "4a14c27b518909e1",
       "msm_id": "unknown",
@@ -6807,7 +6807,7 @@
     },
     {
       "name": "007b00e100000000_be9070a346e77e14_fhprg.bin",
-      "hwid": "007B00E1",
+      "hwid": "007B00E100000000",
       "pk_hash": "3135d79e50f373db",
       "pk_hash_sha384": "a9adfc5592292979",
       "msm_id": "unknown",
@@ -6818,7 +6818,7 @@
     },
     {
       "name": "009470e100200000_144cf47f1614ca83_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100200000",
       "pk_hash": "144cf47f1614ca83",
       "pk_hash_sha384": "7c77012d3eeec26d",
       "msm_id": "unknown",
@@ -6829,7 +6829,7 @@
     },
     {
       "name": "009470e100200000_f58523b351109241_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100200000",
       "pk_hash": "f58523b351109241",
       "pk_hash_sha384": "c4dd326eaa95eb77",
       "msm_id": "unknown",
@@ -6840,7 +6840,7 @@
     },
     {
       "name": "3002000000010000_57ee29c2f04c283b_fhprg_peek.bin",
-      "hwid": "30020000",
+      "hwid": "3002000000010000",
       "pk_hash": "57ee29c2f04c283b",
       "pk_hash_sha384": "6f7a84654c01c17d",
       "msm_id": "unknown",
@@ -6851,7 +6851,7 @@
     },
     {
       "name": "3002000000010000_feba74e5d4d6eea5_fhprg_peek.bin",
-      "hwid": "30020000",
+      "hwid": "3002000000010000",
       "pk_hash": "feba74e5d4d6eea5",
       "pk_hash_sha384": "2401f2cd16998115",
       "msm_id": "unknown",
@@ -6862,7 +6862,7 @@
     },
     {
       "name": "6000000000010000_289c7c57d81c8efa_fhprg_peek.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "289c7c57d81c8efa",
       "pk_hash_sha384": "e585970d0db28bf2",
       "msm_id": "unknown",
@@ -6884,7 +6884,7 @@
     },
     {
       "name": "prog_emmc_firehose_8937_generic.mbn",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "49d087ca08c6e2ca",
       "pk_hash_sha384": "1d43ddfdd4464368",
       "msm_id": "unknown",
@@ -6895,7 +6895,7 @@
     },
     {
       "name": "prog_emmc_firehose_8937_sv55.mbn",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E1143A8937",
       "pk_hash": "18000eb7c3a236d5",
       "pk_hash_sha384": "709739e438bfb084",
       "msm_id": "unknown",
@@ -6906,7 +6906,7 @@
     },
     {
       "name": "prog_emmc_firehose_QM215.mbn",
-      "hwid": "001060E1",
+      "hwid": "001060E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -6917,7 +6917,7 @@
     },
     {
       "name": "3006000000010000_07046415532823b0_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "07046415532823b0",
       "pk_hash_sha384": "4f4fd36a52f5556c",
       "msm_id": "unknown",
@@ -6928,7 +6928,7 @@
     },
     {
       "name": "000460e100110022_032a43cc8d3e2d3b_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100110022",
       "pk_hash": "032a43cc8d3e2d3b",
       "pk_hash_sha384": "f8a63cc2b8dd71dd",
       "msm_id": "unknown",
@@ -6939,7 +6939,7 @@
     },
     {
       "name": "000460e100110022_0a1fd0c71592505d_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100110022",
       "pk_hash": "0a1fd0c71592505d",
       "pk_hash_sha384": "3bf5e44846fbcb07",
       "msm_id": "unknown",
@@ -6950,7 +6950,7 @@
     },
     {
       "name": "0008c0e100010000_1b55c83cc1c00f4f_fhprg_peek.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "1b55c83cc1c00f4f",
       "pk_hash_sha384": "cae935acd79034e7",
       "msm_id": "unknown",
@@ -6961,7 +6961,7 @@
     },
     {
       "name": "007530e100010001_25b44831ab8f8396_fhprg.bin",
-      "hwid": "007530E1",
+      "hwid": "007530E100010001",
       "pk_hash": "25b44831ab8f8396",
       "pk_hash_sha384": "0f7b63d762ae2ad7",
       "msm_id": "unknown",
@@ -7016,7 +7016,7 @@
     },
     {
       "name": "0004f0e100420020_3353db25b14df962_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100420020",
       "pk_hash": "3353db25b14df962",
       "pk_hash_sha384": "88b8672a472943c2",
       "msm_id": "unknown",
@@ -7027,7 +7027,7 @@
     },
     {
       "name": "000560e100420049_26f93e0bf4c11f91_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100420049",
       "pk_hash": "26f93e0bf4c11f91",
       "pk_hash_sha384": "dbb743cf8f678db6",
       "msm_id": "unknown",
@@ -7038,7 +7038,7 @@
     },
     {
       "name": "0006b0e100420041_073e81231dae45ba_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100420041",
       "pk_hash": "073e81231dae45ba",
       "pk_hash_sha384": "1e7b97fc050f7a4a",
       "msm_id": "unknown",
@@ -7049,7 +7049,7 @@
     },
     {
       "name": "0006b0e100420046_5e3cd04abee1a2d0_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100420046",
       "pk_hash": "5e3cd04abee1a2d0",
       "pk_hash_sha384": "e60a66eb89899f44",
       "msm_id": "unknown",
@@ -7060,7 +7060,7 @@
     },
     {
       "name": "000940e100420050_7fcdbae6d1b9526f_fhprg.bin",
-      "hwid": "000940E1",
+      "hwid": "000940E100420050",
       "pk_hash": "7fcdbae6d1b9526f",
       "pk_hash_sha384": "1ae9199363a105a9",
       "msm_id": "unknown",
@@ -7071,7 +7071,7 @@
     },
     {
       "name": "0009a0e1013d0002_bf0bf8ad8467756b_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E1013D0002",
       "pk_hash": "bf0bf8ad8467756b",
       "pk_hash_sha384": "7c3f314755fd88a5",
       "msm_id": "unknown",
@@ -7082,7 +7082,7 @@
     },
     {
       "name": "000b90e1013d0002_bf0bf8ad8467756b_fhprg_peek.bin",
-      "hwid": "000B90E1",
+      "hwid": "000B90E1013D0002",
       "pk_hash": "bf0bf8ad8467756b",
       "pk_hash_sha384": "7c3f314755fd88a5",
       "msm_id": "unknown",
@@ -7093,7 +7093,7 @@
     },
     {
       "name": "000be0e100420047_79fba8b6dc1f344d_fhprg_peek.bin",
-      "hwid": "000BE0E1",
+      "hwid": "000BE0E100420047",
       "pk_hash": "79fba8b6dc1f344d",
       "pk_hash_sha384": "483ef1ae0ef7263d",
       "msm_id": "unknown",
@@ -7104,7 +7104,7 @@
     },
     {
       "name": "000be0e10042004b_e143e5a12649d60d_fhprg_peek.bin",
-      "hwid": "000BE0E1",
+      "hwid": "000BE0E10042004B",
       "pk_hash": "e143e5a12649d60d",
       "pk_hash_sha384": "7ccb3367e7998ed1",
       "msm_id": "unknown",
@@ -7115,7 +7115,7 @@
     },
     {
       "name": "000bf0e100420048_a3462a4f75f7a98b_fhprg_peek.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100420048",
       "pk_hash": "a3462a4f75f7a98b",
       "pk_hash_sha384": "31bad6275653c44b",
       "msm_id": "unknown",
@@ -7126,7 +7126,7 @@
     },
     {
       "name": "001060e10042004f_99c60886e90d4bb0c_fhprg.bin",
-      "hwid": "001060E1",
+      "hwid": "001060E10042004F",
       "pk_hash": "99c60886e90d4bb0",
       "pk_hash_sha384": "cf77d49a00e78ab7",
       "msm_id": "unknown",
@@ -7137,7 +7137,7 @@
     },
     {
       "name": "007050e100420011_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100420011",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7148,7 +7148,7 @@
     },
     {
       "name": "007050e100420015_56b7ce50c89798f1_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100420015",
       "pk_hash": "56b7ce50c89798f1",
       "pk_hash_sha384": "bec9b2dab80c0eb9",
       "msm_id": "unknown",
@@ -7159,7 +7159,7 @@
     },
     {
       "name": "007050e100420018_faf5c7a62884b4db_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100420018",
       "pk_hash": "faf5c7a62884b4db",
       "pk_hash_sha384": "4ac86db350260ded",
       "msm_id": "unknown",
@@ -7170,7 +7170,7 @@
     },
     {
       "name": "007200e100420006_625801c51eee90d7_fhprg.bin",
-      "hwid": "007200E1",
+      "hwid": "007200E100420006",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7181,7 +7181,7 @@
     },
     {
       "name": "007200e100420007_625801c51eee90d7_fhprg.bin",
-      "hwid": "007200E1",
+      "hwid": "007200E100420007",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7192,7 +7192,7 @@
     },
     {
       "name": "007220e100420006_625801c51eee90d7_fhprg.bin",
-      "hwid": "007220E1",
+      "hwid": "007220E100420006",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7203,7 +7203,7 @@
     },
     {
       "name": "007220e100420007_625801c51eee90d7_fhprg.bin",
-      "hwid": "007220E1",
+      "hwid": "007220E100420007",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7214,7 +7214,7 @@
     },
     {
       "name": "0072c0e100420004_625801c51eee90d7_fhprg.bin",
-      "hwid": "0072C0E1",
+      "hwid": "0072C0E100420004",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7225,7 +7225,7 @@
     },
     {
       "name": "0072c0e100420007_625801c51eee90d7_fhprg.bin",
-      "hwid": "0072C0E1",
+      "hwid": "0072C0E100420007",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7236,7 +7236,7 @@
     },
     {
       "name": "008050e10042000b_625801c51eee90d7_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E10042000B",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7247,7 +7247,7 @@
     },
     {
       "name": "008050e10042000f_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E10042000F",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7258,7 +7258,7 @@
     },
     {
       "name": "008050e100420010_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100420010",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7269,7 +7269,7 @@
     },
     {
       "name": "0090b0e100420011_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100420011",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7280,7 +7280,7 @@
     },
     {
       "name": "009180e100420012_625801c51eee90d7_fhprg_peek.bin",
-      "hwid": "009180E1",
+      "hwid": "009180E100420012",
       "pk_hash": "625801c51eee90d7",
       "pk_hash_sha384": "c6cc3ee1e9efb0a7",
       "msm_id": "unknown",
@@ -7291,7 +7291,7 @@
     },
     {
       "name": "009470e100420040_81a18d4dbc0d381d_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100420040",
       "pk_hash": "81a18d4dbc0d381d",
       "pk_hash_sha384": "d473c495b21de7cd",
       "msm_id": "unknown",
@@ -7302,7 +7302,7 @@
     },
     {
       "name": "009600e100420019_598fb494403b71c3_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420019",
       "pk_hash": "598fb494403b71c3",
       "pk_hash_sha384": "e83cc4628de3ea8f",
       "msm_id": "unknown",
@@ -7313,7 +7313,7 @@
     },
     {
       "name": "009600e100420019_771c3fc9b27825fe_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420019",
       "pk_hash": "771c3fc9b27825fe",
       "pk_hash_sha384": "6ab16c75dd17b17d",
       "msm_id": "unknown",
@@ -7324,7 +7324,7 @@
     },
     {
       "name": "009600e10042001b_20363965d4236ca9_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10042001B",
       "pk_hash": "20363965d4236ca9",
       "pk_hash_sha384": "8eb249fbf84b0a30",
       "msm_id": "unknown",
@@ -7335,7 +7335,7 @@
     },
     {
       "name": "009600e10042001d_ba4a39e542e99616_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10042001D",
       "pk_hash": "ba4a39e542e99616",
       "pk_hash_sha384": "9d863bb78a17d01b",
       "msm_id": "unknown",
@@ -7346,7 +7346,7 @@
     },
     {
       "name": "009600e10042001d_fc9b6be6cbbec404_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10042001D",
       "pk_hash": "fc9b6be6cbbec404",
       "pk_hash_sha384": "50cbda8f0bbb5b5d",
       "msm_id": "unknown",
@@ -7357,7 +7357,7 @@
     },
     {
       "name": "009600e10042001f_61395708cdc083d8_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10042001F",
       "pk_hash": "61395708cdc083d8",
       "pk_hash_sha384": "5fbce7985659f766",
       "msm_id": "unknown",
@@ -7368,7 +7368,7 @@
     },
     {
       "name": "009600e100420022_1426e274080695bb_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420022",
       "pk_hash": "1426e274080695bb",
       "pk_hash_sha384": "6206d2810c3eefe5",
       "msm_id": "unknown",
@@ -7379,7 +7379,7 @@
     },
     {
       "name": "009600e100420023_ab790fcd209788bf_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420023",
       "pk_hash": "ab790fcd209788bf",
       "pk_hash_sha384": "15df3bd90c4b0700",
       "msm_id": "unknown",
@@ -7390,7 +7390,7 @@
     },
     {
       "name": "009600e100420024_598fb494403b71c3_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420024",
       "pk_hash": "598fb494403b71c3",
       "pk_hash_sha384": "e83cc4628de3ea8f",
       "msm_id": "unknown",
@@ -7401,7 +7401,7 @@
     },
     {
       "name": "009600e100420024_5b4e559e6e66d5ba_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420024",
       "pk_hash": "5b4e559e6e66d5ba",
       "pk_hash_sha384": "fb0957e5c9ec0f99",
       "msm_id": "unknown",
@@ -7412,7 +7412,7 @@
     },
     {
       "name": "009600e100420024_771c3fc9b27825fe_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420024",
       "pk_hash": "771c3fc9b27825fe",
       "pk_hash_sha384": "6ab16c75dd17b17d",
       "msm_id": "unknown",
@@ -7423,7 +7423,7 @@
     },
     {
       "name": "009600e100420027_9f4a1e0ca202dc7a_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420027",
       "pk_hash": "9f4a1e0ca202dc7a",
       "pk_hash_sha384": "3f4b583d5a80d1e0",
       "msm_id": "unknown",
@@ -7434,7 +7434,7 @@
     },
     {
       "name": "009600e100420029_952bed90f6e9eac6_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420029",
       "pk_hash": "952bed90f6e9eac6",
       "pk_hash_sha384": "92880ca0329e5c18",
       "msm_id": "unknown",
@@ -7445,7 +7445,7 @@
     },
     {
       "name": "009600e100420029_d132ae1757f594a3_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420029",
       "pk_hash": "d132ae1757f594a3",
       "pk_hash_sha384": "2f8532b9acfba6d1",
       "msm_id": "unknown",
@@ -7456,7 +7456,7 @@
     },
     {
       "name": "009600e100420031_7d9742baa86b1db6_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420031",
       "pk_hash": "7d9742baa86b1db6",
       "pk_hash_sha384": "dee704aec386750d",
       "msm_id": "unknown",
@@ -7467,7 +7467,7 @@
     },
     {
       "name": "009600e100420032_df561473bca15451_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420032",
       "pk_hash": "df561473bca15451",
       "pk_hash_sha384": "fac2c7f45a64c36c",
       "msm_id": "unknown",
@@ -7478,7 +7478,7 @@
     },
     {
       "name": "009600e100420035_57b585f76f907837_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420035",
       "pk_hash": "57b585f76f907837",
       "pk_hash_sha384": "0cbe7eb022c138c1",
       "msm_id": "unknown",
@@ -7489,7 +7489,7 @@
     },
     {
       "name": "009600e100420037_7ae7b2e1144087f0_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420037",
       "pk_hash": "7ae7b2e1144087f0",
       "pk_hash_sha384": "be2af9cbae81a13e",
       "msm_id": "unknown",
@@ -7500,7 +7500,7 @@
     },
     {
       "name": "009600e100420037_848c3b7984c01ead_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420037",
       "pk_hash": "848c3b7984c01ead",
       "pk_hash_sha384": "f9e357575b14b9b0",
       "msm_id": "unknown",
@@ -7511,7 +7511,7 @@
     },
     {
       "name": "009600e100420040_171b00a86062d2c5_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100420040",
       "pk_hash": "171b00a86062d2c5",
       "pk_hash_sha384": "8b6734704aed40e3",
       "msm_id": "unknown",
@@ -7522,7 +7522,7 @@
     },
     {
       "name": "009600e10042004a_62ab1adaae406926_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10042004A",
       "pk_hash": "62ab1adaae406926",
       "pk_hash_sha384": "74e9e76e573db3e0",
       "msm_id": "unknown",
@@ -7533,7 +7533,7 @@
     },
     {
       "name": "009600e10042004c_ba3f1e2e2460422b_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10042004C",
       "pk_hash": "ba3f1e2e2460422b",
       "pk_hash_sha384": "baedad07a78daa9f",
       "msm_id": "unknown",
@@ -7544,7 +7544,7 @@
     },
     {
       "name": "009600e10042004d_b451bd3b38d9edd1_fhprg.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E10042004D",
       "pk_hash": "b451bd3b38d9edd1",
       "pk_hash_sha384": "2ee8788e3eafe648",
       "msm_id": "unknown",
@@ -7555,7 +7555,7 @@
     },
     {
       "name": "009720e100420022_5b4e559e6e66d5ba_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100420022",
       "pk_hash": "5b4e559e6e66d5ba",
       "pk_hash_sha384": "fb0957e5c9ec0f99",
       "msm_id": "unknown",
@@ -7566,7 +7566,7 @@
     },
     {
       "name": "009720e100420030_598fb494403b71c3_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100420030",
       "pk_hash": "598fb494403b71c3",
       "pk_hash_sha384": "e83cc4628de3ea8f",
       "msm_id": "unknown",
@@ -7577,7 +7577,7 @@
     },
     {
       "name": "009900e100420030_28dcf6543d791d8e_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100420030",
       "pk_hash": "28dcf6543d791d8e",
       "pk_hash_sha384": "b4bb9366a99ecc3e",
       "msm_id": "unknown",
@@ -7588,7 +7588,7 @@
     },
     {
       "name": "009900e100420030_f0a931400c447102_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100420030",
       "pk_hash": "f0a931400c447102",
       "pk_hash_sha384": "5fb00fa0568106be",
       "msm_id": "unknown",
@@ -7599,7 +7599,7 @@
     },
     {
       "name": "009600e100000000_b75ac87c5171462b_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "b75ac87c5171462b",
       "pk_hash_sha384": "b8d53207bd6b34a0",
       "msm_id": "unknown",
@@ -7852,7 +7852,7 @@
     },
     {
       "name": "0000000000000000_06513b56f7f06be9_fhprg.bin",
-      "hwid": "000480E1",
+      "hwid": "000480E100000000",
       "pk_hash": "06513b56f7f06be9",
       "pk_hash_sha384": "65046ac2d4168536",
       "msm_id": "unknown",
@@ -8050,7 +8050,7 @@
     },
     {
       "name": "009680e100000000_56bcc7d452a30271_fhprg_peek.bin",
-      "hwid": "009680E1",
+      "hwid": "009680E100000000",
       "pk_hash": "56bcc7d452a30271",
       "pk_hash_sha384": "66bff9617c876875",
       "msm_id": "unknown",
@@ -8072,7 +8072,7 @@
     },
     {
       "name": "000460e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8083,7 +8083,7 @@
     },
     {
       "name": "000460e100000000_da758fd52632ba66_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "da758fd52632ba66",
       "pk_hash_sha384": "5c53ecbd0009eeac",
       "msm_id": "unknown",
@@ -8094,7 +8094,7 @@
     },
     {
       "name": "0004f0e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8105,7 +8105,7 @@
     },
     {
       "name": "000560e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8116,7 +8116,7 @@
     },
     {
       "name": "000950e100730003_a7df36ffd7ab557c_fhprg.bin",
-      "hwid": "000950E1",
+      "hwid": "000950E100730003",
       "pk_hash": "2c0a52ffbd8db687",
       "pk_hash_sha384": "a7df36ffd7ab557c",
       "msm_id": "unknown",
@@ -8127,7 +8127,7 @@
     },
     {
       "name": "0009a0e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8138,7 +8138,7 @@
     },
     {
       "name": "000bf0e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8149,7 +8149,7 @@
     },
     {
       "name": "0090b0e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8160,7 +8160,7 @@
     },
     {
       "name": "009470e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8171,7 +8171,7 @@
     },
     {
       "name": "009470e100000000_da758fd52632ba66_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "da758fd52632ba66",
       "pk_hash_sha384": "5c53ecbd0009eeac",
       "msm_id": "unknown",
@@ -8182,7 +8182,7 @@
     },
     {
       "name": "009600e100000000_df989e3c2be41617_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100000000",
       "pk_hash": "df989e3c2be41617",
       "pk_hash_sha384": "b683d7107442e169",
       "msm_id": "unknown",
@@ -8193,7 +8193,7 @@
     },
     {
       "name": "009720e100000000_84e0fa565714285d_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100000000",
       "pk_hash": "84e0fa565714285d",
       "pk_hash_sha384": "6b0f41dbfa050eee",
       "msm_id": "unknown",
@@ -8204,7 +8204,7 @@
     },
     {
       "name": "009900e100000000_60ba997fef6da9f0_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000000",
       "pk_hash": "60ba997fef6da9f0",
       "pk_hash_sha384": "ae5e5b20c6fcd067",
       "msm_id": "unknown",
@@ -8215,7 +8215,7 @@
     },
     {
       "name": "3006000000010000_f188b3bc5198fb41_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "f188b3bc5198fb41",
       "pk_hash_sha384": "2657e50989b0cf2d",
       "msm_id": "unknown",
@@ -8226,7 +8226,7 @@
     },
     {
       "name": "6000000000010000_2c0a52ffbd8db687_fhprg_vivo_dual_1813.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "2c0a52ffbd8db687",
       "pk_hash_sha384": "a7df36ffd7ab557c",
       "msm_id": "unknown",
@@ -8237,7 +8237,7 @@
     },
     {
       "name": "6004000000010000_2c0a52ffbd8db687_fhprg.bin",
-      "hwid": "60040000",
+      "hwid": "6004000000010000",
       "pk_hash": "2c0a52ffbd8db687",
       "pk_hash_sha384": "a7df36ffd7ab557c",
       "msm_id": "unknown",
@@ -8303,7 +8303,7 @@
     },
     {
       "name": "000460e100000000_57158eaf1814d78f.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8314,7 +8314,7 @@
     },
     {
       "name": "0004f0e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "0004F0E1",
+      "hwid": "0004F0E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8325,7 +8325,7 @@
     },
     {
       "name": "000560e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8336,7 +8336,7 @@
     },
     {
       "name": "0005e0e100010000_a7b8b82545a98eca_fhprg_peek.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E100010000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -8347,7 +8347,7 @@
     },
     {
       "name": "0005e0e100010000_a7b8b82545a98eca_fhprg_peek_mi_a2.bin",
-      "hwid": "0005E0E1",
+      "hwid": "0005E0E100010000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -8358,7 +8358,7 @@
     },
     {
       "name": "0005f0e100000000_355d47f912fea0af_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E100000000",
       "pk_hash": "355d47f912fea0af",
       "pk_hash_sha384": "09686af50bcaff47",
       "msm_id": "unknown",
@@ -8369,7 +8369,7 @@
     },
     {
       "name": "0006b0e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8380,7 +8380,7 @@
     },
     {
       "name": "0008c0e100010000_a7b8b82545a98eca_fhprg_peek.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -8391,7 +8391,7 @@
     },
     {
       "name": "000930e100010000_a7b8b82545a98eca_fhprg_peek.bin",
-      "hwid": "000930E1",
+      "hwid": "000930E100010000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -8402,7 +8402,7 @@
     },
     {
       "name": "000930e100720000_a7b8b82545a98eca_fhprg_peek.bin",
-      "hwid": "000930E1",
+      "hwid": "000930E100720000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -8413,7 +8413,7 @@
     },
     {
       "name": "0009a0e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8424,7 +8424,7 @@
     },
     {
       "name": "000ba0e100720000_57158eaf1814d78f_fhprg_redmi7.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E100720000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -8435,7 +8435,7 @@
     },
     {
       "name": "000c30e100720000_1bebe3863a6781db_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8446,7 +8446,7 @@
     },
     {
       "name": "0010a0e100720000_1bebe3863a6781db_fhprg.bin",
-      "hwid": "0010A0E1",
+      "hwid": "0010A0E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8457,7 +8457,7 @@
     },
     {
       "name": "001360e100720000_1bebe3863a6781db_fhprg_redmi9t.bin",
-      "hwid": "001360E1",
+      "hwid": "001360E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8468,7 +8468,7 @@
     },
     {
       "name": "0014d0e100000000_1bebe3863a6781db_fhprg.bin",
-      "hwid": "0014D0E1",
+      "hwid": "0014D0E100000000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8479,7 +8479,7 @@
     },
     {
       "name": "0014d0e100720000_1bebe3863a6781db_fhprg.bin",
-      "hwid": "0014D0E1",
+      "hwid": "0014D0E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8490,7 +8490,7 @@
     },
     {
       "name": "007050e100000000_278448179ac756a1_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "278448179ac756a1",
       "pk_hash_sha384": "0a14b2f51c5adb49",
       "msm_id": "unknown",
@@ -8501,7 +8501,7 @@
     },
     {
       "name": "007050e100000000_50838757eab7c632_fhprg_peek_wt88047.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "50838757eab7c632",
       "pk_hash_sha384": "28a077f49e97c625",
       "msm_id": "unknown",
@@ -8512,7 +8512,7 @@
     },
     {
       "name": "0090b0e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8523,7 +8523,7 @@
     },
     {
       "name": "009400e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8534,7 +8534,7 @@
     },
     {
       "name": "009470e100000000_355d47f912fea0af_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100000000",
       "pk_hash": "355d47f912fea0af",
       "pk_hash_sha384": "09686af50bcaff47",
       "msm_id": "unknown",
@@ -8545,7 +8545,7 @@
     },
     {
       "name": "009690e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "009690E1",
+      "hwid": "009690E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8556,7 +8556,7 @@
     },
     {
       "name": "009900e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8567,7 +8567,7 @@
     },
     {
       "name": "009b00e100000000_57158eaf1814d78f_fhprg_peek.bin",
-      "hwid": "009B00E1",
+      "hwid": "009B00E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8600,7 +8600,7 @@
     },
     {
       "name": "000460e100000000_57158eaf1814d78f_fhprg_edlauth_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100000000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8611,7 +8611,7 @@
     },
     {
       "name": "0008b0e100010000_c924a35f39ce1cdd_fhprg_edlauth.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100010000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8622,7 +8622,7 @@
     },
     {
       "name": "0008b0e100720000_c924a35f39ce1cdd_fhprg_edlauth_poco_f1.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8633,7 +8633,7 @@
     },
     {
       "name": "0008c0e100010000_f8ab20526358c4fa_fhprg_edlauth_peek.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100010000",
       "pk_hash": "f8ab20526358c4fa",
       "pk_hash_sha384": "bdaf51b59ba21d8a",
       "msm_id": "unknown",
@@ -8644,7 +8644,7 @@
     },
     {
       "name": "0008c0e100720000_a7b8b82545a98eca_fhprg_edlauth.bin",
-      "hwid": "0008C0E1",
+      "hwid": "0008C0E100720000",
       "pk_hash": "a7b8b82545a98eca",
       "pk_hash_sha384": "858c8a34337e75b3",
       "msm_id": "unknown",
@@ -8655,7 +8655,7 @@
     },
     {
       "name": "000910e100720000_c924a35f39ce1cdd_fhprg_edlauth.bin",
-      "hwid": "000910E1",
+      "hwid": "000910E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8666,7 +8666,7 @@
     },
     {
       "name": "000950e100720000_1bebe3863a6781db_fhprg_edlauth.bin",
-      "hwid": "000950E1",
+      "hwid": "000950E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8677,7 +8677,7 @@
     },
     {
       "name": "000a50e100720000_1bebe3863a6781db_fhprg_edlauth.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8688,7 +8688,7 @@
     },
     {
       "name": "000a50e100720000_1bebe3863a6781db_fhprg_sdm855_edlauth_xiaomi.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8699,7 +8699,7 @@
     },
     {
       "name": "000ba0e100720000_57158eaf1814d78f_fhprg_edlauth_peek.bin",
-      "hwid": "000BA0E1",
+      "hwid": "000BA0E100720000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8710,7 +8710,7 @@
     },
     {
       "name": "000bf0e100720000_57158eaf1814d78f_fhprg_edlauth_peek.bin",
-      "hwid": "000BF0E1",
+      "hwid": "000BF0E100720000",
       "pk_hash": "57158eaf1814d78f",
       "pk_hash_sha384": "4cedc2492f4b82a0",
       "msm_id": "unknown",
@@ -8721,7 +8721,7 @@
     },
     {
       "name": "000db0e100720000_c924a35f39ce1cdd_fhprg_edlauth.bin",
-      "hwid": "000DB0E1",
+      "hwid": "000DB0E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8732,7 +8732,7 @@
     },
     {
       "name": "000e60e100720000_1bebe3863a6781db_fhprg_edlauth.bin",
-      "hwid": "000E60E1",
+      "hwid": "000E60E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8743,7 +8743,7 @@
     },
     {
       "name": "001590e100720000_1bebe3863a6781db_fhprg_edlauth.bin",
-      "hwid": "001590E1",
+      "hwid": "001590E100720000",
       "pk_hash": "c924a35f39ce1cdd",
       "pk_hash_sha384": "1bebe3863a6781db",
       "msm_id": "unknown",
@@ -8809,7 +8809,7 @@
     },
     {
       "name": "prog_emmc_firehose_8916_gucci_peek.mbn",
-      "hwid": "007050E1",
+      "hwid": "007050E100000000",
       "pk_hash": "UNKNOWN",
       "pk_hash_sha384": "UNKNOWN",
       "msm_id": "unknown",
@@ -8842,7 +8842,7 @@
     },
     {
       "name": "000560e100480000_0dc319ba152db35e_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100480000",
       "pk_hash": "0dc319ba152db35e",
       "pk_hash_sha384": "d3b2a4fca9fdf634",
       "msm_id": "unknown",
@@ -8853,7 +8853,7 @@
     },
     {
       "name": "007050e100480000_0dc319ba152db35e_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100480000",
       "pk_hash": "0dc319ba152db35e",
       "pk_hash_sha384": "d3b2a4fca9fdf634",
       "msm_id": "unknown",
@@ -8864,7 +8864,7 @@
     },
     {
       "name": "0090b0e100000000_33a5b123f8ee0a74_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100000000",
       "pk_hash": "33a5b123f8ee0a74",
       "pk_hash_sha384": "224258d28eb11a58",
       "msm_id": "unknown",
@@ -8875,7 +8875,7 @@
     },
     {
       "name": "0090b0e100480000_0dc319ba152db35e_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100480000",
       "pk_hash": "0dc319ba152db35e",
       "pk_hash_sha384": "d3b2a4fca9fdf634",
       "msm_id": "unknown",
@@ -8886,7 +8886,7 @@
     },
     {
       "name": "0091b0e100000000_b4d82bcacd882b72_fhprg_peek.bin",
-      "hwid": "0091B0E1",
+      "hwid": "0091B0E100000000",
       "pk_hash": "b4d82bcacd882b72",
       "pk_hash_sha384": "2d2afcdcbf1d6ea0",
       "msm_id": "unknown",
@@ -8897,7 +8897,7 @@
     },
     {
       "name": "009600e100480000_0dc319ba152db35e_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100480000",
       "pk_hash": "0dc319ba152db35e",
       "pk_hash_sha384": "d3b2a4fca9fdf634",
       "msm_id": "unknown",
@@ -8908,7 +8908,7 @@
     },
     {
       "name": "009720e100000000_4fa60329e92f41aa_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100000000",
       "pk_hash": "4fa60329e92f41aa",
       "pk_hash_sha384": "f08dc3259941d978",
       "msm_id": "unknown",
@@ -8919,7 +8919,7 @@
     },
     {
       "name": "009900e100000001_7c24b3bec0b60439_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000001",
       "pk_hash": "7c24b3bec0b60439",
       "pk_hash_sha384": "271e8ce5316bba69",
       "msm_id": "unknown",
@@ -8930,7 +8930,7 @@
     },
     {
       "name": "009900e100000001_7d8bd4a98b53f2f4_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100000001",
       "pk_hash": "7d8bd4a98b53f2f4",
       "pk_hash_sha384": "edcddb5d1a0c4d04",
       "msm_id": "unknown",
@@ -8941,7 +8941,7 @@
     },
     {
       "name": "0000000000030000_467f3020c4cc788d_fhprg.bin",
-      "hwid": "002270E1",
+      "hwid": "002270E100040000",
       "pk_hash": "217a9a424832a467",
       "pk_hash_sha384": "63c76071854448af",
       "msm_id": "unknown",
@@ -8996,7 +8996,7 @@
     },
     {
       "name": "0000000000040000_dff7dda29c8c49b1_fhprg.bin",
-      "hwid": "000C30E1",
+      "hwid": "000C30E100040000",
       "pk_hash": "f130e705e66c8f20",
       "pk_hash_sha384": "dff7dda29c8c49b1",
       "msm_id": "unknown",
@@ -9007,7 +9007,7 @@
     },
     {
       "name": "000460e100040000_168d0bad52b5d5cb_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -9018,7 +9018,7 @@
     },
     {
       "name": "000460e100040000_3ab733d167600d9d_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100040000",
       "pk_hash": "3ab733d167600d9d",
       "pk_hash_sha384": "3129ba6ade0be428",
       "msm_id": "unknown",
@@ -9029,7 +9029,7 @@
     },
     {
       "name": "000460e100040000_404d181e75af65a8_fhprg_peek.bin",
-      "hwid": "000460E1",
+      "hwid": "000460E100040000",
       "pk_hash": "404d181e75af65a8",
       "pk_hash_sha384": "a638cc3dd1e360af",
       "msm_id": "unknown",
@@ -9040,7 +9040,7 @@
     },
     {
       "name": "000510e100040000_326ebefc44ff5adc_fhprg_peek.bin",
-      "hwid": "000510E1",
+      "hwid": "000510E100040000",
       "pk_hash": "326ebefc44ff5adc",
       "pk_hash_sha384": "5a5ed40a740cbfbf",
       "msm_id": "unknown",
@@ -9051,7 +9051,7 @@
     },
     {
       "name": "000510e100040000_cd6f6cb8100eb576_fhprg_peek.bin",
-      "hwid": "000510E1",
+      "hwid": "000510E100040000",
       "pk_hash": "cd6f6cb8100eb576",
       "pk_hash_sha384": "411006d0dc394d08",
       "msm_id": "unknown",
@@ -9062,7 +9062,7 @@
     },
     {
       "name": "000560e100040000_168d0bad52b5d5cb_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -9073,7 +9073,7 @@
     },
     {
       "name": "000560e100040000_43b4a0710e00b0b0_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100040000",
       "pk_hash": "43b4a0710e00b0b0",
       "pk_hash_sha384": "f453258a9dab2afa",
       "msm_id": "unknown",
@@ -9084,7 +9084,7 @@
     },
     {
       "name": "000560e100040000_5e051af9d9a59ad3_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100040000",
       "pk_hash": "5e051af9d9a59ad3",
       "pk_hash_sha384": "507ae54b51e31835",
       "msm_id": "unknown",
@@ -9095,7 +9095,7 @@
     },
     {
       "name": "000560e100040000_9764995d53559360_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100040000",
       "pk_hash": "9764995d53559360",
       "pk_hash_sha384": "6cae872785ccc867",
       "msm_id": "unknown",
@@ -9106,7 +9106,7 @@
     },
     {
       "name": "000560e100040000_9ce8065ce3f8ab88_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100040000",
       "pk_hash": "9ce8065ce3f8ab88",
       "pk_hash_sha384": "284a53cfea554269",
       "msm_id": "unknown",
@@ -9117,7 +9117,7 @@
     },
     {
       "name": "000560e100040000_ebff61216378436b_fhprg_peek.bin",
-      "hwid": "000560E1",
+      "hwid": "000560E100040000",
       "pk_hash": "ebff61216378436b",
       "pk_hash_sha384": "52f54deb68d70261",
       "msm_id": "unknown",
@@ -9128,7 +9128,7 @@
     },
     {
       "name": "0005f0e100040000_d1b89b1385b0db46_fhprg_peek.bin",
-      "hwid": "0005F0E1",
+      "hwid": "0005F0E100040000",
       "pk_hash": "d1b89b1385b0db46",
       "pk_hash_sha384": "11b1b777289f65b9",
       "msm_id": "unknown",
@@ -9139,7 +9139,7 @@
     },
     {
       "name": "0006b0e100040000_168d0bad52b5d5cb_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -9150,7 +9150,7 @@
     },
     {
       "name": "0006b0e100040000_168d0bad52b5d5cb_zte_n9560_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -9161,7 +9161,7 @@
     },
     {
       "name": "0006b0e100040000_5fe8a3597f29751f_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100040000",
       "pk_hash": "5fe8a3597f29751f",
       "pk_hash_sha384": "a2546426a246d541",
       "msm_id": "unknown",
@@ -9172,7 +9172,7 @@
     },
     {
       "name": "0006b0e100040000_5fe8a3597f29751f_z983_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100040000",
       "pk_hash": "5fe8a3597f29751f",
       "pk_hash_sha384": "a2546426a246d541",
       "msm_id": "unknown",
@@ -9183,7 +9183,7 @@
     },
     {
       "name": "0006b0e100040000_9764995d53559360_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100040000",
       "pk_hash": "9764995d53559360",
       "pk_hash_sha384": "6cae872785ccc867",
       "msm_id": "unknown",
@@ -9194,7 +9194,7 @@
     },
     {
       "name": "0006b0e100040000_fdac87167c2b5abd_fhprg_peek.bin",
-      "hwid": "0006B0E1",
+      "hwid": "0006B0E100040000",
       "pk_hash": "fdac87167c2b5abd",
       "pk_hash_sha384": "43077d96b9607d1c",
       "msm_id": "unknown",
@@ -9205,7 +9205,7 @@
     },
     {
       "name": "000860e100040000_168d0bad52b5d5cb_fhprg_peek.bin",
-      "hwid": "000860E1",
+      "hwid": "000860E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -9216,7 +9216,7 @@
     },
     {
       "name": "0008b0e100010000_6c1ed0375298d9a4_fhprg.bin",
-      "hwid": "0008B0E1",
+      "hwid": "0008B0E100010000",
       "pk_hash": "6c1ed0375298d9a4",
       "pk_hash_sha384": "d44a70f928491f86",
       "msm_id": "unknown",
@@ -9227,7 +9227,7 @@
     },
     {
       "name": "0009a0e100040000_168d0bad52b5d5cb_fhprg_peek.bin",
-      "hwid": "0009A0E1",
+      "hwid": "0009A0E100040000",
       "pk_hash": "168d0bad52b5d5cb",
       "pk_hash_sha384": "bdc93625f90990e2",
       "msm_id": "unknown",
@@ -9238,7 +9238,7 @@
     },
     {
       "name": "000a50e100040000_776c7351dc296c9f_fhprg_zte_neva.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100040000",
       "pk_hash": "6ab694e7f79de2fb",
       "pk_hash_sha384": "776c7351dc296c9f",
       "msm_id": "unknown",
@@ -9249,7 +9249,7 @@
     },
     {
       "name": "000a50e100040000_f6207f99a510c6d2_fhprg.bin",
-      "hwid": "000A50E1",
+      "hwid": "000A50E100040000",
       "pk_hash": "7c7c5a0556673e24",
       "pk_hash_sha384": "f6207f99a510c6d2",
       "msm_id": "unknown",
@@ -9260,7 +9260,7 @@
     },
     {
       "name": "000cf0e100000000_d9357db88795b5a8_fhprg_mc7010.bin",
-      "hwid": "000CF0E1",
+      "hwid": "000CF0E100000000",
       "pk_hash": "959b8d0549ef41be",
       "pk_hash_sha384": "d9357db88795b5a8",
       "msm_id": "unknown",
@@ -9271,7 +9271,7 @@
     },
     {
       "name": "007050e100040000_201d20512f1839d9_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "201d20512f1839d9",
       "pk_hash_sha384": "e9700d8085959512",
       "msm_id": "unknown",
@@ -9282,7 +9282,7 @@
     },
     {
       "name": "007050e100040000_38cf1c8bc0416b47_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "38cf1c8bc0416b47",
       "pk_hash_sha384": "db3c5b3f5e31146c",
       "msm_id": "unknown",
@@ -9293,7 +9293,7 @@
     },
     {
       "name": "007050e100040000_44dedb80c4ecbb07_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "44dedb80c4ecbb07",
       "pk_hash_sha384": "fb455aea937c7ea2",
       "msm_id": "unknown",
@@ -9304,7 +9304,7 @@
     },
     {
       "name": "007050e100040000_693e38e5ef816bd8_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "693e38e5ef816bd8",
       "pk_hash_sha384": "b2fa1ecff59c0e48",
       "msm_id": "unknown",
@@ -9315,7 +9315,7 @@
     },
     {
       "name": "007050e100040000_ae2fc66c75ad0fab_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "ae2fc66c75ad0fab",
       "pk_hash_sha384": "4fddda1f72b1e7ad",
       "msm_id": "unknown",
@@ -9326,7 +9326,7 @@
     },
     {
       "name": "007050e100040000_eadae385d54ec66b_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "eadae385d54ec66b",
       "pk_hash_sha384": "51b9c03e7e6c7d40",
       "msm_id": "unknown",
@@ -9337,7 +9337,7 @@
     },
     {
       "name": "007050e100040000_f02215c75cf9f072_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "f02215c75cf9f072",
       "pk_hash_sha384": "1fe8a82906a0eb14",
       "msm_id": "unknown",
@@ -9348,7 +9348,7 @@
     },
     {
       "name": "007050e100040000_fb428087df560b47_fhprg_peek.bin",
-      "hwid": "007050E1",
+      "hwid": "007050E100040000",
       "pk_hash": "fb428087df560b47",
       "pk_hash_sha384": "f2f0f3650597c9fd",
       "msm_id": "unknown",
@@ -9359,7 +9359,7 @@
     },
     {
       "name": "007210e100040002_e341f7d95d583a28_fhprg.bin",
-      "hwid": "007210E1",
+      "hwid": "007210E100040002",
       "pk_hash": "e341f7d95d583a28",
       "pk_hash_sha384": "e732bf4574924a74",
       "msm_id": "unknown",
@@ -9370,7 +9370,7 @@
     },
     {
       "name": "007b40e100040000_8f522586c4464589_fhprg.bin",
-      "hwid": "007B40E1",
+      "hwid": "007B40E100040000",
       "pk_hash": "8f522586c4464589",
       "pk_hash_sha384": "d4225cb71e0a9a25",
       "msm_id": "unknown",
@@ -9381,7 +9381,7 @@
     },
     {
       "name": "007b80e100040000_8f522586c4464589_fhprg.bin",
-      "hwid": "007B80E1",
+      "hwid": "007B80E100040000",
       "pk_hash": "8f522586c4464589",
       "pk_hash_sha384": "d4225cb71e0a9a25",
       "msm_id": "unknown",
@@ -9392,7 +9392,7 @@
     },
     {
       "name": "007b80e100040000_f7b0ceb6514cd64c_fhprg_peek.bin",
-      "hwid": "007B80E1",
+      "hwid": "007B80E100040000",
       "pk_hash": "f7b0ceb6514cd64c",
       "pk_hash_sha384": "aef00769980dc03c",
       "msm_id": "unknown",
@@ -9403,7 +9403,7 @@
     },
     {
       "name": "008050e100040000_6923f496fbd6fb14_fhprg_peek.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100040000",
       "pk_hash": "6923f496fbd6fb14",
       "pk_hash_sha384": "16ce105f545c4c62",
       "msm_id": "unknown",
@@ -9414,7 +9414,7 @@
     },
     {
       "name": "008050e100040002_6923f496fbd6fb14_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100040002",
       "pk_hash": "6923f496fbd6fb14",
       "pk_hash_sha384": "16ce105f545c4c62",
       "msm_id": "unknown",
@@ -9425,7 +9425,7 @@
     },
     {
       "name": "008050e100040008_6923f496fbd6fb14_fhprg.bin",
-      "hwid": "008050E1",
+      "hwid": "008050E100040008",
       "pk_hash": "6923f496fbd6fb14",
       "pk_hash_sha384": "16ce105f545c4c62",
       "msm_id": "unknown",
@@ -9436,7 +9436,7 @@
     },
     {
       "name": "008110e100040004_f7b0ceb6514cd64c_fhprg.bin",
-      "hwid": "008110E1",
+      "hwid": "008110E100040004",
       "pk_hash": "f7b0ceb6514cd64c",
       "pk_hash_sha384": "aef00769980dc03c",
       "msm_id": "unknown",
@@ -9447,7 +9447,7 @@
     },
     {
       "name": "0090b0e100040000_02c54b620d695ce2_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100040000",
       "pk_hash": "02c54b620d695ce2",
       "pk_hash_sha384": "3271a70a91843501",
       "msm_id": "unknown",
@@ -9458,7 +9458,7 @@
     },
     {
       "name": "0090b0e100040000_9764995d53559360_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100040000",
       "pk_hash": "9764995d53559360",
       "pk_hash_sha384": "6cae872785ccc867",
       "msm_id": "unknown",
@@ -9469,7 +9469,7 @@
     },
     {
       "name": "0090b0e100040000_eadae385d54ec66b_fhprg_peek.bin",
-      "hwid": "0090B0E1",
+      "hwid": "0090B0E100040000",
       "pk_hash": "eadae385d54ec66b",
       "pk_hash_sha384": "51b9c03e7e6c7d40",
       "msm_id": "unknown",
@@ -9480,7 +9480,7 @@
     },
     {
       "name": "0091b0e100040000_eadae385d54ec66b_fhprg_peek.bin",
-      "hwid": "0091B0E1",
+      "hwid": "0091B0E100040000",
       "pk_hash": "eadae385d54ec66b",
       "pk_hash_sha384": "51b9c03e7e6c7d40",
       "msm_id": "unknown",
@@ -9491,7 +9491,7 @@
     },
     {
       "name": "009400e100040000_4c5806ac3f959565_fhprg_peek.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100040000",
       "pk_hash": "4c5806ac3f959565",
       "pk_hash_sha384": "2c75418aaf7ede40",
       "msm_id": "unknown",
@@ -9502,7 +9502,7 @@
     },
     {
       "name": "009400e100040000_cf275499e5cadb17_fhprg_peek.bin",
-      "hwid": "009400E1",
+      "hwid": "009400E100040000",
       "pk_hash": "cf275499e5cadb17",
       "pk_hash_sha384": "53270f9f866a90fc",
       "msm_id": "unknown",
@@ -9513,7 +9513,7 @@
     },
     {
       "name": "009470e100040000_6730b8e1d5fa7f85_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100040000",
       "pk_hash": "6730b8e1d5fa7f85",
       "pk_hash_sha384": "34d6a47cf99fe9b6",
       "msm_id": "unknown",
@@ -9524,7 +9524,7 @@
     },
     {
       "name": "009470e100040000_d1b89b1385b0db46_fhprg_peek.bin",
-      "hwid": "009470E1",
+      "hwid": "009470E100040000",
       "pk_hash": "d1b89b1385b0db46",
       "pk_hash_sha384": "11b1b777289f65b9",
       "msm_id": "unknown",
@@ -9535,7 +9535,7 @@
     },
     {
       "name": "009600e100040000_693e38e5ef816bd8_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100040000",
       "pk_hash": "693e38e5ef816bd8",
       "pk_hash_sha384": "b2fa1ecff59c0e48",
       "msm_id": "unknown",
@@ -9546,7 +9546,7 @@
     },
     {
       "name": "009600e100040000_86c4f630cbc412fd_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100040000",
       "pk_hash": "86c4f630cbc412fd",
       "pk_hash_sha384": "73224e0b48c120c5",
       "msm_id": "unknown",
@@ -9557,7 +9557,7 @@
     },
     {
       "name": "009600e100040000_9764995d53559360_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100040000",
       "pk_hash": "9764995d53559360",
       "pk_hash_sha384": "6cae872785ccc867",
       "msm_id": "unknown",
@@ -9568,7 +9568,7 @@
     },
     {
       "name": "009600e100040000_eadae385d54ec66b_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100040000",
       "pk_hash": "eadae385d54ec66b",
       "pk_hash_sha384": "51b9c03e7e6c7d40",
       "msm_id": "unknown",
@@ -9579,7 +9579,7 @@
     },
     {
       "name": "009600e100040000_f4734e4701d60bc8_fhprg_peek.bin",
-      "hwid": "009600E1",
+      "hwid": "009600E100040000",
       "pk_hash": "f4734e4701d60bc8",
       "pk_hash_sha384": "07a2ee163941e006",
       "msm_id": "unknown",
@@ -9590,7 +9590,7 @@
     },
     {
       "name": "009720e100000004_b81b9aa98e43a9eb_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100000004",
       "pk_hash": "b81b9aa98e43a9eb",
       "pk_hash_sha384": "9ddeab22b6bffa36",
       "msm_id": "unknown",
@@ -9601,7 +9601,7 @@
     },
     {
       "name": "009720e100040000_06e90d11f17c6237_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100040000",
       "pk_hash": "06e90d11f17c6237",
       "pk_hash_sha384": "9e9a005c3f0014f5",
       "msm_id": "unknown",
@@ -9612,7 +9612,7 @@
     },
     {
       "name": "009720e100040000_163f2b9daa2d8bed_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100040000",
       "pk_hash": "163f2b9daa2d8bed",
       "pk_hash_sha384": "1bd6f64bbe3c6ff4",
       "msm_id": "unknown",
@@ -9623,7 +9623,7 @@
     },
     {
       "name": "009720e100040000_4232191da8a45966_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100040000",
       "pk_hash": "4232191da8a45966",
       "pk_hash_sha384": "cb7991bf25f01812",
       "msm_id": "unknown",
@@ -9634,7 +9634,7 @@
     },
     {
       "name": "009720e100040000_4673478f4dd4d43c_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100040000",
       "pk_hash": "4673478f4dd4d43c",
       "pk_hash_sha384": "324fb722afc2f65d",
       "msm_id": "unknown",
@@ -9645,7 +9645,7 @@
     },
     {
       "name": "009720e100040000_52d38440a9c26786_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100040000",
       "pk_hash": "52d38440a9c26786",
       "pk_hash_sha384": "adc19e8d82089e46",
       "msm_id": "unknown",
@@ -9656,7 +9656,7 @@
     },
     {
       "name": "009720e100040000_9764995d53559360_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100040000",
       "pk_hash": "9764995d53559360",
       "pk_hash_sha384": "6cae872785ccc867",
       "msm_id": "unknown",
@@ -9667,7 +9667,7 @@
     },
     {
       "name": "009720e100040000_eadae385d54ec66b_fhprg_peek.bin",
-      "hwid": "009720E1",
+      "hwid": "009720E100040000",
       "pk_hash": "eadae385d54ec66b",
       "pk_hash_sha384": "51b9c03e7e6c7d40",
       "msm_id": "unknown",
@@ -9678,7 +9678,7 @@
     },
     {
       "name": "009900e100040000_fdfc20db73081ea0_fhprg_peek.bin",
-      "hwid": "009900E1",
+      "hwid": "009900E100040000",
       "pk_hash": "fdfc20db73081ea0",
       "pk_hash_sha384": "fba8e9c3189fd332",
       "msm_id": "unknown",
@@ -9689,7 +9689,7 @@
     },
     {
       "name": "3002000000010000_55dbeb4e90521155_fhprg_peek.bin",
-      "hwid": "30020000",
+      "hwid": "3002000000010000",
       "pk_hash": "55dbeb4e90521155",
       "pk_hash_sha384": "45f33851a021b950",
       "msm_id": "unknown",
@@ -9700,7 +9700,7 @@
     },
     {
       "name": "3006000000010000_158d0f5f0552472f_fhprg_peek.bin",
-      "hwid": "30060000",
+      "hwid": "3006000000010000",
       "pk_hash": "158d0f5f0552472f",
       "pk_hash_sha384": "51908f5225b54652",
       "msm_id": "unknown",
@@ -9711,7 +9711,7 @@
     },
     {
       "name": "6000000000010000_0b83c6390385506b_fhprg.bin",
-      "hwid": "60000000",
+      "hwid": "6000000000010000",
       "pk_hash": "0b83c6390385506b",
       "pk_hash_sha384": "0c6d00ab3ee5e73a",
       "msm_id": "unknown",
