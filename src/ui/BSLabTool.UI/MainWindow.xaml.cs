@@ -1661,7 +1661,7 @@ namespace BSLabTool.UI
                 {
 
                     AppendLog($"[+] Native Core Link established: {BSLabBridge.BSLab_GetVersion()}");
-                    AppendLog("[EDL AUDIT] Sahara hello: fixed | USB 3: fallback | Driver: test signing check | Buffer: 64KB | LUN: multi-scan | Programmer: match | Auth: detect");
+                    AppendLog("[EDL AUDIT] Sahara hello: active HELLO + mode check | USB 3: detect and warn only, manual port change | Driver: test signing check | Buffer: 64KB | LUN: multi-scan | Programmer: matched to real Sahara HW_ID | Auth: Xiaomi VID_2717 + EDL evidence");
 
                 }
 
@@ -1708,6 +1708,8 @@ namespace BSLabTool.UI
                     _nativeReadUnverified = true;
 
                 // Xiaomi EDL auth restriction: server-side, so never retry automatically.
+                // The log hint alone is not proof of a Xiaomi device; the PnP check must
+                // also show Xiaomi brand (VID_2717 or brand text) AND Qualcomm EDL evidence.
                 if (message.Contains("authorization", StringComparison.OrdinalIgnoreCase) ||
                     message.Contains("0x992566", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1744,22 +1746,10 @@ namespace BSLabTool.UI
 
 
 
-                private static bool IsXiaomiEdlDeviceConnected()
+        private static bool IsXiaomiEdlDeviceConnected()
         {
-            try
-            {
-                using var searcher = new System.Management.ManagementObjectSearcher(
-                    "SELECT Name, PNPDeviceID FROM Win32_PnPEntity WHERE PNPDeviceID LIKE '%VID_2717%' OR Name LIKE '%Xiaomi%' OR Name LIKE '%Redmi%' OR Name LIKE '%POCO%'");
-                foreach (System.Management.ManagementObject _ in searcher.Get())
-                {
-                    return true;
-                }
-            }
-            catch
-            {
-                // WMI query failure is not evidence of an absent device; report false.
-            }
-            return false;
+            // Requires Xiaomi brand (VID_2717 or brand text) plus Qualcomm EDL 9008 evidence.
+            return BSLabTool.UI.Services.XiaomiEdlDetector.IsConnected();
         }
 
         private void OnNativeProgress(int overallPct, int filePct, string partName, string statusText)
@@ -4499,25 +4489,24 @@ namespace BSLabTool.UI
 
                 try
                 {
-                    await Task.Run(() =>
+                    if (isQc)
                     {
-                        try
+                        var qcConnect = await ConnectQualcommEdlAsync(
+                            port, prog, CmbQcLoaderMode != null && CmbQcLoaderMode.SelectedIndex == 1, AppendLog);
+                        ok = qcConnect.ok;
+                        if (ok && !string.IsNullOrWhiteSpace(qcConnect.usedPath))
                         {
-                            if (isQc)
-                            {
-                                ok = BSLabBridge.BSLab_QC_ConnectEDL(port, prog, _progressCallback);
-                            }
-                            else
-                            {
-                                ok = BSLabBridge.BSLab_MTK_SyncHandshake(port, 5000, out hwCode);
-                            }
+                            prog = qcConnect.usedPath;
                         }
-                        catch (Exception ex)
+                    }
+                    else
+                    {
+                        await Task.Run(() =>
                         {
-                            err = ex.Message;
-                            ok = false;
-                        }
-                    });
+                            try { ok = BSLabBridge.BSLab_MTK_SyncHandshake(port, 5000, out hwCode); }
+                            catch (Exception ex) { err = ex.Message; ok = false; }
+                        });
+                    }
 
                     if (ok)
                     {
@@ -4751,25 +4740,24 @@ namespace BSLabTool.UI
 
                 try
                 {
-                    await Task.Run(() =>
+                    if (isQc)
                     {
-                        try
+                        var qcConnect = await ConnectQualcommEdlAsync(
+                            port, prog, CmbQcLoaderMode != null && CmbQcLoaderMode.SelectedIndex == 1, AppendLog);
+                        ok = qcConnect.ok;
+                        if (ok && !string.IsNullOrWhiteSpace(qcConnect.usedPath))
                         {
-                            if (isQc)
-                            {
-                                ok = BSLabBridge.BSLab_QC_ConnectEDL(port, prog, _progressCallback);
-                            }
-                            else
-                            {
-                                ok = BSLabBridge.BSLab_MTK_SyncHandshake(port, 5000, out hwCode);
-                            }
+                            prog = qcConnect.usedPath;
                         }
-                        catch (Exception ex)
+                    }
+                    else
+                    {
+                        await Task.Run(() =>
                         {
-                            err = ex.Message;
-                            ok = false;
-                        }
-                    });
+                            try { ok = BSLabBridge.BSLab_MTK_SyncHandshake(port, 5000, out hwCode); }
+                            catch (Exception ex) { err = ex.Message; ok = false; }
+                        });
+                    }
 
                     if (ok)
                     {
@@ -4833,26 +4821,24 @@ namespace BSLabTool.UI
             string err = "";
             try
             {
-                await Task.Run(() =>
+                if (isQc)
                 {
-                    try
+                    var qcConnect = await ConnectQualcommEdlAsync(
+                        port, daPath, CmbQcLoaderMode != null && CmbQcLoaderMode.SelectedIndex == 1, AppendLog);
+                    ok = qcConnect.ok;
+                    if (ok && !string.IsNullOrWhiteSpace(qcConnect.usedPath))
                     {
-                        if (isQc)
-                        {
-                            ok = BSLabBridge.BSLab_QC_ConnectEDL(port, daPath, _progressCallback);
-                        }
-                        else
-                        {
-                            ok = BSLabBridge.BSLab_MTK_LoadDA(port, daPath, _progressCallback);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        err = ex.Message;
-                        ok = false;
+                        daPath = qcConnect.usedPath;
                     }
                 }
-);
+                else
+                {
+                    await Task.Run(() =>
+                    {
+                        try { ok = BSLabBridge.BSLab_MTK_LoadDA(port, daPath, _progressCallback); }
+                        catch (Exception ex) { err = ex.Message; ok = false; }
+                    });
+                }
 
                 if (ok)
                 {
@@ -19756,14 +19742,7 @@ namespace BSLabTool.UI
 
                 else if (isQc)
                 {
-                    string progPath = ResolveQcProgrammerPath(activeBrand, activeModel);
-                    if (string.IsNullOrEmpty(progPath))
-                    {
-                        AppendAutoHubLog("[-] No Qualcomm Firehose loader found for this model. Flash aborted, nothing was sent.");
-                        TxtAutoHubProgressStatus.Text = "No loader - aborted";
-                        return;
-                    }
-                    AppendAutoHubLog($"[*] Selected Firehose Programmer: {Path.GetFileName(progPath)}");
+                    AppendAutoHubLog("[*] Programmer is matched to the real Sahara HW_ID / OEM_ID / PK_HASH read from the device.");
                     AppendAutoHubLog($"[*] Transport: Qualcomm Snapdragon EDL Port ({cleanPort}). Initiating Sahara Handshake...");
                     ProgressBarAutoHub.Value = 40;
                     TxtAutoHubProgressStatus.Text = $"Transmitting Sahara Handshake on {cleanPort}...";
@@ -19771,19 +19750,17 @@ namespace BSLabTool.UI
                     bool edlConnected = false;
                     try
                     {
-                        edlConnected = BSLabBridge.BSLab_QC_ConnectEDL(cleanPort, progPath, _progressCallback);
+                        var qcConnect = await ConnectQualcommEdlAsync(cleanPort, null, allowManual: false, log: AppendAutoHubLog);
+                        edlConnected = qcConnect.ok;
                         if (edlConnected)
                         {
-                            AppendAutoHubLog("[+] ✅ Sahara Handshake OK! Firehose Programmer Injected & Running in RAM.");
+                            AppendAutoHubLog($"[+] ✅ Sahara Handshake OK! Programmer matched and uploaded: {Path.GetFileName(qcConnect.usedPath)}");
                         }
-
                         else
                         {
-                            AppendAutoHubLog("[-] Notice: Sahara connect returned false, attempting direct Firehose commands.");
+                            AppendAutoHubLog("[-] Sahara connect or programmer match failed. No Firehose command can run.");
                         }
-
                     }
-
                     catch (Exception ex)
                     {
                         AppendAutoHubLog($"[!] Sahara Engine Notice: {ex.Message}");
@@ -20314,20 +20291,15 @@ namespace BSLabTool.UI
 
                 else if (isQc)
                 {
-                    string progPath = ResolveQcProgrammerPath(brand, "");
-                    if (string.IsNullOrEmpty(progPath))
-                    {
-                        AppendAutoHubLog("[-] No Qualcomm Firehose loader found for this brand. Flash aborted, nothing was sent.");
-                        TxtAutoHubProgressStatus.Text = "No loader - aborted";
-                        return;
-                    }
-                    AppendAutoHubLog($"[*] Selected Firehose Loader: {Path.GetFileName(progPath)}");
+                    AppendAutoHubLog("[*] Programmer is matched to the real Sahara HW_ID / OEM_ID / PK_HASH read from the device.");
                     AppendAutoHubLog($"[*] Transport: Qualcomm EDL Port ({cleanPort}). Initiating Sahara Handshake...");
                     ProgressBarAutoHub.Value = 40;
                     TxtAutoHubProgressStatus.Text = "Connecting Sahara & Uploading Firehose...";
                     try
                     {
-                        BSLabBridge.BSLab_QC_ConnectEDL(targetPort, progPath, _progressCallback);
+                        var qcConnect = await ConnectQualcommEdlAsync(targetPort, null, allowManual: false, log: AppendAutoHubLog);
+                        if (!qcConnect.ok)
+                            AppendAutoHubLog("[-] Sahara connect or programmer match failed. No Firehose command can run.");
                     }
 
                     catch (Exception ex) { AppendAutoHubLog($"[!] Sahara Engine Notice: {ex.Message}"); }
@@ -20650,20 +20622,15 @@ namespace BSLabTool.UI
                 }
                 else if (isQc)
                 {
-                    string progPath = ResolveQcProgrammerPath(brand, "");
-                    if (string.IsNullOrEmpty(progPath))
-                    {
-                        AppendAutoHubLog("[-] No Qualcomm Firehose loader found for this brand. Flash aborted, nothing was sent.");
-                        TxtAutoHubProgressStatus.Text = "No loader - aborted";
-                        return;
-                    }
-                    AppendAutoHubLog($"[*] Selected Firehose Loader: {Path.GetFileName(progPath)}");
+                    AppendAutoHubLog("[*] Programmer is matched to the real Sahara HW_ID / OEM_ID / PK_HASH read from the device.");
                     AppendAutoHubLog($"[*] Transport: Qualcomm EDL Port ({cleanPort}). Initiating Sahara Handshake...");
                     ProgressBarAutoHub.Value = 40;
                     TxtAutoHubProgressStatus.Text = "Connecting Sahara & Uploading Firehose...";
                     try
                     {
-                        BSLabBridge.BSLab_QC_ConnectEDL(cleanPort, progPath, _progressCallback);
+                        var qcConnect = await ConnectQualcommEdlAsync(cleanPort, null, allowManual: false, log: AppendAutoHubLog);
+                        if (!qcConnect.ok)
+                            AppendAutoHubLog("[-] Sahara connect or programmer match failed. No Firehose command can run.");
                     }
                     catch (Exception ex) { AppendAutoHubLog($"[!] Sahara Engine Notice: {ex.Message}"); }
 
@@ -21119,18 +21086,11 @@ namespace BSLabTool.UI
 
                             if (isQc)
                             {
-                                if (string.IsNullOrEmpty(progPath))
+                                try
                                 {
-                                    AppendAutoHubLog("[-] No Qualcomm Firehose loader found. Sahara upload skipped, nothing was sent.");
+                                    ConnectQualcommEdlCore(cleanPort, null, allowManual: false, AppendAutoHubLog);
                                 }
-                                else
-                                {
-                                    try
-                                    {
-                                        BSLabBridge.BSLab_QC_ConnectEDL(cleanPort, progPath, _progressCallback);
-                                    }
-                                    catch { }
-                                }
+                                catch (Exception ex) { AppendAutoHubLog($"[!] Sahara Engine Notice: {ex.Message}"); }
                             }
                             else
                             {
@@ -27790,11 +27750,13 @@ namespace BSLabTool.UI
             bool connected = false;
             try
             {
-                await Task.Run(() =>
+                var qcConnect = await ConnectQualcommEdlAsync(port, loaderPath, allowManual: true, AppendLog);
+                connected = qcConnect.ok;
+                if (connected && !string.IsNullOrWhiteSpace(qcConnect.usedPath))
                 {
-                    try { connected = BSLabBridge.BSLab_QC_ConnectEDL(port, loaderPath, _progressCallback); }
-                    catch (Exception ex) { connected = false; Dispatcher.Invoke(() => AppendLog($"[-] EDL connect threw: {ex.Message}")); }
-                });
+                    loaderPath = qcConnect.usedPath;
+                    TxtQcLoaderPath.Text = loaderPath;
+                }
             }
             catch (Exception ex)
             {

@@ -162,44 +162,122 @@ namespace BSLabTool.UI.Services
             out string path,
             out string reason)
         {
+            return TryResolveQualcommProgrammer(hwId, oemId, pkHash, storageType, out path, out reason, null);
+        }
+
+        /// <summary>
+        /// Same matcher with an optional loader root so tests can use a temporary manifest.
+        /// Match order: HW_ID + PK_HASH exact, then HW_ID, then PK_HASH. Zero placeholders
+        /// (00000000) never count as a match.
+        /// </summary>
+        internal static bool TryResolveQualcommProgrammer(
+            string hwId,
+            string oemId,
+            string pkHash,
+            string? storageType,
+            out string path,
+            out string reason,
+            string? loadersRoot)
+        {
             string hwToken = NormalizeHexToken(hwId, padTo8: true);
             string oemToken = NormalizeHexToken(oemId, padTo8: true);
             string pkToken = NormalizeHexToken(pkHash, padTo8: false);
             string storage = (storageType ?? string.Empty).Trim().ToLowerInvariant();
+            string root = string.IsNullOrWhiteSpace(loadersRoot) ? BaseLoadersRoot : loadersRoot!;
 
-            path = ResolveManifestLoader(
-                "qualcomm/loader_manifest.json",
-                loader =>
-                {
-                    string loaderStorage = GetString(loader, "storage").ToLowerInvariant();
-                    if (!string.IsNullOrEmpty(storage) && !string.IsNullOrEmpty(loaderStorage) &&
-                        !string.Equals(loaderStorage, storage, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return false;
-                    }
+            bool hwUsable = IsUsableToken(hwToken);
+            bool pkUsable = IsUsableToken(pkToken);
 
-                    string loaderHwid = GetString(loader, "hwid");
-                    string loaderPk = GetString(loader, "pk_hash");
-                    if (!string.IsNullOrEmpty(hwToken) &&
-                        string.Equals(loaderHwid, hwToken, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-                    if (!string.IsNullOrEmpty(pkToken) &&
-                        string.Equals(loaderPk, pkToken, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-                    return false;
-                });
-
-            if (!string.IsNullOrWhiteSpace(path))
+            if (!hwUsable && !pkUsable)
             {
-                reason = string.Empty;
-                return true;
+                path = string.Empty;
+                reason = $"[EDL] Sahara HW_ID=0x{hwToken} OEM_ID=0x{oemToken} PK_HASH is empty; no programmer matched. Cannot proceed.";
+                return false;
             }
 
+            bool StorageOk(JsonElement loader)
+            {
+                string loaderStorage = GetString(loader, "storage").ToLowerInvariant();
+                return string.IsNullOrEmpty(storage) || string.IsNullOrEmpty(loaderStorage) ||
+                    string.Equals(loaderStorage, storage, StringComparison.OrdinalIgnoreCase);
+            }
+
+            bool PkMatches(JsonElement loader) =>
+                PkHashMatches(NormalizeHexToken(GetString(loader, "pk_hash"), padTo8: false), pkToken);
+
+            // 1. Exact HW_ID + PK_HASH pair.
+            if (hwUsable && pkUsable)
+            {
+                path = ResolveManifestLoader(
+                    "qualcomm/loader_manifest.json",
+                    loader => StorageOk(loader) &&
+                        string.Equals(GetString(loader, "hwid"), hwToken, StringComparison.OrdinalIgnoreCase) &&
+                        PkMatches(loader),
+                    root);
+                if (!string.IsNullOrWhiteSpace(path))
+                {
+                    reason = string.Empty;
+                    return true;
+                }
+            }
+
+            // 2. HW_ID only.
+            if (hwUsable)
+            {
+                path = ResolveManifestLoader(
+                    "qualcomm/loader_manifest.json",
+                    loader => StorageOk(loader) &&
+                        string.Equals(GetString(loader, "hwid"), hwToken, StringComparison.OrdinalIgnoreCase),
+                    root);
+                if (!string.IsNullOrWhiteSpace(path))
+                {
+                    reason = string.Empty;
+                    return true;
+                }
+            }
+
+            // 3. PK_HASH only.
+            if (pkUsable)
+            {
+                path = ResolveManifestLoader(
+                    "qualcomm/loader_manifest.json",
+                    loader => StorageOk(loader) && PkMatches(loader),
+                    root);
+                if (!string.IsNullOrWhiteSpace(path))
+                {
+                    reason = string.Empty;
+                    return true;
+                }
+            }
+
+            path = string.Empty;
             reason = $"[EDL] No programmer for HW_ID=0x{hwToken} OEM_ID=0x{oemToken}. Cannot proceed.";
+            return false;
+        }
+
+        /// <summary>
+        /// The manifest stores an 8-hex PK_HASH prefix, while Sahara returns the full
+        /// 40-hex hash. Match an exact value, or a prefix of at least 8 hex digits.
+        /// Zero placeholder tokens never match.
+        /// </summary>
+        internal static bool PkHashMatches(string? loaderPkHash, string? devicePkHash)
+        {
+            string loaderToken = NormalizeHexToken(loaderPkHash, padTo8: false);
+            string deviceToken = NormalizeHexToken(devicePkHash, padTo8: false);
+            if (!IsUsableToken(loaderToken) || !IsUsableToken(deviceToken)) return false;
+            if (string.Equals(loaderToken, deviceToken, StringComparison.OrdinalIgnoreCase)) return true;
+            return loaderToken.Length >= 8 &&
+                   deviceToken.Length > loaderToken.Length &&
+                   deviceToken.StartsWith(loaderToken, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsUsableToken(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return false;
+            foreach (char c in token)
+            {
+                if (c != '0') return true;
+            }
             return false;
         }
 
@@ -330,9 +408,13 @@ namespace BSLabTool.UI.Services
         }
 
 
-        private static string ResolveManifestLoader(string relativeManifestPath, Func<JsonElement, bool> predicate)
+        private static string ResolveManifestLoader(
+            string relativeManifestPath,
+            Func<JsonElement, bool> predicate,
+            string? loadersRoot = null)
         {
-            string manifestPath = Path.Combine(BaseLoadersRoot, relativeManifestPath.Replace('/', Path.DirectorySeparatorChar));
+            string root = string.IsNullOrWhiteSpace(loadersRoot) ? BaseLoadersRoot : loadersRoot!;
+            string manifestPath = Path.Combine(root, relativeManifestPath.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(manifestPath))
             {
                 return string.Empty;
@@ -362,7 +444,7 @@ namespace BSLabTool.UI.Services
                         string? relativePath = pathElement.GetString();
                         if (!string.IsNullOrWhiteSpace(relativePath))
                         {
-                            return Path.Combine(BaseLoadersRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+                            return Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
                         }
                     }
                 }

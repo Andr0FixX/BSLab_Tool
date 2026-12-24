@@ -298,6 +298,26 @@ namespace BSLabTool.UI.Native
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_QC_SaharaConnect(
+            [MarshalAs(UnmanagedType.LPStr)] string portName,
+            out uint outHwId,
+            out uint outOemId,
+            [Out] StringBuilder outPkHash,
+            int pkHashLen
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        public static extern bool BSLab_QC_BootFirehose(
+            [MarshalAs(UnmanagedType.LPWStr)] string programmerPath,
+            BSLabProgressCallback progressCb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void BSLab_QC_CloseSession();
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool BSLab_QC_ReadGPT(
             [MarshalAs(UnmanagedType.LPStr)] string portName,
             [Out] StringBuilder outJsonBuffer,

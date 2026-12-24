@@ -16,11 +16,31 @@ public:
     ~QcEngine();
 
     // Connects to COM port, executes Sahara handshake, and injects Firehose Programmer
+    // (legacy one-call path; the programmer is used as supplied).
     bool ConnectAndBootFirehose(
         const std::string& port_name,
         const std::wstring& programmer_path,
         BSLab_ProgressCallback progress_cb = nullptr
     );
+
+    // Phase 1: open the port, run Sahara handshake and read the real HW_ID / OEM_ID / PK_HASH.
+    // The port stays open in image-transfer-pending mode for BootFirehose().
+    bool SaharaConnect(
+        const std::string& port_name,
+        uint32_t& msm_id,
+        uint32_t& oem_id,
+        uint32_t& model_id,
+        std::string& pk_hash
+    );
+
+    // Phase 2: upload the caller-matched programmer, configure Firehose and scan all LUNs.
+    bool BootFirehose(
+        const std::wstring& programmer_path,
+        BSLab_ProgressCallback progress_cb = nullptr
+    );
+
+    // Closes an open Sahara session (for example when no programmer matched the chip ID).
+    void CloseSession();
 
     // Reads Live GPT from LUN 0
     bool ReadGPT(std::vector<GptPartition>& out_partitions, int lun = 0);
@@ -44,6 +64,7 @@ private:
     QcSahara m_sahara;
     QcFirehose m_firehose;
     std::vector<GptPartition> m_cached_partitions;
+    bool m_sahara_ready = false;
 
     void Log(BSLab_LogLevel level, const std::string& msg);
 };

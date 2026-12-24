@@ -439,7 +439,8 @@ size_t WinUsbBulkTransport::FillReceiveBuffer(size_t wanted, uint32_t timeoutMs)
     // stays in the transfer and is picked up by the next Read/ReadByte call.
     if (WaitForSingleObject(m_readEvent, timeoutMs) != WAIT_OBJECT_0) {
         if (m_superSpeed) {
-            m_lastWarning = "[EDL] USB 3 SuperSpeed detected. Bulk-IN timeout. Try USB 2.0 port or hub.";
+            // Detection and advice only: the transport cannot change the USB port.
+            m_lastWarning = "[USB3] SuperSpeed link detected and bulk-IN timed out. The tool cannot switch the USB port. Use a USB 2.0 port or a USB 2.0 hub.";
         }
         return 0;
     }

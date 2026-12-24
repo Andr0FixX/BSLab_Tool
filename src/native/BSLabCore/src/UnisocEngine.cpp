@@ -194,6 +194,11 @@ bool UnisocEngine::OpenUsbBulk() {
 
     Log(2, "[UNISOC] Using USB bulk transport (libusb/WinUSB) for BROM handshake.");
     Log(0, "[UNISOC] Bulk endpoints: " + usb->EndpointSummary());
+    if (usb->IsSuperSpeed()) {
+        // Detection only: the tool cannot change the physical USB link.
+        Log(3, "[UNISOC] USB 3 SuperSpeed link detected (1024-byte bulk packets). "
+               "The tool cannot switch the USB port. Use a USB 2.0 port or a USB 2.0 hub if reads time out.");
+    }
     m_usb = std::move(usb);
     return true;
 }

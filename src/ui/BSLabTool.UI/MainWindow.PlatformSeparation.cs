@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Management;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
@@ -294,6 +295,49 @@ namespace BSLabTool.UI
                 }
             }
             return true;
+        }
+
+        /// <summary>
+        /// Qualcomm EDL connect with real Sahara IDs. The flow itself is in
+        /// <see cref="QcEdlConnectFlow"/>; this method wires in the native calls.
+        /// </summary>
+        private (bool ok, string usedPath) ConnectQualcommEdlCore(
+            string port,
+            string? manualProgrammer,
+            bool allowManual,
+            Action<string> log)
+        {
+            var ops = new QcEdlConnectFlow.Ops
+            {
+                SaharaConnect = p =>
+                {
+                    var pk = new StringBuilder(128);
+                    bool ok = BSLabBridge.BSLab_QC_SaharaConnect(p, out uint hwId, out uint oemId, pk, pk.Capacity);
+                    return (ok, hwId, oemId, pk.ToString());
+                },
+                ResolveProgrammer = (hwHex, oemHex, pkHash, storage) =>
+                {
+                    bool ok = LoaderResolver.TryResolveQualcommProgrammer(hwHex, oemHex, pkHash, storage, out string path, out string reason);
+                    return (ok, path, reason);
+                },
+                BootFirehose = path => BSLabBridge.BSLab_QC_BootFirehose(path, _progressCallback),
+                CloseSession = () => BSLabBridge.BSLab_QC_CloseSession(),
+                FullPathOf = FullPathOf,
+                IsLoaderFile = IsQualcommLoaderFile,
+                FileExists = File.Exists
+            };
+
+            var result = QcEdlConnectFlow.Connect(port, manualProgrammer, allowManual, log, ops);
+            return (result.Ok, result.UsedPath);
+        }
+
+        private Task<(bool ok, string usedPath)> ConnectQualcommEdlAsync(
+            string port,
+            string? manualProgrammer,
+            bool allowManual,
+            Action<string> log)
+        {
+            return Task.Run(() => ConnectQualcommEdlCore(port, manualProgrammer, allowManual, log));
         }
 
         private void SetQcLoaderDisplay(string path)

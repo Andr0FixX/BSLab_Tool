@@ -251,6 +251,34 @@ BSLAB_API bool BSLab_QC_ConnectEDL(
 );
 
 /**
+ * Two-phase Qualcomm EDL connect, phase 1: open the port, run the Sahara handshake and
+ * read the real HW_ID / OEM_ID / PK_HASH from the device. The port stays open in
+ * image-transfer-pending mode so the caller can match a programmer to those IDs.
+ * Returns false when the port cannot be opened or the Sahara handshake fails.
+ */
+BSLAB_API bool BSLab_QC_SaharaConnect(
+    const char* port_name,
+    uint32_t* out_hw_id,
+    uint32_t* out_oem_id,
+    char* out_pk_hash,
+    int pk_hash_len
+);
+
+/**
+ * Two-phase Qualcomm EDL connect, phase 2: upload the caller-matched Firehose programmer,
+ * configure Firehose and scan all LUNs. Fails when no Sahara session is open.
+ */
+BSLAB_API bool BSLab_QC_BootFirehose(
+    const wchar_t* programmer_path,
+    BSLab_ProgressCallback progress_cb
+);
+
+/**
+ * Closes the open Qualcomm EDL session (for example when no programmer matched the IDs).
+ */
+BSLAB_API void BSLab_QC_CloseSession(void);
+
+/**
  * Reads Live GPT from Snapdragon Storage via Firehose XML.
  */
 BSLAB_API bool BSLab_QC_ReadGPT(

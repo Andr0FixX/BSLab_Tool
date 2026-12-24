@@ -52,6 +52,8 @@ bool QcSahara::Handshake(WinSerialPort& port, int timeout_ms) {
 
     if (got != sizeof(SaharaPktHdr)) {
         Log(BSLAB_LOG_ERROR, "[SAHARA] Hello missed. Unplug and re-enter EDL.");
+        Log(BSLAB_LOG_WARN, "[SAHARA] If the device is on a USB 3.x port, move it to a USB 2.0 port or a USB 2.0 hub. "
+                             "The tool cannot switch the USB port itself.");
         return false;
     }
 

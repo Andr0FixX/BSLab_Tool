@@ -645,6 +645,49 @@ BSLAB_API bool BSLab_QC_ConnectEDL(
     return g_qc_engine->ConnectAndBootFirehose(port_name, programmer_path, progress_cb);
 }
 
+BSLAB_API bool BSLab_QC_SaharaConnect(
+    const char* port_name,
+    uint32_t* out_hw_id,
+    uint32_t* out_oem_id,
+    char* out_pk_hash,
+    int pk_hash_len
+) {
+    if (out_hw_id) *out_hw_id = 0;
+    if (out_oem_id) *out_oem_id = 0;
+    if (out_pk_hash && pk_hash_len > 0) out_pk_hash[0] = '\0';
+    if (!port_name) return false;
+
+    if (g_qc_engine) {
+        g_qc_engine->CloseSession();
+    }
+    g_qc_engine = std::make_unique<BSLab::QcEngine>(g_log_cb);
+
+    uint32_t msm_id = 0, oem_id = 0, model_id = 0;
+    std::string pk_hash;
+    bool ok = g_qc_engine->SaharaConnect(port_name, msm_id, oem_id, model_id, pk_hash);
+    if (out_hw_id) *out_hw_id = msm_id;
+    if (out_oem_id) *out_oem_id = oem_id;
+    if (out_pk_hash && pk_hash_len > 0) {
+        strncpy(out_pk_hash, pk_hash.c_str(), static_cast<size_t>(pk_hash_len) - 1);
+        out_pk_hash[pk_hash_len - 1] = '\0';
+    }
+    return ok;
+}
+
+BSLAB_API bool BSLab_QC_BootFirehose(
+    const wchar_t* programmer_path,
+    BSLab_ProgressCallback progress_cb
+) {
+    if (!programmer_path || !g_qc_engine) return false;
+    return g_qc_engine->BootFirehose(programmer_path, progress_cb);
+}
+
+BSLAB_API void BSLab_QC_CloseSession(void) {
+    if (g_qc_engine) {
+        g_qc_engine->CloseSession();
+    }
+}
+
 BSLAB_API bool BSLab_QC_ReadGPT(
     const char* port_name,
     char* out_json_buffer,
