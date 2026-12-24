@@ -50,6 +50,8 @@ namespace BSLabTool.UI.Services
         public List<string> Failed { get; } = new();
         public bool ManifestFetched { get; set; }
         public bool ManifestParsed { get; set; }
+        /// <summary>True only when the fetched manifest text was written to disk.</summary>
+        public bool ManifestSaved { get; set; }
         public string Message { get; set; } = string.Empty;
 
         public bool Success => ManifestFetched && ManifestParsed && Failed.Count == 0;
@@ -522,7 +524,8 @@ namespace BSLabTool.UI.Services
             string? deviceKey = null,
             IReadOnlyCollection<string>? onlyRelativePaths = null)
             => SyncAsync(QualcommManifestUrl, QualcommLoadersRoot, httpClient,
-                cancellationToken, null, log, progress, deviceKey, onlyRelativePaths);
+                cancellationToken, null, log, progress, deviceKey, onlyRelativePaths,
+                saveManifestPath: Path.Combine(QualcommLoadersRoot, "qualcomm", "loader_manifest.json"));
 
         /// <summary>
         /// Fetches the manifest and downloads the loaders that are missing on disk.
@@ -538,7 +541,8 @@ namespace BSLabTool.UI.Services
             Action<string>? log = null,
             IProgress<LoaderSyncProgress>? progress = null,
             string? deviceKey = null,
-            IReadOnlyCollection<string>? onlyRelativePaths = null)
+            IReadOnlyCollection<string>? onlyRelativePaths = null,
+            string? saveManifestPath = null)
         {
             var report = new LoaderSyncReport();
             string url = string.IsNullOrWhiteSpace(manifestUrl) ? DefaultManifestUrl : manifestUrl!;
@@ -576,6 +580,43 @@ namespace BSLabTool.UI.Services
                 if (!string.IsNullOrEmpty(parseError))
                 {
                     report.Message = parseError;
+                }
+
+                // Save the fetched manifest so the resolver sees new loader entries.
+                // Only a manifest that was fetched, parsed and written completely is saved.
+                if (!string.IsNullOrWhiteSpace(saveManifestPath))
+                {
+                    string tempManifest = saveManifestPath + ".part";
+                    try
+                    {
+                        string? manifestFolder = Path.GetDirectoryName(saveManifestPath);
+                        if (!string.IsNullOrEmpty(manifestFolder))
+                        {
+                            Directory.CreateDirectory(manifestFolder);
+                        }
+                        File.WriteAllText(tempManifest, manifestText);
+                        File.Move(tempManifest, saveManifestPath, true);
+                        report.ManifestSaved = true;
+                        log?.Invoke($"[+] Manifest saved to {saveManifestPath}");
+                    }
+                    catch (Exception ex)
+                    {
+                        report.Failed.Add("loader_manifest.json: " + ex.Message);
+                        report.Message = "The manifest could not be saved: " + ex.Message;
+                        log?.Invoke("[-] The manifest could not be saved: " + ex.Message);
+                        try
+                        {
+                            if (File.Exists(tempManifest))
+                            {
+                                File.Delete(tempManifest);
+                            }
+                        }
+                        catch
+                        {
+                            // The leftover .part file is reported by the next run, not hidden.
+                        }
+                        return report;
+                    }
                 }
 
                 Directory.CreateDirectory(root);

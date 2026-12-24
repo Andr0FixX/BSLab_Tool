@@ -559,6 +559,11 @@ namespace BSLabTool.UI.Views
                 string entryRelative = onlyEntry == null
                     ? string.Empty
                     : (string.IsNullOrEmpty(onlyEntry.RelativePath) ? onlyEntry.FileName : onlyEntry.RelativePath);
+                // Qualcomm manifest is saved beside its loaders, so the resolver reads
+                // the freshly fetched entries. Unisoc keeps its bundled manifest.
+                string? saveManifestPath = string.Equals(_manifestUrl, CloudLoaderSyncService.QualcommManifestUrl, StringComparison.Ordinal)
+                    ? System.IO.Path.Combine(_loadersRoot, "qualcomm", "loader_manifest.json")
+                    : null;
                 LoaderSyncReport report = await CloudLoaderSyncService.SyncAsync(
                     _manifestUrl,
                     _loadersRoot,
@@ -570,7 +575,8 @@ namespace BSLabTool.UI.Views
                     // A single file is addressed by its exact path; "download all" honours
                     // the dropdown filter so one phone cannot pull the loaders of all others.
                     deviceKey: onlyEntry == null && _selectedDeviceKey.Length > 0 ? _selectedDeviceKey : null,
-                    onlyRelativePaths: onlyEntry == null ? null : new[] { entryRelative });
+                    onlyRelativePaths: onlyEntry == null ? null : new[] { entryRelative },
+                    saveManifestPath: saveManifestPath);
 
                 foreach (string line in report.Downloaded)
                     AppendLog($"[+] Downloaded {line}");

@@ -135,6 +135,41 @@ namespace BSLabTool.Tests.Unit
             File.ReadAllBytes(expected).Should().Equal(payload);
         }
 
+        [Fact]
+        public async Task SyncAsync_QualcommManifest_SavesManifestForResolver()
+        {
+            using var dir = new TempDir();
+            byte[] payload = new byte[] { 0x11, 0x22, 0x33, 0x44 };
+            string hash = Convert.ToHexString(
+                System.Security.Cryptography.SHA256.HashData(payload));
+            string manifest =
+                "{\"base\":\"https://example.com/resources/loaders\",\"loaders\":[{\"name\":\"new_fhprg.bin\",\"hwid\":\"001000E1\",\"pk_hash\":\"00000000\",\"chipset\":\"unknown\",\"sha256\":\"" + hash +
+                "\",\"size_bytes\":4,\"path\":\"qualcomm/brand/new_fhprg.bin\"}]}";
+            var handler = new StubHandler((request, _) =>
+                request.RequestUri!.AbsoluteUri.EndsWith("loader_manifest.json", StringComparison.Ordinal)
+                    ? Json(manifest)
+                    : Bytes(payload));
+            string savePath = System.IO.Path.Combine(dir.Path, "qualcomm", "loader_manifest.json");
+
+            var report = await CloudLoaderSyncService.SyncAsync(
+                CloudLoaderSyncService.QualcommManifestUrl,
+                dir.Path,
+                new HttpClient(handler),
+                saveManifestPath: savePath);
+
+            report.Success.Should().BeTrue();
+            report.ManifestSaved.Should().BeTrue();
+            File.Exists(savePath).Should().BeTrue();
+            File.ReadAllText(savePath).Should().Be(manifest);
+
+            bool resolvedOk = LoaderResolver.TryResolveQualcommProgrammer(
+                "001000E1", "00000000", string.Empty, null,
+                out string resolved, out string reason, dir.Path);
+            resolvedOk.Should().BeTrue(reason);
+            resolved.Should().EndWith(System.IO.Path.Combine("qualcomm", "brand", "new_fhprg.bin"));
+            File.Exists(resolved).Should().BeTrue();
+        }
+
         private static HttpResponseMessage Json(string body) =>
             new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
