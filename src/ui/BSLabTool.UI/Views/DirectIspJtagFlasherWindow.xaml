@@ -19,6 +19,15 @@
             <GradientStop Color="#A855F7" Offset="1.0"/>
         </LinearGradientBrush>
 
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="Background" Value="#111B30"/>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="Background" Value="#111B30"/>
+        </Style>
+
         <Style x:Key="CyberButton" TargetType="Button">
             <Setter Property="Background" Value="#111B30"/>
             <Setter Property="Foreground" Value="#F8FAFC"/>
