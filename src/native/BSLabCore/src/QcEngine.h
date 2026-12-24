@@ -25,6 +25,9 @@ public:
     // Reads Live GPT from LUN 0
     bool ReadGPT(std::vector<GptPartition>& out_partitions, int lun = 0);
 
+    // Scans LUN 0..4 and returns partitions with duplicate/empty names normalized.
+    bool ReadAllLuns(std::vector<GptPartition>& out_partitions);
+
     // 1-Click Service Operations
     bool ResetFRP(BSLab_ProgressCallback progress_cb = nullptr);
     bool FactoryReset(bool wipe_frp, BSLab_ProgressCallback progress_cb = nullptr);

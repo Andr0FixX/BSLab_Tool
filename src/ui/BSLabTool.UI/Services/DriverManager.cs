@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -20,6 +21,9 @@ namespace BSLabTool.UI.Services
     /// Installs OEM driver packages with pnputil /add-driver &lt;inf&gt; /install.
     /// Every result carries the real exit code and the real pnputil output.
     /// </summary>
+    /// <summary>Honest result of the Windows test-signing check.</summary>
+    public sealed record DriverSignatureCheckResult(bool TestSigningEnabled, string Message);
+
     public static class DriverManager
     {
         public static readonly DriverEntry HuaweiDriver =
@@ -40,6 +44,42 @@ namespace BSLabTool.UI.Services
                 if (File.Exists(candidate)) return candidate;
             }
             return null;
+        }
+
+        /// <summary>
+        /// Reads bcdedit /enum {current} and reports whether test signing is ON.
+        /// An unsigned Qualcomm 9008 driver is blocked when test signing is OFF.
+        /// </summary>
+        public static async Task<DriverSignatureCheckResult> CheckTestSigningAsync(CancellationToken token = default)
+        {
+            ProcessRunResult run = await ProcessRunner.RunAsync("bcdedit.exe", "/enum {current}", 15_000, token).ConfigureAwait(false);
+            string output = run.Output ?? string.Empty;
+            bool enabled = !run.TimedOut &&
+                Regex.IsMatch(output, @"testsigning\s+Yes", RegexOptions.IgnoreCase);
+            string message = enabled
+                ? "[DRIVER] Test signing is ON. Unsigned Qualcomm driver can load."
+                : "[DRIVER] Unsigned Qualcomm driver. Enable test signing or disable integrity checks.";
+            return new DriverSignatureCheckResult(enabled, message);
+        }
+
+        /// <summary>
+        /// One-click `bcdedit /set testsigning on` with UAC elevation. Returns true only
+        /// when bcdedit exited with code 0. A reboot is still required.
+        /// </summary>
+        public static async Task<bool> EnableTestSigningAsync(CancellationToken token = default)
+        {
+            const string arguments = "/set testsigning on";
+            int exit;
+            if (ElevationHelper.IsElevated())
+            {
+                ProcessRunResult run = await ProcessRunner.RunAsync("bcdedit.exe", arguments, 15_000, token).ConfigureAwait(false);
+                exit = run.TimedOut ? -1 : run.ExitCode;
+            }
+            else
+            {
+                exit = await Task.Run(() => ElevationHelper.RunElevated("bcdedit.exe", arguments, out _), token).ConfigureAwait(false);
+            }
+            return exit == 0;
         }
 
         /// <summary>

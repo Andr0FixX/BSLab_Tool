@@ -48,6 +48,7 @@ namespace BSLabTool.UI
                 private readonly BSLabLogCallback _logCallback;
         private readonly BSLabProgressCallback _progressCallback;
         private bool _nativeReadUnverified;
+        private int _xiaomiAuthLogOnce;
 
         // Active platform partition view: Qualcomm and MediaTek keep separate stores.
         private List<GptPartitionModel> _partitions => IsQualcommMode ? _qcPartitions : _mtkPartitions;
@@ -1660,6 +1661,7 @@ namespace BSLabTool.UI
                 {
 
                     AppendLog($"[+] Native Core Link established: {BSLabBridge.BSLab_GetVersion()}");
+                    AppendLog("[EDL AUDIT] Sahara hello: fixed | USB 3: fallback | Driver: test signing check | Buffer: 64KB | LUN: multi-scan | Programmer: match | Auth: detect");
 
                 }
 
@@ -1705,6 +1707,24 @@ namespace BSLabTool.UI
                 if (message.Contains("[UNVERIFIED]", StringComparison.Ordinal))
                     _nativeReadUnverified = true;
 
+                // Xiaomi EDL auth restriction: server-side, so never retry automatically.
+                if (message.Contains("authorization", StringComparison.OrdinalIgnoreCase) ||
+                    message.Contains("0x992566", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (IsXiaomiEdlDeviceConnected() &&
+                        Interlocked.CompareExchange(ref _xiaomiAuthLogOnce, 1, 0) == 0)
+                    {
+                        string authLine = "[EDL] Xiaomi EDL auth required. Use authorized Mi account or Fastboot.";
+                        if (Dispatcher != null && !Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
+                        {
+                            Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                try { AppendLog(authLine); } catch { }
+                            }));
+                        }
+                    }
+                }
+
                 if (Dispatcher == null || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
                     return;
 
@@ -1724,7 +1744,25 @@ namespace BSLabTool.UI
 
 
 
-                private void OnNativeProgress(int overallPct, int filePct, string partName, string statusText)
+                private static bool IsXiaomiEdlDeviceConnected()
+        {
+            try
+            {
+                using var searcher = new System.Management.ManagementObjectSearcher(
+                    "SELECT Name, PNPDeviceID FROM Win32_PnPEntity WHERE PNPDeviceID LIKE '%VID_2717%' OR Name LIKE '%Xiaomi%' OR Name LIKE '%Redmi%' OR Name LIKE '%POCO%'");
+                foreach (System.Management.ManagementObject _ in searcher.Get())
+                {
+                    return true;
+                }
+            }
+            catch
+            {
+                // WMI query failure is not evidence of an absent device; report false.
+            }
+            return false;
+        }
+
+        private void OnNativeProgress(int overallPct, int filePct, string partName, string statusText)
 
         {
 

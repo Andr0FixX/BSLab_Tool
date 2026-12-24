@@ -149,6 +149,70 @@ namespace BSLabTool.UI.Services
             return false;
         }
 
+        /// <summary>
+        /// Match a Qualcomm Firehose programmer to Sahara HW_ID / OEM_ID / PK_HASH and
+        /// optional storage type. Never falls back to a generic programmer for an
+        /// unknown SoC: that is a brick risk.
+        /// </summary>
+        public static bool TryResolveQualcommProgrammer(
+            string hwId,
+            string oemId,
+            string pkHash,
+            string? storageType,
+            out string path,
+            out string reason)
+        {
+            string hwToken = NormalizeHexToken(hwId, padTo8: true);
+            string oemToken = NormalizeHexToken(oemId, padTo8: true);
+            string pkToken = NormalizeHexToken(pkHash, padTo8: false);
+            string storage = (storageType ?? string.Empty).Trim().ToLowerInvariant();
+
+            path = ResolveManifestLoader(
+                "qualcomm/loader_manifest.json",
+                loader =>
+                {
+                    string loaderStorage = GetString(loader, "storage").ToLowerInvariant();
+                    if (!string.IsNullOrEmpty(storage) && !string.IsNullOrEmpty(loaderStorage) &&
+                        !string.Equals(loaderStorage, storage, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+
+                    string loaderHwid = GetString(loader, "hwid");
+                    string loaderPk = GetString(loader, "pk_hash");
+                    if (!string.IsNullOrEmpty(hwToken) &&
+                        string.Equals(loaderHwid, hwToken, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                    if (!string.IsNullOrEmpty(pkToken) &&
+                        string.Equals(loaderPk, pkToken, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                    return false;
+                });
+
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                reason = string.Empty;
+                return true;
+            }
+
+            reason = $"[EDL] No programmer for HW_ID=0x{hwToken} OEM_ID=0x{oemToken}. Cannot proceed.";
+            return false;
+        }
+
+        private static string NormalizeHexToken(string? value, bool padTo8)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+            string s = value.Trim();
+            if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) s = s.Substring(2);
+            s = s.Replace("-", string.Empty).Replace(" ", string.Empty).ToUpperInvariant();
+            if (padTo8 && s.Length > 0 && s.Length < 8) s = s.PadLeft(8, '0');
+            return s;
+        }
+
         /// <summary>Resolve a MediaTek download agent from the loader manifest by chipset ID and brand.</summary>
         public static string ResolveMtkDa(string chipId, string brand, bool sbcOrDaaEnabled = false)
         {

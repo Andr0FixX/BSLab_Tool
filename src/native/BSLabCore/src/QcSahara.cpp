@@ -20,14 +20,38 @@ void QcSahara::Log(BSLab_LogLevel level, const std::string& msg) {
 }
 
 bool QcSahara::Handshake(WinSerialPort& port, int timeout_ms) {
-    Log(BSLAB_LOG_BROM, "[⚡ EDL 9008] Listening for Qualcomm Sahara Protocol Hello Packet...");
+    Log(BSLAB_LOG_BROM, "[⚡ EDL 9008] Arm-and-wait: listening for Qualcomm Sahara HELLO before/at EDL entry...");
 
     port.Purge();
 
-    // Read incoming packet header (8 bytes)
+    // Arm-and-wait: open and listen BEFORE the device enters EDL. Many devices do not
+    // send HELLO first, so if no packet arrives quickly the host sends HELLO (48 bytes)
+    // to trigger the device response. The hello is sent once per EDL entry; a timeout
+    // means the entry was missed and requires an unplug/replug.
     std::vector<uint8_t> hdr_buf;
-    if (port.Read(hdr_buf, sizeof(SaharaPktHdr), timeout_ms) != sizeof(SaharaPktHdr)) {
-        Log(BSLAB_LOG_ERROR, "[-] Sahara Handshake Timeout: No response from Qualcomm EDL 9008 port.");
+    size_t got = port.Read(hdr_buf, sizeof(SaharaPktHdr), 500);
+    if (got != sizeof(SaharaPktHdr)) {
+        SaharaHelloPkt hostHello;
+        std::memset(&hostHello, 0, sizeof(hostHello));
+        hostHello.hdr.cmd = static_cast<uint32_t>(SaharaCmd::HELLO);
+        hostHello.hdr.length = sizeof(SaharaHelloPkt);
+        hostHello.version = 2;
+        hostHello.min_version = 1;
+        hostHello.max_cmd_len = 1024;
+        hostHello.mode = 0;
+
+        Log(BSLAB_LOG_INFO, "[*] [SAHARA] Device did not send HELLO first. Sending active host HELLO (48 bytes)...");
+        if (port.Write(reinterpret_cast<const uint8_t*>(&hostHello), sizeof(hostHello)) != sizeof(hostHello)) {
+            Log(BSLAB_LOG_ERROR, "[-] Failed to send active Sahara HELLO.");
+            return false;
+        }
+
+        hdr_buf.clear();
+        got = port.Read(hdr_buf, sizeof(SaharaPktHdr), timeout_ms);
+    }
+
+    if (got != sizeof(SaharaPktHdr)) {
+        Log(BSLAB_LOG_ERROR, "[SAHARA] Hello missed. Unplug and re-enter EDL.");
         return false;
     }
 
@@ -50,6 +74,18 @@ bool QcSahara::Handshake(WinSerialPort& port, int timeout_ms) {
     std::vector<uint8_t> payload_buf;
     if (port.Read(payload_buf, payload_len, 2000) != payload_len) {
         Log(BSLAB_LOG_ERROR, "[-] Incomplete Sahara Hello payload received.");
+        return false;
+    }
+
+    // HELLO_RESP mode is at packet offset +20 (payload offset +12), little-endian uint32.
+    uint32_t mode = 0;
+    if (payload_buf.size() >= 16) {
+        std::memcpy(&mode, payload_buf.data() + 12, sizeof(mode));
+    }
+    Log(BSLAB_LOG_INFO, "[*] [SAHARA] HELLO_RESP mode=" + std::to_string(mode) + " (0=Image Transfer Pending).");
+    if (mode != 0) {
+        Log(BSLAB_LOG_ERROR, "[-] [SAHARA] Device hello mode=" + std::to_string(mode) +
+                             " is not image-transfer mode. Fresh EDL entry required.");
         return false;
     }
 

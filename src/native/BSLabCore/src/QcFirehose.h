@@ -31,7 +31,14 @@ public:
     bool ReadGPT(
         WinSerialPort& port,
         std::vector<GptPartition>& out_partitions,
-        int physical_partition_lun = 0
+        int physical_partition_lun = 0,
+        bool quiet = false
+    );
+
+    // Scan LUNs 0..4 after configure, parse each GPT and normalize duplicate/empty names.
+    bool ScanAllLuns(
+        WinSerialPort& port,
+        std::vector<GptPartition>& out_partitions
     );
 
     // Read a raw sector range from the device into a local file (Firehose <read> + raw stream).

@@ -1,6 +1,16 @@
 #include "QcEngine.h"
+#include <iomanip>
+#include <sstream>
 
 namespace BSLab {
+
+namespace {
+std::string ToHex8(uint32_t value) {
+    std::ostringstream ss;
+    ss << std::uppercase << std::hex << std::setw(8) << std::setfill('0') << value;
+    return ss.str();
+}
+} // namespace
 
 QcEngine::QcEngine(BSLab_LogCallback log_cb)
     : m_log_cb(log_cb), m_sahara(log_cb), m_firehose(log_cb) {
@@ -36,6 +46,16 @@ bool QcEngine::ConnectAndBootFirehose(
         return false;
     }
 
+    // Read HW_ID / OEM_ID / PK_HASH from Sahara for programmer matching evidence.
+    uint32_t msm_id = 0, oem_id = 0, model_id = 0;
+    std::string pk_hash;
+    if (m_sahara.ReadChipIdV3(m_port, msm_id, oem_id, model_id, pk_hash)) {
+        Log(BSLAB_LOG_INFO, "[EDL] Programmer match inputs: HW_ID=0x" + ToHex8(msm_id) +
+                            " OEM_ID=0x" + ToHex8(oem_id) + " PK_HASH=" + pk_hash);
+    } else {
+        Log(BSLAB_LOG_WARN, "[EDL] Sahara chip ID read failed; programmer match is unverified.");
+    }
+
     // 2. Upload Firehose Programmer into SoC DRAM
     if (!m_sahara.UploadProgrammer(m_port, programmer_path, progress_cb)) {
         m_port.Close();
@@ -49,12 +69,27 @@ bool QcEngine::ConnectAndBootFirehose(
         return false;
     }
 
+    // 4. Multi-LUN GPT scan (UFS presents a GPT per LUN; LUN 0 is not assumed only).
+    if (m_firehose.ScanAllLuns(m_port, m_cached_partitions)) {
+        Log(BSLAB_LOG_SUCCESS, "[+] Multi-LUN scan loaded " + std::to_string(m_cached_partitions.size()) + " partitions.");
+    } else {
+        Log(BSLAB_LOG_WARN, "[!] Multi-LUN scan found no GPT on LUN 0..4; partition operations will fail until a GPT is read.");
+    }
+
     Log(BSLAB_LOG_SUCCESS, "[+] Qualcomm Snapdragon Engine Ready! Storage & Partition Doctor Active.");
     return true;
 }
 
 bool QcEngine::ReadGPT(std::vector<GptPartition>& out_partitions, int lun) {
     bool ok = m_firehose.ReadGPT(m_port, out_partitions, lun);
+    if (ok) {
+        m_cached_partitions = out_partitions;
+    }
+    return ok;
+}
+
+bool QcEngine::ReadAllLuns(std::vector<GptPartition>& out_partitions) {
+    bool ok = m_firehose.ScanAllLuns(m_port, out_partitions);
     if (ok) {
         m_cached_partitions = out_partitions;
     }

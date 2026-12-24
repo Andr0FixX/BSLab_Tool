@@ -657,7 +657,7 @@ BSLAB_API bool BSLab_QC_ReadGPT(
     }
 
     std::vector<BSLab::GptPartition> qc_parts;
-    bool ok = g_qc_engine->ReadGPT(qc_parts, 0);
+    bool ok = g_qc_engine->ReadAllLuns(qc_parts);
     if (!ok) return false;
 
     if (out_partition_count) {

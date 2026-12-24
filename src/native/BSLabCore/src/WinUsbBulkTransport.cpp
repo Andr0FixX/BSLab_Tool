@@ -23,8 +23,8 @@ const GUID kUsbDeviceInterfaceGuid = {
 // multiple of every packet size the BootROM uses.
 constexpr size_t kMaxBulkRead = 4096;
 
-// Bulk writes are split so no single transfer is huge.
-constexpr size_t kMaxBulkWriteChunk = 16384;
+// Bulk writes are split into 64 KB transfers (optimized for USB 2.0 and 3.x).
+constexpr size_t kMaxBulkWriteChunk = 65536;
 
 std::string ErrorText(DWORD code) {
     char buffer[512] = { 0 };
@@ -307,6 +307,8 @@ bool WinUsbBulkTransport::QueryBulkPipes(std::string& error) {
     m_pipeOut = outPipe;
     m_packetSizeIn = inPacket;
     m_packetSizeOut = outPacket;
+    // High-Speed bulk endpoints use at most 512-byte packets; SuperSpeed uses 1024.
+    m_superSpeed = (inPacket > 512 || outPacket > 512);
 
     char summary[160];
     std::snprintf(summary, sizeof(summary),
@@ -436,6 +438,9 @@ size_t WinUsbBulkTransport::FillReceiveBuffer(size_t wanted, uint32_t timeoutMs)
     // A pending read is never cancelled here: data that arrives after this wait
     // stays in the transfer and is picked up by the next Read/ReadByte call.
     if (WaitForSingleObject(m_readEvent, timeoutMs) != WAIT_OBJECT_0) {
+        if (m_superSpeed) {
+            m_lastWarning = "[EDL] USB 3 SuperSpeed detected. Bulk-IN timeout. Try USB 2.0 port or hub.";
+        }
         return 0;
     }
 

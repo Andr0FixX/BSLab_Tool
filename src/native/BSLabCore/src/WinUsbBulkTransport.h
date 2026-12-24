@@ -66,6 +66,12 @@ public:
     /** Reason the last Open() call failed; empty after a successful open. */
     const std::string& LastError() const { return m_lastError; }
 
+    /** Last transport warning (for example a USB 3 SuperSpeed bulk-IN timeout). */
+    const std::string& LastWarning() const { return m_lastWarning; }
+
+    /** True when the negotiated bulk endpoint packet size indicates SuperSpeed. */
+    bool IsSuperSpeed() const { return m_superSpeed; }
+
 private:
     bool OpenDevicePath(const std::wstring& path, std::string& error);
     bool QueryBulkPipes(std::string& error);
@@ -96,6 +102,8 @@ private:
     std::string m_devicePath;
     std::string m_endpointSummary;
     std::string m_lastError;
+    std::string m_lastWarning;
+    bool m_superSpeed = false;
     uint32_t m_baudRate = 115200;
 };
 

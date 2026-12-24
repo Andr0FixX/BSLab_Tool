@@ -13,6 +13,9 @@ namespace BSLab {
 namespace {
 std::atomic<bool> g_qc_abort_flag{false};
 
+// Optimized Firehose bulk transfer chunk size (64 KB).
+constexpr size_t kQcBulkChunk = 65536;
+
 // A Firehose verdict is carried by the <response value="ACK|NAK" .../> attribute, not
 // by a bare word: a genuine ACK also contains rawmode="false", so matching a loose
 // "false" (or "true") mixes up success and failure in both directions.
@@ -93,6 +96,7 @@ bool QcFirehose::SendXmlCommand(WinSerialPort& port, const std::string& xml, std
 bool QcFirehose::Configure(WinSerialPort& port, QcStorageType storage) {
     std::string memName = (storage == QcStorageType::UFS) ? "UFS" : "eMMC";
     Log(BSLAB_LOG_BROM, "[⚡ FIREHOSE] Configuring Storage Interface: " + memName + " (MaxPayload: 1MB)...");
+    Log(BSLAB_LOG_INFO, "[EDL] Bulk transfer size: 64KB (optimized).");
 
     std::stringstream ss;
     ss << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
@@ -113,9 +117,12 @@ bool QcFirehose::Configure(WinSerialPort& port, QcStorageType storage) {
 bool QcFirehose::ReadGPT(
     WinSerialPort& port,
     std::vector<GptPartition>& out_partitions,
-    int physical_partition_lun
+    int physical_partition_lun,
+    bool quiet
 ) {
-    Log(BSLAB_LOG_BROM, "[⚡ FIREHOSE] Reading GPT Sectors (LBA 0..67) on LUN " + std::to_string(physical_partition_lun) + "...");
+    if (!quiet) {
+        Log(BSLAB_LOG_BROM, "[⚡ FIREHOSE] Reading GPT Sectors (LBA 0..67) on LUN " + std::to_string(physical_partition_lun) + "...");
+    }
 
     // Request 68 sectors (34 primary + protective MBR = 34KB)
     std::stringstream ss;
@@ -127,7 +134,7 @@ bool QcFirehose::ReadGPT(
 
     std::string resp;
     if (!SendXmlCommand(port, ss.str(), resp, 3000)) {
-        Log(BSLAB_LOG_ERROR, "[-] Device rejected Firehose GPT read command.");
+        if (!quiet) Log(BSLAB_LOG_ERROR, "[-] Device rejected Firehose GPT read command.");
         return false;
     }
 
@@ -139,14 +146,14 @@ bool QcFirehose::ReadGPT(
     size_t received = port.Read(rawGpt, expectedBytes, 3000);
 
     if (received < expectedBytes) {
-        Log(BSLAB_LOG_ERROR, "[-] Qualcomm GPT read returned only " + std::to_string(received) +
+        if (!quiet) Log(BSLAB_LOG_ERROR, "[-] Qualcomm GPT read returned only " + std::to_string(received) +
                              " of " + std::to_string(expectedBytes) + " bytes; refusing to guess a partition layout.");
         return false;
     }
 
     if (rawGpt.size() < sizeof(GptHeaderRaw) + 512 ||
         *reinterpret_cast<const uint64_t*>(rawGpt.data() + 512) != 0x5452415020494645ULL) {
-        Log(BSLAB_LOG_ERROR, "[-] Qualcomm GPT read did not contain a valid EFI PART header; refusing to guess a partition layout.");
+        if (!quiet) Log(BSLAB_LOG_ERROR, "[-] Qualcomm GPT read did not contain a valid EFI PART header; refusing to guess a partition layout.");
         return false;
     }
 
@@ -154,10 +161,37 @@ bool QcFirehose::ReadGPT(
     if (parseOk && !out_partitions.empty()) {
         Log(BSLAB_LOG_SUCCESS, "[+] Successfully loaded " + std::to_string(out_partitions.size()) + " Qualcomm partitions from GPT!");
     } else {
-        Log(BSLAB_LOG_ERROR, "[-] Failed to parse Qualcomm GPT partition table binary.");
+        if (!quiet) Log(BSLAB_LOG_ERROR, "[-] Failed to parse Qualcomm GPT partition table binary.");
         return false;
     }
     return true;
+}
+
+bool QcFirehose::ScanAllLuns(
+    WinSerialPort& port,
+    std::vector<GptPartition>& out_partitions
+) {
+    out_partitions.clear();
+    std::vector<std::string> seenNames;
+    for (int lun = 0; lun <= 4; ++lun) {
+        std::vector<GptPartition> parts;
+        if (!ReadGPT(port, parts, lun, true)) {
+            Log(BSLAB_LOG_INFO, "[EDL] LUN " + std::to_string(lun) + ": no GPT detected.");
+            continue;
+        }
+        for (auto& p : parts) {
+            if (p.name.empty()) {
+                p.name = "part" + std::to_string(p.index);
+            }
+            if (std::find(seenNames.begin(), seenNames.end(), p.name) != seenNames.end()) {
+                p.name += "_lun" + std::to_string(lun);
+            }
+            seenNames.push_back(p.name);
+            out_partitions.push_back(p);
+        }
+        Log(BSLAB_LOG_SUCCESS, "[EDL] LUN " + std::to_string(lun) + ": " + std::to_string(parts.size()) + " partitions.");
+    }
+    return !out_partitions.empty();
 }
 
 bool QcFirehose::ReadPartition(
@@ -209,7 +243,7 @@ bool QcFirehose::ReadPartition(
         return false;
     }
 
-    const size_t chunkSize = 262144; // 256 KB (under MaxPayloadSizeToTargetInBytes)
+    const size_t chunkSize = kQcBulkChunk; // 64 KB (optimized bulk transfer)
     std::vector<uint8_t> buffer(chunkSize);
     uint64_t received = 0;
     bool ok = true;
@@ -378,8 +412,8 @@ bool QcFirehose::FlashPartition(
         return false;
     }
 
-    // 3. Stream data directly in 256KB chunks (Zero Copy)
-    const size_t chunkSize = 262144; // 256 KB
+    // 3. Stream data directly in 64KB chunks (Zero Copy)
+    const size_t chunkSize = kQcBulkChunk;
     uint64_t sentBytes = 0;
     auto startTime = std::chrono::steady_clock::now();
 
@@ -550,7 +584,7 @@ bool QcFirehose::FlashSparseImage(
                 return false;
             }
 
-            const size_t chunkSize = 262144;
+            const size_t chunkSize = kQcBulkChunk;
             uint64_t sent = 0;
             while (sent < rawDataLen) {
                 if (QcAbortRequested()) {
@@ -619,7 +653,7 @@ bool QcFirehose::FlashSparseImage(
                 return false;
             }
 
-            const size_t fillStepSize = 262144;
+            const size_t fillStepSize = kQcBulkChunk;
             std::vector<uint8_t> fillBuffer(std::min<uint64_t>(chunk_bytes, fillStepSize));
             for (size_t i = 0; i < fillBuffer.size(); ++i) {
                 fillBuffer[i] = static_cast<uint8_t>((fillValue >> ((i % 4) * 8)) & 0xFF);
