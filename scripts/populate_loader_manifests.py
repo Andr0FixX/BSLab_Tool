@@ -20,21 +20,42 @@ def write_json(path, obj):
 qc_entries = []
 unmatched_qc = 0
 qc_root = ROOT / "qualcomm"
+qc_manifest_path = qc_root / "loader_manifest.json"
+previous_qc = {}
+if qc_manifest_path.exists():
+    try:
+        old = json.loads(qc_manifest_path.read_text(encoding="utf-8"))
+        previous_qc = {e.get("sha256"): e for e in old.get("loaders", []) if e.get("sha256")}
+    except Exception:
+        previous_qc = {}
+qc_enc_re = re.compile(r"^([0-9a-fA-F]{16})_([0-9a-fA-F]{16})(?=[_.])")
+qc_hex16_re = re.compile(r"^[0-9a-f]{16}$")
+
+def qc_usable(value):
+    return bool(value) and qc_hex16_re.match(value) and any(c != "0" for c in value)
+
 for p in sorted(qc_root.rglob("*")):
     if not p.is_file():
         continue
     if p.suffix.lower() not in (".elf", ".mbn", ".bin"):
         continue
     name = p.name
-    # find 8-hex chunks
-    chunks = re.findall(r"[0-9a-fA-F]{8}", name)
-    if len(chunks) >= 2:
-        hwid = chunks[0].upper()
-        pk_hash = chunks[1].upper()[:8].lower()
+    # File names look like <16-hex HWID>_<16-hex PK_HASH prefix>_*. The HWID field is
+    # MSM_ID (8 hex) + OEM/model bits. Only the first 8 hex is the MSM_ID that Sahara
+    # reports as HW_ID; the second field is the PK_HASH prefix (not the HWID tail).
+    m = qc_enc_re.match(name)
+    if m:
+        hwid = m.group(1)[:8].upper()
+        if not any(c != "0" for c in hwid):
+            hwid = "UNKNOWN"
+        pk_hash = m.group(2).lower()
+        if not any(c != "0" for c in pk_hash):
+            pk_hash = "UNKNOWN"
     else:
         hwid = "UNKNOWN"
         pk_hash = "UNKNOWN"
         unmatched_qc += 1
+    pk_hash_sha384 = "UNKNOWN"
     # chipset/msm from parent dir if looks like msm/apq/sdm
     parent = p.parent.name.lower()
     if re.match(r"(msm|apq|sdm|sm|qcm|mdm|sc)\d", parent):
@@ -45,17 +66,40 @@ for p in sorted(qc_root.rglob("*")):
         chipset = "unknown"
         msm_id = "unknown"
     digest, size = sha256_file(p)
+    # Keep content-verified PK hashes (from temblast table by exact MD5) when the file
+    # content is unchanged, so regenerating the manifest never weakens verified IDs.
+    prev = previous_qc.get(digest)
+    hwid_aliases = []
+    if prev:
+        prev_hwid = (prev.get("hwid") or "").upper()
+        if re.match(r"^[0-9A-F]{8}$", prev_hwid) and any(c != "0" for c in prev_hwid):
+            hwid = prev_hwid
+        aliases = prev.get("hwid_aliases") or []
+        if isinstance(aliases, list):
+            hwid_aliases = sorted({a.upper() for a in aliases if isinstance(a, str) and re.match(r"^[0-9A-F]{8}$", a.upper()) and any(c != "0" for c in a.upper())})
+        prev_pk = (prev.get("pk_hash") or "").lower()
+        prev_pk384 = (prev.get("pk_hash_sha384") or "").lower()
+        if qc_usable(prev_pk):
+            pk_hash = prev_pk
+        if qc_usable(prev_pk384):
+            pk_hash_sha384 = prev_pk384
     rel = p.relative_to(ROOT).as_posix()
-    qc_entries.append({
+    entry = {
         "name": name,
         "hwid": hwid,
+    }
+    if hwid_aliases:
+        entry["hwid_aliases"] = hwid_aliases
+    entry.update({
         "pk_hash": pk_hash,
+        "pk_hash_sha384": pk_hash_sha384,
         "msm_id": msm_id,
         "chipset": chipset,
         "size_bytes": size,
         "sha256": digest,
         "path": rel,
     })
+    qc_entries.append(entry)
 write_json(qc_root / "loader_manifest.json", {
     "base": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders",
     "loaders": qc_entries,

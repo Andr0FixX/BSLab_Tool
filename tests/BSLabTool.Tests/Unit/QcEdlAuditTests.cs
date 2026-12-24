@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Text.Json;
 using BSLabTool.UI.Services;
 using FluentAssertions;
 using Xunit;
@@ -139,6 +141,91 @@ namespace BSLabTool.Tests.Unit
             {
                 try { Directory.Delete(tempRoot, recursive: true); } catch { }
             }
+        }
+
+        [Fact]
+        public void Programmer_Matching_Uses_Content_Verified_Sha384_PkHash()
+        {
+            string tempRoot = Path.Combine(Path.GetTempPath(), "bslab_qc_pk384_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(tempRoot, "qualcomm"));
+                string manifest = """
+                {
+                  "loaders": [
+                    { "hwid": "001060E1", "pk_hash": "168d0bad52b5d5cb", "pk_hash_sha384": "bdc93625f90990e2", "path": "qualcomm/qm215.bin" }
+                  ]
+                }
+                """;
+                File.WriteAllText(Path.Combine(tempRoot, "qualcomm", "loader_manifest.json"), manifest);
+
+                // Device reports a SHA384 PK_HASH whose prefix is in pk_hash_sha384 only.
+                string sha384Full = "bdc93625f90990e2" + new string('A', 80);
+                LoaderResolver.TryResolveQualcommProgrammer(
+                    "0x000999E1", "0x00000000", sha384Full, null,
+                    out string path, out string reason, tempRoot)
+                    .Should().BeTrue();
+                path.Should().EndWith(Path.Combine("qualcomm", "qm215.bin"));
+            }
+            finally
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { }
+            }
+        }
+
+        [Fact]
+        public void Programmer_Matching_Accepts_Verified_Hwid_Alias()
+        {
+            string tempRoot = Path.Combine(Path.GetTempPath(), "bslab_qc_alias_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(tempRoot, "qualcomm"));
+                string manifest = """
+                {
+                  "loaders": [
+                    { "hwid": "007BC0E1", "hwid_aliases": ["007B40E1"], "pk_hash": "cc3153a80293939b", "path": "qualcomm/opx.bin" }
+                  ]
+                }
+                """;
+                File.WriteAllText(Path.Combine(tempRoot, "qualcomm", "loader_manifest.json"), manifest);
+
+                LoaderResolver.TryResolveQualcommProgrammer(
+                    "0x007B40E1", "0x00000000", "DEADBEEF", null,
+                    out string path, out string reason, tempRoot)
+                    .Should().BeTrue();
+                path.Should().EndWith(Path.Combine("qualcomm", "opx.bin"));
+            }
+            finally
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { }
+            }
+        }
+
+        [Fact]
+        public void Qualcomm_Manifest_PkHash_Values_Are_Verified_Content_Prefixes()
+        {
+            string manifestPath = Path.Combine(RepoRoot(), "resources", "loaders", "qualcomm", "loader_manifest.json");
+            using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            var loaders = doc.RootElement.GetProperty("loaders").EnumerateArray().ToList();
+            loaders.Count.Should().BeGreaterThan(800);
+
+            foreach (var loader in loaders)
+            {
+                string pk = loader.GetProperty("pk_hash").GetString() ?? string.Empty;
+                if (pk == "UNKNOWN") continue;
+                pk.Should().MatchRegex("^[0-9a-f]{16}$");
+                pk.Should().NotBe("0000000000000000");
+            }
+
+            // Schok QM215 loader name has no IDs. PK_HASH comes from the exact file
+            // content hash (temblast table), and HWID from the exact file SHA256 match
+            // in hoplik/Firehose-Finder ForFound.xml / ForFilter.xml.
+            bool schokOk = loaders.Any(l =>
+                (l.GetProperty("path").GetString() ?? string.Empty).EndsWith("schok/prog_emmc_firehose_QM215.mbn") &&
+                l.GetProperty("hwid").GetString() == "001060E1" &&
+                l.GetProperty("pk_hash").GetString() == "168d0bad52b5d5cb" &&
+                l.GetProperty("pk_hash_sha384").GetString() == "bdc93625f90990e2");
+            schokOk.Should().BeTrue();
         }
 
         [Fact]

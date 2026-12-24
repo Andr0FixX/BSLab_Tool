@@ -133,8 +133,9 @@ namespace BSLabTool.UI.Services
             return ResolveManifestLoader(
                 "qualcomm/loader_manifest.json",
                 loader =>
-                    string.Equals(GetString(loader, "hwid"), hwid ?? string.Empty, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(GetString(loader, "pk_hash"), pkHash ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+                    HwIdMatches(loader, hwid ?? string.Empty) ||
+                    string.Equals(GetString(loader, "pk_hash"), pkHash ?? string.Empty, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(GetString(loader, "pk_hash_sha384"), pkHash ?? string.Empty, StringComparison.OrdinalIgnoreCase));
         }
 
         public static bool TryResolveQualcommLoader(string hwid, string pkHash, out string path, out string reason)
@@ -203,7 +204,8 @@ namespace BSLabTool.UI.Services
             }
 
             bool PkMatches(JsonElement loader) =>
-                PkHashMatches(NormalizeHexToken(GetString(loader, "pk_hash"), padTo8: false), pkToken);
+                PkHashMatches(NormalizeHexToken(GetString(loader, "pk_hash"), padTo8: false), pkToken) ||
+                PkHashMatches(NormalizeHexToken(GetString(loader, "pk_hash_sha384"), padTo8: false), pkToken);
 
             // 1. Exact HW_ID + PK_HASH pair.
             if (hwUsable && pkUsable)
@@ -211,7 +213,7 @@ namespace BSLabTool.UI.Services
                 path = ResolveManifestLoader(
                     "qualcomm/loader_manifest.json",
                     loader => StorageOk(loader) &&
-                        string.Equals(GetString(loader, "hwid"), hwToken, StringComparison.OrdinalIgnoreCase) &&
+                        HwIdMatches(loader, hwToken) &&
                         PkMatches(loader),
                     root);
                 if (!string.IsNullOrWhiteSpace(path))
@@ -226,8 +228,7 @@ namespace BSLabTool.UI.Services
             {
                 path = ResolveManifestLoader(
                     "qualcomm/loader_manifest.json",
-                    loader => StorageOk(loader) &&
-                        string.Equals(GetString(loader, "hwid"), hwToken, StringComparison.OrdinalIgnoreCase),
+                    loader => StorageOk(loader) && HwIdMatches(loader, hwToken),
                     root);
                 if (!string.IsNullOrWhiteSpace(path))
                 {
@@ -256,9 +257,9 @@ namespace BSLabTool.UI.Services
         }
 
         /// <summary>
-        /// The manifest stores an 8-hex PK_HASH prefix, while Sahara returns the full
-        /// 40-hex hash. Match an exact value, or a prefix of at least 8 hex digits.
-        /// Zero placeholder tokens never match.
+        /// The manifest stores a 16-hex (or older 8-hex) SHA256/SHA384 PK_HASH prefix,
+        /// while Sahara returns the full 40/64/96-hex hash. Match an exact value, or a
+        /// prefix of at least 8 hex digits. Zero placeholder tokens never match.
         /// </summary>
         internal static bool PkHashMatches(string? loaderPkHash, string? devicePkHash)
         {
@@ -269,6 +270,24 @@ namespace BSLabTool.UI.Services
             return loaderToken.Length >= 8 &&
                    deviceToken.Length > loaderToken.Length &&
                    deviceToken.StartsWith(loaderToken, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Matches hwid, or a verified alternate HW_ID in hwid_aliases.</summary>
+        private static bool HwIdMatches(JsonElement loader, string hwToken)
+        {
+            if (string.Equals(GetString(loader, "hwid"), hwToken, StringComparison.OrdinalIgnoreCase)) return true;
+            if (loader.TryGetProperty("hwid_aliases", out var aliases) && aliases.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var alias in aliases.EnumerateArray())
+                {
+                    if (alias.ValueKind == JsonValueKind.String &&
+                        string.Equals(alias.GetString(), hwToken, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private static bool IsUsableToken(string token)
