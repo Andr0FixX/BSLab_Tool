@@ -1,4 +1,5 @@
 {
+  "base": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders",
   "loaders": [
     {
       "name": "007b30e100000000_9ad772705cab4511_fhprg.bin",

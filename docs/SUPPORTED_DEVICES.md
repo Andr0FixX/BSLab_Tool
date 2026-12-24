@@ -181,8 +181,11 @@ these families through dedicated native engines:
 | Samsung | Odin / LOKE | Download mode |
 | Unisoc | BSL (0x7E) | BSL / Diag mode |
 
-For Qualcomm and MediaTek the loader is resolved from `resources/loaders/` rather
-than the cloud manifest, because those files are large and shipped with the build.
+For Qualcomm and MediaTek the loader is resolved from `resources/loaders/`.
+Qualcomm Firehose programmers are shipped with the build, and the Cloud Loader
+window can also sync missing ones from GitHub. The Qualcomm manifest uses the same
+honest rules as Unisoc: the remote manifest is fetched and parsed, each file is
+verified against its SHA256, and a failed entry is reported, not hidden.
 
 ---
 

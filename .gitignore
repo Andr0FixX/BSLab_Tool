@@ -123,5 +123,7 @@ drivers/_extracted/
 tools/vpk/
 
 # Loader binaries
-resources/loaders/qualcomm/msm8916/
+# Qualcomm Firehose files are listed in the loader manifest; cloud sync and the
+# resolver need every one of them in the repository, including *.bin files.
+!resources/loaders/qualcomm/**/*.bin
 resources/loaders/samsung/pit/*.pit

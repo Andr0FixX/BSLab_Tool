@@ -90,9 +90,20 @@ namespace BSLabTool.UI.Services
         public const string DefaultManifestUrl =
             "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/loaders/spd/loader_manifest.json";
 
+        /// <summary>Qualcomm Firehose manifest published by this project.</summary>
+        public const string QualcommManifestUrl =
+            "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/qualcomm/loader_manifest.json";
+
         /// <summary>Folder that receives the loaders: &lt;app dir&gt;\resources\loaders\spd.</summary>
         public static string LoadersRoot =>
             Path.Combine(AppPaths.BaseDirectory, "resources", "loaders", "spd");
+
+        /// <summary>
+        /// Root for Qualcomm loaders: &lt;app dir&gt;\resources\loaders. Manifest paths look
+        /// like "qualcomm/&lt;brand&gt;/&lt;file&gt;", so they land in resources\loaders\qualcomm.
+        /// </summary>
+        public static string QualcommLoadersRoot =>
+            Path.Combine(AppPaths.BaseDirectory, "resources", "loaders");
 
         /// <summary>
         /// Reads the manifest text. Accepts the per-device form
@@ -238,22 +249,66 @@ namespace BSLabTool.UI.Services
                         continue;
                     }
 
+                    // Qualcomm entries carry a repo-relative "path" instead of an
+                    // explicit URL. The URL is built from the manifest "base".
+                    string relativePath = (ReadString(item, "path") ?? string.Empty).Replace('\\', '/').Trim();
                     string fileName = ReadString(item, "file") ?? ReadString(item, "fileName") ?? string.Empty;
                     string url = ReadString(item, "url") ?? string.Empty;
+
+                    if (relativePath.Length > 0)
+                    {
+                        if (!IsSafeRelativePath(relativePath))
+                        {
+                            skipped++;
+                            continue;
+                        }
+                        if (string.IsNullOrWhiteSpace(fileName))
+                        {
+                            int slash = relativePath.LastIndexOf('/');
+                            fileName = slash >= 0 ? relativePath[(slash + 1)..] : relativePath;
+                        }
+                        if (string.IsNullOrWhiteSpace(url))
+                        {
+                            url = BuildUrl(baseUrl, relativePath);
+                        }
+                    }
+
                     if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(url) || !IsSafeFileName(fileName))
                     {
                         skipped++;
                         continue;
                     }
 
+                    // Qualcomm entries group by chipset and brand folder. "unknown" chipset
+                    // is left empty so the brand folder becomes the visible group name.
+                    string chipset = ReadString(item, "chipset") ?? string.Empty;
+                    if (string.Equals(chipset, "unknown", StringComparison.OrdinalIgnoreCase))
+                    {
+                        chipset = string.Empty;
+                    }
+                    string device = string.Empty;
+                    if (relativePath.Length > 0)
+                    {
+                        string[] parts = relativePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                        if (parts.Length >= 3 && string.Equals(parts[0], "qualcomm", StringComparison.OrdinalIgnoreCase))
+                        {
+                            device = parts[1];
+                        }
+                        else if (parts.Length >= 2)
+                        {
+                            device = parts[0];
+                        }
+                    }
+
                     entries.Add(new CloudLoaderEntry
                     {
-                        Chipset = ReadString(item, "chipset") ?? string.Empty,
+                        Chipset = chipset,
+                        Device = device,
                         FileName = fileName,
-                        RelativePath = fileName,
+                        RelativePath = relativePath.Length > 0 ? relativePath : fileName,
                         Url = url,
                         Sha256 = ReadString(item, "sha256"),
-                        Size = ReadLong(item, "size")
+                        Size = ReadLong(item, "size") ?? ReadLong(item, "size_bytes")
                     });
                 }
 
@@ -277,6 +332,18 @@ namespace BSLabTool.UI.Services
         /// </summary>
         public static bool IsSafeSegment(string? name)
             => IsSafeFileName(name) && name != "." && name != "..";
+
+        /// <summary>A repo-relative manifest path must contain only safe plain segments.</summary>
+        public static bool IsSafeRelativePath(string? relative)
+        {
+            if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative) ||
+                relative.StartsWith('/') || relative.StartsWith('\\'))
+            {
+                return false;
+            }
+            string[] segments = relative.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            return segments.Length > 0 && segments.All(IsSafeSegment);
+        }
 
         /// <summary>Turns "ums9230/device/fdl1-dl.bin" into an absolute URL.</summary>
         public static string BuildUrl(string? baseUrl, string relativePath)
@@ -443,6 +510,21 @@ namespace BSLabTool.UI.Services
         }
 
         /// <summary>
+        /// Qualcomm sync: downloads missing Firehose programmers listed in the Qualcomm
+        /// manifest. Same honest rules as Unisoc: fetch, parse, verify SHA256, keep
+        /// nothing that fails, never report a file that was not written.
+        /// </summary>
+        public static Task<LoaderSyncReport> SyncQualcommAsync(
+            HttpClient? httpClient = null,
+            CancellationToken cancellationToken = default,
+            Action<string>? log = null,
+            IProgress<LoaderSyncProgress>? progress = null,
+            string? deviceKey = null,
+            IReadOnlyCollection<string>? onlyRelativePaths = null)
+            => SyncAsync(QualcommManifestUrl, QualcommLoadersRoot, httpClient,
+                cancellationToken, null, log, progress, deviceKey, onlyRelativePaths);
+
+        /// <summary>
         /// Fetches the manifest and downloads the loaders that are missing on disk.
         /// The sha256 field is checked when the manifest provides it; a mismatch
         /// deletes the temporary file and reports the entry as failed.
@@ -455,7 +537,8 @@ namespace BSLabTool.UI.Services
             IReadOnlyCollection<string>? onlyFileNames = null,
             Action<string>? log = null,
             IProgress<LoaderSyncProgress>? progress = null,
-            string? deviceKey = null)
+            string? deviceKey = null,
+            IReadOnlyCollection<string>? onlyRelativePaths = null)
         {
             var report = new LoaderSyncReport();
             string url = string.IsNullOrWhiteSpace(manifestUrl) ? DefaultManifestUrl : manifestUrl!;
@@ -516,6 +599,17 @@ namespace BSLabTool.UI.Services
                     if (entries.Count == 0)
                     {
                         report.Message = "The manifest has no entry for the requested file.";
+                        return report;
+                    }
+                }
+
+                if (onlyRelativePaths != null && onlyRelativePaths.Count > 0)
+                {
+                    var wantedPaths = new HashSet<string>(onlyRelativePaths, StringComparer.OrdinalIgnoreCase);
+                    entries = entries.Where(entry => wantedPaths.Contains(entry.RelativePath)).ToList();
+                    if (entries.Count == 0)
+                    {
+                        report.Message = "The manifest has no entry for the requested path.";
                         return report;
                     }
                 }

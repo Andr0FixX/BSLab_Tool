@@ -296,5 +296,75 @@ namespace BSLabTool.Tests.Unit
             CloudLoaderSyncService.VerifyLocalFile("", "ABCD").Should().Be(LocalFileState.Missing);
             CloudLoaderSyncService.VerifyLocalFile(null, "ABCD").Should().Be(LocalFileState.Missing);
         }
+
+        // ── Qualcomm cloud sync ───────────────────────────────────────────────────
+
+        private const string QualcommManifest = """
+        {
+          "base": "https://example.com/resources/loaders",
+          "loaders": [
+            {
+              "name": "prog_emmc_firehose_QM215.mbn",
+              "hwid": "UNKNOWN",
+              "pk_hash": "UNKNOWN",
+              "msm_id": "unknown",
+              "chipset": "unknown",
+              "size_bytes": 417944,
+              "sha256": "AA11",
+              "path": "qualcomm/schok/prog_emmc_firehose_QM215.mbn"
+            },
+            {
+              "name": "fhprg.bin",
+              "hwid": "000560E1",
+              "pk_hash": "00000000",
+              "msm_id": "8917",
+              "chipset": "msm8917",
+              "size_bytes": 10,
+              "sha256": "BB22",
+              "path": "qualcomm/qualcomm/factory/msm8917/fhprg.bin"
+            }
+          ]
+        }
+        """;
+
+        [Fact]
+        public void TryParseManifest_QualcommEntriesUsePathBaseAndBrandFolder()
+        {
+            bool ok = CloudLoaderSyncService.TryParseManifest(QualcommManifest, out var entries, out string error);
+
+            ok.Should().BeTrue(error);
+            entries.Should().HaveCount(2);
+
+            entries[0].DeviceKey.Should().Be("schok");
+            entries[0].RelativePath.Should().Be("qualcomm/schok/prog_emmc_firehose_QM215.mbn");
+            entries[0].FileName.Should().Be("prog_emmc_firehose_QM215.mbn");
+            entries[0].Url.Should().Be("https://example.com/resources/loaders/qualcomm/schok/prog_emmc_firehose_QM215.mbn");
+            entries[0].Size.Should().Be(417944);
+
+            entries[1].DeviceKey.Should().Be("msm8917 / qualcomm");
+            entries[1].RelativePath.Should().Be("qualcomm/qualcomm/factory/msm8917/fhprg.bin");
+            entries[1].Url.Should().Be("https://example.com/resources/loaders/qualcomm/qualcomm/factory/msm8917/fhprg.bin");
+        }
+
+        [Fact]
+        public void TryParseManifest_QualcommSkipsUnsafePaths()
+        {
+            bool ok = CloudLoaderSyncService.TryParseManifest(
+                """{"base":"https://example.com/resources/loaders","loaders":[{"path":"../evil.bin"},{"path":"qualcomm/x/ok.bin"}]}""",
+                out var entries,
+                out string error);
+
+            ok.Should().BeTrue();
+            entries.Should().ContainSingle().Which.RelativePath.Should().Be("qualcomm/x/ok.bin");
+            error.Should().Contain("skipped");
+        }
+
+        [Fact]
+        public void QualcommManifestUrl_AndRoot_PointToQualcommTree()
+        {
+            CloudLoaderSyncService.QualcommManifestUrl.Should().StartWith("https://");
+            CloudLoaderSyncService.QualcommManifestUrl.Should().EndWith("/resources/loaders/qualcomm/loader_manifest.json");
+            CloudLoaderSyncService.QualcommLoadersRoot.Should().EndWith(Path.Combine("resources", "loaders"));
+        }
     }
 }

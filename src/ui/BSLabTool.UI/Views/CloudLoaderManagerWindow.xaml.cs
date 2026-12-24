@@ -37,6 +37,13 @@ namespace BSLabTool.UI.Views
         /// <summary>DeviceKey currently selected in the dropdown; empty means "all devices".</summary>
         private string _selectedDeviceKey = string.Empty;
 
+        private const string SourceUnisoc = "Unisoc (FDL1 / FDL2)";
+        private const string SourceQualcomm = "Qualcomm (Firehose)";
+
+        private string _manifestUrl = CloudLoaderSyncService.DefaultManifestUrl;
+        private string _loadersRoot = CloudLoaderSyncService.LoadersRoot;
+        private bool _sourceInitialized;
+
         /// <summary>Entry keys shown in the list: "chipset/device/file", unique per row.</summary>
         private readonly Dictionary<string, CloudLoaderEntry> _rowEntries =
             new(StringComparer.OrdinalIgnoreCase);
@@ -52,12 +59,17 @@ namespace BSLabTool.UI.Views
                 AppendLog($"[{badge}]");
             }
 
-            TxtTargetDir.Text = "Target folder: " + CloudLoaderSyncService.LoadersRoot;
+            CmbSource.Items.Add(SourceUnisoc);
+            CmbSource.Items.Add(SourceQualcomm);
+            CmbSource.SelectedIndex = 0;
+            _sourceInitialized = true;
+
+            TxtTargetDir.Text = "Target folder: " + _loadersRoot;
             AppendLog("══════════════════════════════════════════════════════════");
             AppendLog("🌐 BS LAB TOOL PRO — CLOUD LOADER VAULT");
             AppendLog("══════════════════════════════════════════════════════════");
-            AppendLog($"[*] Manifest URL: {CloudLoaderSyncService.DefaultManifestUrl}");
-            AppendLog($"[*] Files are saved to: {CloudLoaderSyncService.LoadersRoot}");
+            AppendLog($"[*] Manifest URL: {_manifestUrl}");
+            AppendLog($"[*] Files are saved to: {_loadersRoot}");
 
             Loaded += async (_, _) => await LoadManifestAsync(showDialog: false);
         }
@@ -79,6 +91,34 @@ namespace BSLabTool.UI.Views
 
         private async void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
             => await LoadManifestAsync(showDialog: true);
+
+        private async void OnSourceSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_sourceInitialized || CmbSource == null)
+            {
+                return;
+            }
+            if (_isDownloading)
+            {
+                AppendLog("[*] A download is running. The platform cannot be changed now.");
+                return;
+            }
+
+            bool qualcomm = string.Equals(CmbSource.SelectedItem as string, SourceQualcomm, StringComparison.Ordinal);
+            _manifestUrl = qualcomm ? CloudLoaderSyncService.QualcommManifestUrl : CloudLoaderSyncService.DefaultManifestUrl;
+            _loadersRoot = qualcomm ? CloudLoaderSyncService.QualcommLoadersRoot : CloudLoaderSyncService.LoadersRoot;
+            _entries = new List<CloudLoaderEntry>();
+            _selectedDeviceKey = string.Empty;
+            TxtTargetDir.Text = "Target folder: " + _loadersRoot;
+            SetManifestState("IDLE", "#CBD5E1");
+            SetHealth("NOT LOADED", "#F59E0B");
+            AppendLog("──────────────────────────────────────────────────────────");
+            AppendLog($"[*] Platform selected: {(qualcomm ? "Qualcomm" : "Unisoc")}");
+            AppendLog($"[*] Manifest URL: {_manifestUrl}");
+            AppendLog($"[*] Files are saved to: {_loadersRoot}");
+            ShowPackageMessage("Loading the manifest...");
+            await LoadManifestAsync(showDialog: false);
+        }
 
         private async System.Threading.Tasks.Task LoadManifestAsync(bool showDialog)
         {
@@ -103,7 +143,7 @@ namespace BSLabTool.UI.Views
             try
             {
                 ManifestFetchResult result = await CloudLoaderSyncService.FetchManifestAsync(
-                    CloudLoaderSyncService.DefaultManifestUrl, Http);
+                    _manifestUrl, Http);
 
                 if (!result.Fetched)
                 {
@@ -409,10 +449,10 @@ namespace BSLabTool.UI.Views
         /// Real state of the file on disk: size and the SHA256 of the bytes that are
         /// there now, compared with the manifest hash.
         /// </summary>
-        private static string DescribeLocalState(CloudLoaderEntry entry, out bool canDownload)
+        private string DescribeLocalState(CloudLoaderEntry entry, out bool canDownload)
         {
             canDownload = true;
-            string path = CloudLoaderSyncService.ResolveLocalPath(CloudLoaderSyncService.LoadersRoot, entry);
+            string path = CloudLoaderSyncService.ResolveLocalPath(_loadersRoot, entry);
             if (path.Length == 0)
             {
                 canDownload = false;
@@ -516,18 +556,21 @@ namespace BSLabTool.UI.Views
 
             try
             {
+                string entryRelative = onlyEntry == null
+                    ? string.Empty
+                    : (string.IsNullOrEmpty(onlyEntry.RelativePath) ? onlyEntry.FileName : onlyEntry.RelativePath);
                 LoaderSyncReport report = await CloudLoaderSyncService.SyncAsync(
-                    CloudLoaderSyncService.DefaultManifestUrl,
-                    CloudLoaderSyncService.LoadersRoot,
+                    _manifestUrl,
+                    _loadersRoot,
                     Http,
                     System.Threading.CancellationToken.None,
-                    onlyEntry == null ? null : new[] { onlyEntry.FileName },
+                    null,
                     LogFromWorker,
                     progress,
-                    // A single file is addressed by its exact device folder; "download all"
-                    // honours the dropdown filter so a Realme Note 50 sync cannot pull the
-                    // loaders of 68 other phones.
-                    deviceKey: onlyEntry?.DeviceKey ?? (_selectedDeviceKey.Length > 0 ? _selectedDeviceKey : null));
+                    // A single file is addressed by its exact path; "download all" honours
+                    // the dropdown filter so one phone cannot pull the loaders of all others.
+                    deviceKey: onlyEntry == null && _selectedDeviceKey.Length > 0 ? _selectedDeviceKey : null,
+                    onlyRelativePaths: onlyEntry == null ? null : new[] { entryRelative });
 
                 foreach (string line in report.Downloaded)
                     AppendLog($"[+] Downloaded {line}");
@@ -651,6 +694,10 @@ namespace BSLabTool.UI.Views
             if (CmbDevice != null)
             {
                 CmbDevice.IsEnabled = enabled;
+            }
+            if (CmbSource != null)
+            {
+                CmbSource.IsEnabled = enabled;
             }
             foreach (Button button in _downloadButtons.Values)
             {

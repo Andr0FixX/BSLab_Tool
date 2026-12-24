@@ -56,7 +56,10 @@ for p in sorted(qc_root.rglob("*")):
         "sha256": digest,
         "path": rel,
     })
-write_json(qc_root / "loader_manifest.json", {"loaders": qc_entries})
+write_json(qc_root / "loader_manifest.json", {
+    "base": "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders",
+    "loaders": qc_entries,
+})
 print(f"QC entries: {len(qc_entries)}, unmatched: {unmatched_qc}")
 
 # MediaTek
