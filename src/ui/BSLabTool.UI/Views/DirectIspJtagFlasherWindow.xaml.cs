@@ -67,11 +67,18 @@ namespace BSLabTool.UI.Views
             _transport = null;
             _chip = null;
 
+            if (TxtChipModel != null) TxtChipModel.Text = "No chip detected. Connect ISP adapter and click 'Connect & Identify'.";
+            if (TxtCid != null) TxtCid.Text = "CID: —";
+            if (TxtBoot1Size != null) TxtBoot1Size.Text = "—";
+            if (TxtBoot2Size != null) TxtBoot2Size.Text = "—";
+            if (TxtRpmbSize != null) TxtRpmbSize.Text = "—";
+            if (TxtUserSize != null) TxtUserSize.Text = "—";
+
             var adapter = BSLabTool.UI.Services.IspAdapterDetector.Detect();
             Log(BSLabTool.UI.Services.IspAdapterDetector.Describe(adapter));
             if (adapter == null)
             {
-                Log("[ISP] No ISP adapter detected. Connect Hydra/EasyJTAG/UFI.");
+                Log("[ISP] No chip detected. Connect adapter first.");
                 ReportUnavailable("CONNECT & IDENTIFY", "No ISP adapter detected.");
                 return;
             }
@@ -94,10 +101,14 @@ namespace BSLabTool.UI.Views
                     ", BOOT1=" + (info.Boot1SizeBytes / 1024) + "KB" + ", RPMB=" + (info.RpmbSizeBytes / 1024) + "KB.");
                 if (TxtChipModel != null) TxtChipModel.Text = "eMMC (identified)";
                 if (TxtCid != null) TxtCid.Text = "CID: " + info.Cid;
+                if (TxtBoot1Size != null) TxtBoot1Size.Text = (info.Boot1SizeBytes / 1024) + " KB (Raw)";
+                if (TxtBoot2Size != null) TxtBoot2Size.Text = (info.Boot2SizeBytes / 1024) + " KB (Raw)";
+                if (TxtRpmbSize != null) TxtRpmbSize.Text = (info.RpmbSizeBytes / 1024) + " KB (Crypt)";
+                if (TxtUserSize != null) TxtUserSize.Text = (info.UserSizeBytes / (1024UL * 1024UL * 1024UL)) + " GB (Ext4)";
             }
             else
             {
-                Log("[ISP] Identify failed: no valid response from adapter.");
+                Log("[ISP] No chip detected. Connect adapter first.");
                 ReportUnavailable("CONNECT & IDENTIFY", "Adapter did not respond to eMMC identify commands.");
             }
         }

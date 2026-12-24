@@ -289,9 +289,9 @@
                                         <Border Background="#091020" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
                                             <Grid>
                                                 <StackPanel>
-                                                    <TextBlock x:Name="TxtChipModel" Text="Samsung KM5V8001DM-B621 (128 GB UFS 3.1)" FontSize="13" FontWeight="Black" Foreground="#F8FAFC"/>
-                                                    <TextBlock x:Name="TxtCid" Text="CID: 1501004B4D355638303031444D000189" FontSize="10" Foreground="#38BDF8" FontFamily="JetBrains Mono, Consolas" Margin="0,2,0,0"/>
-                                                    <TextBlock x:Name="TxtHealth" Text="Smart Health: Type A: 0% - 10% Used • Type B: 0% - 10% Used [VERY HEALTHY]" FontSize="10" Foreground="#00FFA3" FontWeight="Bold" Margin="0,4,0,0"/>
+                                                    <TextBlock x:Name="TxtChipModel" Text="No chip detected. Connect ISP adapter and click 'Connect &amp; Identify'." FontSize="13" FontWeight="Black" Foreground="#F8FAFC"/>
+                                                    <TextBlock x:Name="TxtCid" Text="CID: —" FontSize="10" Foreground="#38BDF8" FontFamily="JetBrains Mono, Consolas" Margin="0,2,0,0"/>
+                                                    <TextBlock x:Name="TxtHealth" Text="Smart Health: —" FontSize="10" Foreground="#94A3B8" FontWeight="Bold" Margin="0,4,0,0"/>
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
@@ -302,25 +302,25 @@
                                             <Border Background="#091020" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,0,4,0">
                                                 <StackPanel>
                                                     <TextBlock Text="BOOT 1" FontSize="9" FontWeight="Bold" Foreground="#00F0FF"/>
-                                                    <TextBlock Text="4,096 KB (Raw)" FontSize="8.5" Foreground="#94A3B8"/>
+                                                    <TextBlock x:Name="TxtBoot1Size" Text="—" FontSize="8.5" Foreground="#94A3B8"/>
                                                 </StackPanel>
                                             </Border>
                                             <Border Background="#091020" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,0,4,0">
                                                 <StackPanel>
                                                     <TextBlock Text="BOOT 2" FontSize="9" FontWeight="Bold" Foreground="#00F0FF"/>
-                                                    <TextBlock Text="4,096 KB (Raw)" FontSize="8.5" Foreground="#94A3B8"/>
+                                                    <TextBlock x:Name="TxtBoot2Size" Text="—" FontSize="8.5" Foreground="#94A3B8"/>
                                                 </StackPanel>
                                             </Border>
                                             <Border Background="#091020" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,0,4,0">
                                                 <StackPanel>
                                                     <TextBlock Text="RPMB" FontSize="9" FontWeight="Bold" Foreground="#EC4899"/>
-                                                    <TextBlock Text="4,096 KB (Crypt)" FontSize="8.5" Foreground="#94A3B8"/>
+                                                    <TextBlock x:Name="TxtRpmbSize" Text="—" FontSize="8.5" Foreground="#94A3B8"/>
                                                 </StackPanel>
                                             </Border>
                                             <Border Background="#091020" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="6">
                                                 <StackPanel>
                                                     <TextBlock Text="USER AREA" FontSize="9" FontWeight="Bold" Foreground="#00FFA3"/>
-                                                    <TextBlock Text="121.84 GB (Ext4)" FontSize="8.5" Foreground="#94A3B8"/>
+                                                    <TextBlock x:Name="TxtUserSize" Text="—" FontSize="8.5" Foreground="#94A3B8"/>
                                                 </StackPanel>
                                             </Border>
                                         </UniformGrid>
