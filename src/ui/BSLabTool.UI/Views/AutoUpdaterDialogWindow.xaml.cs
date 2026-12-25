@@ -301,6 +301,10 @@ namespace BSLabTool.UI.Views
 
         private async Task CheckLatestReleaseAsync()
         {
+            if (_isBusy) return;
+            _isBusy = true;
+            BtnCheckUpdates.IsEnabled = false;
+            BtnDownloadUpdate.IsEnabled = false;
             TxtDownloadStatus.Text = "Checking for updates with Velopack...";
             TxtReleaseDate.Text = "Status: checking for updates with Velopack";
             try
@@ -348,6 +352,11 @@ namespace BSLabTool.UI.Views
                 TxtReleaseDate.Text = "Status: update check failed";
                 ShowUnknownState($"Velopack could not check for updates ({ex.Message}).");
             }
+            finally
+            {
+                BtnCheckUpdates.IsEnabled = true;
+                _isBusy = false;
+            }
         }
 
         /// <summary>Adds the leading "v" so the badge reads consistently.</summary>
@@ -387,7 +396,6 @@ namespace BSLabTool.UI.Views
 
         private void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
         {
-            BtnDownloadUpdate.IsEnabled = true;
             _ = CheckLatestReleaseAsync();
         }
 
@@ -397,16 +405,14 @@ namespace BSLabTool.UI.Views
 
             if (_pendingUpdate == null || _manager == null)
             {
-                MessageBox.Show(
-                    "No update is ready to download.\n\nClick 'Check Online' first so Velopack can read the latest release.",
-                    "No Update Ready",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                // The button shows "Retry update check" after a failed check.
+                await CheckLatestReleaseAsync();
                 return;
             }
 
             _isBusy = true;
             BtnDownloadUpdate.IsEnabled = false;
+            BtnCheckUpdates.IsEnabled = false;
 
             try
             {
@@ -472,6 +478,7 @@ namespace BSLabTool.UI.Views
             }
             finally
             {
+                BtnCheckUpdates.IsEnabled = true;
                 _isBusy = false;
             }
         }
