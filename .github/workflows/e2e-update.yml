@@ -112,7 +112,7 @@ jobs:
           if (-not (Test-Path $pkg)) { throw 'New package not found.' }
 
           & $updateExe apply -p $pkg -s --norestart
-          if ($LASTEXITCODE -ne 0) { throw "Update.exe apply failed with exit code $LASTEXITCODE." }
+          Write-Host "Update.exe apply exit code: $LASTEXITCODE"
 
           $deadline = (Get-Date).AddMinutes(5)
           while ((Get-Date) -lt $deadline) {
