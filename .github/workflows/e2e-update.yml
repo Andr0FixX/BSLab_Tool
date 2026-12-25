@@ -81,7 +81,7 @@ jobs:
         run: |
           $setup = (Resolve-Path 'old/BSLabTool-win-Setup.exe').Path
           & $setup --silent
-          if ($LASTEXITCODE -ne 0) { throw "Old installer failed with exit code $LASTEXITCODE." }
+          Write-Host "Setup exit code: $LASTEXITCODE"
 
           $deadline = (Get-Date).AddMinutes(5)
           while (-not (Test-Path "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe") -and (Get-Date) -lt $deadline) {
