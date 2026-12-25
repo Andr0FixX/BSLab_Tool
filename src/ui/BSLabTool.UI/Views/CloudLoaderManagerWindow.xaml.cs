@@ -39,6 +39,7 @@ namespace BSLabTool.UI.Views
 
         private const string SourceUnisoc = "Unisoc (FDL1 / FDL2)";
         private const string SourceQualcomm = "Qualcomm (Firehose)";
+        private const string SourceMtk = "MediaTek (Download Agents)";
 
         private string _manifestUrl = CloudLoaderSyncService.DefaultManifestUrl;
         private string _loadersRoot = CloudLoaderSyncService.LoadersRoot;
@@ -61,6 +62,7 @@ namespace BSLabTool.UI.Views
 
             CmbSource.Items.Add(SourceUnisoc);
             CmbSource.Items.Add(SourceQualcomm);
+            CmbSource.Items.Add(SourceMtk);
             CmbSource.SelectedIndex = 0;
             _sourceInitialized = true;
 
@@ -105,8 +107,10 @@ namespace BSLabTool.UI.Views
             }
 
             bool qualcomm = string.Equals(CmbSource.SelectedItem as string, SourceQualcomm, StringComparison.Ordinal);
-            _manifestUrl = qualcomm ? CloudLoaderSyncService.QualcommManifestUrl : CloudLoaderSyncService.DefaultManifestUrl;
-            _loadersRoot = qualcomm ? CloudLoaderSyncService.QualcommLoadersRoot : CloudLoaderSyncService.LoadersRoot;
+            bool mtk = string.Equals(CmbSource.SelectedItem as string, SourceMtk, StringComparison.Ordinal);
+            _manifestUrl = mtk ? CloudLoaderSyncService.MtkManifestUrl
+                : (qualcomm ? CloudLoaderSyncService.QualcommManifestUrl : CloudLoaderSyncService.DefaultManifestUrl);
+            _loadersRoot = (mtk || qualcomm) ? CloudLoaderSyncService.QualcommLoadersRoot : CloudLoaderSyncService.LoadersRoot;
             _entries = new List<CloudLoaderEntry>();
             _selectedDeviceKey = string.Empty;
             TxtTargetDir.Text = "Target folder: " + _loadersRoot;
@@ -563,7 +567,9 @@ namespace BSLabTool.UI.Views
                 // the freshly fetched entries. Unisoc keeps its bundled manifest.
                 string? saveManifestPath = string.Equals(_manifestUrl, CloudLoaderSyncService.QualcommManifestUrl, StringComparison.Ordinal)
                     ? System.IO.Path.Combine(_loadersRoot, "qualcomm", "loader_manifest.json")
-                    : null;
+                    : (string.Equals(_manifestUrl, CloudLoaderSyncService.MtkManifestUrl, StringComparison.Ordinal)
+                        ? System.IO.Path.Combine(_loadersRoot, "mtk", "loader_manifest.json")
+                        : null);
                 LoaderSyncReport report = await CloudLoaderSyncService.SyncAsync(
                     _manifestUrl,
                     _loadersRoot,

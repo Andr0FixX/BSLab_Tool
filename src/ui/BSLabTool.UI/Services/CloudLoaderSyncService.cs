@@ -96,6 +96,10 @@ namespace BSLabTool.UI.Services
         public const string QualcommManifestUrl =
             "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/qualcomm/loader_manifest.json";
 
+        /// <summary>MediaTek (MTK) Download Agent manifest published by this project.</summary>
+        public const string MtkManifestUrl =
+            "https://raw.githubusercontent.com/Andr0FixX/BSLab_Tool/main/resources/loaders/mtk/loader_manifest.json";
+
         /// <summary>Folder that receives the loaders: &lt;app dir&gt;\resources\loaders\spd.</summary>
         public static string LoadersRoot =>
             Path.Combine(AppPaths.BaseDirectory, "resources", "loaders", "spd");
@@ -105,6 +109,13 @@ namespace BSLabTool.UI.Services
         /// like "qualcomm/&lt;brand&gt;/&lt;file&gt;", so they land in resources\loaders\qualcomm.
         /// </summary>
         public static string QualcommLoadersRoot =>
+            Path.Combine(AppPaths.BaseDirectory, "resources", "loaders");
+
+        /// <summary>
+        /// Root for MediaTek loaders: &lt;app dir&gt;\resources\loaders. Manifest paths look
+        /// like "mtk/&lt;file&gt;", so they land in resources\loaders\mtk.
+        /// </summary>
+        public static string MtkLoadersRoot =>
             Path.Combine(AppPaths.BaseDirectory, "resources", "loaders");
 
         /// <summary>
@@ -526,6 +537,21 @@ namespace BSLabTool.UI.Services
             => SyncAsync(QualcommManifestUrl, QualcommLoadersRoot, httpClient,
                 cancellationToken, null, log, progress, deviceKey, onlyRelativePaths,
                 saveManifestPath: Path.Combine(QualcommLoadersRoot, "qualcomm", "loader_manifest.json"));
+
+        /// <summary>
+        /// MediaTek sync: downloads missing Download Agents listed in the MTK manifest.
+        /// Same honest rules as the other chipsets.
+        /// </summary>
+        public static Task<LoaderSyncReport> SyncMtkAsync(
+            HttpClient? httpClient = null,
+            CancellationToken cancellationToken = default,
+            Action<string>? log = null,
+            IProgress<LoaderSyncProgress>? progress = null,
+            string? deviceKey = null,
+            IReadOnlyCollection<string>? onlyRelativePaths = null)
+            => SyncAsync(MtkManifestUrl, MtkLoadersRoot, httpClient,
+                cancellationToken, null, log, progress, deviceKey, onlyRelativePaths,
+                saveManifestPath: Path.Combine(MtkLoadersRoot, "mtk", "loader_manifest.json"));
 
         /// <summary>
         /// Fetches the manifest and downloads the loaders that are missing on disk.
