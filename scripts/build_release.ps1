@@ -439,6 +439,59 @@ else {
     throw 'releases.win.json was not produced by vpk pack.'
 }
 
+# ---------------------------------------------------------------- sign final installer
+
+$setupExe = Join-Path $OutDir 'BSLabTool-win-Setup.exe'
+if (Test-Path $setupExe) {
+    if ($NoSign) {
+        Write-Warn2 'Setup.exe left unsigned (-NoSign). SmartScreen will warn users.'
+    }
+    else {
+        Write-Step 'Authenticode signing (final installer)'
+        $signScript = Join-Path $RepoRoot 'scripts\Sign-ReleaseBinaries.ps1'
+        if (-not (Test-Path $signScript)) {
+            Add-Gate -Name 'Authenticode signing (installer)' -Passed $false -Detail 'signing script missing'
+            throw 'Sign-ReleaseBinaries.ps1 not found. Release aborted - no installer was produced.'
+        }
+        & $signScript -Targets @($setupExe)
+        if ($LASTEXITCODE -ne 0) {
+            Add-Gate -Name 'Authenticode signing (installer)' -Passed $false -Detail "exit code $LASTEXITCODE"
+            throw 'Authenticode signing of Setup.exe failed. Release aborted.'
+        }
+        Add-Gate -Name 'Authenticode signing (installer)' -Passed $true -Detail 'exit code 0'
+        Write-Ok 'Setup.exe signed.'
+    }
+}
+
+# ---------------------------------------------------------------- verify signatures
+
+if (-not $NoSign) {
+    Write-Step 'Verify Authenticode signatures'
+    $verifyTargets = @(
+        (Join-Path $StageDir 'BSLabTool.exe'),
+        (Join-Path $StageDir 'BSLabCore.dll'),
+        (Join-Path $OutDir 'BSLabTool-win-Setup.exe')
+    ) | Where-Object { Test-Path $_ }
+
+    $verifyFailed = $false
+    foreach ($t in $verifyTargets) {
+        $sig = Get-AuthenticodeSignature -FilePath $t
+        if ($sig.Status -ne 'Valid' -and $sig.Status -ne 'UnknownError') {
+            Write-Fail "$t : $($sig.Status)"
+            $verifyFailed = $true
+        }
+        else {
+            Write-Ok "$t : $($sig.Status)"
+        }
+    }
+    if ($verifyFailed) {
+        Add-Gate -Name 'Signature verification' -Passed $false -Detail 'one or more signatures invalid'
+        throw 'Authenticode signature verification failed. Release aborted.'
+    }
+    Add-Gate -Name 'Signature verification' -Passed $true -Detail 'all signatures valid'
+    Write-Ok 'All release signatures verified.'
+}
+
 # ---------------------------------------------------------------- checksums
 
 Write-Step 'Compute SHA256 checksums'
