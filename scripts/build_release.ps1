@@ -218,6 +218,29 @@ Invoke-Gate -Name 'dotnet build (Release)' -Exe 'dotnet' -Arguments $buildArgs
 # rule. Locally we surface the count so a release is never built blind to them.
 Write-Host '  (CI enforces a stricter warning policy - review any warnings above.)' -ForegroundColor DarkGray
 
+# ---------------------------------------------------------------- native core
+
+$nativeDll = Join-Path $RepoRoot 'src\native\BSLabCore\build_output\BSLabCore.dll'
+
+if ($SkipNative) {
+    Write-Step 'Native core - reuse existing build'
+    if (-not (Test-Path $nativeDll)) {
+        throw "BSLabCore.dll not found at $nativeDll and -SkipNative was set."
+    }
+    $age = (Get-Date) - (Get-Item $nativeDll).LastWriteTime
+    Write-Warn2 "Reusing $nativeDll (built $([int]$age.TotalHours) h ago)."
+}
+else {
+    $nativeScript = Join-Path $RepoRoot 'build_native.ps1'
+    if (-not (Test-Path $nativeScript)) {
+        throw "build_native.ps1 not found at $nativeScript."
+    }
+    Invoke-Gate -Name 'build_native.ps1' -Exe 'powershell' -Arguments @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $nativeScript, '-SkipInstall'
+    )
+}
+
+
 # ---------------------------------------------------------------- gate 2: tests
 
 if ($SkipTests) {
@@ -247,28 +270,6 @@ if ($python) {
 else {
     Write-Warn2 'python not found - catalog validation skipped.'
     Add-Gate -Name 'validate_catalog.py' -Passed $true -Detail 'SKIPPED (no python)'
-}
-
-# ---------------------------------------------------------------- native core
-
-$nativeDll = Join-Path $RepoRoot 'src\native\BSLabCore\build_output\BSLabCore.dll'
-
-if ($SkipNative) {
-    Write-Step 'Native core - reuse existing build'
-    if (-not (Test-Path $nativeDll)) {
-        throw "BSLabCore.dll not found at $nativeDll and -SkipNative was set."
-    }
-    $age = (Get-Date) - (Get-Item $nativeDll).LastWriteTime
-    Write-Warn2 "Reusing $nativeDll (built $([int]$age.TotalHours) h ago)."
-}
-else {
-    $nativeScript = Join-Path $RepoRoot 'build_native.ps1'
-    if (-not (Test-Path $nativeScript)) {
-        throw "build_native.ps1 not found at $nativeScript."
-    }
-    Invoke-Gate -Name 'build_native.ps1' -Exe 'powershell' -Arguments @(
-        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $nativeScript, '-SkipInstall'
-    )
 }
 
 # ---------------------------------------------------------------- publish + stage
