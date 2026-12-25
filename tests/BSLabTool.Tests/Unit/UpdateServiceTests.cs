@@ -181,7 +181,7 @@ namespace BSLabTool.Tests.Unit
         }
 
         [Fact]
-        public void VersionStamps_MatchCsprojAndLatestVelopackFeed()
+        public void VersionStamps_MatchCsprojAndFeedNeverRunsAhead()
         {
             string root = FindRepoRoot();
             string csproj = File.ReadAllText(Path.Combine(root, "src", "ui", "BSLabTool.UI", "BSLabTool.UI.csproj"));
@@ -194,15 +194,19 @@ namespace BSLabTool.Tests.Unit
 
             using var versionDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "version.json")));
             versionDoc.RootElement.GetProperty("version").GetString().Should().Be(projectVersion);
+            string downloadUrl = versionDoc.RootElement.GetProperty("download_url").GetString() ?? string.Empty;
+            downloadUrl.Should().EndWith($"/releases/download/v{projectVersion}/BSLabTool-win-Setup.exe");
 
             using var feedDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "releases.win.json")));
             string[] feedVersions = feedDoc.RootElement.GetProperty("Assets").EnumerateArray()
                 .Select(a => a.GetProperty("Version").GetString() ?? string.Empty)
                 .ToArray();
             feedVersions.Should().NotBeEmpty();
-            string latestFeedVersion = feedVersions
-                .Aggregate((current, next) => UpdateService.CompareVersions(next, current) > 0 ? next : current);
-            latestFeedVersion.Should().Be(projectVersion, "the Velopack feed must point at the current release");
+            foreach (string feedVersion in feedVersions)
+            {
+                UpdateService.CompareVersions(feedVersion, projectVersion).Should().BeLessOrEqualTo(0,
+                    "the new release build creates the next Velopack feed; the checked-in feed must not be newer than csproj");
+            }
         }
 
         [Fact]

@@ -70,15 +70,16 @@ def main():
     parsed = [(version_key(v), v) for v in versions]
     if any(k is None for k, _ in parsed):
         errors.append(f"releases.win.json has an invalid asset version: {versions!r}")
+        feed_latest = "invalid"
     else:
-        highest = max(parsed, key=lambda item: item[0])[1]
-        if highest != version:
+        highest = max(parsed, key=lambda item: item[0])
+        feed_latest = highest[1]
+        # The checked-in feed can be from the previous release. The new release
+        # build (vpk) creates the new feed after all gates have passed.
+        if highest[0] > version_key(version):
             errors.append(
-                f"latest releases.win.json asset is {highest!r}, expected {version!r}"
+                f"releases.win.json latest asset is {feed_latest!r}, newer than csproj {version!r}"
             )
-        newer = sorted({v for v in versions if version_key(v) > version_key(version)})
-        if newer:
-            errors.append(f"releases.win.json contains newer assets than csproj: {newer}")
 
     try:
         with open(OTA_MANIFEST, encoding="utf-8") as f:
@@ -101,7 +102,11 @@ def main():
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
 
-    print(f"Version consistency passed: csproj, version.json, releases.win.json = {version}; OTA manifest is DB-only.")
+    print(
+        f"Version consistency passed: csproj and version.json = {version}; "
+        f"checked-in Velopack feed latest = {feed_latest} (new build creates the next feed); "
+        "OTA manifest is DB-only."
+    )
     return 0
 
 

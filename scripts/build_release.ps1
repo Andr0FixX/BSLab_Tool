@@ -131,11 +131,6 @@ function Get-ProjectVersion {
     return [string]$node.Version
 }
 
-function Get-ManifestVersion {
-    $json = Get-Content (Join-Path $RepoRoot 'version.json') -Raw | ConvertFrom-Json
-    return [string]$json.version
-}
-
 function Find-Vpk {
     foreach ($candidate in $VpkCandidates) {
         if (Test-Path $candidate) { return $candidate }
@@ -176,19 +171,27 @@ if ($csprojVersion -ne $Version) {
     $problems += "BSLabTool.UI.csproj says '$csprojVersion', expected '$Version'"
 }
 
-$manifestVersion = Get-ManifestVersion
+$releaseManifest = Get-Content (Join-Path $RepoRoot 'version.json') -Raw | ConvertFrom-Json
+$manifestVersion = [string]$releaseManifest.version
 if ($manifestVersion -ne $Version) {
     $problems += "version.json says '$manifestVersion', expected '$Version'"
 }
+$expectedDownloadSuffix = "/releases/download/v$Version/BSLabTool-win-Setup.exe"
+if (-not ([string]$releaseManifest.download_url).EndsWith($expectedDownloadSuffix)) {
+    $problems += "version.json download_url does not point to v$Version BSLabTool-win-Setup.exe"
+}
 
+# The checked-in feed can still be from the previous release. The new Velopack
+# build creates the next feed below, so only a feed that is ahead of the target
+# version is rejected here.
 $veloManifest = Join-Path $RepoRoot 'releases.win.json'
 if (Test-Path $veloManifest) {
     $vj = Get-Content $veloManifest -Raw | ConvertFrom-Json
     $assets = @($vj.Assets) | Where-Object { $_.PackageId -eq 'BSLabTool' -and $_.Version }
     if ($assets.Count -gt 0) {
         $latestAsset = $assets | Sort-Object { [version][string]$_.Version } -Descending | Select-Object -First 1
-        if ([string]$latestAsset.Version -ne $Version) {
-            $problems += "releases.win.json latest asset is '$($latestAsset.Version)', expected '$Version'"
+        if ([version][string]$latestAsset.Version -gt [version]$Version) {
+            $problems += "releases.win.json latest asset is '$($latestAsset.Version)', newer than target '$Version'"
         }
     }
 }
@@ -198,8 +201,8 @@ if ($problems.Count -gt 0) {
     throw 'Version mismatch. Bump every stamp before building a release.'
 }
 
-Add-Gate -Name 'Version consistency' -Passed $true -Detail "all stamps = $Version"
-Write-Ok "csproj and version.json both report $Version."
+Add-Gate -Name 'Version consistency' -Passed $true -Detail "csproj + version.json = $Version"
+Write-Ok "csproj and version.json both report $Version. The Velopack build will create the new feed."
 
 # ---------------------------------------------------------------- gate 1: build
 
@@ -426,8 +429,17 @@ else {
 }
 
 if (Test-Path $veloJson) {
+    $newFeed = Get-Content $veloJson -Raw | ConvertFrom-Json
+    $newFeedAssets = @($newFeed.Assets) | Where-Object { $_.PackageId -eq 'BSLabTool' -and $_.Version }
+    if ($newFeedAssets.Count -eq 0) {
+        throw "Generated releases.win.json has no BSLabTool assets."
+    }
+    $newFeedLatest = $newFeedAssets | Sort-Object { [version][string]$_.Version } -Descending | Select-Object -First 1
+    if ([string]$newFeedLatest.Version -ne $Version) {
+        throw "Generated releases.win.json latest asset is '$($newFeedLatest.Version)', expected '$Version'."
+    }
     Copy-Item $veloJson (Join-Path $RepoRoot 'releases.win.json') -Force
-    Write-Ok 'releases.win.json updated at the repository root.'
+    Write-Ok "releases.win.json updated at the repository root (latest = $Version)."
 }
 else {
     throw 'releases.win.json was not produced by vpk pack.'
