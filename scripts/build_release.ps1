@@ -187,7 +187,7 @@ if (-not ([string]$releaseManifest.download_url).EndsWith($expectedDownloadSuffi
 $veloManifest = Join-Path $RepoRoot 'releases.win.json'
 if (Test-Path $veloManifest) {
     $vj = Get-Content $veloManifest -Raw | ConvertFrom-Json
-    $assets = @($vj.Assets) | Where-Object { $_.PackageId -eq 'BSLabTool' -and $_.Version }
+    $assets = @($vj.Assets | Where-Object { $_.PackageId -eq 'BSLabTool' -and $_.Version })
     if ($assets.Count -gt 0) {
         $latestAsset = $assets | Sort-Object { [version][string]$_.Version } -Descending | Select-Object -First 1
         if ([version][string]$latestAsset.Version -gt [version]$Version) {
@@ -430,7 +430,7 @@ else {
 
 if (Test-Path $veloJson) {
     $newFeed = Get-Content $veloJson -Raw | ConvertFrom-Json
-    $newFeedAssets = @($newFeed.Assets) | Where-Object { $_.PackageId -eq 'BSLabTool' -and $_.Version }
+    $newFeedAssets = @($newFeed.Assets | Where-Object { $_.PackageId -eq 'BSLabTool' -and $_.Version })
     if ($newFeedAssets.Count -eq 0) {
         throw "Generated releases.win.json has no BSLabTool assets."
     }
