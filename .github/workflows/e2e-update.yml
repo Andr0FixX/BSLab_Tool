@@ -25,6 +25,9 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Determine versions
         id: versions
         shell: pwsh
