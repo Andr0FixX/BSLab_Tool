@@ -1,62 +1,88 @@
-import os
-import zipfile
+#!/usr/bin/env python3
+"""Refresh the database OTA manifest from resources/database/brands_models.json.
+
+The app version comes only from BSLabTool.UI.csproj. The OTA manifest is
+database-only: core application updates use Velopack (releases.win.json).
+"""
+
 import hashlib
 import json
+import os
+import re
+import sys
+import zipfile
 
-dist_dir = r"C:\BSLab_Tool\dist_new"
-zip_path = r"C:\BSLab_Tool\BSLab_Update.zip"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+CSPROJ = os.path.join(ROOT, "src", "ui", "BSLabTool.UI", "BSLabTool.UI.csproj")
+DIST_DIR = os.path.join(ROOT, "dist_new")
+ZIP_PATH = os.path.join(ROOT, "BSLab_Update.zip")
+DB_PATH = os.path.join(ROOT, "resources", "database", "brands_models.json")
+OTA_DB_PATH = os.path.join(ROOT, "resources", "ota", "brands_models.json")
+MANIFEST_PATH = os.path.join(ROOT, "resources", "ota", "update_manifest.json")
 
-include_files = [
-    "BSLabTool.exe",
-    "BSLab_Tool.exe",
-    "BSLabTool.dll",
-    "BSLabCore.dll",
-    "BSLabUpdater.exe",
-    "BSLabTool.runtimeconfig.json",
-    "BSLabTool.deps.json",
-    "libusb-1.0.dll"
-]
 
-print("Packaging lightweight BSLab_Update.zip for fast OTA...")
-with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zipf:
-    for filename in include_files:
-        src = os.path.join(dist_dir, filename)
-        if os.path.exists(src):
-            zipf.write(src, arcname=filename)
-            print(f"  + Added: {filename} ({os.path.getsize(src):,} bytes)")
-        else:
-            print(f"  ! Missing: {filename}")
+def project_version():
+    text = open(CSPROJ, encoding="utf-8-sig").read()
+    match = re.search(r"<Version>([^<]+)</Version>", text)
+    if not match:
+        raise SystemExit("ERROR: no <Version> in BSLabTool.UI.csproj")
+    return match.group(1).strip()
 
-# Calculate SHA256 of the zip
-sha256 = hashlib.sha256()
-with open(zip_path, 'rb') as f:
-    while chunk := f.read(65536):
-        sha256.update(chunk)
-zip_hash = sha256.hexdigest().lower()
-zip_size = os.path.getsize(zip_path)
 
-print(f"\nBSLab_Update.zip created successfully!")
-print(f"Size: {zip_size:,} bytes ({zip_size / (1024*1024):.2f} MB)")
-print(f"SHA256: {zip_hash}")
+def main():
+    version = project_version()
+    print(f"BS Lab Tool PRO version (from csproj): {version}")
 
-# Update update_manifest.json
-manifest_path = r"C:\BSLab_Tool\resources\ota\update_manifest.json"
-with open(manifest_path, 'r', encoding='utf-8') as f:
-    manifest = json.load(f)
+    if os.path.isdir(DIST_DIR):
+        print("Packaging legacy BSLab_Update.zip helper...")
+        include_files = [
+            "BSLabTool.exe",
+            "BSLabTool.dll",
+            "BSLabCore.dll",
+            "BSLabTool.runtimeconfig.json",
+            "BSLabTool.deps.json",
+            "libusb-1.0.dll",
+        ]
+        with zipfile.ZipFile(ZIP_PATH, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zipf:
+            for filename in include_files:
+                src = os.path.join(DIST_DIR, filename)
+                if os.path.exists(src):
+                    zipf.write(src, arcname=filename)
+                    print(f"  + Added: {filename} ({os.path.getsize(src):,} bytes)")
+    else:
+        print("dist_new/ not present; skipping legacy zip packaging.")
 
-manifest["app_version"] = "2.5.5"
-manifest["version"] = "2.5.5"
-manifest["binary_update_url"] = "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.5.5/BSLab_Update.zip"
-manifest["binary_sha256"] = zip_hash
-manifest["change_log"] = (
-    "• Smart Samsung PIT Model & Vendor Identification Engine (Vendor, Region, Binary Bit, Build PDA)\n"
-    "• Hardware Port Status Box Fix (3-Column Grid Layout with Auto-Ellipsis & Detailed Tooltips)\n"
-    "• Dedicated Two-Row PIT Model Search & Full-Width Selector (Live Multi-Keyword Filter)\n"
-    "• Seamless PIT Auto-Latching on Right-Panel Samsung Model Selection\n"
-    "• Verified Physical Partition Information Tables for Galaxy A01 Series (SM-A015A, SM-A015F, etc.)"
-)
+    if not os.path.exists(DB_PATH):
+        raise SystemExit(f"ERROR: database not found: {DB_PATH}")
 
-with open(manifest_path, 'w', encoding='utf-8') as f:
-    json.dump(manifest, f, indent=4)
+    db_bytes = open(DB_PATH, "rb").read()
+    db_data = json.loads(db_bytes.decode("utf-8"))
+    total_models = sum(len(models) for models in db_data.values())
+    db_sha = hashlib.sha256(db_bytes).hexdigest().lower()
 
-print(f"\nUpdated {manifest_path} with v2.5.5 and SHA256.")
+    if os.path.exists(OTA_DB_PATH) and open(OTA_DB_PATH, "rb").read() != db_bytes:
+        raise SystemExit("ERROR: resources/ota/brands_models.json does not match resources/database/brands_models.json")
+
+    if os.path.exists(MANIFEST_PATH):
+        with open(MANIFEST_PATH, encoding="utf-8") as f:
+            manifest = json.load(f)
+    else:
+        manifest = {}
+
+    manifest["file_name"] = "brands_models.json"
+    manifest["file_size"] = len(db_bytes)
+    manifest["sha256"] = db_sha
+    manifest["total_models"] = total_models
+    for stale_key in ("version", "app_version", "binary_update_url", "binary_sha256", "mandatory"):
+        manifest.pop(stale_key, None)
+
+    os.makedirs(os.path.dirname(MANIFEST_PATH), exist_ok=True)
+    with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    print(f"Updated {MANIFEST_PATH} for {total_models} models, SHA256 {db_sha}.")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

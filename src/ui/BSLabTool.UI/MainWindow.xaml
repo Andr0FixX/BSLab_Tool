@@ -635,7 +635,7 @@
                             <Border Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,6,0" ToolTip="OTA Status: online update check status">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="☁" FontSize="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="TxtTopOtaStatus" Text="OTA: CHECKING..." FontSize="8.5" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtTopOtaStatus" Text="DB: CHECKING..." FontSize="8.5" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                             <Border Background="#24333E" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="0,0,6,0" ToolTip="AI Status: shows if the AI assistant is configured">

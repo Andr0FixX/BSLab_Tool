@@ -207,12 +207,12 @@ namespace BSLabTool.UI
 
             StartLiveHardwareRadar();
 
-            // Trigger AI Autonomous OTA Database Check (Runs asynchronously after startup)
+            // Trigger database update check (runs asynchronously after startup).
             _ = Task.Run(async () =>
             {
                 await Task.Delay(3000);
-                bool otaUpdated = await CheckForOtaUpdatesAsync(silent: true);
-                Dispatcher.Invoke(() => SetTopOtaStatus(otaUpdated));
+                OtaSyncOutcome otaOutcome = await CheckForOtaUpdatesAsync();
+                Dispatcher.Invoke(() => SetTopOtaStatus(otaOutcome));
             });
 
             Loaded += (s, e) =>

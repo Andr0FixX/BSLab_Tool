@@ -160,11 +160,24 @@ namespace BSLabTool.UI
             TxtTopAiStatus.Foreground = ok ? UiBrushGreen : UiBrushAmber;
         }
 
-        private void SetTopOtaStatus(bool updated)
+        private void SetTopOtaStatus(OtaSyncOutcome outcome)
         {
             if (TxtTopOtaStatus == null) return;
-            TxtTopOtaStatus.Text = updated ? "OTA: UPDATE READY" : $"OTA: UP TO DATE (v{_currentOtaVersion})";
-            TxtTopOtaStatus.Foreground = updated ? UiBrushAmber : UiBrushGreen;
+            switch (outcome)
+            {
+                case OtaSyncOutcome.Updated:
+                    TxtTopOtaStatus.Text = "DB: PATCH APPLIED";
+                    TxtTopOtaStatus.Foreground = UiBrushAmber;
+                    break;
+                case OtaSyncOutcome.UpToDate:
+                    TxtTopOtaStatus.Text = "DB: UP TO DATE";
+                    TxtTopOtaStatus.Foreground = UiBrushGreen;
+                    break;
+                default:
+                    TxtTopOtaStatus.Text = "DB: CHECK FAILED";
+                    TxtTopOtaStatus.Foreground = UiBrushRed;
+                    break;
+            }
         }
 
         private async Task RefreshTopHardwareStatusAsync()

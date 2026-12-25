@@ -1,3 +1,9 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using BSLabTool.UI.Services;
 using FluentAssertions;
 using Xunit;
@@ -172,6 +178,62 @@ namespace BSLabTool.Tests.Unit
             string version = UpdateService.ReadRunningVersion();
             UpdateService.IsVersionLike(version).Should().BeTrue(
                 "the UI project must stamp a version so update checks can compare it");
+        }
+
+        [Fact]
+        public void VersionStamps_MatchCsprojAndLatestVelopackFeed()
+        {
+            string root = FindRepoRoot();
+            string csproj = File.ReadAllText(Path.Combine(root, "src", "ui", "BSLabTool.UI", "BSLabTool.UI.csproj"));
+            Match match = Regex.Match(csproj, @"<Version>([^<]+)</Version>");
+            match.Success.Should().BeTrue("csproj must define <Version> as the single source of truth");
+            string projectVersion = match.Groups[1].Value.Trim();
+
+            UpdateService.CompareVersions(UpdateService.ReadRunningVersion(), projectVersion)
+                .Should().Be(0, "the built assembly version must match the csproj version");
+
+            using var versionDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "version.json")));
+            versionDoc.RootElement.GetProperty("version").GetString().Should().Be(projectVersion);
+
+            using var feedDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "releases.win.json")));
+            string[] feedVersions = feedDoc.RootElement.GetProperty("Assets").EnumerateArray()
+                .Select(a => a.GetProperty("Version").GetString() ?? string.Empty)
+                .ToArray();
+            feedVersions.Should().NotBeEmpty();
+            string latestFeedVersion = feedVersions
+                .Aggregate((current, next) => UpdateService.CompareVersions(next, current) > 0 ? next : current);
+            latestFeedVersion.Should().Be(projectVersion, "the Velopack feed must point at the current release");
+        }
+
+        [Fact]
+        public void OtaManifest_IsDatabaseOnlyAndMatchesTheDatabaseHash()
+        {
+            string root = FindRepoRoot();
+            string manifestPath = Path.Combine(root, "resources", "ota", "update_manifest.json");
+            using var manifestDoc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            JsonElement manifest = manifestDoc.RootElement;
+
+            foreach (string staleKey in new[] { "version", "app_version", "binary_update_url", "binary_sha256", "mandatory" })
+            {
+                manifest.TryGetProperty(staleKey, out _).Should().BeFalse(
+                    $"legacy key '{staleKey}' must not keep a second app version or binary update URL");
+            }
+
+            byte[] dbBytes = File.ReadAllBytes(Path.Combine(root, "resources", "database", "brands_models.json"));
+            string expectedSha = Convert.ToHexString(SHA256.HashData(dbBytes)).ToLowerInvariant();
+            manifest.GetProperty("sha256").GetString().Should().Be(expectedSha);
+            manifest.GetProperty("file_size").GetInt64().Should().Be(dbBytes.Length);
+        }
+
+        private static string FindRepoRoot()
+        {
+            string? dir = AppContext.BaseDirectory;
+            while (!string.IsNullOrEmpty(dir))
+            {
+                if (File.Exists(Path.Combine(dir, "BSLabTool.sln"))) return dir;
+                dir = Directory.GetParent(dir)?.FullName;
+            }
+            throw new DirectoryNotFoundException("Repository root (BSLabTool.sln) not found.");
         }
     }
 }

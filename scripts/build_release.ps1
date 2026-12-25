@@ -61,10 +61,8 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 $UiProj   = Join-Path $RepoRoot 'src\ui\BSLabTool.UI\BSLabTool.UI.csproj'
 $TestProj = Join-Path $RepoRoot 'tests\BSLabTool.Tests\BSLabTool.Tests.csproj'
 $StatusGen = Join-Path $RepoRoot 'tools\ModuleStatusGen\ModuleStatusGen.csproj'
-$IssFile  = Join-Path $RepoRoot "installer\BSLab_Setup_v$Version.iss"
 $StageDir = Join-Path $RepoRoot "dist_release_v$Version"
 $OutDir   = Join-Path $RepoRoot 'installer_output'
-$SetupExe = Join-Path $OutDir "BSLab_Tool_PRO_v${Version}_Setup.exe"
 
 # Velopack CLI (vpk): prefer the repo-local tool, fall back to a PATH install.
 $VpkCandidates = @(
@@ -186,9 +184,12 @@ if ($manifestVersion -ne $Version) {
 $veloManifest = Join-Path $RepoRoot 'releases.win.json'
 if (Test-Path $veloManifest) {
     $vj = Get-Content $veloManifest -Raw | ConvertFrom-Json
-    $asset = @($vj.Assets) | Where-Object { $_.PackageId -eq 'BSLabTool' } | Select-Object -First 1
-    if ($asset -and ([string]$asset.Version -ne $Version)) {
-        $problems += "releases.win.json says '$($asset.Version)', expected '$Version'"
+    $assets = @($vj.Assets) | Where-Object { $_.PackageId -eq 'BSLabTool' -and $_.Version }
+    if ($assets.Count -gt 0) {
+        $latestAsset = $assets | Sort-Object { [version][string]$_.Version } -Descending | Select-Object -First 1
+        if ([string]$latestAsset.Version -ne $Version) {
+            $problems += "releases.win.json latest asset is '$($latestAsset.Version)', expected '$Version'"
+        }
     }
 }
 
@@ -301,6 +302,15 @@ foreach ($tree in $assetTrees) {
         New-Item -ItemType Directory -Path $dest -Force | Out-Null
         Copy-Item (Join-Path $src '*') $dest -Recurse -Force
         Write-Ok "staged $tree\"
+
+        # Never ship the code-signing private key or certificates inside the release.
+        if ($tree -eq 'resources') {
+            $certsStage = Join-Path $dest 'certs'
+            if (Test-Path $certsStage) {
+                Remove-Item $certsStage -Recurse -Force
+                Write-Ok 'excluded resources\certs from release staging'
+            }
+        }
     }
     else {
         Write-Warn2 "$tree\ not present - skipped."
