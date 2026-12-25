@@ -8,50 +8,15 @@ database-only: core application updates use Velopack (releases.win.json).
 import hashlib
 import json
 import os
-import re
 import sys
-import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-CSPROJ = os.path.join(ROOT, "src", "ui", "BSLabTool.UI", "BSLabTool.UI.csproj")
-DIST_DIR = os.path.join(ROOT, "dist_new")
-ZIP_PATH = os.path.join(ROOT, "BSLab_Update.zip")
 DB_PATH = os.path.join(ROOT, "resources", "database", "brands_models.json")
 OTA_DB_PATH = os.path.join(ROOT, "resources", "ota", "brands_models.json")
 MANIFEST_PATH = os.path.join(ROOT, "resources", "ota", "update_manifest.json")
 
 
-def project_version():
-    text = open(CSPROJ, encoding="utf-8-sig").read()
-    match = re.search(r"<Version>([^<]+)</Version>", text)
-    if not match:
-        raise SystemExit("ERROR: no <Version> in BSLabTool.UI.csproj")
-    return match.group(1).strip()
-
-
 def main():
-    version = project_version()
-    print(f"BS Lab Tool PRO version (from csproj): {version}")
-
-    if os.path.isdir(DIST_DIR):
-        print("Packaging legacy BSLab_Update.zip helper...")
-        include_files = [
-            "BSLabTool.exe",
-            "BSLabTool.dll",
-            "BSLabCore.dll",
-            "BSLabTool.runtimeconfig.json",
-            "BSLabTool.deps.json",
-            "libusb-1.0.dll",
-        ]
-        with zipfile.ZipFile(ZIP_PATH, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zipf:
-            for filename in include_files:
-                src = os.path.join(DIST_DIR, filename)
-                if os.path.exists(src):
-                    zipf.write(src, arcname=filename)
-                    print(f"  + Added: {filename} ({os.path.getsize(src):,} bytes)")
-    else:
-        print("dist_new/ not present; skipping legacy zip packaging.")
-
     if not os.path.exists(DB_PATH):
         raise SystemExit(f"ERROR: database not found: {DB_PATH}")
 
@@ -82,6 +47,7 @@ def main():
         f.write("\n")
 
     print(f"Updated {MANIFEST_PATH} for {total_models} models, SHA256 {db_sha}.")
+    return 0
 
 
 if __name__ == "__main__":

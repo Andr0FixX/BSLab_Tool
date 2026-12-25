@@ -4,15 +4,7 @@
     Applies SHA256 digital signature + RFC 3161 Timestamping.
 #>
 param(
-    [string[]]$Targets = @(
-        "dist_release_v2.5\BSLabTool.exe",
-        "dist_release_v2.5\BSLabCore.dll",
-        "dist_release_v2.5\BSLabUpdater.exe",
-        "dist_new\BSLabTool.exe",
-        "dist_new\BSLabCore.dll",
-        "dist_new\BSLabUpdater.exe",
-        "installer_output\BSLab_Tool_PRO_v2.5_Setup.exe"
-    ),
+    [string[]]$Targets = @(),
     [string]$PfxPath = "resources\certs\BSLabTool_CodeSign.pfx",
     [string]$PfxPassword = "BsLab2026!Security",
     [string]$TimestampServer = "http://timestamp.digicert.com"
@@ -51,6 +43,11 @@ Write-Host "[+] Thumbprint        : $($cert.Thumbprint)" -ForegroundColor Green
 Write-Host "[+] Timestamp Server  : $TimestampServer" -ForegroundColor Green
 Write-Host "──────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
 
+if ($Targets.Count -eq 0) {
+    Write-Error "[-] No signing targets provided."
+    exit 1
+}
+
 $signedCount = 0
 $failCount = 0
 
@@ -66,8 +63,13 @@ foreach ($target in $Targets) {
                 # Fallback without timestamp if network/firewall blocks timestamp server
                 Write-Host " [RETRY without TS]" -ForegroundColor Yellow -NoNewline
                 $sig2 = Set-AuthenticodeSignature -FilePath $target -Certificate $cert -HashAlgorithm SHA256 -ErrorAction Stop
-                Write-Host " [$($sig2.Status)]" -ForegroundColor Green
-                $signedCount++
+                if ($sig2.Status -eq "Valid" -or $sig2.Status -eq "UnknownError") {
+                    Write-Host " [$($sig2.Status)]" -ForegroundColor Green
+                    $signedCount++
+                } else {
+                    Write-Host " [FAILED: $($sig2.Status)]" -ForegroundColor Red
+                    $failCount++
+                }
             }
         } catch {
             Write-Host " [FAILED: $_]" -ForegroundColor Red
@@ -80,3 +82,6 @@ foreach ($target in $Targets) {
 
 Write-Host "──────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
 Write-Host "[✓] Authenticode Signing Finished: $signedCount succeeded, $failCount failed." -ForegroundColor Cyan
+
+if ($failCount -gt 0) { exit 1 }
+exit 0

@@ -31,18 +31,23 @@ jobs:
       - name: Determine versions
         id: versions
         shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_OLD: ${{ inputs.old_version }}
+          INPUT_NEW: ${{ inputs.new_version }}
         run: |
-          if ('${{ github.event_name }}' -eq 'release') {
-            $new = '${{ github.event.release.tag_name }}'
-          } elseif ('${{ inputs.new_version }}') {
-            $new = '${{ inputs.new_version }}'
+          if ($env:EVENT_NAME -eq 'release') {
+            $new = $env:RELEASE_TAG
+          } elseif ($env:INPUT_NEW) {
+            $new = $env:INPUT_NEW
           } else {
             $json = gh release list --limit 1 --json tagName
             $new = ($json | ConvertFrom-Json)[0].tagName
           }
 
-          if ('${{ inputs.old_version }}') {
-            $old = '${{ inputs.old_version }}'
+          if ($env:INPUT_OLD) {
+            $old = $env:INPUT_OLD
           } else {
             $json = gh release list --limit 2 --json tagName
             $rels = $json | ConvertFrom-Json
@@ -81,7 +86,6 @@ jobs:
         run: |
           $setup = (Resolve-Path 'old/BSLabTool-win-Setup.exe').Path
           & $setup --silent
-          Write-Host "Setup exit code: $LASTEXITCODE"
 
           $deadline = (Get-Date).AddMinutes(5)
           while (-not (Test-Path "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe") -and (Get-Date) -lt $deadline) {
@@ -112,7 +116,6 @@ jobs:
           if (-not (Test-Path $pkg)) { throw 'New package not found.' }
 
           & $updateExe apply -p $pkg -s --norestart
-          Write-Host "Update.exe apply exit code: $LASTEXITCODE"
 
           $deadline = (Get-Date).AddMinutes(5)
           while ((Get-Date) -lt $deadline) {

@@ -36,7 +36,7 @@ jobs:
         run: dotnet run --project tools/ModuleStatusGen/ModuleStatusGen.csproj -c Release -- --check
 
       - name: 🧱 Build WPF frontend (warnings are errors)
-        run: dotnet build src/ui/BSLabTool.UI/BSLabTool.UI.csproj -c Release --nologo
+        run: dotnet build src/ui/BSLabTool.UI/BSLabTool.UI.csproj -c Release --nologo -p:TreatWarningsAsErrors=true
 
   build:
     name: Build Native Core, UI & Velopack Release

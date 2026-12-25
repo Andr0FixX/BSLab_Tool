@@ -65,9 +65,7 @@ $StageDir = Join-Path $RepoRoot "dist_release_v$Version"
 $OutDir   = Join-Path $RepoRoot 'installer_output'
 
 # Velopack CLI (vpk): prefer the repo-local tool, fall back to a PATH install.
-$VpkCandidates = @(
-    (Join-Path $RepoRoot 'tools\vpk\vpk.exe')
-)
+$VpkPath = Join-Path $RepoRoot 'tools\vpk\vpk.exe'
 
 $script:GateResults = [System.Collections.Generic.List[object]]::new()
 $script:StartTime   = Get-Date
@@ -132,9 +130,7 @@ function Get-ProjectVersion {
 }
 
 function Find-Vpk {
-    foreach ($candidate in $VpkCandidates) {
-        if (Test-Path $candidate) { return $candidate }
-    }
+    if (Test-Path $VpkPath) { return $VpkPath }
     $onPath = Get-Command 'vpk' -ErrorAction SilentlyContinue
     if ($onPath) { return $onPath.Source }
     return $null
@@ -210,13 +206,9 @@ $buildArgs = @(
     'build', $UiProj,
     '-c', 'Release',
     '--nologo',
-    '-p:TreatWarningsAsErrors=false'
+    '-p:TreatWarningsAsErrors=true'
 )
 Invoke-Gate -Name 'dotnet build (Release)' -Exe 'dotnet' -Arguments $buildArgs
-
-# Warnings are reported but not fatal here: the CI workflow enforces the stricter
-# rule. Locally we surface the count so a release is never built blind to them.
-Write-Host '  (CI enforces a stricter warning policy - review any warnings above.)' -ForegroundColor DarkGray
 
 # ---------------------------------------------------------------- native core
 
@@ -361,16 +353,17 @@ else {
             (Join-Path $StageDir 'BSLabUpdater.exe')
         ) | Where-Object { Test-Path $_ }
 
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $signScript -Targets $signTargets
+        & $signScript -Targets $signTargets
         if ($LASTEXITCODE -ne 0) {
-            Write-Warn2 'Signing reported a non-zero exit. Verify signatures manually.'
+            Add-Gate -Name 'Authenticode signing' -Passed $false -Detail "exit code $LASTEXITCODE"
+            throw 'Authenticode signing failed. Release aborted - no installer was produced.'
         }
-        else {
-            Write-Ok 'Staged binaries signed.'
-        }
+        Add-Gate -Name 'Authenticode signing' -Passed $true -Detail 'exit code 0'
+        Write-Ok 'Staged binaries signed.'
     }
     else {
-        Write-Warn2 "Sign-ReleaseBinaries.ps1 not found - binaries left unsigned."
+        Add-Gate -Name 'Authenticode signing' -Passed $false -Detail 'signing script missing'
+        throw 'Sign-ReleaseBinaries.ps1 not found. Release aborted - no installer was produced.'
     }
 }
 
@@ -385,7 +378,7 @@ if (-not $vpk) {
     throw 'vpk is required to build the Velopack packages.'
 }
 
-Write-Ok "Using vpk: $vpk ($(& $vpk --version 2>&1 | Select-Object -First 1))"
+Write-Ok "Using vpk: $vpk ($(& $vpk --help 2>&1 | Select-Object -Skip 1 -First 1))"
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 
 $vpkArgs = @(
