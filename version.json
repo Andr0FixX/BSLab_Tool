@@ -1,7 +1,7 @@
 {
-  "version": "2.7.4",
-  "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.7.4/BSLabTool-win-Setup.exe",
-  "release_notes": "BS Lab Tool PRO v2.7.4. MediaTek Service tab cleanup: button bundle, short labels, duplicate removal, scrollbar fix. Status card shows only real status.",
-  "published_at": "2026-12-21T00:00:00Z",
+  "version": "2.7.5",
+  "download_url": "https://github.com/Andr0FixX/BSLab_Tool/releases/download/v2.7.5/BSLabTool-win-Setup.exe",
+  "release_notes": "BS Lab Tool PRO v2.7.5. Auto-updater fixes: Retry update check now reruns the check, and update buttons are disabled while busy. Database OTA sync verifies SHA256 and reports real failures. Release builds now publish Velopack assets from CI with one version source.",
+  "published_at": "2026-12-25T00:00:00Z",
   "unpublished": false
 }
