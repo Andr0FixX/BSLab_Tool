@@ -303,7 +303,32 @@ namespace BSLabTool.UI.Services
                     if (relativePath.Length > 0)
                     {
                         string[] parts = relativePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                        if (parts.Length >= 3 && string.Equals(parts[0], "qualcomm", StringComparison.OrdinalIgnoreCase))
+                        if (parts.Length >= 1 && string.Equals(parts[0], "mtk", StringComparison.OrdinalIgnoreCase))
+                        {
+                            // MediaTek: group by brand / model so a user can download only
+                            // the Download Agents they actually need.
+                            if (parts.Length >= 3 && string.Equals(parts[1], "brand_da", StringComparison.OrdinalIgnoreCase))
+                            {
+                                device = System.IO.Path.GetFileNameWithoutExtension(parts[2]);
+                            }
+                            else if (parts.Length >= 3 && string.Equals(parts[1], "preloader", StringComparison.OrdinalIgnoreCase))
+                            {
+                                device = parts[2];
+                            }
+                            else if (parts.Length >= 2 && string.Equals(parts[1], "payloads", StringComparison.OrdinalIgnoreCase))
+                            {
+                                device = "payloads";
+                            }
+                            else if (parts.Length >= 2 && string.Equals(parts[1], "mddb", StringComparison.OrdinalIgnoreCase))
+                            {
+                                device = "mddb";
+                            }
+                            else if (parts.Length >= 2)
+                            {
+                                device = System.IO.Path.GetFileNameWithoutExtension(parts[1]);
+                            }
+                        }
+                        else if (parts.Length >= 3 && string.Equals(parts[0], "qualcomm", StringComparison.OrdinalIgnoreCase))
                         {
                             device = parts[1];
                         }

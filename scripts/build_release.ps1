@@ -306,6 +306,19 @@ foreach ($tree in $assetTrees) {
                 Remove-Item $certsStage -Recurse -Force
                 Write-Ok 'excluded resources\certs from release staging'
             }
+
+            # MTK Download Agents are cloud-downloadable (see Cloud Loader vault).
+            # Keep the manifest + core DAs in staging; drop the heavy brand_da and
+            # preloader trees so the installer stays small. They are fetched on
+            # demand by brand/model via the Cloud Loader manager.
+            $mtkStage = Join-Path $dest 'loaders\mtk'
+            foreach ($sub in @('brand_da', 'preloader')) {
+                $subPath = Join-Path $mtkStage $sub
+                if (Test-Path $subPath) {
+                    Remove-Item $subPath -Recurse -Force
+                    Write-Ok ("excluded resources\loaders\mtk\" + $sub + ' from release staging (cloud download)')
+                }
+            }
         }
     }
     else {

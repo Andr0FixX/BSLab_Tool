@@ -6416,10 +6416,35 @@ namespace BSLabTool.UI
             string mtkV6Da = System.IO.Path.Combine(baseDir, "resources", "loaders", "mtk", "MTK_DA_V6.bin");
             if (File.Exists(mtkV6Da)) return mtkV6Da;
 
+            // Loaders missing (e.g. stripped from installer) - offer cloud download.
+            PromptMtkCloudDownloadIfNeeded();
+
             // Planned default path; the caller checks File.Exists before flashing.
             return allInOneDa;
         }
 
+
+        private static bool _mtkCloudPromptShown;
+        private void PromptMtkCloudDownloadIfNeeded()
+        {
+            if (_mtkCloudPromptShown) return;
+            if (!Dispatcher.CheckAccess()) return;
+            string brandDaDir = System.IO.Path.Combine(AppPaths.BaseDirectory, "resources", "loaders", "mtk", "brand_da");
+            if (System.IO.Directory.Exists(brandDaDir)) return;
+            _mtkCloudPromptShown = true;
+            var result = System.Windows.MessageBox.Show(
+                "MediaTek loaders are missing from this install. Download them now from the Cloud Loader vault?",
+                "BS Lab Tool", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+            if (result == System.Windows.MessageBoxResult.Yes)
+            {
+                try
+                {
+                    var window = new BSLabTool.UI.Views.CloudLoaderManagerWindow("MediaTek (Download Agents)");
+                    window.Show();
+                }
+                catch { /* ignore */ }
+            }
+        }
 
         private async void OnMetaRebootClicked(object sender, RoutedEventArgs e)
         {

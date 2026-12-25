@@ -51,8 +51,11 @@ namespace BSLabTool.UI.Views
 
         private const string AllDevicesLabel = "All devices (whole catalogue)";
 
-        public CloudLoaderManagerWindow()
+        private readonly string? _initialSource;
+
+        public CloudLoaderManagerWindow(string? initialSource = null)
         {
+            _initialSource = initialSource;
             InitializeComponent();
 
             if (FeatureGate.LogBanner(FeatureGate.CloudLoaderManager) is string badge)
@@ -63,7 +66,15 @@ namespace BSLabTool.UI.Views
             CmbSource.Items.Add(SourceUnisoc);
             CmbSource.Items.Add(SourceQualcomm);
             CmbSource.Items.Add(SourceMtk);
-            CmbSource.SelectedIndex = 0;
+            if (!string.IsNullOrWhiteSpace(_initialSource) &&
+                CmbSource.Items.Contains(_initialSource))
+            {
+                CmbSource.SelectedItem = _initialSource;
+            }
+            else
+            {
+                CmbSource.SelectedIndex = 0;
+            }
             _sourceInitialized = true;
 
             TxtTargetDir.Text = "Target folder: " + _loadersRoot;
