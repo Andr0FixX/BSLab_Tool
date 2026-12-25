@@ -1,0 +1,154 @@
+name: E2E Update Test
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      old_version:
+        description: 'Old version tag to install first, e.g. v2.7.4'
+        required: false
+      new_version:
+        description: 'New version tag to update to, e.g. v2.7.5'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-update:
+    name: Install old, update, smoke-test new
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Determine versions
+        id: versions
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'release') {
+            $new = '${{ github.event.release.tag_name }}'
+          } elseif ('${{ inputs.new_version }}') {
+            $new = '${{ inputs.new_version }}'
+          } else {
+            $json = gh release list --limit 1 --json tagName
+            $new = ($json | ConvertFrom-Json)[0].tagName
+          }
+
+          if ('${{ inputs.old_version }}') {
+            $old = '${{ inputs.old_version }}'
+          } else {
+            $json = gh release list --limit 2 --json tagName
+            $rels = $json | ConvertFrom-Json
+            $old = $rels[1].tagName
+          }
+
+          if (-not $old -or -not $new) { throw 'Could not determine old and new versions.' }
+          if ($old -eq $new) { throw 'Old and new versions must differ.' }
+
+          "old=$old" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "new=$new" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Old version: $old"
+          Write-Host "New version: $new"
+
+      - name: Download old installer
+        shell: pwsh
+        run: |
+          $old = '${{ steps.versions.outputs.old }}'
+          New-Item -ItemType Directory -Force -Path old | Out-Null
+          gh release download $old -p 'BSLabTool-win-Setup.exe' -D old
+          if (-not (Test-Path 'old/BSLabTool-win-Setup.exe')) { throw 'Old installer download failed.' }
+
+      - name: Download new full package
+        shell: pwsh
+        run: |
+          $new = '${{ steps.versions.outputs.new }}'
+          New-Item -ItemType Directory -Force -Path new | Out-Null
+          gh release download $new -p 'BSLabTool-*-full.nupkg' -D new
+          $pkg = Get-ChildItem -Path new -Filter '*-full.nupkg' | Select-Object -First 1
+          if (-not $pkg) { throw 'New full package download failed.' }
+          "path=$($pkg.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+        id: download_new
+
+      - name: Install old version
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path 'old/BSLabTool-win-Setup.exe').Path
+          & $setup --silent
+          if ($LASTEXITCODE -ne 0) { throw "Old installer failed with exit code $LASTEXITCODE." }
+
+          $deadline = (Get-Date).AddMinutes(5)
+          while (-not (Test-Path "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe") -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 5
+          }
+          if (-not (Test-Path "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe")) {
+            throw 'Old version did not install.'
+          }
+
+          Get-Process -Name 'BSLabTool' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+
+      - name: Verify old version
+        shell: pwsh
+        run: |
+          $oldVer = '${{ steps.versions.outputs.old }}'.TrimStart('v')
+          $exe = "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe"
+          $fv = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion
+          Write-Host "Installed version: $fv"
+          if ($fv -notlike "$oldVer*") { throw "Expected old version $oldVer but found $fv." }
+
+      - name: Apply update
+        shell: pwsh
+        run: |
+          $pkg = '${{ steps.download_new.outputs.path }}'
+          $updateExe = "$env:LOCALAPPDATA\BSLabTool\Update.exe"
+          if (-not (Test-Path $updateExe)) { throw 'Update.exe not found.' }
+          if (-not (Test-Path $pkg)) { throw 'New package not found.' }
+
+          & $updateExe apply -p $pkg -s --norestart
+          if ($LASTEXITCODE -ne 0) { throw "Update.exe apply failed with exit code $LASTEXITCODE." }
+
+          $deadline = (Get-Date).AddMinutes(5)
+          while ((Get-Date) -lt $deadline) {
+            $exe = "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe"
+            if (Test-Path $exe) {
+              $fv = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion
+              $newVer = '${{ steps.versions.outputs.new }}'.TrimStart('v')
+              if ($fv -like "$newVer*") { break }
+            }
+            Start-Sleep -Seconds 5
+          }
+
+      - name: Verify new version
+        shell: pwsh
+        run: |
+          $newVer = '${{ steps.versions.outputs.new }}'.TrimStart('v')
+          $exe = "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe"
+          if (-not (Test-Path $exe)) { throw 'Updated executable not found.' }
+          $fv = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion
+          Write-Host "Updated version: $fv"
+          if ($fv -notlike "$newVer*") { throw "Expected new version $newVer but found $fv." }
+
+      - name: Smoke-test new version
+        shell: pwsh
+        run: |
+          $exe = "$env:LOCALAPPDATA\BSLabTool\current\BSLabTool.exe"
+          $proc = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($proc.HasExited) {
+            throw "Smoke test failed: process exited with code $($proc.ExitCode)."
+          }
+          Stop-Process -Id $proc.Id -Force
+          Write-Host 'Smoke test passed: new version started and stayed running.'
+
+      - name: Uninstall
+        if: always()
+        shell: pwsh
+        run: |
+          $updateExe = "$env:LOCALAPPDATA\BSLabTool\Update.exe"
+          if (Test-Path $updateExe) {
+            & $updateExe uninstall --silent
+          }
