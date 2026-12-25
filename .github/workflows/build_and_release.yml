@@ -81,7 +81,7 @@ jobs:
           if (-not (Test-Path "tools/vpk/vpk.exe")) {
             dotnet tool install vpk --tool-path tools/vpk
           }
-          & tools/vpk/vpk.exe --version
+          & tools/vpk/vpk.exe --help | Select-Object -First 1
 
       - name: 🔐 Generate code-signing certificate
         shell: pwsh
